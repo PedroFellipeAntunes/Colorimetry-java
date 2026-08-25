@@ -145,7 +145,7 @@ def find_csvs():
         Sorted list of CSV file paths.
     """
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    export_dir = os.path.join(script_dir, "..", "color_tests", "gamut_export")
+    export_dir = os.path.join(script_dir, "..", "color_tests", "gamut")
 
     if not os.path.isdir(export_dir):
         print(f"Folder not found: {export_dir}")
