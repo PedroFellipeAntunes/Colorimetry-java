@@ -60,11 +60,6 @@ public final class AcesCg implements RgbLike {
         return false;
     }
 
-    @Override
-    public boolean isInGamut(double[] xyz) {
-        return true;
-    }
-
     // ===== PARENT HIERARCHY =====
 
     @Override
@@ -105,10 +100,5 @@ public final class AcesCg implements RgbLike {
     @Override
     public double[] lumaCoefficients() {
         return LUMA.clone();
-    }
-
-    @Override
-    public double[] neutralXyz() {
-        return toParent(new double[] {0.5, 0.5, 0.5});
     }
 }

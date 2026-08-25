@@ -21,6 +21,7 @@ public final class ColorSpaceRegistry {
         INSTANCE.register(XyzD65.INSTANCE);
         INSTANCE.register(XyzD50.INSTANCE);
         INSTANCE.register(XyzD60.INSTANCE);
+        INSTANCE.register(XyzDci.INSTANCE);
         INSTANCE.register(Xyy.INSTANCE);
 
         // Linear RGB
@@ -30,6 +31,10 @@ public final class ColorSpaceRegistry {
         INSTANCE.register(DisplayP3Linear.INSTANCE);
         INSTANCE.register(AdobeRgbLinear.INSTANCE);
         INSTANCE.register(ProPhotoRgbLinear.INSTANCE);
+        INSTANCE.register(DaVinciWideGamut.INSTANCE);
+        INSTANCE.register(DciP3Linear.INSTANCE);
+        INSTANCE.register(EbuTech3213Linear.INSTANCE);
+        INSTANCE.register(SmpteCLinear.INSTANCE);
 
         // Gamma RGB
         INSTANCE.register(SRgb.INSTANCE);
@@ -37,6 +42,10 @@ public final class ColorSpaceRegistry {
         INSTANCE.register(DisplayP3.INSTANCE);
         INSTANCE.register(ProPhotoRgb.INSTANCE);
         INSTANCE.register(Rec2020.INSTANCE);
+        INSTANCE.register(DciP3.INSTANCE);
+        INSTANCE.register(EbuTech3213.INSTANCE);
+        INSTANCE.register(SmpteC.INSTANCE);
+        INSTANCE.register(Smpte240m.INSTANCE);
 
         // Subtractive and artistic
         INSTANCE.register(Cmy.INSTANCE);

@@ -1,9 +1,10 @@
 package colorimetry.grayscale.simple;
 
-import colorimetry.engine.ColorConverter;
+import colorimetry.ColorSpace;
 import colorimetry.Grayscale;
-import colorimetry.spaces.xyz.Xyz;
 import colorimetry.spaces.rgb.SRgb;
+
+import java.util.Arrays;
 
 /**
  * Median grayscale.
@@ -16,19 +17,21 @@ public final class Median implements Grayscale {
     private Median() {}
 
     @Override
-    public String displayName() {
-        return "Median";
+    public ColorSpace nativeSpace() {
+        return SRgb.INSTANCE;
     }
 
     @Override
-    public double[] toGrayXyz(double[] xyz) {
-        double[] rgb = ColorConverter.convert(Xyz.INSTANCE, SRgb.INSTANCE, xyz);
-        double[] sorted = {rgb[0], rgb[1], rgb[2]};
-        
-        java.util.Arrays.sort(sorted);
-        
+    public double[] toGrayNative(double[] raw) {
+        double[] sorted = {raw[0], raw[1], raw[2]};
+        Arrays.sort(sorted);
         double v = sorted[1];
-        
-        return ColorConverter.convert(SRgb.INSTANCE, Xyz.INSTANCE, new double[]{v, v, v});
+
+        return new double[] {v, v, v};
+    }
+
+    @Override
+    public String displayName() {
+        return "Median";
     }
 }

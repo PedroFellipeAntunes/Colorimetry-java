@@ -17,7 +17,6 @@ public final class AdobeRgbLinear implements RgbLike {
     // ===== METADATA =====
 
     private static final String[] NAMES = {"Red", "Green", "Blue"};
-    private static final double[] NEUTRAL_XYZ = {0.47524, 0.50000, 0.54442};
     private static final double[] LUMA = {0.2973769, 0.6273491, 0.0752741};
 
     private AdobeRgbLinear() {}
@@ -136,10 +135,5 @@ public final class AdobeRgbLinear implements RgbLike {
     @Override
     public double[] lumaCoefficients() {
         return LUMA.clone();
-    }
-
-    @Override
-    public double[] neutralXyz() {
-        return NEUTRAL_XYZ.clone();
     }
 }

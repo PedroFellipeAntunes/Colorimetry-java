@@ -77,11 +77,6 @@ public final class XyzD60 implements XyzLike {
         return 0.001;
     }
 
-    @Override
-    public double[] neutralXyz() {
-        return NEUTRAL.clone();
-    }
-
     // ===== PARENT HIERARCHY =====
 
     @Override

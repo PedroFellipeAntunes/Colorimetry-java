@@ -24,6 +24,7 @@ Full catalog of all color spaces in Colorimetry, grouped by family. See the [hie
 | CIE XYZ D65 | X, Y, Z | No | CIE 1931, D65 illuminant |
 | CIE XYZ D50 | X, Y, Z | No | CIE 1931, D50 illuminant |
 | CIE XYZ D60 | X, Y, Z | No | CIE 1931, D60 illuminant |
+| CIE XYZ DCI | X, Y, Z | No | SMPTE RP 431-2:2011, xenon lamp (~6300 K) |
 | xyY | x [0, 1], y [0, 1], Y [0, 1] | No | CIE 1931 chromaticity |
 
 </div>
@@ -40,6 +41,10 @@ Full catalog of all color spaces in Colorimetry, grouped by family. See the [hie
 | Display P3 Linear | R, G, B [0, 255] | Yes | Apple / DCI-P3 D65 |
 | Adobe RGB Linear | R, G, B [0, 255] | Yes | Adobe Systems, 1998 |
 | ProPhoto RGB Linear | R, G, B [0, 255] | Yes | Kodak ROMM RGB |
+| DCI-P3 Linear | R, G, B [0, 255] | Yes | SMPTE RP 431-2:2011 |
+| EBU Tech 3213 Linear | R, G, B [0, 255] | Yes | EBU Tech 3213-E:1975 (PAL/SECAM) |
+| SMPTE C Linear | R, G, B [0, 255] | Yes | SMPTE 170M:2004 (NTSC SDTV) |
+| DaVinci Wide Gamut | R, G, B [0, 1] | No | Blackmagic Design, 2021 |
 
 </div>
 
@@ -54,6 +59,10 @@ Full catalog of all color spaces in Colorimetry, grouped by family. See the [hie
 | Display P3 | R, G, B [0, 255] | Yes | Apple / DCI-P3 D65 |
 | ProPhoto RGB | R, G, B [0, 255] | Yes | Kodak ROMM RGB |
 | Rec. 2020 | R, G, B [0, 255] | Yes | ITU-R BT.2020, 2012 |
+| DCI-P3 | R, G, B [0, 255] | Yes | SMPTE RP 431-2:2011 (gamma 2.6) |
+| EBU Tech 3213 | R, G, B [0, 255] | Yes | EBU Tech 3213-E:1975 (gamma 2.8) |
+| SMPTE C | R, G, B [0, 255] | Yes | SMPTE 170M:2004 (BT.709 TF) |
+| SMPTE 240M | R, G, B [0, 255] | Yes | ANSI/SMPTE 240M-1995 |
 
 </div>
 
@@ -65,7 +74,7 @@ Full catalog of all color spaces in Colorimetry, grouped by family. See the [hie
 |------|----------|---------|--------|
 | CMY | C, M, Y [0, 100] | Yes | Subtractive model |
 | CMYK | C, M, Y, K [0, 100] | Yes | Subtractive model (naive UCR) |
-| RYB | R, Y, B [0, 255] | Yes | Trilinear interpolation |
+| RYB | R, Y, B [0, 255] | Yes | Gossett & Chen, 2004. Barycentric Newton-Raphson inverse adapted from ColorAide (MIT). |
 
 </div>
 

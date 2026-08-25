@@ -69,15 +69,4 @@ public final class Xyz implements ColorSpace {
     public boolean isBounded() {
         return false;
     }
-
-    @Override
-    public boolean isInGamut(double[] xyz) {
-        return true;
-    }
-
-    @Override
-    public double[] neutralXyz() {
-        // Illuminant E: equal-energy neutral reference
-        return new double[] {1.0, 1.0, 1.0};
-    }
 }

@@ -1,28 +1,77 @@
 package colorimetry;
 
+import colorimetry.engine.ColorConverter;
+
 /**
- * A grayscale conversion method. Each implementation converts a color (given as CIE XYZ D65)
+ * A grayscale conversion method. Each implementation converts a color
  * to its achromatic equivalent using a specific luminance/brightness model.
  *
- * The result is always a CIE XYZ D65 triplet representing a neutral gray.
- * The caller converts to/from XYZ using the existing ColorSpace pipeline.
+ * Implementations define a native color space and a core operation
+ * ({@link #toGrayNative}) that zeroes chromatic channels in that space.
+ * The default {@link #toGray} handles conversion to/from the native space
+ * automatically, so implementations never need to manage conversions.
  *
  * Usage:
- *   ColorValue gray = myColor.toGrayscale(Bt709Luma.INSTANCE);
+ *   ColorValue gray = myColor.toGrayscale(CieLightness.INSTANCE);
  */
 public interface Grayscale {
     /**
-     * Converts a color to its achromatic equivalent.
+     * The color space this method operates in natively.
+     * If the input is already in this space, no conversion is needed.
      *
-     * @param xyz CIE XYZ D65 triplet
-     * @return CIE XYZ D65 triplet representing the corresponding gray
+     * @return native color space
      */
-    double[] toGrayXyz(double[] xyz);
+    ColorSpace nativeSpace();
 
     /**
-     * Display name of this grayscale method (e.g. "BT.709 Luma").
+     * Core grayscale operation in the native space.
+     * Receives and returns values in the native space's raw units.
+     *
+     * @param raw values in native space units
+     * @return achromatic values in native space units
+     */
+    double[] toGrayNative(double[] raw);
+    
+    /**
+     * Applies luma coefficients to RGB channels to produce a uniform gray. Used
+     * by luma-based grayscale methods that derive their weights from the Y-row
+     * of an RGB-to-XYZ matrix via
+     * {@link colorimetry.types.RgbLike#lumaCoefficients()}.
+     *
+     * @param raw RGB channel values
+     * @param luma luma coefficients {Wr, Wg, Wb}
+     * @return uniform gray {Y, Y, Y} where Y = Wr*R + Wg*G + Wb*B
+     */
+    static double[] applyLuma(double[] raw, double[] luma) {
+        double y = luma[0] * raw[0] + luma[1] * raw[1] + luma[2] * raw[2];
+
+        return new double[]{y, y, y};
+    }
+
+    /**
+     * Display name of this grayscale method (e.g. "CIE L* Lightness").
      *
      * @return display name
      */
     String displayName();
+
+    /**
+     * Converts a color to its achromatic equivalent.
+     * If the input is already in the native space, applies the core operation
+     * directly. Otherwise, converts to the native space, applies, and converts back.
+     *
+     * @param space color space of the input values
+     * @param raw values in the input space's raw units
+     * @return achromatic values in the input space's raw units
+     */
+    default double[] toGray(ColorSpace space, double[] raw) {
+        if (space == nativeSpace()) {
+            return toGrayNative(raw);
+        }
+
+        double[] converted = ColorConverter.convert(space, nativeSpace(), raw);
+        double[] gray = toGrayNative(converted);
+
+        return ColorConverter.convert(nativeSpace(), space, gray);
+    }
 }

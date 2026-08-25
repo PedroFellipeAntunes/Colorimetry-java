@@ -129,7 +129,7 @@ ColorValue ok = lab.to(Oklab.INSTANCE);
 All color spaces form a tree rooted at `Xyz` (CIE XYZ with Illuminant E). Each space declares its parent and implements `toParent()` / `fromParent()` to convert between its own raw values and the parent's raw values. Adding a new space requires only these two methods. It automatically works with every other space in the library.
 
 ```
-CIE XYZ (Illuminant E, root)
+CIE XYZ
 ├── CIE XYZ D65
 │   ├── xyY
 │   ├── BT.709 RGB Linear  [bounded]
@@ -142,7 +142,7 @@ CIE XYZ (Illuminant E, root)
 │   │   ├── HSI  [bounded, cylindrical, palette]
 │   │   ├── HCB  [bounded, cylindrical, palette]
 │   │   ├── HCL  [bounded, cylindrical, palette]
-│   │   ├── HWB  [bounded, cylindrical, palette]
+│   │   ├── HwB  [bounded, cylindrical, palette]
 │   │   └── HSP  [bounded, cylindrical, palette]
 │   ├── BT.601 RGB Linear  [bounded]
 │   │   └── HCY  [bounded, cylindrical, palette]
@@ -153,6 +153,12 @@ CIE XYZ (Illuminant E, root)
 │   │   └── Display P3  [bounded]
 │   ├── Adobe RGB Linear  [bounded]
 │   │   └── Adobe RGB  [bounded]
+│   ├── DaVinci Wide Gamut
+│   ├── EBU Tech 3213 Linear  [bounded]
+│   │   └── EBU Tech 3213  [bounded]
+│   ├── SMPTE C Linear  [bounded]
+│   │   ├── SMPTE C  [bounded]
+│   │   └── SMPTE 240M  [bounded]
 │   ├── CIE Luv
 │   │   └── CIE LCHuv  [cylindrical, palette]
 │   │       ├── HSLuv  [cylindrical, palette]
@@ -161,9 +167,9 @@ CIE XYZ (Illuminant E, root)
 │   │   ├── IPT
 │   │   └── IgPgTg
 │   ├── OK Lab
-│   │   ├── OK LCh  [cylindrical, palette]
 │   │   ├── Ok HSL  [cylindrical, palette]
-│   │   └── Ok HSV  [cylindrical, palette]
+│   │   ├── Ok HSV  [cylindrical, palette]
+│   │   └── OK LCh  [cylindrical, palette]
 │   ├── JzAzBz
 │   │   └── JzCzHz  [cylindrical, palette]
 │   ├── XYB
@@ -179,9 +185,12 @@ CIE XYZ (Illuminant E, root)
 │   └── CIE Lab
 │       ├── CIE LCh  [cylindrical, palette]
 │       └── MSH  [cylindrical, palette]
-└── CIE XYZ D60
-    ├── ACES 2065-1
-    └── ACEScg
+├── CIE XYZ D60
+│   ├── ACES 2065-1
+│   └── ACEScg
+└── CIE XYZ DCI
+    └── DCI-P3 Linear  [bounded]
+        └── DCI-P3  [bounded]
 ```
 
 ### Configurable parents
@@ -246,7 +255,7 @@ public final class MySpace implements ColorSpace {
 ColorSpaceRegistry.register(MySpace.INSTANCE);
 ```
 
-Root spaces (those whose parent is `Xyz`) must also override `isBounded()`, `isInGamut()`, and `neutralXyz()`. Child spaces inherit these from their root ancestor.
+Root spaces (those whose parent is `Xyz`) must also override `isBounded()`. Child spaces inherit this from their root ancestor.
 
 For cylindrical spaces, override `isCylindrical()` (return `true`), `hueChannel()`, and `radialChannel()`.
 
@@ -256,10 +265,10 @@ For spaces with a configurable parent, implement an `of(parent)` factory, `accep
 
 ## Grayscale
 
-Each grayscale method receives a CIE XYZ triplet and returns an achromatic (gray) XYZ triplet. The method converts internally to whatever color space it needs, computes the gray value, and converts back to XYZ. The result stays in the original color space:
+Each grayscale method declares a native color space and a core operation that zeroes chromatic channels. The interface handles conversion to/from the native space automatically. The result stays in the original color space:
 
 ```
-ColorValue ──convert──▷ XYZ ──toGrayXyz──▷ Gray XYZ ──convert──▷ Gray ColorValue
+ColorValue ──toGray(space, raw)──▷ Gray ColorValue (same space)
 ```
 
 Each method uses the color space that natively represents its concept. BT.709 Luma uses sRGB (weighted average of gamma-encoded channels), Relative Luminance uses linear RGB (linearized channels), CIE L\* Lightness uses CIE Lab (extracts L\*), HSP Perceived Brightness uses HSP (extracts P).
@@ -272,13 +281,19 @@ Implement `Grayscale` and register it:
 public final class MyGrayscale implements Grayscale {
     public static final MyGrayscale INSTANCE = new MyGrayscale();
 
-    public String displayName() {
-        return "My Method";
+    @Override
+    public ColorSpace nativeSpace() {
+        return Oklab.INSTANCE;  // space where the operation is defined
     }
 
-    // Receive XYZ, return achromatic XYZ
-    public double[] toGrayXyz(double[] xyz) {
-        // Convert to whatever space you need via ColorConverter, compute, convert back
+    @Override
+    public double[] toGrayNative(double[] raw) {
+        return new double[] {raw[0], 0.0, 0.0};  // zero chromatic channels
+    }
+
+    @Override
+    public String displayName() {
+        return "My Method";
     }
 }
 

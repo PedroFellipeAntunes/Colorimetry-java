@@ -1,8 +1,7 @@
 package colorimetry.grayscale.simple;
 
-import colorimetry.engine.ColorConverter;
+import colorimetry.ColorSpace;
 import colorimetry.Grayscale;
-import colorimetry.spaces.xyz.Xyz;
 import colorimetry.spaces.rgb.SRgb;
 
 /**
@@ -16,15 +15,19 @@ public final class Average implements Grayscale {
     private Average() {}
 
     @Override
-    public String displayName() {
-        return "Average";
+    public ColorSpace nativeSpace() {
+        return SRgb.INSTANCE;
     }
 
     @Override
-    public double[] toGrayXyz(double[] xyz) {
-        double[] rgb = ColorConverter.convert(Xyz.INSTANCE, SRgb.INSTANCE, xyz);
-        double y = (rgb[0] + rgb[1] + rgb[2]) / 3.0;
-        
-        return ColorConverter.convert(SRgb.INSTANCE, Xyz.INSTANCE, new double[]{y, y, y});
+    public double[] toGrayNative(double[] raw) {
+        double y = (raw[0] + raw[1] + raw[2]) / 3.0;
+
+        return new double[] {y, y, y};
+    }
+
+    @Override
+    public String displayName() {
+        return "Average";
     }
 }

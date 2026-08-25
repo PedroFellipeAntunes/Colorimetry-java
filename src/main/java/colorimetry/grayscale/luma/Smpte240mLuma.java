@@ -1,9 +1,9 @@
 package colorimetry.grayscale.luma;
 
-import colorimetry.engine.ColorConverter;
+import colorimetry.ColorSpace;
 import colorimetry.Grayscale;
-import colorimetry.spaces.xyz.Xyz;
 import colorimetry.spaces.rgb.SRgb;
+import colorimetry.spaces.rgb.Smpte240m;
 
 /**
  * SMPTE 240M Luma grayscale.
@@ -17,22 +17,23 @@ import colorimetry.spaces.rgb.SRgb;
 public final class Smpte240mLuma implements Grayscale {
     public static final Smpte240mLuma INSTANCE = new Smpte240mLuma();
 
-    private static final double WR = 0.212;
-    private static final double WG = 0.701;
-    private static final double WB = 0.087;
+    private static final ColorSpace NATIVE = SRgb.of(Smpte240m.INSTANCE);
+    private static final double[] LUMA = Smpte240m.INSTANCE.lumaCoefficients();
 
     private Smpte240mLuma() {}
 
     @Override
-    public String displayName() {
-        return "SMPTE 240M Luma";
+    public ColorSpace nativeSpace() {
+        return NATIVE;
     }
 
     @Override
-    public double[] toGrayXyz(double[] xyz) {
-        double[] rgb = ColorConverter.convert(Xyz.INSTANCE, SRgb.INSTANCE, xyz);
-        double y = WR * rgb[0] + WG * rgb[1] + WB * rgb[2];
-        
-        return ColorConverter.convert(SRgb.INSTANCE, Xyz.INSTANCE, new double[]{y, y, y});
+    public double[] toGrayNative(double[] raw) {
+        return Grayscale.applyLuma(raw, LUMA);
+    }
+
+    @Override
+    public String displayName() {
+        return "SMPTE 240M Luma";
     }
 }

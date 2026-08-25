@@ -1,8 +1,7 @@
 package colorimetry.grayscale.perceptual;
 
-import colorimetry.engine.ColorConverter;
+import colorimetry.ColorSpace;
 import colorimetry.Grayscale;
-import colorimetry.spaces.xyz.Xyz;
 import colorimetry.spaces.cie.CieLab;
 
 /**
@@ -20,14 +19,17 @@ public final class CieLightness implements Grayscale {
     private CieLightness() {}
 
     @Override
-    public String displayName() {
-        return "CIE L* Lightness";
+    public ColorSpace nativeSpace() {
+        return CieLab.INSTANCE;
     }
 
     @Override
-    public double[] toGrayXyz(double[] xyz) {
-        double[] lab = ColorConverter.convert(Xyz.INSTANCE, CieLab.INSTANCE, xyz);
-        
-        return ColorConverter.convert(CieLab.INSTANCE, Xyz.INSTANCE, new double[]{lab[0], 0.0, 0.0});
+    public double[] toGrayNative(double[] raw) {
+        return new double[] {raw[0], 0.0, 0.0};
+    }
+
+    @Override
+    public String displayName() {
+        return "CIE L* Lightness";
     }
 }

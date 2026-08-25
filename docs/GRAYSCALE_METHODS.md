@@ -1,6 +1,6 @@
 # Grayscale Methods
 
-All grayscale methods in Colorimetry. Each method receives a CIE XYZ triplet and returns an achromatic (gray) XYZ triplet. See the [grayscale pipeline](../README.md#grayscale) for how they work.
+All grayscale methods in Colorimetry. Each method declares a native color space and a core operation that zeroes chromatic channels. The `Grayscale` interface provides a `default toGray` that handles conversion to/from the native space automatically. See the [grayscale pipeline](../README.md#grayscale) for how they work.
 
 ## Table of contents
 

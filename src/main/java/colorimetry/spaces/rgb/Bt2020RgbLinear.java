@@ -17,7 +17,6 @@ public final class Bt2020RgbLinear implements RgbLike {
     // ===== METADATA =====
 
     private static final String[] NAMES = {"Red", "Green", "Blue"};
-    private static final double[] NEUTRAL_XYZ = {0.47523, 0.50000, 0.54453};
     private static final double[] LUMA = {0.2627002, 0.6779981, 0.0593017};
 
     private Bt2020RgbLinear() {}
@@ -136,10 +135,5 @@ public final class Bt2020RgbLinear implements RgbLike {
     @Override
     public double[] lumaCoefficients() {
         return LUMA.clone();
-    }
-
-    @Override
-    public double[] neutralXyz() {
-        return NEUTRAL_XYZ.clone();
     }
 }

@@ -1,8 +1,7 @@
 package colorimetry.grayscale.channel;
 
-import colorimetry.engine.ColorConverter;
+import colorimetry.ColorSpace;
 import colorimetry.Grayscale;
-import colorimetry.spaces.xyz.Xyz;
 import colorimetry.spaces.rgb.SRgb;
 
 /**
@@ -16,15 +15,17 @@ public final class BlueChannel implements Grayscale {
     private BlueChannel() {}
 
     @Override
-    public String displayName() {
-        return "Blue Channel";
+    public ColorSpace nativeSpace() {
+        return SRgb.INSTANCE;
     }
 
     @Override
-    public double[] toGrayXyz(double[] xyz) {
-        double[] rgb = ColorConverter.convert(Xyz.INSTANCE, SRgb.INSTANCE, xyz);
-        double v = rgb[2];
-        
-        return ColorConverter.convert(SRgb.INSTANCE, Xyz.INSTANCE, new double[]{v, v, v});
+    public double[] toGrayNative(double[] raw) {
+        return new double[] {raw[2], raw[2], raw[2]};
+    }
+
+    @Override
+    public String displayName() {
+        return "Blue Channel";
     }
 }

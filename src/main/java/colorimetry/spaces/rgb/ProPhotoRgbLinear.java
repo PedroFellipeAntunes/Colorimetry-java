@@ -142,9 +142,4 @@ public final class ProPhotoRgbLinear implements RgbLike {
     public double[] lumaCoefficients() {
         return LUMA.clone();
     }
-
-    @Override
-    public double[] neutralXyz() {
-        return NEUTRAL_XYZ.clone();
-    }
 }

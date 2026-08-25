@@ -105,39 +105,22 @@ public interface ColorSpace {
         
         throw new UnsupportedOperationException(displayName() + " must implement isBounded or declare a parent");
     }
-
+    
     /**
-     * Tests whether a CIE XYZ D65 point is representable in this space without clipping.
-     * Child spaces inherit from their parent.
+     * Returns the midpoint of all channels, used as a guaranteed in-gamut
+     * anchor point for gamut mapping bisection. Computed from
+     * componentMin/componentMax, no override needed.
      *
-     * @param xyz CIE XYZ D65 triplet
-     * @return true if the point is inside the gamut
+     * @return raw values at the center of each channel's range
      */
-    default boolean isInGamut(double[] xyz) {
-        ColorSpace parent = parentSpace();
-        
-        if (parent != null) {
-            return parent.isInGamut(xyz);
-        }
-        
-        throw new UnsupportedOperationException(displayName() + " must implement isInGamut or declare a parent");
-    }
+    default double[] getMidPoint() {
+        double[] neutral = new double[componentCount()];
 
-    /**
-     * Neutral gray point guaranteed to be in-gamut.
-     * Used by {@link colorimetry.engine.GamutMapper} as the bisection anchor.
-     * Child spaces inherit from their parent.
-     *
-     * @return CIE XYZ D65 triplet
-     */
-    default double[] neutralXyz() {
-        ColorSpace parent = parentSpace();
-        
-        if (parent != null) {
-            return parent.neutralXyz();
+        for (int i = 0; i < neutral.length; i++) {
+            neutral[i] = (componentMin(i) + componentMax(i)) / 2.0;
         }
-        
-        throw new UnsupportedOperationException(displayName() + " must implement neutralXyz or declare a parent");
+
+        return neutral;
     }
 
     // ===== METADATA =====

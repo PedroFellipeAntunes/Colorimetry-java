@@ -17,8 +17,6 @@ public final class Bt709RgbLinear implements RgbLike {
     // ===== METADATA =====
 
     private static final String[] NAMES = {"Red", "Green", "Blue"};
-    // D65 white point at 50% linear intensity, used as gamut mapping anchor
-    private static final double[] NEUTRAL_XYZ = {0.47524, 0.50000, 0.54442};
     // Y-row of RGB→XYZ matrix: relative luminance contribution of each primary
     private static final double[] LUMA = {0.2126729, 0.7151522, 0.0721750};
 
@@ -78,9 +76,9 @@ public final class Bt709RgbLinear implements RgbLike {
         double[] linear = xyzToLinear(parentRaw);
 
         return new double[]{
-            Math.round(linear[0] * 255.0),
-            Math.round(linear[1] * 255.0),
-            Math.round(linear[2] * 255.0)
+            linear[0] * 255.0,
+            linear[1] * 255.0,
+            linear[2] * 255.0
         };
     }
 
@@ -140,10 +138,5 @@ public final class Bt709RgbLinear implements RgbLike {
     @Override
     public double[] lumaCoefficients() {
         return LUMA.clone();
-    }
-
-    @Override
-    public double[] neutralXyz() {
-        return NEUTRAL_XYZ.clone();
     }
 }

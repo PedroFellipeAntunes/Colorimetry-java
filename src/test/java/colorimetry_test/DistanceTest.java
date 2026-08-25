@@ -2,7 +2,6 @@ package colorimetry_test;
 
 import colorimetry_test.utils.ColorTestUtil;
 import colorimetry.*;
-import colorimetry.registry.ColorSpaceRegistry;
 
 import java.util.List;
 

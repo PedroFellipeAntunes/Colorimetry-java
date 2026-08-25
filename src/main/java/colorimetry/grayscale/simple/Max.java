@@ -1,8 +1,7 @@
 package colorimetry.grayscale.simple;
 
-import colorimetry.engine.ColorConverter;
+import colorimetry.ColorSpace;
 import colorimetry.Grayscale;
-import colorimetry.spaces.xyz.Xyz;
 import colorimetry.spaces.rgb.SRgb;
 
 /**
@@ -16,15 +15,19 @@ public final class Max implements Grayscale {
     private Max() {}
 
     @Override
-    public String displayName() {
-        return "Max";
+    public ColorSpace nativeSpace() {
+        return SRgb.INSTANCE;
     }
 
     @Override
-    public double[] toGrayXyz(double[] xyz) {
-        double[] rgb = ColorConverter.convert(Xyz.INSTANCE, SRgb.INSTANCE, xyz);
-        double v = Math.max(rgb[0], Math.max(rgb[1], rgb[2]));
-        
-        return ColorConverter.convert(SRgb.INSTANCE, Xyz.INSTANCE, new double[]{v, v, v});
+    public double[] toGrayNative(double[] raw) {
+        double v = Math.max(raw[0], Math.max(raw[1], raw[2]));
+
+        return new double[] {v, v, v};
+    }
+
+    @Override
+    public String displayName() {
+        return "Max";
     }
 }

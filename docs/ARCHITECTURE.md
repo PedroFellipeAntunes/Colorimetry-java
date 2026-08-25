@@ -22,8 +22,16 @@ HSB → OK Lab (cross-family, LCA = CIE XYZ D65)
   HSB ──toParent──▷ BT.709 RGB Linear ──toParent──▷ XYZ D65 ──fromParent──▷ OK Lab
 ```
 
+Chain resolution (building ancestor lists, finding LCA) is cached per thread via `ThreadLocal<ChainCache>`. Repeated conversions between the same pair of spaces skip chain building entirely. The converter also provides `convertRaw()` for pure math without gamut checks, used internally by the gamut mapper.
+
 ## Gamut mapping
 
-Gamut mapping triggers automatically during conversion when the walk-down enters a bounded space (like a linear RGB) from an unbounded parent (like XYZ). A color that exists in OkLab may not be representable in sRGB, so the `GamutMapper` uses binary search between the out-of-gamut point and the space's `neutralXyz()` anchor to find the closest in-gamut color.
+Gamut mapping is checked at every step during both the walk-up and walk-down. At each step, the result is tested against the target space's channel bounds via `inGamut()`. Three outcomes:
+
+1. **In gamut** - values pass through untouched.
+2. **Nearly in gamut** (overshoot within 1% of channel range) - clamped via `clip()`. For cylindrical spaces, hue channels are wrapped instead of clamped.
+3. **Significantly out of gamut** and the space is fully bounded (`isBounded()` is true) - `GamutMapper` bisects in the parent space between the out-of-gamut point and the parent's `getMidPoint()` anchor to find the closest in-gamut color. The direction (ascent or descent) is deduced from the parent-child relationship between the two spaces.
+
+For partially bounded spaces (e.g. CAM16 where J and h are bounded but C is not), only bounded channels are clamped. Full gamut mapping is not triggered because `isBounded()` returns false.
 
 This is separate from `ValidationMode`, which catches invalid user input at construction time (e.g. `HSB hue = 400`). Gamut mapping handles colors that are mathematically valid in one space but fall outside the gamut of another.

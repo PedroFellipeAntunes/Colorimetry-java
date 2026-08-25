@@ -10,6 +10,12 @@ All test programs, what they generate, and how to run them. Every test outputs t
 - [ParentAtlasTest](#parentatlastest)
 - [GrayscaleGradientTest](#grayscalegradienttest)
 - [GrayscaleAtlasTest](#grayscaleatlastest)
+- [LerpGradientTest](#lerpgradienttest)
+- [RoundTripTest](#roundtriptest)
+- [ConversionBenchmark](#conversionbenchmark)
+- [NaNTest](#nantest)
+- [DistanceTest](#distancetest)
+- [Utilities](#utilities)
 
 ## ColorSpaceAtlasTest
 
@@ -169,3 +175,96 @@ mvn exec:java -Dexec.mainClass=colorimetry_test.GrayscaleAtlasTest -Dexec.args="
 ```
 
 **Note:** this test can be slow and memory-intensive when processing all atlases with all methods. Filter by atlas and method name when possible.
+
+## LerpGradientTest
+
+Generates a gradient PNG for each color space by interpolating between two colors (default red to blue). Useful for comparing how different spaces handle interpolation (hue paths, lightness curves).
+
+**Output:** `color_tests/lerp/lerp_{spaceName}.png`
+
+**Arguments:**
+
+| # | Name | Default | Description |
+|---|------|---------|-------------|
+| 0 | spaceName | `""` (all) | Filter by space display name. |
+
+## RoundTripTest
+
+Samples the source space cube, converts each sample to the target space and back, then measures per-channel error in 0-255 scale. Detects gamut clipping by checking `convertRaw` + `inGamut` at every space in the target's ancestor chain.
+
+**Output:** console only.
+
+**Categories:**
+
+| Tag | Meaning |
+|-----|---------|
+| PASS | Max error below 2, no exceptions |
+| CLIP | All errors explained by gamut clipping |
+| WARN | Max error between 2 and 4, unexplained |
+| FAIL | Max error above 4 or exceptions occurred |
+
+**Arguments:**
+
+| # | Name | Default | Description |
+|---|------|---------|-------------|
+| 0 | source | `"srgb"` | Source space name |
+| 1 | target | `""` (all) | Target space filter. Non-empty enables detailed mode. |
+| 2 | step | `17` | RGB sampling step (17 = 4096 samples) |
+
+**Examples:**
+
+```bash
+# sRGB to all, step 17
+mvn exec:java -Dexec.mainClass=colorimetry_test.RoundTripTest
+
+# BT.2020 to sRGB, detailed
+mvn exec:java -Dexec.mainClass=colorimetry_test.RoundTripTest -Dexec.args='"BT.2020" "sRGB"'
+```
+
+## ConversionBenchmark
+
+Finds the most distant pair of color spaces by computing the tree diameter via two BFS traversals, then benchmarks conversion in both directions.
+
+**Output:** console only.
+
+**Arguments:**
+
+| # | Name | Default | Description |
+|---|------|---------|-------------|
+| 0 | iterations | `100000` | Number of timed conversions per direction |
+
+## NaNTest
+
+Forces a NaN through the conversion pipeline via a fake unbounded color space to verify that the NaN detection fires correctly. Diagnostic test.
+
+**Output:** console only.
+
+**Arguments:** none.
+
+## DistanceTest
+
+Computes color distances between sample pairs using all registered distance metrics.
+
+**Output:** console only.
+
+## Utilities
+
+### CubeSampler
+
+Encapsulates RGB cube sampling for `GamutExport` and `RoundTripTest`. Converts flat indices to RGB values or normalized [0,1] values.
+
+### TreeUtil
+
+Tree building and graph algorithms for `TreeTest` and `Benchmark`. Provides `buildTree()` (directed), `buildAdjacency()` (undirected), `findDiameter()`, and `bfsDistance()`.
+
+### ColorTestUtil
+
+Name matching (relevance-sorted `filterSpaces`, `filterMethods`, `filterMetrics`), single-space resolution (`resolveSpace`), safe pixel conversion (`toPixel`, `toGrayscalePixel`), and reporting (`printResult`).
+
+### BatchRunner
+
+Parallel task execution with memory-aware batching. Computes batch size from available heap.
+
+### ErrorLog
+
+Thread-safe error accumulator with deduplication and capped output.

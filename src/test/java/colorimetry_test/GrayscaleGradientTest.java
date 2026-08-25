@@ -29,7 +29,7 @@ public final class GrayscaleGradientTest {
     /** Optional: filter by method name. Empty = all methods. Overridden by args[2]. */
     private static final String FILTER_METHOD = "";
 
-    private static final int WIDTH = 512;
+    private static final int WIDTH = 1024;
     private static final int HEIGHT = WIDTH;
 
     public static void main(String[] args) throws IOException {

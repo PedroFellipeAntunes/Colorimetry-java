@@ -1,8 +1,7 @@
 package colorimetry.grayscale.perceptual;
 
-import colorimetry.engine.ColorConverter;
+import colorimetry.ColorSpace;
 import colorimetry.Grayscale;
-import colorimetry.spaces.xyz.Xyz;
 import colorimetry.spaces.perceptual.Oklab;
 
 /**
@@ -20,14 +19,17 @@ public final class OklabLightness implements Grayscale {
     private OklabLightness() {}
 
     @Override
-    public String displayName() {
-        return "Oklab L Lightness";
+    public ColorSpace nativeSpace() {
+        return Oklab.INSTANCE;
     }
 
     @Override
-    public double[] toGrayXyz(double[] xyz) {
-        double[] oklab = ColorConverter.convert(Xyz.INSTANCE, Oklab.INSTANCE, xyz);
-        
-        return ColorConverter.convert(Oklab.INSTANCE, Xyz.INSTANCE, new double[]{oklab[0], 0.0, 0.0});
+    public double[] toGrayNative(double[] raw) {
+        return new double[] {raw[0], 0.0, 0.0};
+    }
+
+    @Override
+    public String displayName() {
+        return "Oklab L Lightness";
     }
 }

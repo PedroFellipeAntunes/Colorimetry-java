@@ -8,25 +8,35 @@ import colorimetry.ColorSpace;
  * Source: Gossett and Chen, "Paint Inspired Color Mixing and Compositing
  *         for Visualization", IEEE INFOVIS, 2004.
  *
+ * Inverse mapping technique (barycentric initial guess for Newton-Raphson)
+ * adapted from ColorAide (MIT license).
+ * https://github.com/facelessuser/coloraide
+ *
  * Uses trilinear interpolation of 8 RGB corners to map the RYB cube to RGB.
- * Simulates subtractive paint mixing.
+ * Corner values approximate Johannes Itten's color wheel for subtractive
+ * paint mixing.
  */
 public final class Ryb implements ColorSpace {
     public static final Ryb INSTANCE = new Ryb();
 
     private static final String[] NAMES = {"Red", "Yellow", "Blue"};
 
-    // Full 8-corner lookup: corners[r][y][b] = {R, G, B}
+    // Full 8-corner lookup: CORNERS[r][y][b] = {R, G, B}
+    // Values from Gossett and Chen (2004), based on Itten's color model.
     private static final double[][][][] CORNERS = {
         { // r=0
-            {{1.0, 1.0, 1.0}, {0.163, 0.373, 0.6}}, // y=0, b=0..1
-            {{1.0, 1.0, 0.0}, {0.0, 0.66, 0.2}} // y=1, b=0..1
+            {{1.0, 1.0, 1.0}, {0.163, 0.373, 0.6}}, // y=0: white, blue
+            {{1.0, 1.0, 0.0}, {0.0, 0.66, 0.2}} // y=1: yellow, green
         },
         { // r=1
-            {{1.0, 0.0, 0.0}, {0.5, 0.0, 0.5}}, // y=0, b=0..1
-            {{1.0, 0.5, 0.0}, {0.0, 0.0, 0.0}} // y=1, b=0..1
+            {{1.0, 0.0, 0.0}, {0.5, 0.0, 0.5}}, // y=0: red, violet
+            {{1.0, 0.5, 0.0}, {0.2, 0.094, 0.0}} // y=1: orange, black
         }
     };
+
+    private static final int MAX_ITERATIONS = 20;
+    private static final double TOLERANCE = 1e-15;
+    private static final double JACOBIAN_EPS = 1e-6;
 
     private Ryb() {}
 
@@ -59,6 +69,7 @@ public final class Ryb implements ColorSpace {
     public double componentDefault(int i) {
         return 0.0;
     }
+
     // ===== MATH =====
 
     /**
@@ -92,33 +103,92 @@ public final class Ryb implements ColorSpace {
     }
 
     /**
-     * Inverse mapping from RGB to RYB using iterative Newton-Raphson.
+     * Barycentric initial guess for inverse trilinear interpolation.
+     * Weights each RYB cube corner by inverse distance from the target
+     * RGB point to that corner's mapped RGB value.
+     */
+    private static double[] barycentricGuess(double r, double g, double b) {
+        double[] invDist = new double[8];
+        double sum = 0.0;
+        int idx = 0;
+
+        for (int ri = 0; ri <= 1; ri++) {
+            for (int yi = 0; yi <= 1; yi++) {
+                for (int bi = 0; bi <= 1; bi++) {
+                    double[] corner = CORNERS[ri][yi][bi];
+                    double dr = corner[0] - r;
+                    double dg = corner[1] - g;
+                    double db = corner[2] - b;
+                    double dist = Math.sqrt(dr * dr + dg * dg + db * db);
+                    invDist[idx] = (dist < 1e-12) ? 1e12 : 1.0 / dist;
+                    sum += invDist[idx];
+                    idx++;
+                }
+            }
+        }
+
+        double guessR = 0.0;
+        double guessY = 0.0;
+        double guessB = 0.0;
+        idx = 0;
+
+        for (int ri = 0; ri <= 1; ri++) {
+            for (int yi = 0; yi <= 1; yi++) {
+                for (int bi = 0; bi <= 1; bi++) {
+                    double w = invDist[idx] / sum;
+                    guessR += ri * w;
+                    guessY += yi * w;
+                    guessB += bi * w;
+                    idx++;
+                }
+            }
+        }
+
+        return new double[] {
+            ColorSpace.clamp(guessR, 0.0, 1.0),
+            ColorSpace.clamp(guessY, 0.0, 1.0),
+            ColorSpace.clamp(guessB, 0.0, 1.0)
+        };
+    }
+
+    /**
+     * Inverse mapping from RGB to RYB using Newton-Raphson
+     * with barycentric initial guess.
      */
     private static double[] rgbToRyb(double r, double g, double b) {
-        // Initial guess
-        double ry = 0.5, yy = 0.5, by = 0.5;
+        double[] guess = barycentricGuess(r, g, b);
+        double ry = guess[0];
+        double yy = guess[1];
+        double by = guess[2];
 
-        for (int iter = 0; iter < 20; iter++) {
+        for (int iter = 0; iter < MAX_ITERATIONS; iter++) {
             double[] rgb = rybToRgb(ry, yy, by);
             double er = r - rgb[0];
             double eg = g - rgb[1];
             double eb = b - rgb[2];
 
-            if (Math.abs(er) < 1e-10 && Math.abs(eg) < 1e-10 && Math.abs(eb) < 1e-10) {
+            if (Math.abs(er) < TOLERANCE && Math.abs(eg) < TOLERANCE && Math.abs(eb) < TOLERANCE) {
                 break;
             }
 
             // Numerical Jacobian
-            double eps = 1e-6;
-            double[] dr = rybToRgb(ry + eps, yy, by);
-            double[] dy = rybToRgb(ry, yy + eps, by);
-            double[] db = rybToRgb(ry, yy, by + eps);
+            double[] dr = rybToRgb(ry + JACOBIAN_EPS, yy, by);
+            double[] dy = rybToRgb(ry, yy + JACOBIAN_EPS, by);
+            double[] db = rybToRgb(ry, yy, by + JACOBIAN_EPS);
 
-            double j00 = (dr[0] - rgb[0]) / eps, j01 = (dy[0] - rgb[0]) / eps, j02 = (db[0] - rgb[0]) / eps;
-            double j10 = (dr[1] - rgb[1]) / eps, j11 = (dy[1] - rgb[1]) / eps, j12 = (db[1] - rgb[1]) / eps;
-            double j20 = (dr[2] - rgb[2]) / eps, j21 = (dy[2] - rgb[2]) / eps, j22 = (db[2] - rgb[2]) / eps;
+            double j00 = (dr[0] - rgb[0]) / JACOBIAN_EPS;
+            double j01 = (dy[0] - rgb[0]) / JACOBIAN_EPS;
+            double j02 = (db[0] - rgb[0]) / JACOBIAN_EPS;
+            double j10 = (dr[1] - rgb[1]) / JACOBIAN_EPS;
+            double j11 = (dy[1] - rgb[1]) / JACOBIAN_EPS;
+            double j12 = (db[1] - rgb[1]) / JACOBIAN_EPS;
+            double j20 = (dr[2] - rgb[2]) / JACOBIAN_EPS;
+            double j21 = (dy[2] - rgb[2]) / JACOBIAN_EPS;
+            double j22 = (db[2] - rgb[2]) / JACOBIAN_EPS;
 
-            double det = j00 * (j11 * j22 - j12 * j21) - j01 * (j10 * j22 - j12 * j20) + j02 * (j10 * j21 - j11 * j20);
+            double det = j00 * (j11 * j22 - j12 * j21)
+                - j01 * (j10 * j22 - j12 * j20)
+                + j02 * (j10 * j21 - j11 * j20);
 
             if (Math.abs(det) < 1e-15) {
                 break;
@@ -129,9 +199,9 @@ public final class Ryb implements ColorSpace {
             yy += inv * ((j12 * j20 - j10 * j22) * er + (j00 * j22 - j02 * j20) * eg + (j02 * j10 - j00 * j12) * eb);
             by += inv * ((j10 * j21 - j11 * j20) * er + (j01 * j20 - j00 * j21) * eg + (j00 * j11 - j01 * j10) * eb);
 
-            ry = ColorSpace.clamp(ry, 0.0, 1.0);
-            yy = ColorSpace.clamp(yy, 0.0, 1.0);
-            by = ColorSpace.clamp(by, 0.0, 1.0);
+            ry = ColorSpace.clamp(ry, -1.0, 2.0);
+            yy = ColorSpace.clamp(yy, -1.0, 2.0);
+            by = ColorSpace.clamp(by, -1.0, 2.0);
         }
 
         return new double[] {ry, yy, by};
@@ -147,14 +217,14 @@ public final class Ryb implements ColorSpace {
     @Override
     public double[] toParent(double[] raw) {
         double[] rgb = rybToRgb(raw[0] / 255.0, raw[1] / 255.0, raw[2] / 255.0);
-        
+
         return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
         double[] ryb = rgbToRyb(parentRaw[0] / 255.0, parentRaw[1] / 255.0, parentRaw[2] / 255.0);
-        
+
         return new double[] {ryb[0] * 255.0, ryb[1] * 255.0, ryb[2] * 255.0};
     }
 

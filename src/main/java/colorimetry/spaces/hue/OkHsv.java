@@ -9,9 +9,11 @@ import colorimetry.spaces.perceptual.Oklab;
  * Source: Bjorn Ottosson, "Okhsv and Okhsl - Two new color spaces for
  *         color picking", 2021.
  *         https://bottosson.github.io/posts/colorpicker/
+ *         Reference C++ implementation: ok_color.h (MIT license).
  *
  * Perceptual HSV based on Oklab. Produces a cone-like shape similar to
  * traditional HSV but with perceptually uniform hue and lightness.
+ * Includes toe compensation and gamut curvature scaling from the original.
  */
 public final class OkHsv implements ColorSpace {
     public static final OkHsv INSTANCE = new OkHsv();
@@ -71,17 +73,34 @@ public final class OkHsv implements ColorSpace {
         double a_ = Math.cos(Math.toRadians(H));
         double b_ = Math.sin(Math.toRadians(H));
 
-        double[] st = OkHsl.computeSt(a_, b_);
-        double sMax = st[0];
-        double tMax = st[1];
+        double[] cusp = OkHsl.findCusp(a_, b_);
+        double[] stMax = OkHsl.toST(cusp);
+        double sMax = stMax[0];
+        double tMax = stMax[1];
         double s0 = 0.5;
         double k = 1.0 - s0 / sMax;
 
+        // Triangle approximation: L and C when v=1
         double lv = 1.0 - S * s0 / (s0 + tMax - tMax * k * S);
         double cv = S * tMax * s0 / (s0 + tMax - tMax * k * S);
 
         double L = V * lv;
         double C = V * cv;
+
+        // Toe compensation
+        double lvt = OkHsl.toeInv(lv);
+        double cvt = cv * lvt / lv;
+
+        double lNew = OkHsl.toeInv(L);
+        C = C * lNew / L;
+        L = lNew;
+
+        // Gamut curvature scaling
+        double[] rgbScale = OkHsl.oklabToLinearSrgb(lvt, a_ * cvt, b_ * cvt);
+        double scaleL = Math.cbrt(1.0 / Math.max(Math.max(rgbScale[0], rgbScale[1]), Math.max(rgbScale[2], 0.0)));
+
+        L = L * scaleL;
+        C = C * scaleL;
 
         return new double[] {L, C * a_, C * b_};
     }
@@ -106,14 +125,33 @@ public final class OkHsv implements ColorSpace {
         double a_ = (C == 0.0) ? 1.0 : a / C;
         double b_ = (C == 0.0) ? 0.0 : b / C;
 
-        double[] st = OkHsl.computeSt(a_, b_);
-        double sMax = st[0];
-        double tMax = st[1];
+        double[] cusp = OkHsl.findCusp(a_, b_);
+        double[] stMax = OkHsl.toST(cusp);
+        double sMax = stMax[0];
+        double tMax = stMax[1];
         double s0 = 0.5;
         double k = 1.0 - s0 / sMax;
 
-        double V = (C == 0.0) ? L : L / (L - C * k * tMax / (C + tMax * s0));
-        double S = (C == 0.0) ? 0.0 : (s0 + tMax) * C / (tMax * s0 + tMax * k * C);
+        // Find L_v, C_v
+        double t = tMax / (C + L * tMax);
+        double lv = t * L;
+        double cv = t * C;
+
+        double lvt = OkHsl.toeInv(lv);
+        double cvt = (lv == 0.0) ? 0.0 : cv * lvt / lv;
+
+        // Undo gamut curvature scaling
+        double[] rgbScale = OkHsl.oklabToLinearSrgb(lvt, a_ * cvt, b_ * cvt);
+        double scaleL = Math.cbrt(1.0 / Math.max(Math.max(rgbScale[0], rgbScale[1]), Math.max(rgbScale[2], 0.0)));
+
+        L = L / scaleL;
+
+        // Undo toe
+        L = OkHsl.toe(L);
+
+        // Recover V and S
+        double V = (lv == 0.0) ? 0.0 : L / lv;
+        double S = (cv == 0.0) ? 0.0 : (s0 + tMax) * cv / ((tMax * s0) + tMax * k * cv);
 
         return new double[] {H, S, V};
     }

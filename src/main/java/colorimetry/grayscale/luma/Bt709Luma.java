@@ -1,9 +1,8 @@
 package colorimetry.grayscale.luma;
 
-import colorimetry.engine.ColorConverter;
+import colorimetry.ColorSpace;
 import colorimetry.Grayscale;
 import colorimetry.spaces.rgb.Bt709RgbLinear;
-import colorimetry.spaces.xyz.Xyz;
 import colorimetry.spaces.rgb.SRgb;
 
 /**
@@ -18,22 +17,23 @@ import colorimetry.spaces.rgb.SRgb;
 public final class Bt709Luma implements Grayscale {
     public static final Bt709Luma INSTANCE = new Bt709Luma();
 
-    private static final double WR = 0.2126;
-    private static final double WG = 0.7152;
-    private static final double WB = 0.0722;
+    private static final ColorSpace NATIVE = SRgb.of(Bt709RgbLinear.INSTANCE);
+    private static final double[] LUMA = Bt709RgbLinear.INSTANCE.lumaCoefficients();
 
     private Bt709Luma() {}
 
     @Override
-    public String displayName() {
-        return "BT.709 Luma";
+    public ColorSpace nativeSpace() {
+        return NATIVE;
     }
 
     @Override
-    public double[] toGrayXyz(double[] xyz) {
-        double[] rgb = ColorConverter.convert(Xyz.INSTANCE, SRgb.of(Bt709RgbLinear.INSTANCE), xyz);
-        double y = WR * rgb[0] + WG * rgb[1] + WB * rgb[2];
-        
-        return ColorConverter.convert(SRgb.of(Bt709RgbLinear.INSTANCE), Xyz.INSTANCE, new double[]{y, y, y});
+    public double[] toGrayNative(double[] raw) {
+        return Grayscale.applyLuma(raw, LUMA);
+    }
+
+    @Override
+    public String displayName() {
+        return "BT.709 Luma";
     }
 }

@@ -166,9 +166,9 @@ public final class Cam16 implements ColorSpace {
      * @param x compressed response value
      * @return adapted cone signal in [0, 100] scale
      */
-    static double invertResponse(double x) {
+    private static double invertResponse(double x) {
         double t = x - 0.1;
-        double abs = Math.abs(t);
+        double abs = Math.min(Math.abs(t), 399.999);
 
         return Math.signum(t) * 100.0 / FL * Math.pow(27.13 * abs / (400.0 - abs), 1.0 / 0.42);
     }

@@ -107,11 +107,14 @@ public final class Xyb implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
+        // Undo B -= Y
+        double[] xyb = new double[]{raw[0], raw[1], raw[2] + raw[1]};
+
         // XYB -> LMS' (biased cube root domain)
-        double[] lmsP = matMul(XYB_TO_LMS, raw);
+        double[] lmsP = matMul(XYB_TO_LMS, xyb);
 
         // Undo cube root and bias
-        double[] lms = new double[] {
+        double[] lms = new double[]{
             Math.pow(lmsP[0] + BIAS_CBRT, 3.0) - BIAS,
             Math.pow(lmsP[1] + BIAS_CBRT, 3.0) - BIAS,
             Math.pow(lmsP[2] + BIAS_CBRT, 3.0) - BIAS

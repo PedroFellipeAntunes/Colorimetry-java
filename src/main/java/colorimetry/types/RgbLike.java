@@ -19,24 +19,4 @@ public interface RgbLike extends ColorSpace {
      * @return array of {Wr, Wg, Wb} summing to 1.0
      */
     double[] lumaCoefficients();
-
-    /**
-     * Tests whether a CIE XYZ point is representable in this RGB space.
-     * Converts to linear RGB via fromParent and checks against component bounds.
-     *
-     * @param xyz CIE XYZ D65 triplet
-     * @return true if all channels are within [componentMin, componentMax]
-     */
-    @Override
-    default boolean isInGamut(double[] xyz) {
-        double[] raw = fromParent(xyz);
-
-        for (int i = 0; i < componentCount(); i++) {
-            if (raw[i] < componentMin(i) || raw[i] > componentMax(i)) {
-                return false;
-            }
-        }
-
-        return true;
-    }
 }

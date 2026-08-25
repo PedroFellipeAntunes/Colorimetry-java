@@ -3,8 +3,12 @@ package colorimetry_test;
 import colorimetry.*;
 import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.xyz.Xyz;
+import colorimetry_test.utils.*;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Prints the parent hierarchy tree of all registered color spaces
@@ -21,18 +25,7 @@ public final class ColorSpaceTreeTest {
      * @param args unused
      */
     public static void main(String[] args) {
-        // Build parent -> children map
-        Map<ColorSpace, List<ColorSpace>> children = new LinkedHashMap<>();
-        children.put(Xyz.INSTANCE, new ArrayList<>());
-
-        for (ColorSpace space : ColorSpaceRegistry.INSTANCE.getEntries()) {
-            children.putIfAbsent(space, new ArrayList<>());
-            ColorSpace parent = space.parentSpace();
-
-            if (parent != null) {
-                children.computeIfAbsent(parent, k -> new ArrayList<>()).add(space);
-            }
-        }
+        Map<ColorSpace, List<ColorSpace>> children = TreeUtil.buildTree();
 
         // Print header
         System.out.println("Color Space Tree");

@@ -2,7 +2,6 @@ package colorimetry;
 
 import colorimetry.bridge.*;
 import colorimetry.engine.*;
-import colorimetry.spaces.xyz.XyzD65;
 
 /**
  * An immutable color value in a specific color space, stored as raw doubles
@@ -104,7 +103,7 @@ public final class ColorValue {
         if (value < min || value > max) {
             if (validationMode == ValidationMode.ERROR) {
                 throw new IllegalArgumentException(
-                    label + ": " + value + " outside [" + min + ", " + max + "]"
+                    label + ": " + value + " outside of [" + min + ", " + max + "]"
                 );
             }
         }
@@ -221,22 +220,13 @@ public final class ColorValue {
     /**
      * Converts this color to its achromatic equivalent using the given grayscale
      * method. The result stays in the same color space as the original.
+     * Delegates entirely to {@link Grayscale#toGray(ColorSpace, double[])}.
      *
      * @param method grayscale conversion strategy
      * @return new ColorValue with the gray equivalent, alpha preserved
      */
     public ColorValue toGrayscale(Grayscale method) {
-        double[] xyz = ColorConverter.convert(space, XyzD65.INSTANCE, raw);
-        double[] grayXyz = method.toGrayXyz(xyz);
-
-        // Gray point may land outside the gamut of the original space
-        if (space.isBounded() && !space.isInGamut(grayXyz)) {
-            grayXyz = GamutMapper.map(grayXyz, space);
-        }
-
-        double[] result = ColorConverter.convert(XyzD65.INSTANCE, space, grayXyz);
-        
-        return new ColorValue(result, space, alpha);
+        return new ColorValue(method.toGray(space, raw), space, alpha);
     }
 
     // ===== COMPARISON =====

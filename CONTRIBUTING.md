@@ -40,19 +40,20 @@ Requires Java 11+.
 4. Declare `parentSpace()` - pick the closest existing space in the hierarchy.
 5. Implement `toParent()` and `fromParent()` with the conversion math.
 6. Implement `normalize()` and `denormalize()` for the 0-1 range mapping.
-7. Root spaces (parent = `Xyz`) must also override `isBounded()`, `isInGamut()`, and `neutralXyz()`. Child spaces inherit these from their root ancestor.
+7. Root spaces (parent = `Xyz`) must also override `isBounded()`. Child spaces inherit this from their root ancestor.
 8. For cylindrical spaces, override `isCylindrical()` (return `true`), `hueChannel()`, and `radialChannel()`.
 9. For spaces where only some channels are bounded, override `isChannelBounded(int i)`.
 10. For spaces with a configurable parent, implement a static `of(parent)` factory and override `acceptedParentType()` returning the appropriate marker interface (`RgbLike.class`, `XyzLike.class`, or `LabLike.class`).
 11. Register in `ColorSpaceRegistry` static block.
-12. Run `ColorSpaceAtlasTest`, `ColorSpaceTreeTest`, and `ColorSpaceGamutExport` to verify. See [Testing](docs/TESTING.md) for details on each test and its arguments.
+12. Run `ColorSpaceAtlasTest`, `ColorSpaceTreeTest`, `ColorSpaceGamutExport`, and `RoundTripTest` to verify. See [Testing](docs/TESTING.md) for details on each test and its arguments.
 
 ## Adding a grayscale method
 
 1. Create a class in the appropriate subpackage under `colorimetry/grayscale/` (e.g. `grayscale/luma/`, `grayscale/perceptual/`, `grayscale/simple/`, `grayscale/channel/`). Implement `Grayscale`.
 2. Add a `public static final INSTANCE` singleton.
-3. Implement `displayName()`.
-4. Implement `toGrayXyz()` - receives XYZ, returns achromatic XYZ. Use `ColorConverter.convert()` to go to/from whatever space the method needs.
+3. Implement `nativeSpace()` - return the color space where the method operates (e.g. `CieLab.INSTANCE`, `Oklab.INSTANCE`, `SRgb.INSTANCE`).
+4. Implement `toGrayNative()` - receives raw values in the native space, returns achromatic values in the same space (e.g. zero chromatic channels). The `default toGray` in the interface handles conversion to/from the native space automatically.
+5. For luma-weighted methods, use the shared `Grayscale.applyLuma(raw, luma)` utility with coefficients from `RgbLike.lumaCoefficients()`.
 5. Register in `GrayscaleRegistry` static block.
 6. Run `GrayscaleGradientTest` and `GrayscaleAtlasTest` to verify the result visually. See [Testing](docs/TESTING.md) for details.
 

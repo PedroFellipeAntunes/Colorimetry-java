@@ -18,7 +18,6 @@ public final class DisplayP3Linear implements RgbLike {
     // ===== METADATA =====
 
     private static final String[] NAMES = {"Red", "Green", "Blue"};
-    private static final double[] NEUTRAL_XYZ = {0.47523, 0.50000, 0.54453};
     private static final double[] LUMA = {0.2289745641, 0.6917385218, 0.0792869141};
 
     private DisplayP3Linear() {}
@@ -137,10 +136,5 @@ public final class DisplayP3Linear implements RgbLike {
     @Override
     public double[] lumaCoefficients() {
         return LUMA.clone();
-    }
-
-    @Override
-    public double[] neutralXyz() {
-        return NEUTRAL_XYZ.clone();
     }
 }

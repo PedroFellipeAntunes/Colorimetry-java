@@ -1,6 +1,7 @@
 package colorimetry.spaces.xyz;
 
 import colorimetry.ColorSpace;
+import colorimetry.types.XyzLike;
 
 /**
  * CIE xyY chromaticity color space descriptor.
@@ -9,20 +10,48 @@ import colorimetry.ColorSpace;
  *         Used for chromaticity diagrams and gamut boundary visualization.
  */
 public final class Xyy implements ColorSpace {
-    public static final Xyy INSTANCE = new Xyy();
+    public static final Xyy INSTANCE = new Xyy(XyzD65.INSTANCE);
+
+    private final XyzLike parent;
 
     // ===== METADATA =====
 
     private static final String[] NAMES = {"x", "y", "Y"};
     private static final double[] MAXS = {1.0, 1.0, 1.0};
-    // D65 chromaticity as default x, y; mid luminance
-    private static final double[] DEFAULTS = {0.3127, 0.3290, 0.5};
 
-    private Xyy() {}
+    private Xyy(XyzLike parent) {
+        this.parent = parent;
+    }
+
+    /**
+     * Creates an instance whose parent is the given XYZ space.
+     *
+     * @param parent the XYZ space this xyY derives from
+     * @return a new xyY descriptor parented to the given XYZ
+     */
+    public static Xyy of(XyzLike parent) {
+        return new Xyy(parent);
+    }
+
+    /**
+     * Returns the parent white point projected onto the chromaticity plane.
+     *
+     * @return {x, y} chromaticity of the parent illuminant
+     */
+    private double[] whiteXy() {
+        double[] wp = parent.referenceWhite();
+        double sum = wp[0] + wp[1] + wp[2];
+
+        return new double[] {wp[0] / sum, wp[1] / sum};
+    }
 
     @Override
     public String displayName() {
-        return "xyY";
+        if (parent == XyzD65.INSTANCE) {
+            return "xyY";
+        }
+
+        return "xyY (" + parent.displayName() + ")";
     }
 
     @Override
@@ -47,18 +76,28 @@ public final class Xyy implements ColorSpace {
 
     @Override
     public double componentDefault(int i) {
-        return DEFAULTS[i];
+        if (i == 2) {
+            return 0.5;
+        }
+
+        return whiteXy()[i];
     }
 
     @Override
     public double componentStep(int i) {
         return 0.001;
     }
+
     // ===== PARENT HIERARCHY =====
 
     @Override
+    public Class<? extends ColorSpace> acceptedParentType() {
+        return XyzLike.class;
+    }
+
+    @Override
     public ColorSpace parentSpace() {
-        return XyzD65.INSTANCE;
+        return parent;
     }
 
     @Override
@@ -86,9 +125,11 @@ public final class Xyy implements ColorSpace {
         double bigZ = parentRaw[2];
         double sum = bigX + bigY + bigZ;
 
-        // Black: all tristimulus zero, chromaticity undefined
+        // Black: chromaticity undefined, fall back to parent white point
         if (sum == 0.0) {
-            return new double[] {0.0, 0.0, 0.0};
+            double[] wp = whiteXy();
+
+            return new double[] {wp[0], wp[1], 0.0};
         }
 
         // Project onto the chromaticity plane
@@ -106,5 +147,4 @@ public final class Xyy implements ColorSpace {
     public double[] denormalize(double[] normalized) {
         return normalized.clone();
     }
-
 }
