@@ -36,8 +36,9 @@ public final class ColorConverter {
     private ColorConverter() {}
 
     /**
-     * Resolves and caches the conversion chains and LCA index for a
-     * source-target pair. Skips resolution if the pair matches the cache.
+     * Resolves and caches the conversion chains for a pair of color spaces.
+     * The cache is direction-agnostic: A-to-B and B-to-A reuse the same entry.
+     * Callers pick the right chain for source/target via the space references.
      *
      * @param source origin color space
      * @param target destination color space
@@ -46,21 +47,28 @@ public final class ColorConverter {
     private static ChainCache resolveChains(ColorSpace source, ColorSpace target) {
         ChainCache c = cache.get();
 
-        if (c != null && c.source == source && c.target == target) {
-            return c;
+        if (c != null) {
+            // Cache hit if the pair matches in either direction
+            if ((c.spaceA == source && c.spaceB == target) || (c.spaceA == target && c.spaceB == source)) {
+                return c;
+            }
         }
 
+        // Cache miss: build ancestor chains from each space up to their root
         c = new ChainCache();
-        c.source = source;
-        c.target = target;
-        c.sourceChain = buildChain(source);
-        c.targetChain = buildChain(target);
+        c.spaceA = source;
+        c.spaceB = target;
+        c.chainA = buildChain(source);
+        c.chainB = buildChain(target);
 
-        Set<ColorSpace> sourceSet = new HashSet<>(c.sourceChain);
+        // Find the LCA: first space in chainB that also appears in chainA
+        Set<ColorSpace> setA = new HashSet<>(c.chainA);
 
-        for (int i = 0; i < c.targetChain.size(); i++) {
-            if (sourceSet.contains(c.targetChain.get(i))) {
-                c.lcaIndex = i;
+        for (int i = 0; i < c.chainB.size(); i++) {
+            if (setA.contains(c.chainB.get(i))) {
+                // Store the LCA index in both chains for direction-agnostic lookup
+                c.lcaInB = i;
+                c.lcaInA = c.chainA.indexOf(c.chainB.get(i));
 
                 break;
             }
@@ -86,11 +94,19 @@ public final class ColorConverter {
         }
 
         ChainCache c = resolveChains(source, target);
+
+        // Resolve which chain is source and which is target
+        boolean forward = (c.spaceA == source);
+        List<ColorSpace> srcChain = forward ? c.chainA : c.chainB;
+        List<ColorSpace> tgtChain = forward ? c.chainB : c.chainA;
+        int lcaIndex = forward ? c.lcaInB : c.lcaInA;
+
         double[] current = raw.clone();
 
         // Walk source up to LCA via toParent(), checking gamut at each step
-        for (ColorSpace cs : c.sourceChain) {
-            if (cs == c.targetChain.get(c.lcaIndex)) {
+        for (ColorSpace cs : srcChain) {
+            // Stop when we reach the LCA (shared ancestor of both chains)
+            if (cs == tgtChain.get(lcaIndex)) {
                 break;
             }
 
@@ -99,24 +115,28 @@ public final class ColorConverter {
             current = cs.toParent(current);
 
             if (!inGamut(parent, current)) {
+                // Large overshoot on a fully bounded space: bisection gamut mapping
                 if (parent.isBounded() && !nearlyInGamut(parent, current)) {
                     current = GamutMapper.map(childValues, cs, parent);
                 } else {
+                    // Small overshoot or partially bounded: clamp/wrap
                     current = clip(parent, current);
                 }
             }
         }
 
         // Walk LCA down to target via fromParent(), checking gamut at each step
-        for (int i = c.lcaIndex - 1; i >= 0; i--) {
-            ColorSpace child = c.targetChain.get(i);
+        for (int i = lcaIndex - 1; i >= 0; i--) {
+            ColorSpace child = tgtChain.get(i);
             double[] parentValues = current;
             current = child.fromParent(parentValues);
 
             if (!inGamut(child, current)) {
+                // Large overshoot on a fully bounded space: bisection gamut mapping
                 if (child.isBounded() && !nearlyInGamut(child, current)) {
                     current = GamutMapper.map(parentValues, child.parentSpace(), child);
                 } else {
+                    // Small overshoot or partially bounded: clamp/wrap
                     current = clip(child, current);
                 }
             }
@@ -141,18 +161,27 @@ public final class ColorConverter {
         }
 
         ChainCache c = resolveChains(source, target);
+
+        // Resolve which chain is source and which is target
+        boolean forward = (c.spaceA == source);
+        List<ColorSpace> srcChain = forward ? c.chainA : c.chainB;
+        List<ColorSpace> tgtChain = forward ? c.chainB : c.chainA;
+        int lcaIndex = forward ? c.lcaInB : c.lcaInA;
+
         double[] current = raw.clone();
 
-        for (ColorSpace cs : c.sourceChain) {
-            if (cs == c.targetChain.get(c.lcaIndex)) {
+        // Walk source up to LCA
+        for (ColorSpace cs : srcChain) {
+            if (cs == tgtChain.get(lcaIndex)) {
                 break;
             }
 
             current = cs.toParent(current);
         }
 
-        for (int i = c.lcaIndex - 1; i >= 0; i--) {
-            current = c.targetChain.get(i).fromParent(current);
+        // Walk LCA down to target
+        for (int i = lcaIndex - 1; i >= 0; i--) {
+            current = tgtChain.get(i).fromParent(current);
         }
 
         return current;
@@ -226,6 +255,7 @@ public final class ColorConverter {
         for (int i = 0; i < space.componentCount(); i++) {
             if (space.isChannelBounded(i)) {
                 if (i == hueIdx) {
+                    // Hue is angular: wrap around instead of clamping
                     result[i] = ColorSpace.wrap(result[i], space.componentMax(i));
                 } else {
                     result[i] = ColorSpace.clamp(result[i], space.componentMin(i), space.componentMax(i));

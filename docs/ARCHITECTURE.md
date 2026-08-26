@@ -30,7 +30,7 @@ Gamut mapping is checked at every step during both the walk-up and walk-down. At
 
 1. **In gamut** - values pass through untouched.
 2. **Nearly in gamut** (overshoot within 1% of channel range) - clamped via `clip()`. For cylindrical spaces, hue channels are wrapped instead of clamped.
-3. **Significantly out of gamut** and the space is fully bounded (`isBounded()` is true) - `GamutMapper` bisects in the parent space between the out-of-gamut point and the parent's `getMidPoint()` anchor to find the closest in-gamut color. The direction (ascent or descent) is deduced from the parent-child relationship between the two spaces.
+3. **Significantly out of gamut** and the space is fully bounded (`isBounded()` is true) - `GamutMapper` bisects in the source space (the space that produced the out-of-gamut values) between the out-of-gamut point and the source's `getMidPoint()` anchor, checking gamut in the destination space at each iteration. The conversion direction (ascent via `toParent` or descent via `fromParent`) is deduced from the parent-child relationship between source and destination.
 
 For partially bounded spaces (e.g. CAM16 where J and h are bounded but C is not), only bounded channels are clamped. Full gamut mapping is not triggered because `isBounded()` returns false.
 

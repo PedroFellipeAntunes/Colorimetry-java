@@ -5,14 +5,15 @@ import colorimetry.ColorSpace;
 import java.util.List;
 
 /**
- * Cached chain resolution data for a source-target conversion pair.
+ * Cached chain resolution data for a pair of color spaces (direction-agnostic).
  * Used internally by {@link ColorConverter} to avoid rebuilding chains
- * on repeated conversions between the same pair of spaces.
+ * on repeated conversions between the same pair, regardless of direction.
  */
 final class ChainCache {
-    ColorSpace source;
-    ColorSpace target;
-    List<ColorSpace> sourceChain;
-    List<ColorSpace> targetChain;
-    int lcaIndex;
+    ColorSpace spaceA;
+    ColorSpace spaceB;
+    List<ColorSpace> chainA;
+    List<ColorSpace> chainB;
+    int lcaInA;
+    int lcaInB;
 }

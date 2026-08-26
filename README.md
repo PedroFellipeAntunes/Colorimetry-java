@@ -85,7 +85,7 @@ double alpha = semi.alpha(); // 0.5
 
 // Hex - from any space
 String hex = sky.toHex(); // "#2E8BE6"
-ColorValue fromHex = sky.fromHex("#FF6600"); // stays in HSB
+ColorValue fromHex = ColorValue.fromHex("#FF6600"); // always sRGB
 
 // java.awt.Color bridge
 java.awt.Color awt = sky.toAWT();
