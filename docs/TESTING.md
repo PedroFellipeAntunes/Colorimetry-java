@@ -36,6 +36,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `MetricTests` | Every registered metric: distance from a vector to itself is 0, distances are never negative, and `d(a, b) = d(b, a)`. |
 | `NaNDetectionTests` | A conversion whose result is NaN throws `ArithmeticException`, and the message names the failing step and the conversion chain. |
 | `DefaultParentTests` | Hue spaces and CMY default to the gamma-encoded RGB parent (HSB/HSL hue, CMY, Lightness reference values). |
+| `BridgeTests` | Hex parsing accepts only `#RRGGBB`/`#RRGGBBAA` (with or without `#`), and hex/AWT output is valid for any alpha. |
 
 Unit test classes end in `Tests`. Test programs end in `Test` and are not run by `mvn test`.
 

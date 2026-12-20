@@ -12,20 +12,15 @@ public final class ColorAwt {
 
     /**
      * Converts a ColorValue to a java.awt.Color via sRGB.
-     * Channels are clamped to [0, 255] before rounding.
+     * Channels and alpha are clamped to [0, 255] before rounding.
      *
      * @param color source color in any space
      * @return AWT Color with alpha
      */
     public static java.awt.Color toAWT(ColorValue color) {
-        ColorValue rgb = color.to(Bt709.INSTANCE.gamma());
+        int[] rgba = ColorBytes.toRgba(color);
 
-        int r = (int) Math.round(ColorSpace.clamp(rgb.get(0), 0.0, 255.0));
-        int g = (int) Math.round(ColorSpace.clamp(rgb.get(1), 0.0, 255.0));
-        int b = (int) Math.round(ColorSpace.clamp(rgb.get(2), 0.0, 255.0));
-        int a = (int) Math.round(color.alpha() / ColorValue.ALPHA_MAX * 255.0);
-
-        return new java.awt.Color(r, g, b, a);
+        return new java.awt.Color(rgba[0], rgba[1], rgba[2], rgba[3]);
     }
 
     /**
