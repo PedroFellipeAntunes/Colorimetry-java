@@ -105,9 +105,14 @@ public final class Hsluv implements ColorSpace {
      *
      * @param L lightness in [0, 100]
      * @param H hue in degrees [0, 360)
-     * @return maximum chroma
+     * @return maximum chroma, or NaN if L or H is not finite
      */
     private static double maxChromaForLH(double L, double H) {
+        // No bound accepts a NaN length, so the search would return its start value
+        if (!Double.isFinite(L) || !Double.isFinite(H)) {
+            return Double.NaN;
+        }
+
         double hrad = Math.toRadians(H);
         double minLen = Double.MAX_VALUE;
 

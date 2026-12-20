@@ -261,6 +261,66 @@ class NaNDetectionTests {
         }
     }
 
+    /**
+     * Output channels of a step that depend on an input channel near a base
+     * color: moving the channel by 1e-3 of its range, either way, changes
+     * them.
+     *
+     * @param space color space
+     * @param up true for toParent
+     * @param base base color in the step's input space
+     * @param channel input channel
+     * @return one flag per output channel
+     */
+    private static boolean[] dependentOutputs(ColorSpace space, boolean up, double[] base, int channel) {
+        ColorSpace input = inputSpace(space, up);
+        double delta = 1e-3 * (input.componentMax(channel) - input.componentMin(channel));
+        double[] center = step(space, up, base);
+        boolean[] dependent = new boolean[center.length];
+
+        for (double offset : new double[] {-delta, delta}) {
+            double[] values = base.clone();
+            values[channel] += offset;
+            double[] out = step(space, up, values);
+
+            for (int j = 0; j < out.length; j++) {
+                dependent[j] |= out[j] != center[j];
+            }
+        }
+
+        return dependent;
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("spaces")
+    void directConversionKeepsNaNInDependentChannels(ColorSpace space) {
+        // Stronger than a non-finite result: NaN reaches every output channel
+        // that depends on the NaN input channel around the base color
+        for (boolean up : new boolean[] {true, false}) {
+            ColorSpace input = inputSpace(space, up);
+
+            for (double fraction : BASE_FRACTIONS) {
+                double[] base = baseColor(input, fraction);
+
+                for (int channel = 0; channel < input.componentCount(); channel++) {
+                    boolean[] dependent = dependentOutputs(space, up, base, channel);
+                    double[] values = base.clone();
+                    values[channel] = Double.NaN;
+                    double[] out = step(space, up, values);
+                    String label = space.displayName() + (up ? ".toParent" : ".fromParent") + Arrays.toString(values);
+
+                    for (int j = 0; j < out.length; j++) {
+                        int index = j;
+
+                        if (dependent[j]) {
+                            assertTrue(Double.isNaN(out[j]), () -> label + " gave " + Arrays.toString(out) + ", channel " + index + " depends on the input");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     @Test
     void resolveKeepsNonFiniteValues() {
         ColorValue.setValidationMode(ValidationMode.RESOLVE);

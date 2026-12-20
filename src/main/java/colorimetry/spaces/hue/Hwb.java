@@ -98,6 +98,11 @@ public final class Hwb implements ColorSpace {
         double k = blackness / 100.0;
         double sum = w + k;
 
+        // A NaN whiteness or blackness leaves open whether the color is a gray
+        if (Double.isNaN(sum)) {
+            return new double[] {Double.NaN, Double.NaN, Double.NaN};
+        }
+
         // When W + B >= 1 the color is fully desaturated; normalize to a gray
         if (sum >= 1.0) {
             // An infinite sum would give 0 whatever the whiteness is
@@ -109,23 +114,8 @@ public final class Hwb implements ColorSpace {
         // Recover HSB brightness and saturation from whiteness/blackness
         double brightness = 1.0 - k;
         double saturation = brightness > 0.0 ? 1.0 - w / brightness : 0.0;
-        double h = ColorSpace.wrap(hue, 360.0) / 360.0;
 
-        // Standard HSB sector logic from here
-        int sector = (int) (h * 6.0);
-        double fraction = h * 6.0 - sector;
-        double low = brightness * (1.0 - saturation);
-        double falling = brightness * (1.0 - fraction * saturation);
-        double rising = brightness * (1.0 - (1.0 - fraction) * saturation);
-
-        switch (sector % 6) {
-            case 0: return new double[] {brightness, rising, low};
-            case 1: return new double[] {falling, brightness, low};
-            case 2: return new double[] {low, brightness, rising};
-            case 3: return new double[] {low, falling, brightness};
-            case 4: return new double[] {rising, low, brightness};
-            default: return new double[] {brightness, low, falling};
-        }
+        return Hexcone.toRgb(hue, saturation, brightness);
     }
 
     /**

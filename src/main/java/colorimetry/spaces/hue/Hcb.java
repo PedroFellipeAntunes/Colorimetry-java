@@ -104,23 +104,8 @@ public final class Hcb implements ColorSpace {
         // Recover relative saturation from raw chroma; clamp to 1.0 since C can't exceed V
         double c = chroma / 100.0;
         double s = ColorSpace.clamp(c / v, 0.0, 1.0);
-        double h = ColorSpace.wrap(hue, 360.0) / 360.0;
 
-        // Standard HSB sector logic from here
-        int sector = (int) (h * 6.0);
-        double fraction = h * 6.0 - sector;
-        double low = v * (1.0 - s);
-        double falling = v * (1.0 - fraction * s);
-        double rising = v * (1.0 - (1.0 - fraction) * s);
-
-        switch (sector % 6) {
-            case 0: return new double[] {v, rising, low};
-            case 1: return new double[] {falling, v, low};
-            case 2: return new double[] {low, v, rising};
-            case 3: return new double[] {low, falling, v};
-            case 4: return new double[] {rising, low, v};
-            default: return new double[] {v, low, falling};
-        }
+        return Hexcone.toRgb(hue, s, v);
     }
 
     /**

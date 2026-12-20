@@ -5,11 +5,6 @@ import colorimetry.ColorValue;
 import colorimetry.engine.ColorConverter;
 import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.cie.CieLab;
-import colorimetry.spaces.hue.Hsb;
-import colorimetry.spaces.hue.Hsi;
-import colorimetry.spaces.hue.Hsl;
-import colorimetry.spaces.hue.Hsluv;
-import colorimetry.spaces.hue.Hsp;
 import colorimetry.spaces.rgb.Bt2020;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD65;
@@ -25,7 +20,6 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -122,22 +116,5 @@ class SaturationSingularityTests {
                 assertEquals(0.0, viaRaw / space.componentMax(s), TOL, () -> "convertRaw from " + from);
             }
         }
-    }
-
-    @Test
-    void nanIsNotASingularity() {
-        // NaN must reach the result (R4): it is not black or white, and saturation is not 0.
-        // A NaN channel makes the capacity NaN in the ratio models (relativeChroma)
-        for (ColorSpace space : new ColorSpace[] {Hsl.INSTANCE, Hsb.INSTANCE, Hsi.INSTANCE, Hsp.INSTANCE}) {
-            double[] hsx = space.fromParent(new double[] {Double.NaN, 128, 128});
-
-            assertTrue(Double.isNaN(hsx[1]), () -> space.displayName() + " saturation " + hsx[1]);
-        }
-
-        // A NaN lightness is not an extreme (isLightnessExtreme) in HSLuv: taken
-        // as black or white it would give the finite color {H, 0, 0 or 100}
-        double[] hsluv = Hsluv.INSTANCE.fromParent(new double[] {Double.NaN, 50, 30});
-
-        assertFalse(Arrays.stream(hsluv).allMatch(Double::isFinite), () -> "HSLuv " + Arrays.toString(hsluv));
     }
 }

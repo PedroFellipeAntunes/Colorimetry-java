@@ -100,24 +100,7 @@ public final class Hsb implements ColorSpace {
             return new double[] {v, v, v};
         }
 
-        // Wrap hue to [0,1) and split into 6 sectors of 60° each
-        double h = ColorSpace.wrap(hue, 360.0) / 360.0;
-        int sector = (int) (h * 6.0);
-        double fraction = h * 6.0 - sector;
-        // low = minimum channel, rising/falling = channels transitioning across the sector
-        double low = v * (1.0 - s);
-        double falling = v * (1.0 - fraction * s);
-        double rising = v * (1.0 - (1.0 - fraction) * s);
-
-        // Each sector rotates which channel is max, rising, or low
-        switch (sector % 6) {
-            case 0: return new double[] {v, rising, low};
-            case 1: return new double[] {falling, v, low};
-            case 2: return new double[] {low, v, rising};
-            case 3: return new double[] {low, falling, v};
-            case 4: return new double[] {rising, low, v};
-            default: return new double[] {v, low, falling};
-        }
+        return Hexcone.toRgb(hue, s, v);
     }
 
     /**

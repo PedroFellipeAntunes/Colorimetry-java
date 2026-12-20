@@ -109,6 +109,12 @@ public final class Hsi implements ColorSpace {
         }
 
         double hRad = ColorSpace.wrap(hue, 360.0) * TWO_PI / 360.0;
+
+        // A NaN hue selects no sector; without this it would fall into the last one
+        if (Double.isNaN(hRad)) {
+            return new double[] {Double.NaN, Double.NaN, Double.NaN};
+        }
+
         double red;
         double green;
         double blue;
