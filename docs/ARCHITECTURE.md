@@ -31,6 +31,8 @@ A step that produces NaN is tolerated while gamut mapping can still recover from
 NaN in result of BT.709 Gamma -> BrokenSpace (first produced by BrokenSpace.fromParent(), chain: BT.709 Gamma -> BT.709 Linear -> CIE XYZ D65 -> BrokenSpace)
 ```
 
+Saturation-type channels are 0/0 at black and white. The hue models define them as 0 there (`ColorMath.relativeChroma`), so these colors never produce non-finite values.
+
 ## Gamut mapping
 
 Gamut mapping is checked at every step during both the walk-up and walk-down. At each step, the result is tested against the target space's channel bounds via `inGamut()`. Three outcomes:

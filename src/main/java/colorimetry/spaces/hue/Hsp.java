@@ -1,6 +1,7 @@
 package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.types.RgbLike;
 import colorimetry.spaces.rgb.Bt709;
 
@@ -221,7 +222,7 @@ public final class Hsp implements ColorSpace {
         double min = Math.min(red, Math.min(green, blue));
         double delta = max - min;
         // Saturation identical to HSB: chroma relative to max channel
-        double saturation = max == 0.0 ? 0.0 : delta / max;
+        double saturation = ColorMath.relativeChroma(delta, max);
 
         // Perceived brightness: weighted RMS instead of simple max
         double perceived = Math.sqrt(WR * red * red + WG * green * green + WB * blue * blue);

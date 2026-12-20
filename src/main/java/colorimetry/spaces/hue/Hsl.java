@@ -1,6 +1,7 @@
 package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.types.RgbLike;
 import colorimetry.spaces.rgb.Bt709;
 
@@ -171,8 +172,8 @@ public final class Hsl implements ColorSpace {
             hue = 0.0;
             saturation = 0.0;
         } else {
-            // Saturation formula switches at L=0.5 to stay symmetric around midpoint
-            saturation = lightness > 0.5 ? delta / (2.0 - max - min) : delta / (max + min);
+            // Chroma over the chroma capacity at this lightness (1 - |2L - 1|), 0 at black and white
+            saturation = ColorMath.relativeChroma(delta, 1.0 - Math.abs(2.0 * lightness - 1.0));
 
             // Hue: dominant channel determines the 60° sector offset
             if (max == red) {

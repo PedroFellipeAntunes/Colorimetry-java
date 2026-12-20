@@ -376,12 +376,9 @@ public final class OkHsl implements ColorSpace {
             H += 360.0;
         }
 
-        if (L <= 0.0) {
-            return new double[] {H, 0.0, 0.0};
-        }
-
-        if (L >= 1.0) {
-            return new double[] {H, 0.0, 1.0};
+        // Black and white: chroma capacity vanishes, saturation is 0
+        if (ColorMath.isLightnessExtreme(L)) {
+            return new double[] {H, 0.0, toe(ColorSpace.clamp(L, 0.0, 1.0))};
         }
 
         double a_ = (C == 0.0) ? 1.0 : a / C;

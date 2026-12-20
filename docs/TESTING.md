@@ -35,6 +35,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `HierarchyTests` | Every registered space reaches the `Xyz` root without loops, has a registered parent, and has a unique display name. Every `RgbLike` space has consistent, registered `linear()` and `gamma()` variants. |
 | `MetricTests` | Every registered metric: distance from a vector to itself is 0, distances are never negative, and `d(a, b) = d(b, a)`. |
 | `NaNDetectionTests` | A conversion whose result is NaN throws `ArithmeticException`, and the message names the failing step and the conversion chain. |
+| `SaturationSingularityTests` | Every cylindrical space: black, white and the 254 sRGB grays, through `to()` and `convertRaw`, never give non-finite values, and the hue models give saturation 0 at black and white. |
 | `WhitePointTests` | Every registered RGB space: white maps to the parent's `referenceWhite()`, the inverse matrix is exact, white is neutral in CIE Lab, and BT.601 and SMPTE C share one matrix. |
 | `TransferCurveTests` | Every encoded RGB space: negative and over-range values round-trip exactly and `convertRaw` never returns NaN. |
 | `LumaTests` | Luma coefficients sum to 1 for every RGB space; BT.601, SMPTE 240M, HCY and HSP use the documented weights. |

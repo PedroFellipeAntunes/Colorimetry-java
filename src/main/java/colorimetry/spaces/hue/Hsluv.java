@@ -138,12 +138,9 @@ public final class Hsluv implements ColorSpace {
         double S = raw[1];
         double L = raw[2];
 
-        if (L > 99.9999999) {
-            return new double[] {100.0, 0.0, H};
-        }
-
-        if (L < 0.00000001) {
-            return new double[] {0.0, 0.0, H};
+        // Black and white: no chroma available
+        if (ColorMath.isLightnessExtreme(L / 100.0)) {
+            return new double[] {L < 50.0 ? 0.0 : 100.0, 0.0, H};
         }
 
         double maxC = maxChromaForLH(L, H);
@@ -158,12 +155,9 @@ public final class Hsluv implements ColorSpace {
         double C = parentRaw[1];
         double H = parentRaw[2];
 
-        if (L > 99.9999999) {
-            return new double[] {H, 0.0, 100.0};
-        }
-
-        if (L < 0.00000001) {
-            return new double[] {H, 0.0, 0.0};
+        // Black and white: chroma capacity vanishes, saturation is 0
+        if (ColorMath.isLightnessExtreme(L / 100.0)) {
+            return new double[] {H, 0.0, L < 50.0 ? 0.0 : 100.0};
         }
 
         double maxC = maxChromaForLH(L, H);

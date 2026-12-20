@@ -1,6 +1,7 @@
 package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.perceptual.Oklab;
 
 /**
@@ -118,7 +119,8 @@ public final class OkHsv implements ColorSpace {
             H += 360.0;
         }
 
-        if (L <= 0.0) {
+        // Black: chroma capacity vanishes, saturation is 0 (white is not singular in OkHSV)
+        if (L <= ColorMath.LIGHTNESS_EPSILON) {
             return new double[] {H, 0.0, 0.0};
         }
 
