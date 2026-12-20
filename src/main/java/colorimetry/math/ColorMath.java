@@ -4,6 +4,12 @@ package colorimetry.math;
  * Shared numeric helpers used by color space implementations.
  */
 public final class ColorMath {
+    /** CIE epsilon (6/29)^3: boundary between the linear and cube-root parts of L*. */
+    public static final double CIE_EPSILON = 216.0 / 24389.0;
+
+    /** CIE kappa (29/3)^3: slope of the linear part of L*. */
+    public static final double CIE_KAPPA = 24389.0 / 27.0;
+
     /**
      * Tolerance on normalized lightness (value, intensity): within this of 0
      * or 1 a color counts as black or white, where saturation is 0/0.

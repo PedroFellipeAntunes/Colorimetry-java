@@ -1,6 +1,7 @@
 package colorimetry.spaces.cie;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.types.XyzLike;
 import colorimetry.spaces.xyz.XyzD65;
 
@@ -8,7 +9,7 @@ import colorimetry.spaces.xyz.XyzD65;
  * CIE L*u*v* (CIELUV) color space descriptor.
  *
  * Source: CIE 15:2004. Designed for emissive (self-luminous) colors such as
- *         displays. Uses D65 illuminant directly — no chromatic adaptation
+ *         displays. Uses D65 illuminant directly, no chromatic adaptation
  *         needed since the library's hub is also D65.
  *
  * Unlike CIE Lab (which uses a nonlinear f(t) on each XYZ channel separately),
@@ -24,10 +25,6 @@ public final class CieLuv implements ColorSpace {
     private static final double[] MINS = {0.0, -200.0, -200.0};
     private static final double[] MAXS = {100.0, 200.0, 200.0};
     private static final double[] DEFAULTS = {50.0, 0.0, 0.0};
-
-    // CIE thresholds for L* piecewise function
-    private static final double EPSILON = 216.0 / 24389.0;  // (6/29)³ ≈ 0.008856
-    private static final double KAPPA = 24389.0 / 27.0;     // (29/3)³ ≈ 903.3
 
     // White point u'v' chromaticity (derived from parent)
     private final double Yn;
@@ -104,11 +101,11 @@ public final class CieLuv implements ColorSpace {
      * @return L* in [0, 100]
      */
     private static double lStar(double yRatio) {
-        if (yRatio > EPSILON) {
+        if (yRatio > ColorMath.CIE_EPSILON) {
             return 116.0 * Math.cbrt(yRatio) - 16.0;
         }
 
-        return KAPPA * yRatio;
+        return ColorMath.CIE_KAPPA * yRatio;
     }
 
     /**
@@ -125,7 +122,7 @@ public final class CieLuv implements ColorSpace {
             return t * t * t;
         }
 
-        return L / KAPPA;
+        return L / ColorMath.CIE_KAPPA;
     }
 
     @Override

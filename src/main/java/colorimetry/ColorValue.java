@@ -100,25 +100,42 @@ public final class ColorValue {
             return value;
         }
 
-        if (value < min || value > max) {
-            if (validationMode == ValidationMode.ERROR) {
-                throw new IllegalArgumentException(
-                    label + ": " + value + " outside of [" + min + ", " + max + "]"
-                );
-            }
-        }
+        checkRange(value, min, max, label);
 
         return ColorSpace.clamp(value, min, max);
     }
 
     /**
+     * Throws in ERROR mode if a value is outside [min, max].
+     *
+     * @param value input value
+     * @param min range minimum
+     * @param max range maximum
+     * @param label display label for error messages
+     * @throws IllegalArgumentException in ERROR mode if outside [min, max]
+     */
+    private static void checkRange(double value, double min, double max, String label) {
+        if (validationMode != ValidationMode.ERROR) {
+            return;
+        }
+
+        if (value < min || value > max) {
+            throw new IllegalArgumentException(
+                label + ": " + value + " outside of [" + min + ", " + max + "]"
+            );
+        }
+    }
+
+    /**
      * Validates raw channel values against the space's bounds.
-     * Only bounded channels ({@link ColorSpace#isChannelBounded(int)}) are checked.
-     * Affected by the current {@link ValidationMode}.
+     * ERROR throws for a bounded channel ({@link ColorSpace#isChannelBounded(int)})
+     * out of range. RESOLVE resolves through
+     * {@link ColorConverter#clip(ColorSpace, double[])}, which clamps linear
+     * channels and wraps the hue channel.
      *
      * @param space color space descriptor
      * @param values raw channel values
-     * @return validated values (cloned if modified)
+     * @return validated values (a new array unless the mode is NONE)
      * @throws IllegalArgumentException in ERROR mode if a bounded channel
      *         is outside its range
      */
@@ -127,22 +144,15 @@ public final class ColorValue {
             return values;
         }
 
-        double[] result = values.clone();
+        for (int i = 0; i < values.length; i++) {
+            if (space.isChannelBounded(i)) {
+                String label = space.displayName() + " " + space.componentName(i, false);
 
-        for (int i = 0; i < result.length; i++) {
-            if (!space.isChannelBounded(i)) {
-                continue;
+                checkRange(values[i], space.componentMin(i), space.componentMax(i), label);
             }
-
-            result[i] = validateBounded(
-                result[i],
-                space.componentMin(i),
-                space.componentMax(i),
-                space.displayName() + " " + space.componentName(i, false)
-            );
         }
 
-        return result;
+        return ColorConverter.clip(space, values);
     }
 
     // ===== FACTORIES =====

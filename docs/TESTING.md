@@ -38,10 +38,11 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `SaturationSingularityTests` | Every cylindrical space: black, white and the 254 sRGB grays, through `to()` and `convertRaw`, never give non-finite values, and the hue models give saturation 0 at black and white. |
 | `WhitePointTests` | Every registered RGB space: white maps to the parent's `referenceWhite()`, the inverse matrix is exact, white is neutral in CIE Lab, and BT.601 and SMPTE C share one matrix. |
 | `TransferCurveTests` | Every encoded RGB space: negative and over-range values round-trip exactly and `convertRaw` never returns NaN. |
+| `ValidationTests` | Every registered space: `RESOLVE` gives the same result as `ColorConverter.clip` (hue wrapped); `ERROR` throws. |
 | `LumaTests` | Luma coefficients sum to 1 for every RGB space; BT.601, SMPTE 240M, HCY and HSP use the documented weights. |
 | `DefaultParentTests` | Hue spaces and CMY default to the gamma-encoded RGB parent (HSB/HSL hue, CMY, Lightness reference values). |
 | `BridgeTests` | Hex parsing accepts only `#RRGGBB`/`#RRGGBBAA` (with or without `#`), and hex/AWT output is valid for any alpha. |
-| `ReferenceTests` | Published reference values (Lindbloom, Ottosson, hsluv.org), neutral white and grays. |
+| `ReferenceTests` | Published reference values (Lindbloom, Ottosson, hsluv.org), neutral white and grays, and CIE Lab continuity. |
 
 Unit test classes end in `Tests`. Test programs end in `Test` and are not run by `mvn test`.
 

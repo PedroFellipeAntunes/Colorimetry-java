@@ -1,0 +1,98 @@
+package colorimetry_test.unit;
+
+import colorimetry.ColorSpace;
+import colorimetry.ColorValue;
+import colorimetry.ValidationMode;
+import colorimetry.engine.ColorConverter;
+import colorimetry.registry.ColorSpaceRegistry;
+import colorimetry.spaces.hue.Hsb;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Named;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.Arrays;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+/**
+ * ValidationMode: RESOLVE gives the same result as ColorConverter.clip
+ * (clamp, hue wrapped), ERROR throws for out-of-range bounded channels.
+ */
+class ValidationTests {
+    @AfterEach
+    void resetMode() {
+        ColorValue.setValidationMode(ValidationMode.NONE);
+    }
+
+    /**
+     * Supplies every registered color space, named by its display name.
+     *
+     * @return registered spaces as named arguments
+     */
+    static Stream<Named<ColorSpace>> registeredSpaces() {
+        return ColorSpaceRegistry.INSTANCE.getEntries().stream().map(space -> Named.of(space.displayName(), space));
+    }
+
+    /**
+     * Raw values below the minimum (low = true) or above the maximum of
+     * every channel.
+     *
+     * @param space color space
+     * @param low true for below the minimum
+     * @return out-of-range raw values
+     */
+    private static double[] outOfRange(ColorSpace space, boolean low) {
+        double[] raw = new double[space.componentCount()];
+
+        for (int i = 0; i < raw.length; i++) {
+            double span = space.componentMax(i) - space.componentMin(i);
+
+            raw[i] = low ? space.componentMin(i) - 0.1 * span : space.componentMax(i) + 0.1 * span;
+        }
+
+        return raw;
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("registeredSpaces")
+    void resolveMatchesClip(ColorSpace space) {
+        ColorValue.setValidationMode(ValidationMode.RESOLVE);
+
+        for (boolean low : new boolean[] {true, false}) {
+            double[] raw = outOfRange(space, low);
+            double[] resolved = ColorValue.of(space, raw).get();
+            double[] clipped = ColorConverter.clip(space, raw);
+
+            assertArrayEquals(clipped, resolved, 1e-12, () -> Arrays.toString(raw));
+        }
+    }
+
+    @Test
+    void resolveWrapsHue() {
+        ColorValue.setValidationMode(ValidationMode.RESOLVE);
+
+        assertEquals(350.0, ColorValue.of(Hsb.INSTANCE, -10, 50, 50).get(0), 1e-12);
+        assertEquals(10.0, ColorValue.of(Hsb.INSTANCE, 370, 50, 50).get(0), 1e-12);
+    }
+
+    @Test
+    void errorThrows() {
+        ColorValue.setValidationMode(ValidationMode.ERROR);
+
+        assertThrows(IllegalArgumentException.class, () -> ColorValue.of(Hsb.INSTANCE, 370, 50, 50));
+        assertThrows(IllegalArgumentException.class, () -> ColorValue.of(Hsb.INSTANCE, new double[] {10, 50, 50}, 1.5));
+    }
+
+    @Test
+    void resolveClampsAlpha() {
+        ColorValue.setValidationMode(ValidationMode.RESOLVE);
+
+        assertEquals(1.0, ColorValue.of(Hsb.INSTANCE, new double[] {10, 50, 50}, 1.5).alpha(), 0.0);
+    }
+}

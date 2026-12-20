@@ -253,7 +253,7 @@ public final class MySpace implements ColorSpace {
     }
 }
 
-ColorSpaceRegistry.register(MySpace.INSTANCE);
+ColorSpaceRegistry.INSTANCE.register(MySpace.INSTANCE);
 ```
 
 Override `isBounded()` only when the space's bounded status differs from its parent's. `isBounded()` is inherited naturally through `parentSpace()`, so most child spaces never need to override it.
@@ -298,7 +298,7 @@ public final class MyGrayscale implements Grayscale {
     }
 }
 
-GrayscaleRegistry.register(MyGrayscale.INSTANCE);
+GrayscaleRegistry.INSTANCE.register(MyGrayscale.INSTANCE);
 ```
 
 ## Reference

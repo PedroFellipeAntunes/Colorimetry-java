@@ -36,7 +36,9 @@ class MetricTests {
         {50.0, -20.0, 35.0},
         {100.0, 127.0, -128.0},
         {0.95047, 1.0, 1.08883},
-        {-0.5, 0.25, -0.125}
+        {-0.5, 0.25, -0.125},
+        {0.7, 0.1, 0.3},
+        {33.0, 66.0, 99.0}
     };
 
     /**
@@ -65,7 +67,8 @@ class MetricTests {
             for (double[] b : VECTORS) {
                 double d = metric.compute(a, b);
 
-                assertTrue(d >= -EPS, () -> metric.displayName() + " negative distance " + d + " for " + format(a) + ", " + format(b));
+                // DistanceMetric contract: never negative, not even by rounding
+                assertTrue(d >= 0.0, () -> metric.displayName() + " negative distance " + d + " for " + format(a) + ", " + format(b));
             }
         }
     }

@@ -1,6 +1,7 @@
 package colorimetry.spaces.cie;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.types.LabLike;
 import colorimetry.types.XyzLike;
 import colorimetry.spaces.xyz.XyzD50;
@@ -96,25 +97,34 @@ public final class CieLab implements LabLike {
     // ===== MATH =====
 
     /**
-     * CIE f(t) forward function. Piecewise: cube root above epsilon (0.008856),
-     * linear approximation below to avoid infinite slope near zero.
+     * CIE f(t) forward function. Piecewise: cube root above epsilon (216/24389),
+     * linear segment below (slope kappa/116) to avoid infinite slope near zero.
+     * Exact constants from CIE 15:2004 keep the two parts continuous.
      *
      * @param value t/tn ratio (e.g. X/Xn)
      * @return f(t) used to compute L*, a*, b*
      */
     private static double labForward(double value) {
-        return value > 0.008856 ? Math.cbrt(value) : 7.787 * value + 16.0 / 116.0;
+        if (value > ColorMath.CIE_EPSILON) {
+            return Math.cbrt(value);
+        }
+
+        return (ColorMath.CIE_KAPPA * value + 16.0) / 116.0;
     }
 
     /**
      * CIE f(t) inverse function. Recovers t/tn ratio from f(t).
-     * Threshold 0.206893 is cbrt(0.008856).
+     * Threshold 6/29 is cbrt(216/24389).
      *
      * @param value f(t) value
      * @return t/tn ratio
      */
     private static double labInverse(double value) {
-        return value > 0.206893 ? value * value * value : (value - 16.0 / 116.0) / 7.787;
+        if (value > 6.0 / 29.0) {
+            return value * value * value;
+        }
+
+        return (116.0 * value - 16.0) / ColorMath.CIE_KAPPA;
     }
 
     @Override
@@ -146,7 +156,7 @@ public final class CieLab implements LabLike {
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        // Parent is XyzD50 — values are already D50-adapted
+        // Parent is XyzD50: values are already D50-adapted
         double fx = labForward(parentRaw[0] / Xn);
         double fy = labForward(parentRaw[1] / Yn);
         double fz = labForward(parentRaw[2] / Zn);

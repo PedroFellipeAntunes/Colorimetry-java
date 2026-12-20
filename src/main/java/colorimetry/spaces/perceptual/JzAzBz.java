@@ -35,7 +35,7 @@ public final class JzAzBz implements LabLike {
     // SDR reference white luminance (BT.2408)
     private static final double SDR_WHITE = 203.0;
 
-    // PQ (ST 2084) constants — m2 re-optimized for JzAzBz
+    // PQ (ST 2084) constants, m2 re-optimized for JzAzBz
     private static final double PQ_M1 = 2610.0 / 16384.0;
     private static final double PQ_M2 = 1.7 * 2523.0 / 32.0;
     private static final double PQ_C1 = 3424.0 / 4096.0;

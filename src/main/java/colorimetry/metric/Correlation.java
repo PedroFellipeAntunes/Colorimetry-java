@@ -52,6 +52,6 @@ public final class Correlation implements DistanceMetric {
             return 0.0;
         }
 
-        return 1.0 - dot / denom;
+        return Math.max(0.0, 1.0 - dot / denom);
     }
 }

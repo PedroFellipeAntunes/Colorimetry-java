@@ -328,7 +328,7 @@ public interface ColorSpace {
     /**
      * Channel indices used as axes for the 2D palette.
      *
-     * @return {xAxis, yAxis} — e.g. {0, 2} means Hue × Brightness
+     * @return {xAxis, yAxis}, e.g. {0, 2} means Hue × Brightness
      */
     default int[] paletteChannels() {
         return new int[] {0, 0};

@@ -23,10 +23,6 @@ public final class Hsluv implements ColorSpace {
     private static final String[] NAMES = {"Hue", "Saturation", "Lightness"};
     private static final double[] MAXS = {360.0, 100.0, 100.0};
 
-    // CIE Lab constants
-    private static final double KAPPA = 903.2962962;
-    private static final double EPSILON = 0.0088564516;
-
     // XYZ D65 to linear sRGB, the inverse of the library's BT.709 matrix
     private static final double[][] M_INV = ColorMath.invert(Bt709.INSTANCE.rgbToXyzMatrix());
 
@@ -83,7 +79,7 @@ public final class Hsluv implements ColorSpace {
     static double[][] getBounds(double L) {
         double[][] result = new double[6][2];
         double sub1 = Math.pow(L + 16.0, 3.0) / 1560896.0;
-        double sub2 = sub1 > EPSILON ? sub1 : L / KAPPA;
+        double sub2 = sub1 > ColorMath.CIE_EPSILON ? sub1 : L / ColorMath.CIE_KAPPA;
 
         for (int c = 0; c < 3; c++) {
             double m1 = M_INV[c][0];

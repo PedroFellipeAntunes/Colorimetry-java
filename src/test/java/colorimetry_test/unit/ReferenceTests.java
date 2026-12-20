@@ -1,6 +1,7 @@
 package colorimetry_test.unit;
 
 import colorimetry.ColorValue;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.cie.CieLab;
 import colorimetry.spaces.cie.CieLuv;
 import colorimetry.spaces.hue.Hsluv;
@@ -8,15 +9,18 @@ import colorimetry.spaces.hue.OkHsl;
 import colorimetry.spaces.hue.OkHsv;
 import colorimetry.spaces.perceptual.Oklab;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry.spaces.xyz.XyzD50;
 
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Published reference values: white and grays are neutral, sRGB red matches
- * Lindbloom (CIE Lab, Luv) and Ottosson (Oklab, OkHSL).
+ * Lindbloom (CIE Lab, Luv) and Ottosson (Oklab, OkHSL), and CIE Lab is
+ * continuous at its epsilon threshold, with no jump in the region around it.
  */
 class ReferenceTests {
     private static final ColorValue RED = ColorValue.of(Bt709.INSTANCE.gamma(), 255, 0, 0);
@@ -86,5 +90,37 @@ class ReferenceTests {
     void redHsluv() {
         // hsluv.org reference implementation
         assertArrayEquals(new double[] {12.1770506301, 100.0, 53.2371155954}, RED.to(Hsluv.INSTANCE).get(), 1e-6);
+    }
+
+    @Test
+    void cieLabContinuousAtEpsilon() {
+        // CIE 15:2004 exact constants: both branches meet at 216/24389
+        double t = ColorMath.CIE_EPSILON;
+        double[] w = XyzD50.INSTANCE.referenceWhite();
+        double below = CieLab.INSTANCE.fromParent(new double[] {w[0] * t, Math.nextDown(t), w[2] * t})[0];
+        double above = CieLab.INSTANCE.fromParent(new double[] {w[0] * t, Math.nextUp(t), w[2] * t})[0];
+
+        assertEquals(below, above, 1e-9);
+    }
+
+    @Test
+    void cieLabHasNoJumpNearEpsilon() {
+        // Scan Y/Yn across [0.0088, 0.0089], which holds both 216/24389 and the
+        // rounded 0.008856: a step in L* larger than the steepest slope (kappa)
+        // times the step means the branches do not meet. The rounded constants
+        // (0.008856, 7.787) jump by 3.8e-5 here; the bound is 9.0e-7
+        double[] w = XyzD50.INSTANCE.referenceWhite();
+        double step = 1e-9;
+        double bound = ColorMath.CIE_KAPPA * step * (1.0 + 1e-6);
+        double previous = CieLab.INSTANCE.fromParent(new double[] {w[0] * 0.0088, 0.0088, w[2] * 0.0088})[0];
+
+        for (int k = 1; k <= 100000; k++) {
+            double t = 0.0088 + k * step;
+            double l = CieLab.INSTANCE.fromParent(new double[] {w[0] * t, t, w[2] * t})[0];
+            double jump = l - previous;
+
+            assertTrue(jump >= 0.0 && jump <= bound, "L* step " + jump + " at Y = " + t);
+            previous = l;
+        }
     }
 }

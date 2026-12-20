@@ -48,7 +48,7 @@ public final class Cam16 implements ColorSpace {
     private static final double NC = 1.0;
     private static final double F_SUR = 1.0;
 
-    // Luminance adaptation — all in [0, 100] scale per paper
+    // Luminance adaptation, all in [0, 100] scale per paper
     private static final double LA = 64.0;
     private static final double YB = 20.0;
     private static final double YW = 100.0;
@@ -250,7 +250,7 @@ public final class Cam16 implements ColorSpace {
         double rgbA1 = (460.0 * p2 - 891.0 * a - 261.0 * b) / 1403.0;
         double rgbA2 = (460.0 * p2 - 220.0 * a - 6300.0 * b) / 1403.0;
 
-        // Invert post-adaptation response — back to [0, 100] scale cone signals
+        // Invert post-adaptation response, back to [0, 100] scale cone signals
         double[] rgbC = new double[] {
             invertResponse(rgbA0),
             invertResponse(rgbA1),

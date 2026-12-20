@@ -13,6 +13,11 @@ import colorimetry.DistanceMetric;
  * Returns a value between 0 (identical) and 1 (maximally dissimilar).
  * Unlike Canberra, normalizes globally across all channels rather than
  * per channel.
+ *
+ * Defined for non-negative data (its original ecological use). With signed
+ * channels (CIE Lab a* and b*, Oklab), sum(|ai + bi|) can cancel: the value
+ * leaves [0, 1] or is 0 for different vectors. Use it in non-negative spaces
+ * (RGB, XYZ, CMY).
  */
 public final class BrayCurtis implements DistanceMetric {
     public static final BrayCurtis INSTANCE = new BrayCurtis();
