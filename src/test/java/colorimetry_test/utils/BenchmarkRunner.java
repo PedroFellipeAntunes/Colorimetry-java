@@ -176,9 +176,15 @@ public final class BenchmarkRunner {
 
     /**
      * Prints how many cases ran and the accumulator of all returned values.
+     * Exits with code 1 if the filter matched no case, so a run that
+     * measured nothing does not look successful.
      */
     public void finish() {
         System.out.println();
         System.out.println(ran + " case(s) | accumulator " + accumulator);
+
+        if (ran == 0) {
+            System.exit(1);
+        }
     }
 }

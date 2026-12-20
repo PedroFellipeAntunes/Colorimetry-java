@@ -284,7 +284,7 @@ Before the cases it prints, for the three gamut mapping cases, how many samples 
 | 1 | filter | `""` (all) | Runs the cases whose name contains this text (case ignored). `=` followed by a full name runs only that case. |
 | 2 | repetitions | `5` | Timed repetitions per case, after the warmup |
 
-`--list` as the only argument prints the case names, one per line. `--per-case [iterations] [repetitions]` runs every case in its own JVM (see [One JVM per case](#reading-and-comparing-benchmark-results)).
+A run whose filter matches no case exits with code 1. `--list` as the only argument prints the case names, one per line. `--per-case [iterations] [repetitions]` runs every case in its own JVM (see [One JVM per case](#reading-and-comparing-benchmark-results)).
 
 **Examples:**
 
@@ -319,7 +319,7 @@ Each case runs a warmup (a tenth of the iterations, at least 20000), then the ti
 
 The values returned by the cases are summed into an accumulator printed at the end, so the JIT cannot discard the work.
 
-**One JVM per case.** When every case runs in the same JVM, the call site that invokes the case body sees a different lambda for each case. The JIT then compiles that site for several targets, and later cases can run slower because of their position in the list, not their code. To compare versions, run each case in its own JVM with `--per-case`. The program (`BenchmarkLauncher`) starts one child JVM per case with the `java` executable of the running JVM and the classpath the program and the library were loaded from, so it works the same on every system and under `mvn exec:java`. It prints the result line of each case; a case that prints none is reported as `FAILED <case> (exit N)` and the run goes on, with the number of failed cases at the end.
+**One JVM per case.** When every case runs in the same JVM, the call site that invokes the case body sees a different lambda for each case. The JIT then compiles that site for several targets, and later cases can run slower because of their position in the list, not their code. To compare versions, run each case in its own JVM with `--per-case`. The program (`BenchmarkLauncher`) starts one child JVM per case with the running JVM's `java` executable (`java.exe` on Windows) and a classpath made of the locations the program and the library were loaded from, joined with the platform's path separator, so it needs no shell and works under `mvn exec:java`. It prints the result line of each case; a case that prints none is reported as `FAILED <case> (exit N)` and the run goes on, with the number of failed cases at the end.
 
 ```shell
 mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 1000000 5'
