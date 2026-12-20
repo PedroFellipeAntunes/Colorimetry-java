@@ -17,6 +17,8 @@ There are two kinds of tests:
 - [LerpGradientTest](#lerpgradienttest)
 - [RoundTripTest](#roundtriptest)
 - [ConversionBenchmarkTest](#conversionbenchmarktest)
+- [ColorOperationBenchmarkTest](#coloroperationbenchmarktest)
+- [Reading and comparing benchmark results](#reading-and-comparing-benchmark-results)
 - [NaNTest](#nantest)
 - [DistanceTest](#distancetest)
 - [Utilities](#utilities)
@@ -254,7 +256,21 @@ mvn exec:java -Dexec.mainClass=colorimetry_test.RoundTripTest -Dexec.args='"BT.2
 
 ## ConversionBenchmarkTest
 
-Finds the most distant pair of color spaces by computing the tree diameter via two BFS traversals, then benchmarks back-and-forth conversion (A to B to A) per iteration.
+Times common conversions: ns/op and B/op for each case, over the 1024 fixed sample colors of `BenchmarkSamples`.
+
+| Case | What it measures |
+|------|------------------|
+| diameter round trip | `convert` there and back between the two most distant spaces in the tree (the name shows the pair and the number of steps) |
+| CMYK <-> ProPhoto RGB Gamma round trip | `convert` there and back between a fixed pair |
+| sRGB -> Oklab, sRGB -> CIE Lab, sRGB -> HSB, HSB -> sRGB, sRGB -> HSLuv | `to()` between common spaces |
+| convertRaw sRGB -> Oklab | `convertRaw`, without gamut handling |
+| OkLch -> sRGB, out of gamut | gamut mapping by bisection |
+| Display P3 -> sRGB, slightly out | transfer curves and the clip (every sample within the 1% clip threshold) |
+| BT.2020 green -> sRGB, strongly out | gamut mapping far from the boundary |
+| same pair repeated, alternating pairs | the chain cache hit on every call, and missed on every call |
+| fromHex (ColorHex.parse), toHex | the hex bridge |
+
+Before the cases it prints, for the three gamut mapping cases, how many samples fall outside sRGB and the largest overshoot.
 
 **Output:** console only.
 
@@ -262,7 +278,67 @@ Finds the most distant pair of color spaces by computing the tree diameter via t
 
 | # | Name | Default | Description |
 |---|------|---------|-------------|
-| 0 | iterations | `100000` | Number of timed round-trip conversions |
+| 0 | iterations | `1000000` | Timed iterations per repetition |
+| 1 | filter | `""` (all) | Runs the cases whose name contains this text (case ignored). `=` followed by a full name runs only that case. |
+| 2 | repetitions | `5` | Timed repetitions per case, after the warmup |
+
+`--list` as the only argument prints the case names, one per line.
+
+**Examples:**
+
+```bash
+# Every case, defaults
+mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest
+
+# Cases with "hsluv" in the name, 500000 iterations
+mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='500000 hsluv'
+
+# Only the case named "sRGB -> Oklab", 10 repetitions
+mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='1000000 "=sRGB -> Oklab" 10'
+```
+
+## ColorOperationBenchmarkTest
+
+Times color operations on the same sample colors: grayscale (BT.709 Luma, Oklab Lightness and CIE Lightness, from sRGB colors), distance between Oklab colors (Euclidean, Correlation), and the midpoint of two colors (lerp in Oklab, and in OkLch along the shortest hue arc).
+
+**Output:** console only.
+
+**Arguments:** the same as [ConversionBenchmarkTest](#conversionbenchmarktest), including `--list`.
+
+## Reading and comparing benchmark results
+
+Each case runs a warmup (a tenth of the iterations, at least 20000), then the timed loop as many times as the repetitions. Each line shows:
+
+- **ns/op:** the median over the repetitions, with the minimum and maximum. A wide spread between them means the run was noisy; repeat it before drawing conclusions.
+- **B/op:** bytes the thread allocated per operation in the median repetition, read from `com.sun.management.ThreadMXBean`. It can be lower than the arrays the code creates, down to 0, when the JIT proves an array never leaves the compiled code and removes the allocation (escape analysis). On a JVM without that counter the line says "not measured".
+
+The values returned by the cases are summed into an accumulator printed at the end, so the JIT cannot discard the work.
+
+**One JVM per case.** When every case runs in the same JVM, the call site that invokes the case body sees a different lambda for each case. The JIT then compiles that site for several targets, and later cases can run slower because of their position in the list, not their code. To compare versions, run each case in its own JVM. `scripts/benchmark-per-case.sh` does this: it lists the cases with `--list` and runs one `mvn exec:java` per case, with the `=` filter. It needs bash (on Windows, Git Bash or WSL) and Maven.
+
+```bash
+scripts/benchmark-per-case.sh ConversionBenchmarkTest 1000000 5
+scripts/benchmark-per-case.sh ColorOperationBenchmarkTest 1000000 5
+```
+
+**Comparing with another version.** The benchmarks use only API that exists in v3.0.0, so the same files run against the tag in a worktree. Run both on the same machine, one after the other; numbers from different machines are not comparable.
+
+```bash
+REPO="$(pwd)"
+git worktree add ../colorimetry-v3.0.0 v3.0.0
+cp "$REPO"/src/test/java/colorimetry_test/utils/BenchmarkRunner.java "$REPO"/src/test/java/colorimetry_test/utils/BenchmarkSamples.java ../colorimetry-v3.0.0/src/test/java/colorimetry_test/utils/
+cp "$REPO"/src/test/java/colorimetry_test/ConversionBenchmarkTest.java "$REPO"/src/test/java/colorimetry_test/ColorOperationBenchmarkTest.java ../colorimetry-v3.0.0/src/test/java/colorimetry_test/
+cd ../colorimetry-v3.0.0
+"$REPO"/scripts/benchmark-per-case.sh ConversionBenchmarkTest 1000000 5
+"$REPO"/scripts/benchmark-per-case.sh ColorOperationBenchmarkTest 1000000 5
+cd "$REPO"
+git worktree remove --force ../colorimetry-v3.0.0
+```
+
+Two cases depend on the version's hierarchy:
+
+- **diameter round trip** measures whichever pair is farthest apart in that version, so it can compare different pairs. Between 3.0.0 and 3.0.1 the pair changed (RYB <-> ProPhoto RGB Gamma, 7 steps, against CMYK <-> ProPhoto RGB Gamma, 8 steps).
+- **CMYK <-> ProPhoto RGB Gamma round trip** has the same endpoints in both versions, but the path between them changed: CMY is parented to BT.709 Gamma since 3.0.1, to BT.709 Linear before. It compares the same operation from the user's point of view, not the same path.
 
 ## NaNTest
 
@@ -286,11 +362,11 @@ Encapsulates RGB cube sampling for `GamutExport` and `RoundTripTest`. Converts f
 
 ### TreeUtil
 
-Tree building and graph algorithms for `TreeTest` and `Benchmark`. Provides `buildTree()` (directed), `buildAdjacency()` (undirected), `findDiameter()`, and `bfsDistance()`.
+Tree building and graph algorithms for `ColorSpaceTreeTest` and `ConversionBenchmarkTest`. Provides `buildTree()` (directed), `buildAdjacency()` (undirected), `findDiameter()`, and `bfsDistance()`.
 
 ### ColorTestUtil
 
-Name matching (relevance-sorted `filterSpaces`, `filterMethods`, `filterMetrics`), single-space resolution (`resolveSpace`), safe pixel conversion (`toPixel`, `toGrayscalePixel`), and reporting (`printResult`).
+Name matching (relevance-sorted `filterSpaces`, `filterMethods`, `filterMetrics`), single-space resolution (`resolveSpace`), safe pixel conversion (`toPixel`, `toGrayscalePixel`), value checks (`allFinite`), and reporting (`printResult`).
 
 ### BatchRunner
 
@@ -304,6 +380,18 @@ Thread-safe error accumulator with deduplication and capped output.
 
 Round-trip measurement shared by `RoundTripTest` and `RoundTripTests`. `run()` returns max/mean error, clip and exception counts, and `tag()` categorizes the result as PASS, CLIP, WARN or FAIL. Holds the thresholds, so both use the same criteria.
 
+### BenchmarkRunner
+
+Warmup, timed repetitions, median/minimum/maximum ns/op, B/op and the case name filter, shared by the two benchmarks. See [Reading and comparing benchmark results](#reading-and-comparing-benchmark-results).
+
+### BenchmarkSamples
+
+The 1024 fixed sRGB sample colors the benchmarks cycle through, and the same colors converted to another space.
+
 ### BrokenSpace
 
 Unregistered fake color space whose `fromParent()` always produces NaN. Used by `NaNTest` and `NaNDetectionTests`.
+
+### OffsetSpace
+
+Unregistered fake bounded color space whose values are XYZ D65 shifted by 10, so the gamut mapping anchor (the midpoint of XYZ D65) lies outside its gamut. Used by `GamutMappingTests`.
