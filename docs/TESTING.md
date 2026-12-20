@@ -16,7 +16,7 @@ There are two kinds of tests:
 - [GrayscaleAtlasTest](#grayscaleatlastest)
 - [LerpGradientTest](#lerpgradienttest)
 - [RoundTripTest](#roundtriptest)
-- [ConversionBenchmark](#conversionbenchmark)
+- [ConversionBenchmarkTest](#conversionbenchmarktest)
 - [NaNTest](#nantest)
 - [DistanceTest](#distancetest)
 - [Utilities](#utilities)
@@ -252,7 +252,7 @@ mvn exec:java -Dexec.mainClass=colorimetry_test.RoundTripTest
 mvn exec:java -Dexec.mainClass=colorimetry_test.RoundTripTest -Dexec.args='"BT.2020 Linear" "BT.709 Gamma"'
 ```
 
-## ConversionBenchmark
+## ConversionBenchmarkTest
 
 Finds the most distant pair of color spaces by computing the tree diameter via two BFS traversals, then benchmarks back-and-forth conversion (A to B to A) per iteration.
 
