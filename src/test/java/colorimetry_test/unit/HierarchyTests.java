@@ -1,7 +1,10 @@
 package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
+import colorimetry.engine.ColorConverter;
 import colorimetry.registry.ColorSpaceRegistry;
+import colorimetry.spaces.perceptual.Msh;
+import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.Xyz;
 import colorimetry.types.RgbLike;
 import colorimetry_test.utils.ColorTestUtil;
@@ -19,6 +22,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -40,6 +44,15 @@ class HierarchyTests {
      */
     static Stream<Named<ColorSpace>> registeredSpaces() {
         return ColorSpaceRegistry.INSTANCE.getEntries().stream().map(space -> Named.of(space.displayName(), space));
+    }
+
+    /**
+     * Supplies every registered cylindrical space.
+     *
+     * @return cylindrical spaces as named arguments
+     */
+    static Stream<Named<ColorSpace>> cylindricalSpaces() {
+        return registeredSpaces().filter(named -> named.getPayload().isCylindrical());
     }
 
     /**
@@ -111,5 +124,27 @@ class HierarchyTests {
         assertTrue(ColorSpaceRegistry.INSTANCE.contains(linear), "Linear variant must be registered");
         assertTrue(ColorSpaceRegistry.INSTANCE.contains(gamma), "Gamma variant must be registered");
         assertEquals(3, space.lumaCoefficients().length, "Luma coefficients must have 3 entries");
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("cylindricalSpaces")
+    void radialAndHueChannelsAreDistinct(ColorSpace space) {
+        int hue = space.hueChannel();
+        int radial = space.radialChannel();
+
+        assertTrue(hue >= 0 && hue < space.componentCount(), () -> "hue channel " + hue);
+        assertTrue(radial >= 0 && radial < space.componentCount(), () -> "radial channel " + radial);
+        assertNotEquals(hue, radial, "radial channel must not be the hue channel");
+    }
+
+    @Test
+    void mshRadialChannelIsSaturation() {
+        // Moreland's MSH: s (index 1) is the chroma analog, 0 for every neutral
+        // color; M (index 0) is the distance from the Lab origin, nonzero for grays
+        Msh msh = Msh.INSTANCE;
+        double[] gray = ColorConverter.convertRaw(Bt709.INSTANCE.gamma(), msh, new double[] {128, 128, 128});
+
+        assertEquals(1, msh.radialChannel());
+        assertEquals(0.0, gray[msh.radialChannel()], 1e-9, () -> "MSH radial channel of gray: " + gray[msh.radialChannel()]);
     }
 }

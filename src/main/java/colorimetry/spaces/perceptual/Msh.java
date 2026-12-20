@@ -160,7 +160,8 @@ public final class Msh implements ColorSpace {
 
     @Override
     public int radialChannel() {
-        return 0;
+        // Saturation: the chroma analog, 0 on the L axis (Moreland 2009)
+        return 1;
     }
 
     @Override
