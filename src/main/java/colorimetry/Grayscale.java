@@ -34,9 +34,9 @@ public interface Grayscale {
 
     /**
      * Applies luma coefficients to RGB channels to produce a uniform gray. Used
-     * by luma-based grayscale methods that derive their weights from the Y-row
-     * of an RGB-to-XYZ matrix via
-     * {@link colorimetry.types.RgbLike#lumaCoefficients()}.
+     * by luma-based grayscale methods, which take their weights from
+     * {@link colorimetry.types.RgbLike#lumaCoefficients()}: the Y-row of the
+     * RGB-to-XYZ matrix, or the standard's own constants where it defines them.
      *
      * @param raw RGB channel values
      * @param luma luma coefficients {Wr, Wg, Wb}

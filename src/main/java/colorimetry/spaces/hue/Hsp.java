@@ -9,6 +9,10 @@ import colorimetry.spaces.rgb.Bt709;
  *
  * Source: D. R. Finley, "HSP Color Model - Alternative to HSV (HSB) and HSL",
  *         http://alienryderflex.com/hsp.html
+ *
+ * P = sqrt(0.299 R^2 + 0.587 G^2 + 0.114 B^2), with Finley's weights, which
+ * are part of the model and do not depend on the parent. The parent only
+ * decides which RGB values the formula reads: BT.709 Gamma (sRGB) by default.
  */
 public final class Hsp implements ColorSpace {
     public static final Hsp INSTANCE = new Hsp(Bt709.INSTANCE.gamma());
@@ -21,17 +25,13 @@ public final class Hsp implements ColorSpace {
     private static final double[] MAXS = {360.0, 100.0, 100.0};
     private static final double[] DEFAULTS = {0.0, 100.0, 100.0};
 
-    // Luma coefficients from parent RGB space
-    private final double wr;
-    private final double wg;
-    private final double wb;
+    // Finley's brightness weights, fixed by the model
+    private static final double WR = 0.299;
+    private static final double WG = 0.587;
+    private static final double WB = 0.114;
 
     private Hsp(RgbLike parent) {
         this.parent = parent;
-        double[] luma = parent.lumaCoefficients();
-        this.wr = luma[0];
-        this.wg = luma[1];
-        this.wb = luma[2];
     }
 
     /**
@@ -156,42 +156,42 @@ public final class Hsp implements ColorSpace {
         // mid = max*(1-s*(1-t)), min = max*(1-s) where t is the hue fraction.
         switch (sector % 6) {
             case 0: {
-                double max = solveMaxChannel(p, s, fraction, wr, wg, wb);
+                double max = solveMaxChannel(p, s, fraction, WR, WG, WB);
                 red = max;
                 green = max * (1.0 - s * (1.0 - fraction));
                 blue = max * (1.0 - s);
                 break;
             }
             case 1: {
-                double max = solveMaxChannel(p, s, 1.0 - fraction, wg, wr, wb);
+                double max = solveMaxChannel(p, s, 1.0 - fraction, WG, WR, WB);
                 green = max;
                 red = max * (1.0 - s * fraction);
                 blue = max * (1.0 - s);
                 break;
             }
             case 2: {
-                double max = solveMaxChannel(p, s, fraction, wg, wb, wr);
+                double max = solveMaxChannel(p, s, fraction, WG, WB, WR);
                 green = max;
                 blue = max * (1.0 - s * (1.0 - fraction));
                 red = max * (1.0 - s);
                 break;
             }
             case 3: {
-                double max = solveMaxChannel(p, s, 1.0 - fraction, wb, wg, wr);
+                double max = solveMaxChannel(p, s, 1.0 - fraction, WB, WG, WR);
                 blue = max;
                 green = max * (1.0 - s * fraction);
                 red = max * (1.0 - s);
                 break;
             }
             case 4: {
-                double max = solveMaxChannel(p, s, fraction, wb, wr, wg);
+                double max = solveMaxChannel(p, s, fraction, WB, WR, WG);
                 blue = max;
                 red = max * (1.0 - s * (1.0 - fraction));
                 green = max * (1.0 - s);
                 break;
             }
             default: {
-                double max = solveMaxChannel(p, s, 1.0 - fraction, wr, wb, wg);
+                double max = solveMaxChannel(p, s, 1.0 - fraction, WR, WB, WG);
                 red = max;
                 blue = max * (1.0 - s * fraction);
                 green = max * (1.0 - s);
@@ -224,7 +224,7 @@ public final class Hsp implements ColorSpace {
         double saturation = max == 0.0 ? 0.0 : delta / max;
 
         // Perceived brightness: weighted RMS instead of simple max
-        double perceived = Math.sqrt(wr * red * red + wg * green * green + wb * blue * blue);
+        double perceived = Math.sqrt(WR * red * red + WG * green * green + WB * blue * blue);
 
         // Hue extraction identical to HSB
         double hue;

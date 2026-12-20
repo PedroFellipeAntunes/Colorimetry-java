@@ -41,7 +41,7 @@ Computes gray from basic statistics of BT.709 Gamma channels.
 
 ## Luma (gamma-weighted)
 
-Weighted sum of gamma-encoded BT.709 channels. Each standard defines different coefficients tuned for its target display.
+Weighted sum of gamma-encoded channels, each applied in its own standard's RGB space (BT.601 Luma on BT.601 Gamma, BT.709 Luma on BT.709 Gamma, BT.2020 Luma on BT.2020 Gamma, SMPTE 240M Luma on SMPTE 240M). The coefficients come from the space's `lumaCoefficients()`: by default the Y-row of its RGB-to-XYZ matrix, replaced by the standard's own constants where the standard defines them (BT.601, SMPTE 240M).
 
 <div align="center">
 
@@ -65,6 +65,6 @@ Methods that use linearized or perceptual color spaces for more accurate brightn
 | Relative Luminance (CIE Y) | 0.2126Rl + 0.7152Gl + 0.0722Bl | CIE 1931 |
 | CIE L\* Lightness | L\* from CIE Lab | CIE 1976 |
 | Oklab L Lightness | L from Oklab | B. Ottosson, 2020 |
-| HSP Perceived Brightness | √(wr·R² + wg·G² + wb·B²) | D. R. Finley |
+| HSP Perceived Brightness | √(0.299R² + 0.587G² + 0.114B²) on BT.709 Gamma channels | D. R. Finley |
 
 </div>

@@ -25,13 +25,19 @@ public interface RgbLike extends ColorSpace {
     double[][] rgbToXyzMatrix();
 
     /**
-     * Returns the luma coefficients for this RGB space. These are the Y-row of
-     * the RGB-to-XYZ matrix, representing the relative luminance contribution
-     * of each primary.
+     * Returns the luma coefficients {Wr, Wg, Wb} for this RGB space.
+     *
+     * By default they are the Y-row of the RGB-to-XYZ matrix: the relative
+     * luminance contribution of each primary. A space whose standard defines
+     * its own rounded luma constants overrides this (e.g. BT.601 defines
+     * 0.299, 0.587, 0.114). Luma grayscale methods and HCY read this
+     * method, so the override applies everywhere.
      *
      * @return array of {Wr, Wg, Wb} summing to 1.0
      */
-    double[] lumaCoefficients();
+    default double[] lumaCoefficients() {
+        return rgbToXyzMatrix()[1];
+    }
 
     /**
      * Returns the linear-light variant of this RGB space.

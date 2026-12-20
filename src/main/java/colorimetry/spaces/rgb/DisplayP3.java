@@ -142,8 +142,4 @@ public final class DisplayP3 implements RgbLike {
         };
     }
 
-    @Override
-    public double[] lumaCoefficients() {
-        return TO_XYZ[1].clone();
-    }
 }

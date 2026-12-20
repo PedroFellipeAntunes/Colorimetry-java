@@ -141,8 +141,4 @@ public final class AdobeRgb implements RgbLike {
         };
     }
 
-    @Override
-    public double[] lumaCoefficients() {
-        return TO_XYZ[1].clone();
-    }
 }

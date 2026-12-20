@@ -22,7 +22,8 @@ public final class Smpte240m implements ColorSpace {
     public static final Smpte240m INSTANCE = new Smpte240m();
 
     private static final String[] NAMES = {"Red", "Green", "Blue"};
-    private static final double[] LUMA = {0.2122, 0.7013, 0.0865};
+    // Luma constants defined by SMPTE 240M
+    private static final double[] LUMA = {0.212, 0.701, 0.087};
     private static final double MAX = 255.0, MIN = 0.0;
 
     // Transfer function, SMPTE 240M: V = 4 * L below 0.0228, V = 1.1115 * L^0.45 - 0.1115 above
@@ -101,9 +102,9 @@ public final class Smpte240m implements ColorSpace {
     }
 
     /**
-     * Returns the luma coefficients for SMPTE 240M.
+     * Returns the luma coefficients defined by SMPTE 240M.
      *
-     * @return array of {Wr, Wg, Wb} summing to 1.0
+     * @return {0.212, 0.701, 0.087}
      */
     public double[] lumaCoefficients() {
         return LUMA.clone();

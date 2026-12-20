@@ -144,8 +144,4 @@ public final class DciP3 implements RgbLike {
         };
     }
 
-    @Override
-    public double[] lumaCoefficients() {
-        return TO_XYZ[1].clone();
-    }
 }

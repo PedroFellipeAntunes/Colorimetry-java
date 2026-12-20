@@ -127,6 +127,17 @@ public final class Bt601 implements RgbLike {
 
     // ===== COLORSPACE OVERRIDES =====
 
+    /**
+     * BT.601 luma constants, as defined by ITU-R BT.601-7 (rounded values,
+     * not the Y-row of the matrix).
+     *
+     * @return {0.299, 0.587, 0.114}
+     */
+    @Override
+    public double[] lumaCoefficients() {
+        return new double[] {0.299, 0.587, 0.114};
+    }
+
     @Override
     public double formatRaw(double value) {
         return Math.round(value);
@@ -146,8 +157,4 @@ public final class Bt601 implements RgbLike {
         };
     }
 
-    @Override
-    public double[] lumaCoefficients() {
-        return TO_XYZ[1].clone();
-    }
 }

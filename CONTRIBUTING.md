@@ -54,7 +54,7 @@ Requires Java 11+.
 2. Add a `public static final INSTANCE` singleton.
 3. Implement `nativeSpace()` - return the color space where the method operates (e.g. `CieLab.INSTANCE`, `Oklab.INSTANCE`, `Bt709.INSTANCE.gamma()`).
 4. Implement `toGrayNative()` - receives raw values in the native space, returns achromatic values in the same space (e.g. zero chromatic channels). The `default toGray` in the interface handles conversion to/from the native space automatically.
-5. For luma-weighted methods, use the shared `Grayscale.applyLuma(raw, luma)` utility with coefficients from `RgbLike.lumaCoefficients()`.
+5. For luma-weighted methods, use the shared `Grayscale.applyLuma(raw, luma)` utility with coefficients from the RGB space's `lumaCoefficients()`. Do not hardcode coefficients in the grayscale method: the default is the Y-row of the space's RGB-to-XYZ matrix, and an RGB space whose standard defines its own luma constants overrides `lumaCoefficients()` (as BT.601 does).
 6. Register in `GrayscaleRegistry` static block.
 7. Run `mvn test` to make sure nothing else broke.
 8. Run `GrayscaleGradientTest` and `GrayscaleAtlasTest` to verify the result visually. See [Testing](docs/TESTING.md) for details.
