@@ -31,7 +31,7 @@ public final class Bt709 implements RgbLike {
 
     // BT.709 primaries (xy) and white of the parent; matrices derived at load
     private static final double[][] PRIMARIES = {{0.64, 0.33}, {0.30, 0.60}, {0.15, 0.06}};
-    private static final double[][] TO_XYZ = ColorMath.rgbToXyz(PRIMARIES, XyzD65.INSTANCE.referenceWhite());
+    private static final double[][] TO_XYZ = RgbPrimaryMatrix.rgbToXyz(PRIMARIES, XyzD65.INSTANCE.referenceWhite());
     private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
 
     // Same matrices with the [0, MAX] channel scale folded in, for the conversion path
@@ -116,13 +116,6 @@ public final class Bt709 implements RgbLike {
 
         // Linear [0,255] -> apply sRGB curve -> gamma [0,255]
         return CURVE.encode(parentRaw, MAX);
-    }
-
-    // ===== MATRIX =====
-
-    @Override
-    public double[][] rgbToXyzMatrix() {
-        return ColorMath.copy(TO_XYZ);
     }
 
     // ===== COLORSPACE OVERRIDES =====

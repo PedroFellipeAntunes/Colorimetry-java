@@ -24,10 +24,10 @@ public final class XyzD50 implements XyzLike {
     private static final String[] NAMES = {"X", "Y", "Z"};
 
     // D50 white point tristimulus, from its chromaticity
-    private static final double[] NEUTRAL = ColorMath.xyToXyz(0.3457, 0.3585);
+    private static final double[] NEUTRAL = ColorMath.xyToXyz(0.3457, 0.3585, 1.0);
 
     // Bradford chromatic adaptation: D50 -> Illuminant E
-    private static final double[][] D50_TO_E = ColorMath.bradford(NEUTRAL, Xyz.WHITE);
+    private static final double[][] D50_TO_E = BradfordAdaptation.matrix(NEUTRAL, Xyz.WHITE);
 
     // Bradford chromatic adaptation: Illuminant E -> D50
     private static final double[][] E_TO_D50 = ColorMath.invert(D50_TO_E);

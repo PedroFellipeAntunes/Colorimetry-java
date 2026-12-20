@@ -26,7 +26,7 @@ public final class DaVinciWideGamut implements ColorSpace {
 
     // DaVinci Wide Gamut primaries (xy) and white of the parent; matrices derived at load
     private static final double[][] PRIMARIES = {{0.8000, 0.3130}, {0.1682, 0.9877}, {0.0790, -0.1155}};
-    private static final double[][] TO_XYZ = ColorMath.rgbToXyz(PRIMARIES, XyzD65.INSTANCE.referenceWhite());
+    private static final double[][] TO_XYZ = RgbPrimaryMatrix.rgbToXyz(PRIMARIES, XyzD65.INSTANCE.referenceWhite());
     private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
 
     private DaVinciWideGamut() {}

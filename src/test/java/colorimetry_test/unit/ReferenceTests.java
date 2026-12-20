@@ -1,7 +1,6 @@
 package colorimetry_test.unit;
 
 import colorimetry.ColorValue;
-import colorimetry.math.ColorMath;
 import colorimetry.spaces.cie.CieLab;
 import colorimetry.spaces.cie.CieLuv;
 import colorimetry.spaces.hue.Hsluv;
@@ -23,6 +22,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * continuous at its epsilon threshold, with no jump in the region around it.
  */
 class ReferenceTests {
+    // CIE 15:2004 exact constants of L*: epsilon (6/29)^3 and kappa (29/3)^3
+    private static final double CIE_EPSILON = 216.0 / 24389.0;
+    private static final double CIE_KAPPA = 24389.0 / 27.0;
+
     private static final ColorValue RED = ColorValue.of(Bt709.INSTANCE.gamma(), 255, 0, 0);
 
     @Test
@@ -95,7 +98,7 @@ class ReferenceTests {
     @Test
     void cieLabContinuousAtEpsilon() {
         // CIE 15:2004 exact constants: both branches meet at 216/24389
-        double t = ColorMath.CIE_EPSILON;
+        double t = CIE_EPSILON;
         double[] w = XyzD50.INSTANCE.referenceWhite();
         double below = CieLab.INSTANCE.fromParent(new double[] {w[0] * t, Math.nextDown(t), w[2] * t})[0];
         double above = CieLab.INSTANCE.fromParent(new double[] {w[0] * t, Math.nextUp(t), w[2] * t})[0];
@@ -111,7 +114,7 @@ class ReferenceTests {
         // (0.008856, 7.787) jump by 3.8e-5 here; the bound is 9.0e-7
         double[] w = XyzD50.INSTANCE.referenceWhite();
         double step = 1e-9;
-        double bound = ColorMath.CIE_KAPPA * step * (1.0 + 1e-6);
+        double bound = CIE_KAPPA * step * (1.0 + 1e-6);
         double previous = CieLab.INSTANCE.fromParent(new double[] {w[0] * 0.0088, 0.0088, w[2] * 0.0088})[0];
 
         for (int k = 1; k <= 100000; k++) {

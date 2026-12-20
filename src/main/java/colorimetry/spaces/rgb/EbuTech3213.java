@@ -31,7 +31,7 @@ public final class EbuTech3213 implements RgbLike {
 
     // EBU Tech 3213 primaries (xy) and white of the parent; matrices derived at load
     private static final double[][] PRIMARIES = {{0.640, 0.330}, {0.290, 0.600}, {0.150, 0.060}};
-    private static final double[][] TO_XYZ = ColorMath.rgbToXyz(PRIMARIES, XyzD65.INSTANCE.referenceWhite());
+    private static final double[][] TO_XYZ = RgbPrimaryMatrix.rgbToXyz(PRIMARIES, XyzD65.INSTANCE.referenceWhite());
     private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
 
     // Same matrices with the [0, MAX] channel scale folded in, for the conversion path
@@ -112,13 +112,6 @@ public final class EbuTech3213 implements RgbLike {
         }
 
         return CURVE.encode(parentRaw, MAX);
-    }
-
-    // ===== MATRIX =====
-
-    @Override
-    public double[][] rgbToXyzMatrix() {
-        return ColorMath.copy(TO_XYZ);
     }
 
     // ===== COLORSPACE OVERRIDES =====

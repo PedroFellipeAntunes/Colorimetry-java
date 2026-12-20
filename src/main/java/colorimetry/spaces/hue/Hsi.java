@@ -1,7 +1,6 @@
 package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
-import colorimetry.math.ColorMath;
 import colorimetry.types.RgbLike;
 import colorimetry.spaces.rgb.Bt709;
 
@@ -157,7 +156,7 @@ public final class Hsi implements ColorSpace {
 
         // Saturation = 1 - (darkest channel / intensity), 0 at black
         double min = Math.min(red, Math.min(green, blue));
-        double saturation = ColorMath.relativeChroma(intensity - min, intensity);
+        double saturation = SaturationSingularity.relativeChroma(intensity - min, intensity);
 
         // Hue via arccos of the projection of (R-G, R-B) onto the chroma axis
         double numerator = 0.5 * ((red - green) + (red - blue));

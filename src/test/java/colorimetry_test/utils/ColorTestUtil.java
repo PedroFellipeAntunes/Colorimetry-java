@@ -11,12 +11,31 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Name matching, pixel conversion, and reporting utilities for color tests.
+ * Name matching, pixel conversion, value checks and reporting utilities
+ * for color tests.
  */
 public final class ColorTestUtil {
     private static final int ERROR_PIXEL = 0xFFFF00FF;
 
     private ColorTestUtil() {}
+
+    // ===== VALUE CHECKS =====
+
+    /**
+     * Tests whether every value is finite (neither NaN nor infinite).
+     *
+     * @param values values to test
+     * @return true if all values are finite
+     */
+    public static boolean allFinite(double[] values) {
+        for (double v : values) {
+            if (!Double.isFinite(v)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     // ===== NAME MATCHING =====
 

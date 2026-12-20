@@ -22,7 +22,7 @@ public final class AcesCg implements ColorSpace {
 
     // ACES AP1 primaries (xy) and white of the parent; matrices derived at load
     private static final double[][] PRIMARIES = {{0.713, 0.293}, {0.165, 0.830}, {0.128, 0.044}};
-    private static final double[][] TO_XYZ = ColorMath.rgbToXyz(PRIMARIES, XyzD60.INSTANCE.referenceWhite());
+    private static final double[][] TO_XYZ = RgbPrimaryMatrix.rgbToXyz(PRIMARIES, XyzD60.INSTANCE.referenceWhite());
     private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
 
     private AcesCg() {}

@@ -1,7 +1,6 @@
 package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
-import colorimetry.math.ColorMath;
 import colorimetry.spaces.cie.CieLchuv;
 
 /**
@@ -95,7 +94,7 @@ public final class Hpluv implements ColorSpace {
         double L = raw[2];
 
         // Black and white: no chroma available
-        if (ColorMath.isLightnessExtreme(L / 100.0)) {
+        if (SaturationSingularity.isLightnessExtreme(L / 100.0)) {
             return new double[] {L < 50.0 ? 0.0 : 100.0, 0.0, H};
         }
 
@@ -112,7 +111,7 @@ public final class Hpluv implements ColorSpace {
         double H = parentRaw[2];
 
         // Black and white: chroma capacity vanishes, saturation is 0
-        if (ColorMath.isLightnessExtreme(L / 100.0)) {
+        if (SaturationSingularity.isLightnessExtreme(L / 100.0)) {
             return new double[] {H, 0.0, L < 50.0 ? 0.0 : 100.0};
         }
 

@@ -1,6 +1,7 @@
 package colorimetry.types;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 
 /**
  * Interface for RGB color spaces that exist in both linear-light and
@@ -17,17 +18,10 @@ import colorimetry.ColorSpace;
  */
 public interface RgbLike extends ColorSpace {
     /**
-     * Returns the linear RGB to XYZ matrix of this space, derived from its
-     * primaries and the reference white of its XYZ parent.
-     *
-     * @return copy of the 3x3 matrix, rows X, Y, Z; columns R, G, B
-     */
-    double[][] rgbToXyzMatrix();
-
-    /**
      * Returns the luma coefficients {Wr, Wg, Wb} for this RGB space.
      *
-     * By default they are the Y-row of the RGB-to-XYZ matrix: the relative
+     * By default they are the Y-row of the RGB-to-XYZ matrix, read from
+     * the conversion of {@link #linear()} to its parent: the relative
      * luminance contribution of each primary. A space whose standard defines
      * its own rounded luma constants overrides this (e.g. BT.601 defines
      * 0.299, 0.587, 0.114). Luma grayscale methods and HCY read this
@@ -36,7 +30,9 @@ public interface RgbLike extends ColorSpace {
      * @return array of {Wr, Wg, Wb} summing to 1.0
      */
     default double[] lumaCoefficients() {
-        return rgbToXyzMatrix()[1];
+        RgbLike linear = linear();
+
+        return ColorMath.matrixOf(v -> linear.toParent(linear.denormalize(v)))[1];
     }
 
     /**

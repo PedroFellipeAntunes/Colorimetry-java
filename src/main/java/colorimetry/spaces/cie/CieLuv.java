@@ -1,7 +1,6 @@
 package colorimetry.spaces.cie;
 
 import colorimetry.ColorSpace;
-import colorimetry.math.ColorMath;
 import colorimetry.types.XyzLike;
 import colorimetry.spaces.xyz.XyzD65;
 
@@ -101,11 +100,11 @@ public final class CieLuv implements ColorSpace {
      * @return L* in [0, 100]
      */
     private static double lStar(double yRatio) {
-        if (yRatio > ColorMath.CIE_EPSILON) {
+        if (yRatio > CieLightnessConstants.EPSILON) {
             return 116.0 * Math.cbrt(yRatio) - 16.0;
         }
 
-        return ColorMath.CIE_KAPPA * yRatio;
+        return CieLightnessConstants.KAPPA * yRatio;
     }
 
     /**
@@ -122,7 +121,7 @@ public final class CieLuv implements ColorSpace {
             return t * t * t;
         }
 
-        return L / ColorMath.CIE_KAPPA;
+        return L / CieLightnessConstants.KAPPA;
     }
 
     @Override

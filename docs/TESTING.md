@@ -41,6 +41,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `TransferCurveTests` | Every encoded RGB space: negative and over-range values round-trip exactly and `convertRaw` never returns NaN. |
 | `ValidationTests` | Every registered space: `RESOLVE` gives the same result as `ColorConverter.clip` (hue wrapped); `ERROR` throws. |
 | `LumaTests` | Luma coefficients sum to 1 for every RGB space; BT.601, SMPTE 240M, HCY and HSP use the documented weights. |
+| `ColorMathTests` | Matrix inverse times matrix is the identity, a singular matrix throws, `matrixOf` reproduces a matrix exactly, and `xyToXyz` gives the D65 white, scales with Y and is black at y = 0. |
 | `DefaultParentTests` | Hue spaces and CMY default to the gamma-encoded RGB parent (HSB/HSL hue, CMY, Lightness reference values). |
 | `BridgeTests` | Hex parsing accepts only `#RRGGBB`/`#RRGGBBAA` (with or without `#`), and hex/AWT output is valid for any alpha; NaN or infinity in any channel or the alpha throws in every validation mode. |
 | `ReferenceTests` | Published reference values (Lindbloom, Ottosson, hsluv.org), neutral white and grays, and CIE Lab continuity. |

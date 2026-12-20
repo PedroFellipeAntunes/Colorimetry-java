@@ -21,7 +21,7 @@ public final class Aces2065 implements ColorSpace {
 
     // ACES AP0 primaries (xy) and white of the parent; matrices derived at load
     private static final double[][] PRIMARIES = {{0.7347, 0.2653}, {0.0, 1.0}, {0.0001, -0.077}};
-    private static final double[][] TO_XYZ = ColorMath.rgbToXyz(PRIMARIES, XyzD60.INSTANCE.referenceWhite());
+    private static final double[][] TO_XYZ = RgbPrimaryMatrix.rgbToXyz(PRIMARIES, XyzD60.INSTANCE.referenceWhite());
     private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
 
     private Aces2065() {}

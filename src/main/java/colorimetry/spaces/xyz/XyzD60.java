@@ -20,10 +20,10 @@ public final class XyzD60 implements XyzLike {
     private static final String[] NAMES = {"X", "Y", "Z"};
 
     // D60 white point tristimulus, from its chromaticity
-    private static final double[] NEUTRAL = ColorMath.xyToXyz(0.32168, 0.33767);
+    private static final double[] NEUTRAL = ColorMath.xyToXyz(0.32168, 0.33767, 1.0);
 
     // Bradford chromatic adaptation: D60 -> Illuminant E
-    private static final double[][] D60_TO_E = ColorMath.bradford(NEUTRAL, Xyz.WHITE);
+    private static final double[][] D60_TO_E = BradfordAdaptation.matrix(NEUTRAL, Xyz.WHITE);
 
     // Bradford chromatic adaptation: Illuminant E -> D60
     private static final double[][] E_TO_D60 = ColorMath.invert(D60_TO_E);

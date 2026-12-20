@@ -1,6 +1,7 @@
 package colorimetry.spaces.xyz;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.types.XyzLike;
 
 /**
@@ -102,20 +103,8 @@ public final class Xyy implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        double x = raw[0];
-        double y = raw[1];
-        double bigY = raw[2];
-
-        // y = 0 means black; X and Z would be undefined
-        if (y == 0.0) {
-            return new double[] {0.0, 0.0, 0.0};
-        }
-
-        // Recover X and Z from chromaticity and luminance
-        double bigX = x * bigY / y;
-        double bigZ = (1.0 - x - y) * bigY / y;
-
-        return new double[] {bigX, bigY, bigZ};
+        // Recover X and Z from chromaticity and luminance (black when y = 0)
+        return ColorMath.xyToXyz(raw[0], raw[1], raw[2]);
     }
 
     @Override

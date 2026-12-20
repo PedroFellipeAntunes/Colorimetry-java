@@ -1,7 +1,6 @@
 package colorimetry.spaces.cie;
 
 import colorimetry.ColorSpace;
-import colorimetry.math.ColorMath;
 import colorimetry.types.LabLike;
 import colorimetry.types.XyzLike;
 import colorimetry.spaces.xyz.XyzD50;
@@ -105,11 +104,11 @@ public final class CieLab implements LabLike {
      * @return f(t) used to compute L*, a*, b*
      */
     private static double labForward(double value) {
-        if (value > ColorMath.CIE_EPSILON) {
+        if (value > CieLightnessConstants.EPSILON) {
             return Math.cbrt(value);
         }
 
-        return (ColorMath.CIE_KAPPA * value + 16.0) / 116.0;
+        return (CieLightnessConstants.KAPPA * value + 16.0) / 116.0;
     }
 
     /**
@@ -124,7 +123,7 @@ public final class CieLab implements LabLike {
             return value * value * value;
         }
 
-        return (116.0 * value - 16.0) / ColorMath.CIE_KAPPA;
+        return (116.0 * value - 16.0) / CieLightnessConstants.KAPPA;
     }
 
     @Override

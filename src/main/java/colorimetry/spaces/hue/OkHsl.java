@@ -377,7 +377,7 @@ public final class OkHsl implements ColorSpace {
         }
 
         // Black and white: chroma capacity vanishes, saturation is 0
-        if (ColorMath.isLightnessExtreme(L)) {
+        if (SaturationSingularity.isLightnessExtreme(L)) {
             return new double[] {H, 0.0, toe(ColorSpace.clamp(L, 0.0, 1.0))};
         }
 

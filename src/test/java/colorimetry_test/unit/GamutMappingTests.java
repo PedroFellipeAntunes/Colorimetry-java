@@ -6,6 +6,7 @@ import colorimetry.engine.ColorConverter;
 import colorimetry.spaces.cie.CieLab;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry_test.utils.ColorTestUtil;
 import colorimetry_test.utils.OffsetSpace;
 
 import org.junit.jupiter.api.Test;
@@ -65,7 +66,7 @@ class GamutMappingTests {
         double[] second = ColorValue.of(XyzD65.INSTANCE, bright).to(SRGB).get();
 
         assertArrayEquals(first, second, 0.0);
-        assertTrue(ColorConverter.isFinite(back));
+        assertTrue(ColorTestUtil.allFinite(back));
         assertArrayEquals(new double[] {255, 255, 255}, second, 1e-3, () -> "Got " + Arrays.toString(second));
     }
 }

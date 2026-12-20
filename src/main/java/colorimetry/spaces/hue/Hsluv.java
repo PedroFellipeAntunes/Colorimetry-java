@@ -3,6 +3,7 @@ package colorimetry.spaces.hue;
 import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.cie.CieLchuv;
+import colorimetry.spaces.cie.CieLuv;
 import colorimetry.spaces.rgb.Bt709;
 
 /**
@@ -23,8 +24,8 @@ public final class Hsluv implements ColorSpace {
     private static final String[] NAMES = {"Hue", "Saturation", "Lightness"};
     private static final double[] MAXS = {360.0, 100.0, 100.0};
 
-    // XYZ D65 to linear sRGB, the inverse of the library's BT.709 matrix
-    private static final double[][] M_INV = ColorMath.invert(Bt709.INSTANCE.rgbToXyzMatrix());
+    // XYZ D65 to linear sRGB [0, 1], read from the public conversion of BT.709 Linear
+    private static final double[][] M_INV = ColorMath.invert(ColorMath.matrixOf(v -> Bt709.INSTANCE.toParent(Bt709.INSTANCE.denormalize(v))));
 
     private Hsluv() {}
 
@@ -78,8 +79,8 @@ public final class Hsluv implements ColorSpace {
      */
     static double[][] getBounds(double L) {
         double[][] result = new double[6][2];
-        double sub1 = Math.pow(L + 16.0, 3.0) / 1560896.0;
-        double sub2 = sub1 > ColorMath.CIE_EPSILON ? sub1 : L / ColorMath.CIE_KAPPA;
+        // Relative luminance Y of lightness L (CIE Luv inverse L*, white Y = 1)
+        double sub2 = CieLuv.INSTANCE.toParent(new double[] {L, 0.0, 0.0})[1];
 
         for (int c = 0; c < 3; c++) {
             double m1 = M_INV[c][0];
@@ -135,7 +136,7 @@ public final class Hsluv implements ColorSpace {
         double L = raw[2];
 
         // Black and white: no chroma available
-        if (ColorMath.isLightnessExtreme(L / 100.0)) {
+        if (SaturationSingularity.isLightnessExtreme(L / 100.0)) {
             return new double[] {L < 50.0 ? 0.0 : 100.0, 0.0, H};
         }
 
@@ -152,7 +153,7 @@ public final class Hsluv implements ColorSpace {
         double H = parentRaw[2];
 
         // Black and white: chroma capacity vanishes, saturation is 0
-        if (ColorMath.isLightnessExtreme(L / 100.0)) {
+        if (SaturationSingularity.isLightnessExtreme(L / 100.0)) {
             return new double[] {H, 0.0, L < 50.0 ? 0.0 : 100.0};
         }
 

@@ -34,7 +34,7 @@ public final class ProPhotoRgb implements RgbLike {
 
     // ProPhoto primaries (xy) and white of the parent; matrices derived at load
     private static final double[][] PRIMARIES = {{0.7347, 0.2653}, {0.1596, 0.8404}, {0.0366, 0.0001}};
-    private static final double[][] TO_XYZ = ColorMath.rgbToXyz(PRIMARIES, XyzD50.INSTANCE.referenceWhite());
+    private static final double[][] TO_XYZ = RgbPrimaryMatrix.rgbToXyz(PRIMARIES, XyzD50.INSTANCE.referenceWhite());
     private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
 
     // Same matrices with the [0, MAX] channel scale folded in, for the conversion path
@@ -115,13 +115,6 @@ public final class ProPhotoRgb implements RgbLike {
         }
 
         return CURVE.encode(parentRaw, MAX);
-    }
-
-    // ===== MATRIX =====
-
-    @Override
-    public double[][] rgbToXyzMatrix() {
-        return ColorMath.copy(TO_XYZ);
     }
 
     // ===== COLORSPACE OVERRIDES =====

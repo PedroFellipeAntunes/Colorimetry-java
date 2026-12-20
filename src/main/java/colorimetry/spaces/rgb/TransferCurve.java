@@ -14,12 +14,12 @@ package colorimetry.spaces.rgb;
  * extended transfer of CSS Color 4). Out-of-gamut values therefore stay
  * finite and round-trip exactly instead of producing NaN.
  */
-public final class TransferCurve {
+final class TransferCurve {
     /** sRGB curve (IEC 61966-2-1), also used by Display P3. */
-    public static final TransferCurve SRGB = piecewise(1.055, 1.0 / 2.4, 0.0031308, 12.92);
+    static final TransferCurve SRGB = piecewise(1.055, 1.0 / 2.4, 0.0031308, 12.92);
 
     /** BT.709 OETF (ITU-R BT.709-6), also used by BT.2020 (10-bit) and SMPTE 170M. */
-    public static final TransferCurve BT709_OETF = piecewise(1.099, 0.45, 0.018, 4.5);
+    static final TransferCurve BT709_OETF = piecewise(1.099, 0.45, 0.018, 4.5);
 
     private final double alpha;
     private final double gamma;
@@ -44,7 +44,7 @@ public final class TransferCurve {
      * @param slope slope of the linear segment
      * @return transfer curve
      */
-    public static TransferCurve piecewise(double alpha, double gamma, double beta, double slope) {
+    static TransferCurve piecewise(double alpha, double gamma, double beta, double slope) {
         return new TransferCurve(alpha, gamma, beta, slope);
     }
 
@@ -54,7 +54,7 @@ public final class TransferCurve {
      * @param gamma encoding exponent
      * @return transfer curve
      */
-    public static TransferCurve power(double gamma) {
+    static TransferCurve power(double gamma) {
         return new TransferCurve(1.0, gamma, 0.0, 1.0);
     }
 
@@ -66,7 +66,7 @@ public final class TransferCurve {
      * @param linear linear-light value, nominally in [0, 1]
      * @return encoded value
      */
-    public double encode(double linear) {
+    double encode(double linear) {
         if (linear < 0.0) {
             return -encode(-linear);
         }
@@ -84,7 +84,7 @@ public final class TransferCurve {
      * @param encoded encoded value, nominally in [0, 1]
      * @return linear-light value
      */
-    public double decode(double encoded) {
+    double decode(double encoded) {
         if (encoded < 0.0) {
             return -decode(-encoded);
         }
@@ -105,7 +105,7 @@ public final class TransferCurve {
      * @param max channel scale
      * @return encoded channels in [0, max]
      */
-    public double[] encode(double[] raw, double max) {
+    double[] encode(double[] raw, double max) {
         return new double[] {
             encode(raw[0] / max) * max,
             encode(raw[1] / max) * max,
@@ -120,7 +120,7 @@ public final class TransferCurve {
      * @param max channel scale
      * @return linear channels in [0, max]
      */
-    public double[] decode(double[] raw, double max) {
+    double[] decode(double[] raw, double max) {
         return new double[] {
             decode(raw[0] / max) * max,
             decode(raw[1] / max) * max,

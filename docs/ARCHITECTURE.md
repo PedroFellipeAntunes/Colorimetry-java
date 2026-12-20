@@ -34,7 +34,7 @@ Non-finite values (NaN and infinity) are never turned into a color. A step that 
 Non-finite value in result of BT.709 Gamma -> BrokenSpace (first produced by BrokenSpace.fromParent(), chain: BT.709 Gamma -> BT.709 Linear -> CIE XYZ D65 -> BrokenSpace)
 ```
 
-Saturation-type channels are 0/0 at black and white. The hue models define them as 0 there (`ColorMath.relativeChroma`), so these colors never produce non-finite values.
+Saturation-type channels are 0/0 at black and white. The hue models define them as 0 there (`SaturationSingularity` in `spaces.hue`), so these colors never produce non-finite values.
 
 ## Gamut mapping
 
@@ -50,6 +50,6 @@ This is separate from `ValidationMode`, which catches invalid user input at cons
 
 ## White points
 
-The white points of the adapted XYZ spaces (D65, D50, D60, DCI) are derived from the chromaticity coordinates (x, y) their standards give, with Y = 1. The tabulated ASTM E308 tristimulus values (for example D65 = 0.95047, 1.0, 1.08883) are not used: they are rounded from the spectral data and disagree with the xy definition in the fifth decimal. RGB-to-XYZ matrices are computed at startup from each space's primaries and its parent's white, so every RGB white maps exactly to its XYZ white and to a* = b* = 0 in CIE Lab.
+The white points of the adapted XYZ spaces (D65, D50, D60, DCI) are derived from the chromaticity coordinates (x, y) their standards give, with Y = 1. The tabulated ASTM E308 tristimulus values (for example D65 = 0.95047, 1.0, 1.08883) are not used: they are rounded from the spectral data and disagree with the xy definition in the fifth decimal. RGB-to-XYZ matrices are computed at startup from each space's primaries and its parent's white, so every RGB white maps exactly to its XYZ white and to a* = b* = 0 in CIE Lab. `ColorMath` holds only generic arithmetic (3x3 matrices and xy to XYZ); helpers of one family live in its package and are package-private: `RgbPrimaryMatrix` and `TransferCurve` in `spaces.rgb`, `BradfordAdaptation` in `spaces.xyz`, `CieLightnessConstants` in `spaces.cie`, `SaturationSingularity` in `spaces.hue`. A space outside its package that needs a matrix reads it from the public conversion with `ColorMath.matrixOf` (HSLuv and Oklab take the sRGB matrix from BT.709 Linear this way).
 
 As a consequence, reference values computed with the ASTM whites, such as Bruce Lindbloom's calculator, differ from the library by up to about 0.0075 in CIE Lab (sRGB red: 54.2905, 80.8049, 69.8910 here, 54.2917, 80.8124, 69.8851 in Lindbloom).

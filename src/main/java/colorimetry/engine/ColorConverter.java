@@ -225,7 +225,7 @@ public final class ColorConverter {
      * @param values values to test
      * @return true if all values are finite
      */
-    public static boolean isFinite(double[] values) {
+    static boolean isFinite(double[] values) {
         for (double v : values) {
             if (!Double.isFinite(v)) {
                 return false;

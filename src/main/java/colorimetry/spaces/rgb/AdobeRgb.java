@@ -30,7 +30,7 @@ public final class AdobeRgb implements RgbLike {
 
     // Adobe RGB primaries (xy) and white of the parent; matrices derived at load
     private static final double[][] PRIMARIES = {{0.64, 0.33}, {0.21, 0.71}, {0.15, 0.06}};
-    private static final double[][] TO_XYZ = ColorMath.rgbToXyz(PRIMARIES, XyzD65.INSTANCE.referenceWhite());
+    private static final double[][] TO_XYZ = RgbPrimaryMatrix.rgbToXyz(PRIMARIES, XyzD65.INSTANCE.referenceWhite());
     private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
 
     // Same matrices with the [0, MAX] channel scale folded in, for the conversion path
@@ -111,13 +111,6 @@ public final class AdobeRgb implements RgbLike {
         }
 
         return CURVE.encode(parentRaw, MAX);
-    }
-
-    // ===== MATRIX =====
-
-    @Override
-    public double[][] rgbToXyzMatrix() {
-        return ColorMath.copy(TO_XYZ);
     }
 
     // ===== COLORSPACE OVERRIDES =====

@@ -49,7 +49,7 @@ public final class Oklab implements LabLike {
 
     private static final double[][] LAB_TO_LMS = ColorMath.invert(LMS_TO_LAB);
     private static final double[][] LMS_TO_SRGB = ColorMath.invert(SRGB_TO_LMS);
-    private static final double[][] XYZ_TO_LMS = ColorMath.multiply(SRGB_TO_LMS, ColorMath.invert(Bt709.INSTANCE.rgbToXyzMatrix()));
+    private static final double[][] XYZ_TO_LMS = ColorMath.multiply(SRGB_TO_LMS, ColorMath.invert(linearSrgbToXyz()));
     private static final double[][] LMS_TO_XYZ = ColorMath.invert(XYZ_TO_LMS);
 
     private Oklab() {}
@@ -156,7 +156,7 @@ public final class Oklab implements LabLike {
      * @return copy of the 3x3 matrix
      */
     public static double[][] labToLmsMatrix() {
-        return ColorMath.copy(LAB_TO_LMS);
+        return copy(LAB_TO_LMS);
     }
 
     /**
@@ -165,7 +165,29 @@ public final class Oklab implements LabLike {
      * @return copy of the 3x3 matrix
      */
     public static double[][] lmsToLinearSrgbMatrix() {
-        return ColorMath.copy(LMS_TO_SRGB);
+        return copy(LMS_TO_SRGB);
+    }
+
+    /**
+     * Linear sRGB [0, 1] to XYZ D65 matrix, read from the public conversion
+     * of BT.709 Linear, so the matrix has one source.
+     *
+     * @return 3x3 matrix, rows X, Y, Z; columns R, G, B
+     */
+    private static double[][] linearSrgbToXyz() {
+        Bt709 linear = Bt709.INSTANCE;
+
+        return ColorMath.matrixOf(v -> linear.toParent(linear.denormalize(v)));
+    }
+
+    /**
+     * Deep copy of a 3x3 matrix, so callers cannot change the constants.
+     *
+     * @param m matrix to copy
+     * @return independent copy
+     */
+    private static double[][] copy(double[][] m) {
+        return new double[][] {m[0].clone(), m[1].clone(), m[2].clone()};
     }
 
     // ===== PARENT HIERARCHY =====

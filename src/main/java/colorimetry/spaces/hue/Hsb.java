@@ -1,7 +1,6 @@
 package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
-import colorimetry.math.ColorMath;
 import colorimetry.types.RgbLike;
 import colorimetry.spaces.rgb.Bt709;
 
@@ -136,7 +135,7 @@ public final class Hsb implements ColorSpace {
 
         // Brightness = max channel, saturation = chroma relative to brightness
         double brightness = max;
-        double saturation = ColorMath.relativeChroma(delta, max);
+        double saturation = SaturationSingularity.relativeChroma(delta, max);
         double hue;
 
         // Hue: which channel is dominant determines the 60° sector offset

@@ -10,6 +10,7 @@ import colorimetry.spaces.hue.Hsb;
 import colorimetry.spaces.hue.Hsl;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry_test.utils.ColorTestUtil;
 import colorimetry_test.utils.BrokenSpace;
 
 import org.junit.jupiter.api.AfterEach;
@@ -71,7 +72,7 @@ class NaNDetectionTests {
                 double[] out = ColorValue.of(srgb, input).to(target).get();
                 String label = "sRGB " + Arrays.toString(input) + " -> " + target.displayName() + " " + Arrays.toString(out);
 
-                assertFalse(ColorConverter.isFinite(out), () -> label + " became a color");
+                assertFalse(ColorTestUtil.allFinite(out), () -> label + " became a color");
             }
         }
     }
@@ -118,8 +119,8 @@ class NaNDetectionTests {
                         double[] viaRaw = ColorConverter.convertRaw(source, target, input);
                         String label = source.displayName() + " " + Arrays.toString(input) + " -> " + target.displayName();
 
-                        assertFalse(ColorConverter.isFinite(viaTo), () -> label + " by to() became " + Arrays.toString(viaTo));
-                        assertFalse(ColorConverter.isFinite(viaRaw), () -> label + " by convertRaw became " + Arrays.toString(viaRaw));
+                        assertFalse(ColorTestUtil.allFinite(viaTo), () -> label + " by to() became " + Arrays.toString(viaTo));
+                        assertFalse(ColorTestUtil.allFinite(viaRaw), () -> label + " by convertRaw became " + Arrays.toString(viaRaw));
                     }
                 }
             }
@@ -164,8 +165,8 @@ class NaNDetectionTests {
             double[] hsl = Hsl.INSTANCE.toParent(new double[] {bad, 50, 50});
             double[] hcl = Hcl.INSTANCE.toParent(new double[] {bad, 50, 50});
 
-            assertFalse(ColorConverter.isFinite(hsl), () -> "HSL hue " + bad + " gave " + Arrays.toString(hsl));
-            assertFalse(ColorConverter.isFinite(hcl), () -> "HCL hue " + bad + " gave " + Arrays.toString(hcl));
+            assertFalse(ColorTestUtil.allFinite(hsl), () -> "HSL hue " + bad + " gave " + Arrays.toString(hsl));
+            assertFalse(ColorTestUtil.allFinite(hcl), () -> "HCL hue " + bad + " gave " + Arrays.toString(hcl));
         }
     }
 

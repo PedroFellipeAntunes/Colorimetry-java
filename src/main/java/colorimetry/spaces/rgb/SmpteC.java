@@ -31,7 +31,7 @@ public final class SmpteC implements RgbLike {
 
     // SMPTE C primaries (xy) and white of the parent; matrices derived at load
     private static final double[][] PRIMARIES = {{0.630, 0.340}, {0.310, 0.595}, {0.155, 0.070}};
-    private static final double[][] TO_XYZ = ColorMath.rgbToXyz(PRIMARIES, XyzD65.INSTANCE.referenceWhite());
+    private static final double[][] TO_XYZ = RgbPrimaryMatrix.rgbToXyz(PRIMARIES, XyzD65.INSTANCE.referenceWhite());
     private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
 
     // Same matrices with the [0, MAX] channel scale folded in, for the conversion path
@@ -112,13 +112,6 @@ public final class SmpteC implements RgbLike {
         }
 
         return CURVE.encode(parentRaw, MAX);
-    }
-
-    // ===== MATRIX =====
-
-    @Override
-    public double[][] rgbToXyzMatrix() {
-        return ColorMath.copy(TO_XYZ);
     }
 
     // ===== COLORSPACE OVERRIDES =====
