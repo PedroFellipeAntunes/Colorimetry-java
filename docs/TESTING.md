@@ -262,13 +262,15 @@ Times common conversions: ns/op and B/op for each case, over the 1024 fixed samp
 |------|------------------|
 | diameter round trip | `convert` there and back between the two most distant spaces in the tree (the name shows the pair and the number of steps) |
 | CMYK <-> ProPhoto RGB Gamma round trip | `convert` there and back between a fixed pair |
-| sRGB -> Oklab, sRGB -> CIE Lab, sRGB -> HSB, HSB -> sRGB, sRGB -> HSLuv | `to()` between common spaces |
+| sRGB -> Oklab, sRGB -> CIE Lab | `to()` between common spaces |
 | convertRaw sRGB -> Oklab | `convertRaw`, without gamut handling |
 | OkLch -> sRGB, out of gamut | gamut mapping by bisection |
 | Display P3 -> sRGB, slightly out | transfer curves and the clip (every sample within the 1% clip threshold) |
 | BT.2020 green -> sRGB, strongly out | gamut mapping far from the boundary |
 | same pair repeated, alternating pairs | the chain cache hit on every call, and missed on every call |
 | fromHex (ColorHex.parse), toHex | the hex bridge |
+| sRGB -> X, X -> sRGB | `to()` both ways for the spaces with their own conversion math: the hue models (HSB, HCB, HCL, HCY, HSP, HSI, HwB, OkHSL, OkHSV, HSLuv, HPLuv), the projections xyY and CIE Luv, the PQ spaces (ICtCp, IgPgTg, JzAzBz, ZCAM) and the color appearance models (CAM16, CAM02, HCT) |
+| ColorValue.of HSB, HSLuv, OK LCh, RESOLVE, hue below 0 | `RESOLVE` validation that wraps the hue; the mode is set and restored around each call |
 
 Before the cases it prints, for the three gamut mapping cases, how many samples fall outside sRGB and the largest overshoot.
 
@@ -282,7 +284,7 @@ Before the cases it prints, for the three gamut mapping cases, how many samples 
 | 1 | filter | `""` (all) | Runs the cases whose name contains this text (case ignored). `=` followed by a full name runs only that case. |
 | 2 | repetitions | `5` | Timed repetitions per case, after the warmup |
 
-`--list` as the only argument prints the case names, one per line.
+`--list` as the only argument prints the case names, one per line. `--per-case [iterations] [repetitions]` runs every case in its own JVM (see [One JVM per case](#reading-and-comparing-benchmark-results)).
 
 **Examples:**
 
@@ -295,6 +297,9 @@ mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchm
 
 # Only the case named "sRGB -> Oklab", 10 repetitions
 mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='1000000 "=sRGB -> Oklab" 10'
+
+# Every case in its own JVM, 1000000 iterations, 5 repetitions
+mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 1000000 5'
 ```
 
 ## ColorOperationBenchmarkTest
@@ -303,7 +308,7 @@ Times color operations on the same sample colors: grayscale (BT.709 Luma, Oklab 
 
 **Output:** console only.
 
-**Arguments:** the same as [ConversionBenchmarkTest](#conversionbenchmarktest), including `--list`.
+**Arguments:** the same as [ConversionBenchmarkTest](#conversionbenchmarktest), including `--list` and `--per-case`.
 
 ## Reading and comparing benchmark results
 
@@ -314,24 +319,23 @@ Each case runs a warmup (a tenth of the iterations, at least 20000), then the ti
 
 The values returned by the cases are summed into an accumulator printed at the end, so the JIT cannot discard the work.
 
-**One JVM per case.** When every case runs in the same JVM, the call site that invokes the case body sees a different lambda for each case. The JIT then compiles that site for several targets, and later cases can run slower because of their position in the list, not their code. To compare versions, run each case in its own JVM. `scripts/benchmark-per-case.sh` does this: it lists the cases with `--list` and runs one `mvn exec:java` per case, with the `=` filter. It needs bash (on Windows, Git Bash or WSL) and Maven.
+**One JVM per case.** When every case runs in the same JVM, the call site that invokes the case body sees a different lambda for each case. The JIT then compiles that site for several targets, and later cases can run slower because of their position in the list, not their code. To compare versions, run each case in its own JVM with `--per-case`. The program (`BenchmarkLauncher`) starts one child JVM per case with the `java` executable of the running JVM and the classpath the program and the library were loaded from, so it works the same on every system and under `mvn exec:java`. It prints the result line of each case; a case that prints none is reported as `FAILED <case> (exit N)` and the run goes on, with the number of failed cases at the end.
 
 ```shell
-scripts/benchmark-per-case.sh ConversionBenchmarkTest 1000000 5
-scripts/benchmark-per-case.sh ColorOperationBenchmarkTest 1000000 5
+mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 1000000 5'
+mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ColorOperationBenchmarkTest -Dexec.args='--per-case 1000000 5'
 ```
 
-**Comparing with another version.** The benchmarks use only API that exists in v3.0.0, so the same files run against the tag in a worktree. Run both on the same machine, one after the other; numbers from different machines are not comparable.
+**Comparing with another version.** The benchmarks use only API that exists in v3.0.0, so the same files run against the tag in a worktree. Copy the benchmark files into it: `ConversionBenchmarkTest.java` and `ColorOperationBenchmarkTest.java` into `src/test/java/colorimetry_test/`, and `BenchmarkRunner.java`, `BenchmarkSamples.java`, `BenchmarkLauncher.java` and `BenchmarkCaseResult.java` into `src/test/java/colorimetry_test/utils/`. Run both versions on the same machine, one after the other; numbers from different machines are not comparable.
 
 ```shell
-REPO="$(pwd)"
 git worktree add ../colorimetry-v3.0.0 v3.0.0
-cp "$REPO"/src/test/java/colorimetry_test/utils/BenchmarkRunner.java "$REPO"/src/test/java/colorimetry_test/utils/BenchmarkSamples.java ../colorimetry-v3.0.0/src/test/java/colorimetry_test/utils/
-cp "$REPO"/src/test/java/colorimetry_test/ConversionBenchmarkTest.java "$REPO"/src/test/java/colorimetry_test/ColorOperationBenchmarkTest.java ../colorimetry-v3.0.0/src/test/java/colorimetry_test/
+cp src/test/java/colorimetry_test/ConversionBenchmarkTest.java src/test/java/colorimetry_test/ColorOperationBenchmarkTest.java ../colorimetry-v3.0.0/src/test/java/colorimetry_test/
+cp src/test/java/colorimetry_test/utils/BenchmarkRunner.java src/test/java/colorimetry_test/utils/BenchmarkSamples.java src/test/java/colorimetry_test/utils/BenchmarkLauncher.java src/test/java/colorimetry_test/utils/BenchmarkCaseResult.java ../colorimetry-v3.0.0/src/test/java/colorimetry_test/utils/
 cd ../colorimetry-v3.0.0
-"$REPO"/scripts/benchmark-per-case.sh ConversionBenchmarkTest 1000000 5
-"$REPO"/scripts/benchmark-per-case.sh ColorOperationBenchmarkTest 1000000 5
-cd "$REPO"
+mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 1000000 5'
+mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ColorOperationBenchmarkTest -Dexec.args='--per-case 1000000 5'
+cd -
 git worktree remove --force ../colorimetry-v3.0.0
 ```
 

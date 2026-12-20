@@ -2,10 +2,28 @@ package colorimetry_test;
 
 import colorimetry.ColorSpace;
 import colorimetry.ColorValue;
+import colorimetry.ValidationMode;
 import colorimetry.engine.ColorConverter;
+import colorimetry.spaces.cam.Cam02;
+import colorimetry.spaces.cam.Cam16;
+import colorimetry.spaces.cam.Hct;
+import colorimetry.spaces.cam.Zcam;
 import colorimetry.spaces.cie.CieLab;
+import colorimetry.spaces.cie.CieLuv;
+import colorimetry.spaces.hue.Hcb;
+import colorimetry.spaces.hue.Hcl;
+import colorimetry.spaces.hue.Hcy;
+import colorimetry.spaces.hue.Hpluv;
 import colorimetry.spaces.hue.Hsb;
+import colorimetry.spaces.hue.Hsi;
 import colorimetry.spaces.hue.Hsluv;
+import colorimetry.spaces.hue.Hsp;
+import colorimetry.spaces.hue.Hwb;
+import colorimetry.spaces.hue.OkHsl;
+import colorimetry.spaces.hue.OkHsv;
+import colorimetry.spaces.perceptual.ICtCp;
+import colorimetry.spaces.perceptual.IgPgTg;
+import colorimetry.spaces.perceptual.JzAzBz;
 import colorimetry.spaces.perceptual.Oklab;
 import colorimetry.spaces.perceptual.Oklch;
 import colorimetry.spaces.rgb.Bt2020;
@@ -13,6 +31,8 @@ import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.rgb.Cmyk;
 import colorimetry.spaces.rgb.DisplayP3;
 import colorimetry.spaces.rgb.ProPhotoRgb;
+import colorimetry.spaces.xyz.Xyy;
+import colorimetry_test.utils.BenchmarkLauncher;
 import colorimetry_test.utils.BenchmarkRunner;
 import colorimetry_test.utils.BenchmarkSamples;
 import colorimetry_test.utils.TreeUtil;
@@ -39,6 +59,7 @@ import java.util.function.IntToDoubleFunction;
  *   java ConversionBenchmarkTest 500000 hsluv             only cases whose name contains "hsluv"
  *   java ConversionBenchmarkTest 500000 "=toHex" 10       only the case named "toHex", 10 repetitions
  *   java ConversionBenchmarkTest --list                   case names, one per line
+ *   java ConversionBenchmarkTest --per-case 1000000 5     every case in its own JVM
  */
 public final class ConversionBenchmarkTest {
     /** Timed iterations per repetition. Overridden by args[0]. */
@@ -55,14 +76,12 @@ public final class ConversionBenchmarkTest {
      * Runs every case whose name matches the filter.
      *
      * @param args [0] iteration count, [1] case name filter, [2] repetitions;
-     *        or "--list" alone to print the case names, one per line
+     *        or "--list" to print the case names, one per line; or
+     *        "--per-case" [iterations] [repetitions] to run every case in
+     *        its own JVM
      */
     public static void main(String[] args) {
-        if (args.length > 0 && args[0].equals("--list")) {
-            for (String name : cases().keySet()) {
-                System.out.println(name);
-            }
-
+        if (BenchmarkLauncher.handleOptions(args, ConversionBenchmarkTest.class, cases().keySet(), DEFAULT_ITERATIONS, DEFAULT_REPETITIONS)) {
             return;
         }
 
@@ -92,7 +111,6 @@ public final class ConversionBenchmarkTest {
         ColorSpace srgb = Bt709.INSTANCE.gamma();
         double[][] srgbRaw = BenchmarkSamples.srgb();
         ColorValue[] srgbColors = BenchmarkSamples.colors(srgb);
-        ColorValue[] hsbColors = BenchmarkSamples.colors(Hsb.INSTANCE);
 
         // Longest path in the tree, converted there and back
         Map<ColorSpace, List<ColorSpace>> adj = TreeUtil.buildAdjacency();
@@ -117,9 +135,6 @@ public final class ConversionBenchmarkTest {
 
         cases.put("sRGB -> Oklab", i -> srgbColors[i & MASK].to(Oklab.INSTANCE).get(0));
         cases.put("sRGB -> CIE Lab", i -> srgbColors[i & MASK].to(CieLab.INSTANCE).get(0));
-        cases.put("sRGB -> HSB", i -> srgbColors[i & MASK].to(Hsb.INSTANCE).get(0));
-        cases.put("HSB -> sRGB", i -> hsbColors[i & MASK].to(srgb).get(0));
-        cases.put("sRGB -> HSLuv", i -> srgbColors[i & MASK].to(Hsluv.INSTANCE).get(0));
         cases.put("convertRaw sRGB -> Oklab", i -> ColorConverter.convertRaw(srgb, Oklab.INSTANCE, srgbRaw[i & MASK])[0]);
 
         // Gamut mapping: OkLch chroma beyond sRGB, P3 just outside sRGB, BT.2020 green far outside
@@ -151,7 +166,55 @@ public final class ConversionBenchmarkTest {
         cases.put("fromHex (ColorHex.parse)", i -> ColorValue.fromHex(hex[i & MASK]).get(0));
         cases.put("toHex", i -> srgbColors[i & MASK].toHex().charAt(1));
 
+        // Every space with its own conversion math worth timing, both ways: the
+        // hue models, the projections through xyY and CIE Luv, the PQ spaces and
+        // the color appearance models
+        ColorSpace[] spaces = {Hsb.INSTANCE, Hcb.INSTANCE, Hcl.INSTANCE, Hcy.INSTANCE, Hsp.INSTANCE, Hsi.INSTANCE, Hwb.INSTANCE,
+            OkHsl.INSTANCE, OkHsv.INSTANCE, Hsluv.INSTANCE, Hpluv.INSTANCE, Xyy.INSTANCE, CieLuv.INSTANCE,
+            ICtCp.INSTANCE, IgPgTg.INSTANCE, JzAzBz.INSTANCE, Zcam.INSTANCE, Cam16.INSTANCE, Cam02.INSTANCE, Hct.INSTANCE};
+
+        for (ColorSpace space : spaces) {
+            ColorValue[] own = BenchmarkSamples.colors(space);
+
+            cases.put("sRGB -> " + space.displayName(), i -> srgbColors[i & MASK].to(space).get(0));
+            cases.put(space.displayName() + " -> sRGB", i -> own[i & MASK].to(srgb).get(0));
+        }
+
+        // RESOLVE validation of a hue below 0, which is wrapped
+        for (ColorSpace space : new ColorSpace[] {Hsb.INSTANCE, Hsluv.INSTANCE, Oklch.INSTANCE}) {
+            int hue = space.hueChannel();
+            ColorValue[] own = BenchmarkSamples.colors(space);
+            double[][] raw = new double[own.length][];
+
+            for (int k = 0; k < raw.length; k++) {
+                raw[k] = own[k].get();
+                raw[k][hue] -= 400.0;
+            }
+
+            cases.put("ColorValue.of " + space.displayName() + ", RESOLVE, hue below 0", i -> resolvedHue(space, raw[i & MASK], hue));
+        }
+
         return cases;
+    }
+
+    /**
+     * Creates a color in RESOLVE mode and reads its hue. The mode is set and
+     * restored around the call, so it does not reach the other cases of the
+     * same run.
+     *
+     * @param space cylindrical space
+     * @param raw raw values, hue out of range
+     * @param hue hue channel index
+     * @return resolved hue
+     */
+    private static double resolvedHue(ColorSpace space, double[] raw, int hue) {
+        ColorValue.setValidationMode(ValidationMode.RESOLVE);
+
+        try {
+            return ColorValue.of(space, raw).get(hue);
+        } finally {
+            ColorValue.setValidationMode(ValidationMode.NONE);
+        }
     }
 
     /**

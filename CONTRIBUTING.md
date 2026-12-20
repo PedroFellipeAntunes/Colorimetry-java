@@ -67,7 +67,7 @@ Requires Java 11+.
 - Run `mvn test`. It must pass.
 - Write tests for a general property once, over the registry, and select spaces by type (`instanceof RgbLike`, `XyzLike`, `LabLike`) and metadata (`isCylindrical()`, `hueChannel()`, `radialChannel()`, `isChannelBounded()`, `parentSpace()`, `acceptedParentType()`), never by display name, channel name or package. Specific tests are for published reference values and documented facts.
 - Run the relevant test programs for what you changed (see [Adding a color space](#adding-a-color-space) or [Adding a grayscale method](#adding-a-grayscale-method)) and check the output before submitting.
-- If the change can affect speed or allocation (conversion code, a space's math, gamut mapping), run the benchmarks before and after the change on the same machine, one case per JVM (see [Reading and comparing benchmark results](docs/TESTING.md#reading-and-comparing-benchmark-results)), and put both results in the PR description. Do not commit benchmark results.
+- If the change can affect speed or allocation (conversion code, a space's math, gamut mapping), run the benchmarks before and after the change on the same machine, one case per JVM with `--per-case` (see [Reading and comparing benchmark results](docs/TESTING.md#reading-and-comparing-benchmark-results)), and put both results in the PR description. Do not commit benchmark results.
 - Describe what was changed and why in the PR description.
 
 ## Further reading

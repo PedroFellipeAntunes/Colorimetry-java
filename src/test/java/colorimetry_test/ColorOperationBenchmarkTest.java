@@ -9,6 +9,7 @@ import colorimetry.metric.Euclidean;
 import colorimetry.spaces.perceptual.Oklab;
 import colorimetry.spaces.perceptual.Oklch;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry_test.utils.BenchmarkLauncher;
 import colorimetry_test.utils.BenchmarkRunner;
 import colorimetry_test.utils.BenchmarkSamples;
 
@@ -32,6 +33,7 @@ import java.util.function.IntToDoubleFunction;
  *   java ColorOperationBenchmarkTest 500000 lerp                  only cases whose name contains "lerp"
  *   java ColorOperationBenchmarkTest 500000 "=lerp Oklab" 10      only the case named "lerp Oklab", 10 repetitions
  *   java ColorOperationBenchmarkTest --list                       case names, one per line
+ *   java ColorOperationBenchmarkTest --per-case 1000000 5         every case in its own JVM
  */
 public final class ColorOperationBenchmarkTest {
     /** Timed iterations per repetition. Overridden by args[0]. */
@@ -48,14 +50,12 @@ public final class ColorOperationBenchmarkTest {
      * Runs every case whose name matches the filter.
      *
      * @param args [0] iteration count, [1] case name filter, [2] repetitions;
-     *        or "--list" alone to print the case names, one per line
+     *        or "--list" to print the case names, one per line; or
+     *        "--per-case" [iterations] [repetitions] to run every case in
+     *        its own JVM
      */
     public static void main(String[] args) {
-        if (args.length > 0 && args[0].equals("--list")) {
-            for (String name : cases().keySet()) {
-                System.out.println(name);
-            }
-
+        if (BenchmarkLauncher.handleOptions(args, ColorOperationBenchmarkTest.class, cases().keySet(), DEFAULT_ITERATIONS, DEFAULT_REPETITIONS)) {
             return;
         }
 
