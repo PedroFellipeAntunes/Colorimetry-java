@@ -66,7 +66,7 @@ public final class OkHsv implements ColorSpace {
         double S = raw[1];
         double V = raw[2];
 
-        if (V <= 0.0) {
+        if (SaturationSingularity.isBlack(V, 0.0)) {
             return new double[] {0.0, 0.0, 0.0};
         }
 
@@ -119,7 +119,7 @@ public final class OkHsv implements ColorSpace {
         }
 
         // Black: chroma capacity vanishes, saturation is 0 (white is not singular in OkHSV)
-        if (L <= SaturationSingularity.LIGHTNESS_EPSILON) {
+        if (SaturationSingularity.isBlack(L, SaturationSingularity.LIGHTNESS_EPSILON)) {
             return new double[] {H, 0.0, 0.0};
         }
 

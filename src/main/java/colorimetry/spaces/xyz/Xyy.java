@@ -121,6 +121,11 @@ public final class Xyy implements ColorSpace {
             return new double[] {wp[0], wp[1], 0.0};
         }
 
+        // Infinite sum: x and y would be 0 whatever X and Y are, so they are undefined
+        if (Double.isInfinite(sum)) {
+            return new double[] {Double.NaN, Double.NaN, bigY};
+        }
+
         // Project onto the chromaticity plane
         return new double[] {bigX / sum, bigY / sum, bigY};
     }

@@ -29,14 +29,28 @@ public interface ColorSpace {
     // ===== UTILITIES =====
 
     /**
-     * Clamps a value to the given range.
+     * Clamps a finite value to the given range. Non-finite values (NaN,
+     * infinity) are returned unchanged: they have no nearest value in the
+     * range, so they propagate instead of becoming a bound.
      *
      * @param value input value
      * @param min range minimum
      * @param max range maximum
-     * @return clamped value in [min, max]
+     * @return clamped value in [min, max], or the value itself if it is not
+     *         finite
      */
     static double clamp(double value, double min, double max) {
+        // Strictly inside the range: returned as is, with no further checks
+        if (value > min && value < max) {
+            return value;
+        }
+
+        // At or beyond a bound, or NaN: NaN and infinity pass through
+        if (!Double.isFinite(value)) {
+            return value;
+        }
+
+        // Math.min and Math.max also order signed zeros (-0.0 at min 0.0 gives 0.0)
         return Math.max(min, Math.min(max, value));
     }
 

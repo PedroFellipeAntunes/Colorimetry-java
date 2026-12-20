@@ -34,6 +34,8 @@ Non-finite values (NaN and infinity) are never turned into a color. A step that 
 Non-finite value in result of BT.709 Gamma -> BrokenSpace (first produced by BrokenSpace.fromParent(), chain: BT.709 Gamma -> BT.709 Linear -> CIE XYZ D65 -> BrokenSpace)
 ```
 
+A single step called directly follows the same rule for non-finite input: `toParent()` and `fromParent()` never turn a non-finite value in a channel that counts into an all-finite result. Shortcuts for black, white or a zero denominator apply only to finite values, and `ColorSpace.clamp()` returns NaN and infinity unchanged, so a clamp never turns them into a bound.
+
 Saturation-type channels are 0/0 at black and white. The hue models define them as 0 there (`SaturationSingularity` in `spaces.hue`), so these colors never produce non-finite values.
 
 ## Gamut mapping

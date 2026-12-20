@@ -175,9 +175,10 @@ public final class CieLuv implements ColorSpace {
             return new double[] {0.0, 0.0, 0.0};
         }
 
-        // Project XYZ onto u'v' chromaticity plane
-        double uPrime = 4.0 * X / denom;
-        double vPrime = 9.0 * Y / denom;
+        // Project XYZ onto u'v' chromaticity plane; an infinite denominator
+        // would give 0 whatever X and Y are, so u' and v' are undefined
+        double uPrime = Double.isInfinite(denom) ? Double.NaN : 4.0 * X / denom;
+        double vPrime = Double.isInfinite(denom) ? Double.NaN : 9.0 * Y / denom;
 
         // L* from Y (same formula as CIE Lab)
         double L = lStar(Y / Yn);

@@ -100,7 +100,8 @@ public final class Hwb implements ColorSpace {
 
         // When W + B >= 1 the color is fully desaturated; normalize to a gray
         if (sum >= 1.0) {
-            double gray = w / sum;
+            // An infinite sum would give 0 whatever the whiteness is
+            double gray = Double.isInfinite(sum) ? Double.NaN : w / sum;
 
             return new double[] {gray, gray, gray};
         }

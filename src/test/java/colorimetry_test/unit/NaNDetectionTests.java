@@ -5,9 +5,7 @@ import colorimetry.ColorValue;
 import colorimetry.ValidationMode;
 import colorimetry.engine.ColorConverter;
 import colorimetry.registry.ColorSpaceRegistry;
-import colorimetry.spaces.hue.Hcl;
 import colorimetry.spaces.hue.Hsb;
-import colorimetry.spaces.hue.Hsl;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD65;
 import colorimetry_test.utils.ColorTestUtil;
@@ -39,6 +37,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class NaNDetectionTests {
     private static final double[] BAD = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY};
+
+    /** Fractions of every channel's range that place the base colors of the direct conversion tests. */
+    private static final double[] BASE_FRACTIONS = {0.25, 0.5, 0.75};
 
     /**
      * Supplies every registered space.
@@ -158,15 +159,105 @@ class NaNDetectionTests {
         assertEquals(0.25, c.to(Bt709.INSTANCE.gamma()).alpha(), 0.0);
     }
 
-    @Test
-    void hslNaNHueIsNotGray() {
-        // The hue sector test failed for NaN and fell into the floor zone, giving gray
-        for (double bad : BAD) {
-            double[] hsl = Hsl.INSTANCE.toParent(new double[] {bad, 50, 50});
-            double[] hcl = Hcl.INSTANCE.toParent(new double[] {bad, 50, 50});
+    /**
+     * Color whose every channel sits at the same fraction of its range.
+     *
+     * @param space color space
+     * @param fraction position in each channel's range, 0 to 1
+     * @return raw values
+     */
+    private static double[] baseColor(ColorSpace space, double fraction) {
+        double[] raw = new double[space.componentCount()];
 
-            assertFalse(ColorTestUtil.allFinite(hsl), () -> "HSL hue " + bad + " gave " + Arrays.toString(hsl));
-            assertFalse(ColorTestUtil.allFinite(hcl), () -> "HCL hue " + bad + " gave " + Arrays.toString(hcl));
+        for (int i = 0; i < raw.length; i++) {
+            raw[i] = space.componentMin(i) + fraction * (space.componentMax(i) - space.componentMin(i));
+        }
+
+        return raw;
+    }
+
+    /**
+     * One conversion step of a space, called directly.
+     *
+     * @param space color space
+     * @param up true for toParent (input in the space), false for fromParent
+     *        (input in the parent space)
+     * @param input raw input values
+     * @return raw output values
+     */
+    private static double[] step(ColorSpace space, boolean up, double[] input) {
+        return up ? space.toParent(input) : space.fromParent(input);
+    }
+
+    /**
+     * Space whose values a step reads: the space itself for toParent, its
+     * parent for fromParent.
+     *
+     * @param space color space
+     * @param up true for toParent
+     * @return input space of the step
+     */
+    private static ColorSpace inputSpace(ColorSpace space, boolean up) {
+        return up ? space : space.parentSpace();
+    }
+
+    /**
+     * Whether a channel affects a step at a base color: the output changes
+     * when the channel takes the minimum, the middle and the maximum of its
+     * range. A channel that does not count there (hue of a gray) may be
+     * dropped.
+     *
+     * @param space color space
+     * @param up true for toParent
+     * @param base base color in the step's input space
+     * @param channel input channel
+     * @return true if the output depends on the channel
+     */
+    private static boolean channelMatters(ColorSpace space, boolean up, double[] base, int channel) {
+        ColorSpace input = inputSpace(space, up);
+        double[] previous = null;
+
+        for (double fraction : new double[] {0.0, 0.5, 1.0}) {
+            double[] values = base.clone();
+            values[channel] = input.componentMin(channel) + fraction * (input.componentMax(channel) - input.componentMin(channel));
+            double[] out = step(space, up, values);
+
+            if (previous != null && !Arrays.equals(previous, out)) {
+                return true;
+            }
+
+            previous = out;
+        }
+
+        return false;
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("spaces")
+    void directConversionKeepsNonFiniteInput(ColorSpace space) {
+        // toParent and fromParent alone, without the converter's propagation:
+        // a non-finite value in a channel that counts never gives a finite result
+        for (boolean up : new boolean[] {true, false}) {
+            ColorSpace input = inputSpace(space, up);
+
+            for (double fraction : BASE_FRACTIONS) {
+                double[] base = baseColor(input, fraction);
+
+                for (int channel = 0; channel < input.componentCount(); channel++) {
+                    if (!channelMatters(space, up, base, channel)) {
+                        continue;
+                    }
+
+                    for (double bad : BAD) {
+                        double[] values = base.clone();
+                        values[channel] = bad;
+                        double[] out = step(space, up, values);
+                        String label = space.displayName() + (up ? ".toParent" : ".fromParent") + Arrays.toString(values);
+
+                        assertFalse(ColorTestUtil.allFinite(out), () -> label + " gave " + Arrays.toString(out));
+                    }
+                }
+            }
         }
     }
 

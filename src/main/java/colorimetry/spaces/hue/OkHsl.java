@@ -325,11 +325,11 @@ public final class OkHsl implements ColorSpace {
         double S = raw[1];
         double l = raw[2];
 
-        if (l <= 0.0) {
+        if (SaturationSingularity.isBlack(l, 0.0)) {
             return new double[] {0.0, 0.0, 0.0};
         }
 
-        if (l >= 1.0) {
+        if (SaturationSingularity.isWhite(l, 1.0)) {
             return new double[] {1.0, 0.0, 0.0};
         }
 

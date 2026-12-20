@@ -42,9 +42,33 @@ final class SaturationSingularity {
      *
      * @param lightness lightness normalized to [0, 1]
      * @return true within {@link #LIGHTNESS_EPSILON} of 0 or 1 (or beyond);
-     *         false for NaN, so NaN goes through the regular formula
+     *         false for NaN and infinity, which go through the regular formula
      */
     static boolean isLightnessExtreme(double lightness) {
-        return lightness <= LIGHTNESS_EPSILON || lightness >= 1.0 - LIGHTNESS_EPSILON;
+        return isBlack(lightness, LIGHTNESS_EPSILON) || isWhite(lightness, 1.0 - LIGHTNESS_EPSILON);
+    }
+
+    /**
+     * Whether a finite lightness is at or below the black threshold. NaN and
+     * infinity are not black: no shortcut may turn them into a color.
+     *
+     * @param lightness lightness in the caller's units
+     * @param threshold largest lightness that counts as black
+     * @return true if lightness is finite and at most threshold
+     */
+    static boolean isBlack(double lightness, double threshold) {
+        return Double.isFinite(lightness) && lightness <= threshold;
+    }
+
+    /**
+     * Whether a finite lightness is at or above the white threshold. NaN and
+     * infinity are not white: no shortcut may turn them into a color.
+     *
+     * @param lightness lightness in the caller's units
+     * @param threshold smallest lightness that counts as white
+     * @return true if lightness is finite and at least threshold
+     */
+    static boolean isWhite(double lightness, double threshold) {
+        return Double.isFinite(lightness) && lightness >= threshold;
     }
 }

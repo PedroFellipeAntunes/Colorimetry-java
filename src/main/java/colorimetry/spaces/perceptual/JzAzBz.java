@@ -108,7 +108,7 @@ public final class JzAzBz implements LabLike {
      * @return PQ-encoded signal in [0, 1]
      */
     private static double pqEncode(double x) {
-        double xp = Math.pow(Math.max(x, 0.0) / PQ_LMAX, PQ_M1);
+        double xp = Math.pow(ColorSpace.clamp(x, 0.0, Double.POSITIVE_INFINITY) / PQ_LMAX, PQ_M1);
 
         return Math.pow((PQ_C1 + PQ_C2 * xp) / (1.0 + PQ_C3 * xp), PQ_M2);
     }
@@ -121,8 +121,8 @@ public final class JzAzBz implements LabLike {
      * @return absolute luminance value
      */
     private static double pqDecode(double x) {
-        double xp = Math.pow(Math.max(x, 0.0), 1.0 / PQ_M2);
-        double num = Math.max(xp - PQ_C1, 0.0);
+        double xp = Math.pow(ColorSpace.clamp(x, 0.0, Double.POSITIVE_INFINITY), 1.0 / PQ_M2);
+        double num = ColorSpace.clamp(xp - PQ_C1, 0.0, Double.POSITIVE_INFINITY);
         double den = PQ_C2 - PQ_C3 * xp;
 
         return PQ_LMAX * Math.pow(num / den, 1.0 / PQ_M1);

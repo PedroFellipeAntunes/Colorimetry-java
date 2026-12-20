@@ -109,7 +109,7 @@ public final class Hct implements ColorSpace {
 
     private static double invertResponse(double x) {
         double t = x - 0.1;
-        double abs = Math.min(Math.abs(t), 399.999);
+        double abs = ColorSpace.clamp(Math.abs(t), 0.0, 399.999);
 
         return Math.signum(t) * 100.0 / FL * Math.pow(27.13 * abs / (400.0 - abs), 1.0 / 0.42);
     }
@@ -236,6 +236,12 @@ public final class Hct implements ColorSpace {
         double T = raw[2];
 
         double Y = yFromLstar(T);
+
+        // The search below brackets J in [0, 100]: a target luminance that is
+        // NaN or infinite has no solution there and would end at a bound
+        if (!Double.isFinite(Y)) {
+            return new double[] {Y, Y, Y};
+        }
 
         if (Y <= 0.0) {
             return new double[] {0.0, 0.0, 0.0};
