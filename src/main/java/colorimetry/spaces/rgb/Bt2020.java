@@ -30,9 +30,8 @@ public final class Bt2020 implements RgbLike {
     private static final double[] LUMA = {0.2627002, 0.6779981, 0.0593017};
     private static final double MAX = 255.0, MIN = 0.0;
 
-    // BT.2020 transfer function constants (10-bit precision)
-    private static final double ALPHA = 1.099;
-    private static final double BETA = 0.018;
+    // Transfer function, BT.709 OETF (10-bit constants): V = 4.5 * L below 0.018, V = 1.099 * L^0.45 - 0.099 above
+    private static final TransferCurve CURVE = TransferCurve.BT709_OETF;
 
     private Bt2020(boolean linear) {
         this.linear = linear;
@@ -97,11 +96,7 @@ public final class Bt2020 implements RgbLike {
         }
 
         // Gamma [0,255] -> remove BT.2020 curve -> linear [0,255]
-        return new double[] {
-            removeGamma(raw[0] / MAX) * MAX,
-            removeGamma(raw[1] / MAX) * MAX,
-            removeGamma(raw[2] / MAX) * MAX
-        };
+        return CURVE.decode(raw, MAX);
     }
 
     @Override
@@ -118,49 +113,7 @@ public final class Bt2020 implements RgbLike {
         }
 
         // Linear [0,255] -> apply BT.2020 curve -> gamma [0,255]
-        return new double[] {
-            applyGamma(parentRaw[0] / MAX) * MAX,
-            applyGamma(parentRaw[1] / MAX) * MAX,
-            applyGamma(parentRaw[2] / MAX) * MAX
-        };
-    }
-
-    // ===== TRANSFER FUNCTION (BT.2020 OETF) =====
-
-    /**
-     * BT.2020 OETF inverse (gamma decode). Piecewise: linear below
-     * 4.5 * beta, power curve above. Mirrors negative inputs so
-     * out-of-gamut values round-trip without NaN.
-     *
-     * @param v gamma-encoded value in [0, 1]
-     * @return linear-light value
-     */
-    private static double removeGamma(double v) {
-        if (v < 0.0) {
-            return -removeGamma(-v);
-        }
-
-        return v < BETA * 4.5
-            ? v / 4.5
-            : Math.pow((v + (ALPHA - 1.0)) / ALPHA, 1.0 / 0.45);
-    }
-
-    /**
-     * BT.2020 OETF (gamma encode). Piecewise: linear below beta,
-     * power curve above. Mirrors negative inputs so out-of-gamut values
-     * round-trip without NaN.
-     *
-     * @param v linear-light value
-     * @return gamma-encoded value
-     */
-    private static double applyGamma(double v) {
-        if (v < 0.0) {
-            return -applyGamma(-v);
-        }
-
-        return v < BETA
-            ? 4.5 * v
-            : ALPHA * Math.pow(v, 0.45) - (ALPHA - 1.0);
+        return CURVE.encode(parentRaw, MAX);
     }
 
     // ===== MATRIX (BT.2020 primaries) =====

@@ -29,8 +29,8 @@ public final class EbuTech3213 implements RgbLike {
     private static final double[] LUMA = {0.2220043100, 0.7066547659, 0.0713409241};
     private static final double MAX = 255.0, MIN = 0.0;
 
-    private static final double POWER = 2.8;
-    private static final double INV_POWER = 1.0 / POWER;
+    // Transfer function, EBU Tech 3213: pure power, gamma 2.8
+    private static final TransferCurve CURVE = TransferCurve.power(1.0 / 2.8);
 
     private EbuTech3213(boolean linear) {
         this.linear = linear;
@@ -93,11 +93,7 @@ public final class EbuTech3213 implements RgbLike {
             return linearToXyz(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX);
         }
 
-        return new double[] {
-            Math.pow(raw[0] / MAX, POWER) * MAX,
-            Math.pow(raw[1] / MAX, POWER) * MAX,
-            Math.pow(raw[2] / MAX, POWER) * MAX
-        };
+        return CURVE.decode(raw, MAX);
     }
 
     @Override
@@ -112,11 +108,7 @@ public final class EbuTech3213 implements RgbLike {
             };
         }
 
-        return new double[] {
-            Math.pow(parentRaw[0] / MAX, INV_POWER) * MAX,
-            Math.pow(parentRaw[1] / MAX, INV_POWER) * MAX,
-            Math.pow(parentRaw[2] / MAX, INV_POWER) * MAX
-        };
+        return CURVE.encode(parentRaw, MAX);
     }
 
     // ===== MATRIX (EBU Tech 3213 primaries) =====

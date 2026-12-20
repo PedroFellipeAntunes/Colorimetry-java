@@ -29,13 +29,8 @@ public final class SmpteC implements RgbLike {
     private static final double[] LUMA = {0.2123763607, 0.7010598569, 0.0865637824};
     private static final double MAX = 255.0, MIN = 0.0;
 
-    // BT.709 transfer function constants
-    private static final double ALPHA = 1.099;
-    private static final double BETA = 0.018;
-    private static final double GAMMA_EXP = 0.45;
-    private static final double INV_GAMMA_EXP = 1.0 / GAMMA_EXP;
-    private static final double LINEAR_SCALE = 4.5;
-    private static final double LINEAR_CUTOFF = 0.081;
+    // Transfer function, BT.709 OETF: V = 4.5 * L below 0.018, V = 1.099 * L^0.45 - 0.099 above
+    private static final TransferCurve CURVE = TransferCurve.BT709_OETF;
 
     private SmpteC(boolean linear) {
         this.linear = linear;
@@ -98,11 +93,7 @@ public final class SmpteC implements RgbLike {
             return linearToXyz(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX);
         }
 
-        return new double[] {
-            removeGamma(raw[0] / MAX) * MAX,
-            removeGamma(raw[1] / MAX) * MAX,
-            removeGamma(raw[2] / MAX) * MAX
-        };
+        return CURVE.decode(raw, MAX);
     }
 
     @Override
@@ -117,43 +108,7 @@ public final class SmpteC implements RgbLike {
             };
         }
 
-        return new double[] {
-            applyGamma(parentRaw[0] / MAX) * MAX,
-            applyGamma(parentRaw[1] / MAX) * MAX,
-            applyGamma(parentRaw[2] / MAX) * MAX
-        };
-    }
-
-    // ===== TRANSFER FUNCTION (BT.709 piecewise) =====
-
-    /**
-     * BT.709 OETF gamma decode. Piecewise: linear below 0.081, power curve
-     * above. Converts a [0,1] gamma-encoded value to linear light.
-     *
-     * @param v gamma-encoded value in [0, 1]
-     * @return linear-light value
-     */
-    private static double removeGamma(double v) {
-        if (v < LINEAR_CUTOFF) {
-            return v / LINEAR_SCALE;
-        }
-
-        return Math.pow((v + (ALPHA - 1.0)) / ALPHA, INV_GAMMA_EXP);
-    }
-
-    /**
-     * BT.709 OETF gamma encode. Piecewise: linear below 0.018, power curve
-     * above.
-     *
-     * @param v linear-light value
-     * @return gamma-encoded value
-     */
-    private static double applyGamma(double v) {
-        if (v < BETA) {
-            return LINEAR_SCALE * v;
-        }
-
-        return ALPHA * Math.pow(v, GAMMA_EXP) - (ALPHA - 1.0);
+        return CURVE.encode(parentRaw, MAX);
     }
 
     // ===== MATRIX (SMPTE C primaries) =====

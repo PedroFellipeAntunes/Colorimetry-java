@@ -25,12 +25,8 @@ public final class Smpte240m implements ColorSpace {
     private static final double[] LUMA = {0.2122, 0.7013, 0.0865};
     private static final double MAX = 255.0, MIN = 0.0;
 
-    private static final double ALPHA = 1.1115;
-    private static final double BETA = 0.0228;
-    private static final double GAMMA = 0.45;
-    private static final double INV_GAMMA = 1.0 / GAMMA;
-    private static final double LINEAR_SCALE = 4.0;
-    private static final double LINEAR_CUTOFF = 0.0913;
+    // Transfer function, SMPTE 240M: V = 4 * L below 0.0228, V = 1.1115 * L^0.45 - 0.1115 above
+    private static final TransferCurve CURVE = TransferCurve.piecewise(1.1115, 0.45, 0.0228, 4.0);
 
     private Smpte240m() {}
 
@@ -66,38 +62,6 @@ public final class Smpte240m implements ColorSpace {
         return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
     }
 
-    // ===== TRANSFER FUNCTION =====
-
-    /**
-     * SMPTE 240M gamma decode. Piecewise: linear below 0.0913, power curve
-     * above. Converts a [0,1] gamma-encoded value to linear light.
-     *
-     * @param v gamma-encoded value in [0, 1]
-     * @return linear-light value
-     */
-    private static double removeGamma(double v) {
-        if (v < LINEAR_CUTOFF) {
-            return v / LINEAR_SCALE;
-        }
-
-        return Math.pow((v + (ALPHA - 1.0)) / ALPHA, INV_GAMMA);
-    }
-
-    /**
-     * SMPTE 240M gamma encode. Piecewise: linear below 0.0228, power curve
-     * above.
-     *
-     * @param l linear-light value
-     * @return gamma-encoded value
-     */
-    private static double applyGamma(double l) {
-        if (l < BETA) {
-            return LINEAR_SCALE * l;
-        }
-
-        return ALPHA * Math.pow(l, GAMMA) - (ALPHA - 1.0);
-    }
-
     // ===== PARENT HIERARCHY =====
 
     @Override
@@ -107,20 +71,12 @@ public final class Smpte240m implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        return new double[] {
-            removeGamma(raw[0] / MAX) * MAX,
-            removeGamma(raw[1] / MAX) * MAX,
-            removeGamma(raw[2] / MAX) * MAX
-        };
+        return CURVE.decode(raw, MAX);
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        return new double[] {
-            applyGamma(parentRaw[0] / MAX) * MAX,
-            applyGamma(parentRaw[1] / MAX) * MAX,
-            applyGamma(parentRaw[2] / MAX) * MAX
-        };
+        return CURVE.encode(parentRaw, MAX);
     }
 
     // ===== COLORSPACE OVERRIDES =====

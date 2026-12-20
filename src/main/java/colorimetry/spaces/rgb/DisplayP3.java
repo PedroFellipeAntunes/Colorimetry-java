@@ -29,6 +29,9 @@ public final class DisplayP3 implements RgbLike {
     private static final double[] LUMA = {0.2289745641, 0.6917385218, 0.0792869141};
     private static final double MAX = 255.0, MIN = 0.0;
 
+    // Transfer function, sRGB piecewise curve (IEC 61966-2-1)
+    private static final TransferCurve CURVE = TransferCurve.SRGB;
+
     private DisplayP3(boolean linear) {
         this.linear = linear;
     }
@@ -90,11 +93,7 @@ public final class DisplayP3 implements RgbLike {
             return linearToXyz(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX);
         }
 
-        return new double[] {
-            removeGamma(raw[0] / MAX) * MAX,
-            removeGamma(raw[1] / MAX) * MAX,
-            removeGamma(raw[2] / MAX) * MAX
-        };
+        return CURVE.decode(raw, MAX);
     }
 
     @Override
@@ -109,40 +108,7 @@ public final class DisplayP3 implements RgbLike {
             };
         }
 
-        return new double[] {
-            applyGamma(parentRaw[0] / MAX) * MAX,
-            applyGamma(parentRaw[1] / MAX) * MAX,
-            applyGamma(parentRaw[2] / MAX) * MAX
-        };
-    }
-
-    // ===== TRANSFER FUNCTION (sRGB, IEC 61966-2-1) =====
-
-    /**
-     * sRGB gamma decode. Piecewise: linear below 0.04045, power curve above.
-     * Converts a [0,1] gamma-encoded value to linear light.
-     *
-     * @param v gamma-encoded value in [0, 1]
-     * @return linear-light value
-     */
-    private static double removeGamma(double v) {
-        return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-    }
-
-    /**
-     * sRGB gamma encode. Piecewise: linear below 0.0031308, power curve above.
-     * Mirrors negative inputs so out-of-gamut values round-trip without NaN
-     * from fractional exponents.
-     *
-     * @param v linear-light value
-     * @return gamma-encoded value
-     */
-    private static double applyGamma(double v) {
-        if (v < 0.0) {
-            return -applyGamma(-v);
-        }
-
-        return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1.0 / 2.4) - 0.055;
+        return CURVE.encode(parentRaw, MAX);
     }
 
     // ===== MATRIX (Display P3 primaries, D65) =====

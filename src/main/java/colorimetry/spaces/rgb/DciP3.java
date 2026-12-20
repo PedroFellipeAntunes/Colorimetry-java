@@ -31,8 +31,8 @@ public final class DciP3 implements RgbLike {
     private static final double[] LUMA = {0.2094916779, 0.7215952542, 0.0689130679};
     private static final double MAX = 255.0, MIN = 0.0;
 
-    private static final double POWER = 2.6;
-    private static final double INV_POWER = 1.0 / POWER;
+    // Transfer function, DCI-P3: pure power, gamma 2.6
+    private static final TransferCurve CURVE = TransferCurve.power(1.0 / 2.6);
 
     private DciP3(boolean linear) {
         this.linear = linear;
@@ -95,11 +95,7 @@ public final class DciP3 implements RgbLike {
             return linearToXyz(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX);
         }
 
-        return new double[] {
-            Math.pow(raw[0] / MAX, POWER) * MAX,
-            Math.pow(raw[1] / MAX, POWER) * MAX,
-            Math.pow(raw[2] / MAX, POWER) * MAX
-        };
+        return CURVE.decode(raw, MAX);
     }
 
     @Override
@@ -114,11 +110,7 @@ public final class DciP3 implements RgbLike {
             };
         }
 
-        return new double[] {
-            Math.pow(parentRaw[0] / MAX, INV_POWER) * MAX,
-            Math.pow(parentRaw[1] / MAX, INV_POWER) * MAX,
-            Math.pow(parentRaw[2] / MAX, INV_POWER) * MAX
-        };
+        return CURVE.encode(parentRaw, MAX);
     }
 
     // ===== MATRIX (DCI-P3 primaries, DCI white) =====

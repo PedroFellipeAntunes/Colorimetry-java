@@ -32,11 +32,8 @@ public final class ProPhotoRgb implements RgbLike {
     private static final double[] LUMA = {0.2880711282, 0.7118432178, 0.0000856540};
     private static final double MAX = 255.0, MIN = 0.0;
 
-    // Gamma 1.8 with linear segment
-    private static final double POWER = 1.8;
-    private static final double INV_POWER = 1.0 / 1.8;
-    private static final double LINEAR_THRESHOLD = 1.0 / 512.0;
-    private static final double ENCODED_THRESHOLD = 16.0 / 512.0;
+    // Transfer function, ROMM RGB: V = 16 * L below 1/512, V = L^(1/1.8) above
+    private static final TransferCurve CURVE = TransferCurve.piecewise(1.0, 1.0 / 1.8, 1.0 / 512.0, 16.0);
 
     private ProPhotoRgb(boolean linear) {
         this.linear = linear;
@@ -99,11 +96,7 @@ public final class ProPhotoRgb implements RgbLike {
             return linearToXyz(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX);
         }
 
-        return new double[] {
-            removeGamma(raw[0] / MAX) * MAX,
-            removeGamma(raw[1] / MAX) * MAX,
-            removeGamma(raw[2] / MAX) * MAX
-        };
+        return CURVE.decode(raw, MAX);
     }
 
     @Override
@@ -118,46 +111,7 @@ public final class ProPhotoRgb implements RgbLike {
             };
         }
 
-        return new double[] {
-            applyGamma(parentRaw[0] / MAX) * MAX,
-            applyGamma(parentRaw[1] / MAX) * MAX,
-            applyGamma(parentRaw[2] / MAX) * MAX
-        };
-    }
-
-    // ===== TRANSFER FUNCTION (gamma 1.8 with linear segment) =====
-
-    /**
-     * ProPhoto RGB gamma decode. Piecewise: linear segment (slope 1/16) below
-     * the encoded threshold, power 1.8 above. Converts a [0,1] gamma-encoded
-     * value to linear light. Mirrors negative inputs so out-of-gamut values
-     * round-trip without NaN from fractional exponents.
-     *
-     * @param v gamma-encoded value in [0, 1]
-     * @return linear-light value
-     */
-    private static double removeGamma(double v) {
-        if (v < 0.0) {
-            return -removeGamma(-v);
-        }
-
-        return v < ENCODED_THRESHOLD ? v / 16.0 : Math.pow(v, POWER);
-    }
-
-    /**
-     * ProPhoto RGB gamma encode. Piecewise: linear segment (slope 16) below the
-     * linear threshold, power 1/1.8 above. Mirrors negative inputs so out-of-
-     * gamut values round-trip without NaN from fractional exponents.
-     *
-     * @param v linear-light value
-     * @return gamma-encoded value
-     */
-    private static double applyGamma(double v) {
-        if (v < 0.0) {
-            return -applyGamma(-v);
-        }
-
-        return v < LINEAR_THRESHOLD ? 16.0 * v : Math.pow(v, INV_POWER);
+        return CURVE.encode(parentRaw, MAX);
     }
 
     // ===== MATRIX (ProPhoto primaries, D50) =====

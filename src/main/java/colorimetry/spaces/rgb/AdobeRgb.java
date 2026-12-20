@@ -28,9 +28,8 @@ public final class AdobeRgb implements RgbLike {
     private static final double[] LUMA = {0.2973769, 0.6273491, 0.0752741};
     private static final double MAX = 255.0, MIN = 0.0;
 
-    // Pure power gamma: 563/256
-    private static final double POWER = 563.0 / 256.0;
-    private static final double INV_POWER = 256.0 / 563.0;
+    // Transfer function, Adobe RGB (1998): pure power, gamma 563/256 (about 2.2)
+    private static final TransferCurve CURVE = TransferCurve.power(256.0 / 563.0);
 
     private AdobeRgb(boolean linear) {
         this.linear = linear;
@@ -93,11 +92,7 @@ public final class AdobeRgb implements RgbLike {
             return linearToXyz(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX);
         }
 
-        return new double[] {
-            removeGamma(raw[0] / MAX) * MAX,
-            removeGamma(raw[1] / MAX) * MAX,
-            removeGamma(raw[2] / MAX) * MAX
-        };
+        return CURVE.decode(raw, MAX);
     }
 
     @Override
@@ -112,45 +107,7 @@ public final class AdobeRgb implements RgbLike {
             };
         }
 
-        return new double[] {
-            applyGamma(parentRaw[0] / MAX) * MAX,
-            applyGamma(parentRaw[1] / MAX) * MAX,
-            applyGamma(parentRaw[2] / MAX) * MAX
-        };
-    }
-
-    // ===== TRANSFER FUNCTION (pure power 563/256) =====
-
-    /**
-     * Adobe RGB gamma decode. Pure power curve with exponent 563/256. Converts
-     * a [0,1] gamma-encoded value to linear light. Mirrors negative inputs so
-     * out-of-gamut values round-trip without NaN from fractional exponents.
-     *
-     * @param v gamma-encoded value in [0, 1]
-     * @return linear-light value
-     */
-    private static double removeGamma(double v) {
-        if (v < 0.0) {
-            return -Math.pow(-v, POWER);
-        }
-
-        return Math.pow(v, POWER);
-    }
-
-    /**
-     * Adobe RGB gamma encode. Pure power curve with exponent 256/563. Mirrors
-     * negative inputs so out-of-gamut values round-trip without NaN from
-     * fractional exponents.
-     *
-     * @param v linear-light value
-     * @return gamma-encoded value
-     */
-    private static double applyGamma(double v) {
-        if (v < 0.0) {
-            return -Math.pow(-v, INV_POWER);
-        }
-
-        return Math.pow(v, INV_POWER);
+        return CURVE.encode(parentRaw, MAX);
     }
 
     // ===== MATRIX (Adobe RGB primaries) =====

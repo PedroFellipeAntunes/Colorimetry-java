@@ -1,6 +1,7 @@
 package colorimetry.spaces.perceptual;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 
 /**
  * IPT color space descriptor.
@@ -87,11 +88,11 @@ public final class Ipt implements ColorSpace {
     // ===== MATH =====
 
     private static double powerCompress(double x) {
-        return Math.signum(x) * Math.pow(Math.abs(x), GAMMA);
+        return ColorMath.signedPow(x, GAMMA);
     }
 
     private static double powerExpand(double x) {
-        return Math.signum(x) * Math.pow(Math.abs(x), INV_GAMMA);
+        return ColorMath.signedPow(x, INV_GAMMA);
     }
 
     private static double[] matMul(double[][] m, double[] v) {
