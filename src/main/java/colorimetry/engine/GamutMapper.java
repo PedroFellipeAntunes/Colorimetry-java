@@ -12,7 +12,10 @@ import colorimetry.ColorSpace;
  *
  * Bisection runs from the source's midpoint (the in-gamut anchor) toward
  * the input until the bracket is narrower than {@link #TOLERANCE} in the
- * source's normalized units, or {@link #MAX_ITERATIONS} is reached.
+ * source's normalized units, or {@link #MAX_ITERATIONS} is reached. Each
+ * iteration halves the bracket in every channel, so the number of
+ * iterations follows from the initial width and is computed once, before
+ * the loop.
  *
  * Whether the anchor lies inside the destination's gamut depends only on
  * the (source, destination) pair. {@link ColorConverter} verifies it the
@@ -77,8 +80,9 @@ public final class GamutMapper {
         }
 
         double[] outside = raw.clone();
+        int iterations = iterations(width(source, inside, outside));
 
-        for (int i = 0; i < MAX_ITERATIONS && width(source, inside, outside) > TOLERANCE; i++) {
+        for (int i = 0; i < iterations; i++) {
             double[] mid = midpoint(inside, outside);
 
             if (ColorConverter.inGamut(destination, step(mid, source, destination, descending))) {
@@ -89,6 +93,31 @@ public final class GamutMapper {
         }
 
         return step(inside, source, destination, descending);
+    }
+
+    /**
+     * Number of halvings that bring a bracket of the given width to at most
+     * {@link #TOLERANCE}, capped at {@link #MAX_ITERATIONS}: the smallest k
+     * with width / 2^k <= TOLERANCE.
+     *
+     * @param initialWidth largest per-channel width of the initial bracket,
+     *        in units of each channel's range
+     * @return number of bisection iterations
+     */
+    static int iterations(double initialWidth) {
+        if (!(initialWidth > TOLERANCE)) {
+            return 0;
+        }
+
+        // floor(log2(width / TOLERANCE)) is at most the answer (the cap also
+        // covers a quotient that overflows to infinity); scalb is exact
+        int k = Math.min(MAX_ITERATIONS, Math.max(0, Math.getExponent(initialWidth / TOLERANCE)));
+
+        while (k < MAX_ITERATIONS && Math.scalb(initialWidth, -k) > TOLERANCE) {
+            k++;
+        }
+
+        return k;
     }
 
     /**
