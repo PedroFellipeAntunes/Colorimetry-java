@@ -84,7 +84,7 @@ ColorValue semi = ColorValue.of(Hsb.INSTANCE, new double[]{210, 80, 90}, 0.5);
 double alpha = semi.alpha(); // 0.5
 
 // Hex - from any space
-String hex = sky.toHex(); // "#2E8BE6"
+String hex = sky.toHex(); // "#2E8AE6"
 ColorValue fromHex = ColorValue.fromHex("#FF6600"); // always BT.709 Gamma
 
 // java.awt.Color bridge
@@ -133,20 +133,20 @@ CIE XYZ
 ├── CIE XYZ D65
 │   ├── xyY
 │   ├── BT.709 Linear  [bounded]
-│   │   ├── BT.709 Gamma  [bounded]
-│   │   │   └── RYB  [bounded]
-│   │   ├── CMY  [bounded]
-│   │   │   └── CMYK  [bounded]
-│   │   ├── HSB  [bounded, cylindrical, palette]
-│   │   ├── HSL  [bounded, cylindrical, palette]
-│   │   ├── HSI  [bounded, cylindrical, palette]
-│   │   ├── HCB  [bounded, cylindrical, palette]
-│   │   ├── HCL  [bounded, cylindrical, palette]
-│   │   ├── HwB  [bounded, cylindrical, palette]
-│   │   └── HSP  [bounded, cylindrical, palette]
+│   │   └── BT.709 Gamma  [bounded]
+│   │       ├── CMY  [bounded]
+│   │       │   └── CMYK  [bounded]
+│   │       ├── RYB  [bounded]
+│   │       ├── HSB  [bounded, cylindrical, palette]
+│   │       ├── HSL  [bounded, cylindrical, palette]
+│   │       ├── HSI  [bounded, cylindrical, palette]
+│   │       ├── HCB  [bounded, cylindrical, palette]
+│   │       ├── HCL  [bounded, cylindrical, palette]
+│   │       ├── HwB  [bounded, cylindrical, palette]
+│   │       └── HSP  [bounded, cylindrical, palette]
 │   ├── BT.601 Linear  [bounded]
-│   │   ├── BT.601 Gamma  [bounded]
-│   │   └── HCY  [bounded, cylindrical, palette]
+│   │   └── BT.601 Gamma  [bounded]
+│   │       └── HCY  [bounded, cylindrical, palette]
 │   ├── BT.2020 Linear  [bounded]
 │   │   ├── BT.2020 Gamma  [bounded]
 │   │   └── ICtCp
@@ -203,7 +203,7 @@ import colorimetry.spaces.hue.Hsb;
 import colorimetry.spaces.rgb.Bt2020;
 
 // HSB using BT.2020 primaries instead of the default BT.709
-ColorSpace hsb2020 = Hsb.of(Bt2020.INSTANCE);
+ColorSpace hsb2020 = Hsb.of(Bt2020.INSTANCE.gamma());
 ColorValue color = ColorValue.of(hsb2020, 120, 80, 90);
 ```
 

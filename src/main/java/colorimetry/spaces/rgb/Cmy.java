@@ -9,7 +9,7 @@ import colorimetry.types.RgbLike;
  * Subtractive complement of RGB: C = 100 - R%, M = 100 - G%, Y = 100 - B%.
  */
 public final class Cmy implements ColorSpace {
-    public static final Cmy INSTANCE = new Cmy(Bt709.INSTANCE);
+    public static final Cmy INSTANCE = new Cmy(Bt709.INSTANCE.gamma());
 
     private final RgbLike parent;
 
@@ -21,9 +21,11 @@ public final class Cmy implements ColorSpace {
     }
 
     /**
-     * Creates an instance whose parent is the given linear RGB space.
+     * Creates an instance whose parent is the given RGB space. The model is
+     * defined on display (gamma-encoded) values, so pass the gamma variant,
+     * e.g. {@code Bt2020.INSTANCE.gamma()}.
      *
-     * @param parent the linear RGB space this CMY derives from
+     * @param parent the RGB space this CMY derives from
      * @return a new CMY descriptor parented to the given RGB
      */
     public static Cmy of(RgbLike parent) {
@@ -32,7 +34,7 @@ public final class Cmy implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == Bt709.INSTANCE) {
+        if (parent == Bt709.INSTANCE.gamma()) {
             return "CMY";
         }
 

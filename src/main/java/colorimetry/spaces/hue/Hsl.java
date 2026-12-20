@@ -12,7 +12,7 @@ import colorimetry.spaces.rgb.Bt709;
  *         Graphics", SIGGRAPH 1978.
  */
 public final class Hsl implements ColorSpace {
-    public static final Hsl INSTANCE = new Hsl(Bt709.INSTANCE);
+    public static final Hsl INSTANCE = new Hsl(Bt709.INSTANCE.gamma());
 
     private final RgbLike parent;
 
@@ -27,9 +27,11 @@ public final class Hsl implements ColorSpace {
     }
 
     /**
-     * Creates an instance whose parent is the given linear RGB space.
+     * Creates an instance whose parent is the given RGB space. The model is
+     * defined on display (gamma-encoded) values, so pass the gamma variant,
+     * e.g. {@code Bt2020.INSTANCE.gamma()}.
      *
-     * @param parent the linear RGB space this HSL derives from
+     * @param parent the RGB space this HSL derives from
      * @return a new HSL descriptor parented to the given RGB
      */
     public static Hsl of(RgbLike parent) {
@@ -38,7 +40,7 @@ public final class Hsl implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == Bt709.INSTANCE) {
+        if (parent == Bt709.INSTANCE.gamma()) {
             return "HSL";
         }
 
@@ -83,12 +85,12 @@ public final class Hsl implements ColorSpace {
     // ===== MATH =====
 
     /**
-     * Converts HSL to linear RGB [0,1].
+     * Converts HSL to RGB [0,1].
      *
      * @param hue hue in degrees [0, 360)
      * @param saturation saturation percentage [0, 100]
      * @param lightness lightness percentage [0, 100]
-     * @return linear RGB in [0, 1]
+     * @return RGB in [0, 1]
      */
     private static double[] hslToRgb(double hue, double saturation, double lightness) {
         double s = saturation / 100.0;
@@ -148,7 +150,7 @@ public final class Hsl implements ColorSpace {
     }
 
     /**
-     * Converts linear RGB [0,1] to HSL.
+     * Converts RGB [0,1] to HSL.
      *
      * @param red red channel in [0, 1]
      * @param green green channel in [0, 1]
@@ -194,7 +196,7 @@ public final class Hsl implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        // HSL → linear RGB [0,1] → Rgb raw [0,255]
+        // HSL → RGB [0,1] → Rgb raw [0,255]
         double[] rgb = hslToRgb(raw[0], raw[1], raw[2]);
 
         return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
@@ -202,7 +204,7 @@ public final class Hsl implements ColorSpace {
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        // Rgb raw [0,255] → linear RGB [0,1] → HSL
+        // Rgb raw [0,255] → RGB [0,1] → HSL
         return rgbToHsl(parentRaw[0] / 255.0, parentRaw[1] / 255.0, parentRaw[2] / 255.0);
     }
 

@@ -27,7 +27,7 @@ There are two kinds of tests:
 mvn test
 ```
 
-JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Each one iterates over the registries, so a newly registered color space or distance metric is tested automatically without writing any test code.
+JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate over the registries, so a newly registered color space or distance metric is tested automatically without writing any test code.
 
 | Class | What it checks |
 |-------|----------------|
@@ -35,6 +35,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Each one iterates over 
 | `HierarchyTests` | Every registered space reaches the `Xyz` root without loops, has a registered parent, and has a unique display name. Every `RgbLike` space has consistent, registered `linear()` and `gamma()` variants. |
 | `MetricTests` | Every registered metric: distance from a vector to itself is 0, distances are never negative, and `d(a, b) = d(b, a)`. |
 | `NaNDetectionTests` | A conversion whose result is NaN throws `ArithmeticException`, and the message names the failing step and the conversion chain. |
+| `DefaultParentTests` | Hue spaces and CMY default to the gamma-encoded RGB parent (HSB/HSL hue, CMY, Lightness reference values). |
 
 Unit test classes end in `Tests`. Test programs end in `Test` and are not run by `mvn test`.
 

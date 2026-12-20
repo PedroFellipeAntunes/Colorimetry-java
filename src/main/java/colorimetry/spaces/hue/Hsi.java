@@ -11,7 +11,7 @@ import colorimetry.spaces.rgb.Bt709;
  *         Addison-Wesley, 1992.
  */
 public final class Hsi implements ColorSpace {
-    public static final Hsi INSTANCE = new Hsi(Bt709.INSTANCE);
+    public static final Hsi INSTANCE = new Hsi(Bt709.INSTANCE.gamma());
 
     private final RgbLike parent;
 
@@ -26,9 +26,11 @@ public final class Hsi implements ColorSpace {
     }
 
     /**
-     * Creates an instance whose parent is the given linear RGB space.
+     * Creates an instance whose parent is the given RGB space. The model is
+     * defined on display (gamma-encoded) values, so pass the gamma variant,
+     * e.g. {@code Bt2020.INSTANCE.gamma()}.
      *
-     * @param parent the linear RGB space this HSI derives from
+     * @param parent the RGB space this HSI derives from
      * @return a new HSI descriptor parented to the given RGB
      */
     public static Hsi of(RgbLike parent) {
@@ -37,7 +39,7 @@ public final class Hsi implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == Bt709.INSTANCE) {
+        if (parent == Bt709.INSTANCE.gamma()) {
             return "HSI";
         }
 
@@ -88,14 +90,14 @@ public final class Hsi implements ColorSpace {
     private static final double PI_THIRDS = Math.PI / 3.0;       // 60°
 
     /**
-     * Converts HSI to linear RGB [0,1] using the Gonzalez-Woods cosine formula.
+     * Converts HSI to RGB [0,1] using the Gonzalez-Woods cosine formula.
      * Unlike HSB/HSL sector arithmetic, HSI uses cos(h)/cos(60°-h) ratios
      * within three 120° sectors, then derives the third channel from I = (R+G+B)/3.
      *
      * @param hue hue in degrees [0, 360)
      * @param saturation saturation percentage [0, 100]
      * @param intensity intensity percentage [0, 100]
-     * @return linear RGB in [0, 1]
+     * @return RGB in [0, 1]
      */
     private static double[] hsiToRgb(double hue, double saturation, double intensity) {
         double s = saturation / 100.0;
@@ -140,7 +142,7 @@ public final class Hsi implements ColorSpace {
     }
 
     /**
-     * Converts linear RGB [0,1] to HSI.
+     * Converts RGB [0,1] to HSI.
      * Hue is derived from the angle of the (R-G, R-B) projection via arccos.
      *
      * @param red red channel in [0, 1]
@@ -191,7 +193,7 @@ public final class Hsi implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        // HSI → linear RGB [0,1] → Rgb raw [0,255]
+        // HSI → RGB [0,1] → Rgb raw [0,255]
         double[] rgb = hsiToRgb(raw[0], raw[1], raw[2]);
 
         return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
@@ -199,7 +201,7 @@ public final class Hsi implements ColorSpace {
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        // Rgb raw [0,255] → linear RGB [0,1] → HSI
+        // Rgb raw [0,255] → RGB [0,1] → HSI
         return rgbToHsi(parentRaw[0] / 255.0, parentRaw[1] / 255.0, parentRaw[2] / 255.0);
     }
 

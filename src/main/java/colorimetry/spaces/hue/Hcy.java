@@ -11,7 +11,7 @@ import colorimetry.spaces.rgb.Bt601;
  *         BT.601 luma coefficients (Wr=0.299, Wg=0.587, Wb=0.114).
  */
 public final class Hcy implements ColorSpace {
-    public static final Hcy INSTANCE = new Hcy(Bt601.INSTANCE);
+    public static final Hcy INSTANCE = new Hcy(Bt601.INSTANCE.gamma());
 
     private final RgbLike parent;
 
@@ -35,9 +35,11 @@ public final class Hcy implements ColorSpace {
     }
 
     /**
-     * Creates an instance whose parent is the given linear RGB space.
+     * Creates an instance whose parent is the given RGB space. The model is
+     * defined on display (gamma-encoded) values, so pass the gamma variant,
+     * e.g. {@code Bt2020.INSTANCE.gamma()}.
      *
-     * @param parent the linear RGB space this HCY derives from
+     * @param parent the RGB space this HCY derives from
      * @return a new HCY descriptor parented to the given RGB
      */
     public static Hcy of(RgbLike parent) {
@@ -46,7 +48,7 @@ public final class Hcy implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == Bt601.INSTANCE) {
+        if (parent == Bt601.INSTANCE.gamma()) {
             return "HCY";
         }
 
@@ -91,14 +93,14 @@ public final class Hcy implements ColorSpace {
     // ===== MATH =====
 
     /**
-     * Converts HCY to linear RGB [0,1].
+     * Converts HCY to RGB [0,1].
      * Builds a pure-chroma RGB triplet from hue, then shifts all channels
      * uniformly so the weighted luma matches the target Y.
      *
      * @param hue hue in degrees [0, 360)
      * @param chroma raw chroma percentage [0, 100]
      * @param luma luma percentage [0, 100]
-     * @return linear RGB in [0, 1]
+     * @return RGB in [0, 1]
      */
     private double[] hcyToRgb(double hue, double chroma, double luma) {
         double c = chroma / 100.0;
@@ -166,7 +168,7 @@ public final class Hcy implements ColorSpace {
     }
 
     /**
-     * Converts linear RGB [0,1] to HCY.
+     * Converts RGB [0,1] to HCY.
      * Chroma is raw (max - min), luma is BT.601 weighted sum.
      *
      * @param red red channel in [0, 1]
@@ -204,7 +206,7 @@ public final class Hcy implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        // HCY → linear RGB [0,1] → Rgb raw [0,255]
+        // HCY → RGB [0,1] → Rgb raw [0,255]
         double[] rgb = hcyToRgb(raw[0], raw[1], raw[2]);
 
         return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
@@ -212,7 +214,7 @@ public final class Hcy implements ColorSpace {
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        // Rgb raw [0,255] → linear RGB [0,1] → HCY
+        // Rgb raw [0,255] → RGB [0,1] → HCY
         return rgbToHcy(parentRaw[0] / 255.0, parentRaw[1] / 255.0, parentRaw[2] / 255.0);
     }
 

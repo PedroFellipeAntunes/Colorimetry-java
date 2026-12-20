@@ -11,7 +11,7 @@ import colorimetry.spaces.rgb.Bt709;
  * Source: A. R. Smith, "Color Gamut Transform Pairs", SIGGRAPH 1978.
  */
 public final class Hsb implements ColorSpace {
-    public static final Hsb INSTANCE = new Hsb(Bt709.INSTANCE);
+    public static final Hsb INSTANCE = new Hsb(Bt709.INSTANCE.gamma());
 
     private final RgbLike parent;
 
@@ -26,9 +26,11 @@ public final class Hsb implements ColorSpace {
     }
 
     /**
-     * Creates an HSB instance whose parent is the given linear RGB space.
+     * Creates an HSB instance whose parent is the given RGB space. The model is
+     * defined on display (gamma-encoded) values, so pass the gamma variant,
+     * e.g. {@code Bt2020.INSTANCE.gamma()}.
      *
-     * @param parent the linear RGB space this HSB derives from
+     * @param parent the RGB space this HSB derives from
      * @return a new HSB descriptor parented to the given RGB
      */
     public static Hsb of(RgbLike parent) {
@@ -37,7 +39,7 @@ public final class Hsb implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == Bt709.INSTANCE) {
+        if (parent == Bt709.INSTANCE.gamma()) {
             return "HSB";
         }
 
@@ -82,12 +84,12 @@ public final class Hsb implements ColorSpace {
     // ===== MATH =====
 
     /**
-     * Converts HSB to linear RGB [0,1].
+     * Converts HSB to RGB [0,1].
      *
      * @param hue hue in degrees [0, 360)
      * @param saturation saturation percentage [0, 100]
      * @param brightness brightness percentage [0, 100]
-     * @return linear RGB in [0, 1]
+     * @return RGB in [0, 1]
      */
     private static double[] hsbToRgb(double hue, double saturation, double brightness) {
         double s = saturation / 100.0;
@@ -119,7 +121,7 @@ public final class Hsb implements ColorSpace {
     }
 
     /**
-     * Converts linear RGB [0,1] to HSB.
+     * Converts RGB [0,1] to HSB.
      *
      * @param red red channel in [0, 1]
      * @param green green channel in [0, 1]
@@ -159,7 +161,7 @@ public final class Hsb implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        // HSB → linear RGB [0,1] → Rgb raw [0,255]
+        // HSB → RGB [0,1] → Rgb raw [0,255]
         double[] rgb = hsbToRgb(raw[0], raw[1], raw[2]);
 
         return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
@@ -167,7 +169,7 @@ public final class Hsb implements ColorSpace {
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        // Rgb raw [0,255] → linear RGB [0,1] → HSB
+        // Rgb raw [0,255] → RGB [0,1] → HSB
         return rgbToHsb(parentRaw[0] / 255.0, parentRaw[1] / 255.0, parentRaw[2] / 255.0);
     }
 

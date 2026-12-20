@@ -12,7 +12,7 @@ import colorimetry.spaces.rgb.Bt709;
  *         the raw chroma instead of the relative saturation.
  */
 public final class Hcb implements ColorSpace {
-    public static final Hcb INSTANCE = new Hcb(Bt709.INSTANCE);
+    public static final Hcb INSTANCE = new Hcb(Bt709.INSTANCE.gamma());
 
     private final RgbLike parent;
 
@@ -27,9 +27,11 @@ public final class Hcb implements ColorSpace {
     }
 
     /**
-     * Creates an instance whose parent is the given linear RGB space.
+     * Creates an instance whose parent is the given RGB space. The model is
+     * defined on display (gamma-encoded) values, so pass the gamma variant,
+     * e.g. {@code Bt2020.INSTANCE.gamma()}.
      *
-     * @param parent the linear RGB space this HCB derives from
+     * @param parent the RGB space this HCB derives from
      * @return a new HCB descriptor parented to the given RGB
      */
     public static Hcb of(RgbLike parent) {
@@ -38,7 +40,7 @@ public final class Hcb implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == Bt709.INSTANCE) {
+        if (parent == Bt709.INSTANCE.gamma()) {
             return "HCB";
         }
 
@@ -83,14 +85,14 @@ public final class Hcb implements ColorSpace {
     // ===== MATH =====
 
     /**
-     * Converts HCB to linear RGB [0,1].
+     * Converts HCB to RGB [0,1].
      * Internally recovers saturation as chroma/brightness, then applies
      * standard HSB sector logic.
      *
      * @param hue hue in degrees [0, 360)
      * @param chroma raw chroma percentage [0, 100]
      * @param brightness brightness percentage [0, 100]
-     * @return linear RGB in [0, 1]
+     * @return RGB in [0, 1]
      */
     private static double[] hcbToRgb(double hue, double chroma, double brightness) {
         double v = brightness / 100.0;
@@ -122,7 +124,7 @@ public final class Hcb implements ColorSpace {
     }
 
     /**
-     * Converts linear RGB [0,1] to HCB.
+     * Converts RGB [0,1] to HCB.
      * Unlike HSB which outputs relative saturation (chroma/max), HCB outputs
      * raw chroma (max - min) directly.
      *
@@ -161,7 +163,7 @@ public final class Hcb implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        // HCB → linear RGB [0,1] → Rgb raw [0,255]
+        // HCB → RGB [0,1] → Rgb raw [0,255]
         double[] rgb = hcbToRgb(raw[0], raw[1], raw[2]);
 
         return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
@@ -169,7 +171,7 @@ public final class Hcb implements ColorSpace {
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        // Rgb raw [0,255] → linear RGB [0,1] → HCB
+        // Rgb raw [0,255] → RGB [0,1] → HCB
         return rgbToHcb(parentRaw[0] / 255.0, parentRaw[1] / 255.0, parentRaw[2] / 255.0);
     }
 

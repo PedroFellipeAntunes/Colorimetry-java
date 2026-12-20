@@ -11,7 +11,7 @@ import colorimetry.spaces.rgb.Bt709;
  *         the raw chroma instead of the relative saturation.
  */
 public final class Hcl implements ColorSpace {
-    public static final Hcl INSTANCE = new Hcl(Bt709.INSTANCE);
+    public static final Hcl INSTANCE = new Hcl(Bt709.INSTANCE.gamma());
 
     private final RgbLike parent;
 
@@ -26,9 +26,11 @@ public final class Hcl implements ColorSpace {
     }
 
     /**
-     * Creates an instance whose parent is the given linear RGB space.
+     * Creates an instance whose parent is the given RGB space. The model is
+     * defined on display (gamma-encoded) values, so pass the gamma variant,
+     * e.g. {@code Bt2020.INSTANCE.gamma()}.
      *
-     * @param parent the linear RGB space this HCL derives from
+     * @param parent the RGB space this HCL derives from
      * @return a new HCL descriptor parented to the given RGB
      */
     public static Hcl of(RgbLike parent) {
@@ -37,7 +39,7 @@ public final class Hcl implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == Bt709.INSTANCE) {
+        if (parent == Bt709.INSTANCE.gamma()) {
             return "HCL";
         }
 
@@ -82,14 +84,14 @@ public final class Hcl implements ColorSpace {
     // ===== MATH =====
 
     /**
-     * Converts HCL to linear RGB [0,1].
+     * Converts HCL to RGB [0,1].
      * From chroma and lightness: upper = L + C/2, lower = L - C/2,
      * then piecewise hue interpolation identical to HSL.
      *
      * @param hue hue in degrees [0, 360)
      * @param chroma raw chroma percentage [0, 100]
      * @param lightness lightness percentage [0, 100]
-     * @return linear RGB in [0, 1]
+     * @return RGB in [0, 1]
      */
     private static double[] hclToRgb(double hue, double chroma, double lightness) {
         double c = chroma / 100.0;
@@ -144,7 +146,7 @@ public final class Hcl implements ColorSpace {
     }
 
     /**
-     * Converts linear RGB [0,1] to HCL.
+     * Converts RGB [0,1] to HCL.
      * Unlike HSL which outputs relative saturation, HCL outputs
      * raw chroma (max - min) directly alongside lightness (max + min) / 2.
      *

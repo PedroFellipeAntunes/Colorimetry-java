@@ -11,7 +11,7 @@ import colorimetry.spaces.rgb.Bt709;
  *         http://alienryderflex.com/hsp.html
  */
 public final class Hsp implements ColorSpace {
-    public static final Hsp INSTANCE = new Hsp(Bt709.INSTANCE);
+    public static final Hsp INSTANCE = new Hsp(Bt709.INSTANCE.gamma());
 
     private final RgbLike parent;
 
@@ -35,9 +35,11 @@ public final class Hsp implements ColorSpace {
     }
 
     /**
-     * Creates an instance whose parent is the given linear RGB space.
+     * Creates an instance whose parent is the given RGB space. The model is
+     * defined on display (gamma-encoded) values, so pass the gamma variant,
+     * e.g. {@code Bt2020.INSTANCE.gamma()}.
      *
-     * @param parent the linear RGB space this HSP derives from
+     * @param parent the RGB space this HSP derives from
      * @return a new HSP descriptor parented to the given RGB
      */
     public static Hsp of(RgbLike parent) {
@@ -46,7 +48,7 @@ public final class Hsp implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == Bt709.INSTANCE) {
+        if (parent == Bt709.INSTANCE.gamma()) {
             return "HSP";
         }
 
@@ -118,14 +120,14 @@ public final class Hsp implements ColorSpace {
     }
 
     /**
-     * Converts HSP to linear RGB [0,1].
+     * Converts HSP to RGB [0,1].
      * Each 60° sector solves for the max channel that satisfies the perceived
      * brightness equation, then derives mid and min channels from saturation.
      *
      * @param hue hue in degrees [0, 360)
      * @param saturation saturation percentage [0, 100]
      * @param perceived perceived brightness percentage [0, 100]
-     * @return linear RGB in [0, 1]
+     * @return RGB in [0, 1]
      */
     private double[] hspToRgb(double hue, double saturation, double perceived) {
         double s = saturation / 100.0;
@@ -205,7 +207,7 @@ public final class Hsp implements ColorSpace {
     }
 
     /**
-     * Converts linear RGB [0,1] to HSP.
+     * Converts RGB [0,1] to HSP.
      * Hue and saturation are computed identically to HSB.
      * Perceived brightness uses the weighted root-mean-square: P = sqrt(Σ wi*ci²).
      *
@@ -249,7 +251,7 @@ public final class Hsp implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        // HSP → linear RGB [0,1] → Rgb raw [0,255]
+        // HSP → RGB [0,1] → Rgb raw [0,255]
         double[] rgb = hspToRgb(raw[0], raw[1], raw[2]);
 
         return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
@@ -257,7 +259,7 @@ public final class Hsp implements ColorSpace {
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        // Rgb raw [0,255] → linear RGB [0,1] → HSP
+        // Rgb raw [0,255] → RGB [0,1] → HSP
         return rgbToHsp(parentRaw[0] / 255.0, parentRaw[1] / 255.0, parentRaw[2] / 255.0);
     }
 

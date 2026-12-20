@@ -43,7 +43,7 @@ Requires Java 11+.
 7. Override `isBounded()` only when the space's bounded status differs from its parent's. `isBounded()` is inherited naturally through `parentSpace()`, so most child spaces never need to override it.
 8. For cylindrical spaces, override `isCylindrical()` (return `true`), `hueChannel()`, and `radialChannel()`.
 9. For spaces where only some channels are bounded, override `isChannelBounded(int i)`.
-10. For spaces with a configurable parent, implement a static `of(parent)` factory and override `acceptedParentType()` returning the appropriate marker interface (`RgbLike.class`, `XyzLike.class`, or `LabLike.class`). RGB spaces that implement `RgbLike` must provide `linear()` and `gamma()` methods returning cached instances, with `INSTANCE` being the linear variant.
+10. For spaces with a configurable parent, implement a static `of(parent)` factory and override `acceptedParentType()` returning the appropriate marker interface (`RgbLike.class`, `XyzLike.class`, or `LabLike.class`). RGB spaces that implement `RgbLike` must provide `linear()` and `gamma()` methods returning cached instances, with `INSTANCE` being the linear variant. Models defined on display values (hue spaces, CMY) take the gamma variant as their default parent.
 11. Register in `ColorSpaceRegistry` static block.
 12. Run `mvn test`. The unit tests pick up the new space automatically and check its round-trip accuracy, parent chain, and name.
 13. Run `ColorSpaceAtlasTest`, `ColorSpaceTreeTest`, `ColorSpaceGamutExport`, and `RoundTripTest` and check the output visually. See [Testing](docs/TESTING.md) for details on each test and its arguments.

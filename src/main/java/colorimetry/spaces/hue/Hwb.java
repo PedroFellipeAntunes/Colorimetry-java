@@ -11,7 +11,7 @@ import colorimetry.spaces.rgb.Bt709;
  *         Journal of Graphics Tools, Vol. 1, No. 1, 1996.
  */
 public final class Hwb implements ColorSpace {
-    public static final Hwb INSTANCE = new Hwb(Bt709.INSTANCE);
+    public static final Hwb INSTANCE = new Hwb(Bt709.INSTANCE.gamma());
 
     private final RgbLike parent;
 
@@ -26,9 +26,11 @@ public final class Hwb implements ColorSpace {
     }
 
     /**
-     * Creates an instance whose parent is the given linear RGB space.
+     * Creates an instance whose parent is the given RGB space. The model is
+     * defined on display (gamma-encoded) values, so pass the gamma variant,
+     * e.g. {@code Bt2020.INSTANCE.gamma()}.
      *
-     * @param parent the linear RGB space this HWB derives from
+     * @param parent the RGB space this HWB derives from
      * @return a new HWB descriptor parented to the given RGB
      */
     public static Hwb of(RgbLike parent) {
@@ -37,7 +39,7 @@ public final class Hwb implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == Bt709.INSTANCE) {
+        if (parent == Bt709.INSTANCE.gamma()) {
             return "HwB";
         }
 
@@ -82,14 +84,14 @@ public final class Hwb implements ColorSpace {
     // ===== MATH =====
 
     /**
-     * Converts HWB to linear RGB [0,1].
+     * Converts HWB to RGB [0,1].
      * Derives HSB saturation and brightness from whiteness/blackness,
      * then applies standard sector logic.
      *
      * @param hue hue in degrees [0, 360)
      * @param whiteness whiteness percentage [0, 100]
      * @param blackness blackness percentage [0, 100]
-     * @return linear RGB in [0, 1]
+     * @return RGB in [0, 1]
      */
     private static double[] hwbToRgb(double hue, double whiteness, double blackness) {
         double w = whiteness / 100.0;
@@ -126,7 +128,7 @@ public final class Hwb implements ColorSpace {
     }
 
     /**
-     * Converts linear RGB [0,1] to HWB.
+     * Converts RGB [0,1] to HWB.
      * Whiteness = min channel, blackness = 1 - max channel.
      *
      * @param red red channel in [0, 1]
@@ -165,7 +167,7 @@ public final class Hwb implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        // HWB → linear RGB [0,1] → Rgb raw [0,255]
+        // HWB → RGB [0,1] → Rgb raw [0,255]
         double[] rgb = hwbToRgb(raw[0], raw[1], raw[2]);
 
         return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
@@ -173,7 +175,7 @@ public final class Hwb implements ColorSpace {
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        // Rgb raw [0,255] → linear RGB [0,1] → HWB
+        // Rgb raw [0,255] → RGB [0,1] → HWB
         return rgbToHwb(parentRaw[0] / 255.0, parentRaw[1] / 255.0, parentRaw[2] / 255.0);
     }
 
