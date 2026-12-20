@@ -1,6 +1,7 @@
 package colorimetry.spaces.rgb;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.types.RgbLike;
 import colorimetry.spaces.xyz.XyzD65;
 
@@ -26,8 +27,16 @@ public final class DisplayP3 implements RgbLike {
     private final boolean linear;
 
     private static final String[] NAMES = {"Red", "Green", "Blue"};
-    private static final double[] LUMA = {0.2289745641, 0.6917385218, 0.0792869141};
     private static final double MAX = 255.0, MIN = 0.0;
+
+    // Display P3 primaries (xy) and white of the parent; matrices derived at load
+    private static final double[][] PRIMARIES = {{0.680, 0.320}, {0.265, 0.690}, {0.150, 0.060}};
+    private static final double[][] TO_XYZ = ColorMath.rgbToXyz(PRIMARIES, XyzD65.INSTANCE.referenceWhite());
+    private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
+
+    // Same matrices with the [0, MAX] channel scale folded in, for the conversion path
+    private static final double[][] RAW_TO_XYZ = ColorMath.scale(TO_XYZ, 1.0 / MAX);
+    private static final double[][] XYZ_TO_RAW = ColorMath.scale(FROM_XYZ, MAX);
 
     // Transfer function, sRGB piecewise curve (IEC 61966-2-1)
     private static final TransferCurve CURVE = TransferCurve.SRGB;
@@ -90,7 +99,7 @@ public final class DisplayP3 implements RgbLike {
     @Override
     public double[] toParent(double[] raw) {
         if (linear) {
-            return linearToXyz(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX);
+            return ColorMath.multiply(RAW_TO_XYZ, raw);
         }
 
         return CURVE.decode(raw, MAX);
@@ -99,50 +108,17 @@ public final class DisplayP3 implements RgbLike {
     @Override
     public double[] fromParent(double[] parentRaw) {
         if (linear) {
-            double[] lin = xyzToLinear(parentRaw);
-
-            return new double[] {
-                lin[0] * MAX,
-                lin[1] * MAX,
-                lin[2] * MAX
-            };
+            return ColorMath.multiply(XYZ_TO_RAW, parentRaw);
         }
 
         return CURVE.encode(parentRaw, MAX);
     }
 
-    // ===== MATRIX (Display P3 primaries, D65) =====
+    // ===== MATRIX =====
 
-    /**
-     * Converts linear [0,1] RGB to CIE XYZ D65 using the Display P3 primaries
-     * matrix.
-     *
-     * @param r red channel in [0, 1]
-     * @param g green channel in [0, 1]
-     * @param b blue channel in [0, 1]
-     * @return CIE XYZ D65 triplet
-     */
-    static double[] linearToXyz(double r, double g, double b) {
-        return new double[] {
-            0.4865709486 * r + 0.2656676932 * g + 0.1982172852 * b,
-            LUMA[0] * r + LUMA[1] * g + LUMA[2] * b,
-            0.0000000000 * r + 0.0451133819 * g + 1.0439443689 * b
-        };
-    }
-
-    /**
-     * Converts CIE XYZ D65 to linear [0,1] RGB using the inverse Display P3
-     * matrix.
-     *
-     * @param xyz CIE XYZ D65 triplet
-     * @return linear RGB in [0, 1] (may exceed bounds for out-of-gamut colors)
-     */
-    static double[] xyzToLinear(double[] xyz) {
-        return new double[] {
-             2.4934969119 * xyz[0] - 0.9313836179 * xyz[1] - 0.4027107845 * xyz[2],
-            -0.8294889696 * xyz[0] + 1.7626640603 * xyz[1] + 0.0236246858 * xyz[2],
-             0.0358458302 * xyz[0] - 0.0761723893 * xyz[1] + 0.9568845240 * xyz[2]
-        };
+    @Override
+    public double[][] rgbToXyzMatrix() {
+        return ColorMath.copy(TO_XYZ);
     }
 
     // ===== COLORSPACE OVERRIDES =====
@@ -168,6 +144,6 @@ public final class DisplayP3 implements RgbLike {
 
     @Override
     public double[] lumaCoefficients() {
-        return LUMA.clone();
+        return TO_XYZ[1].clone();
     }
 }

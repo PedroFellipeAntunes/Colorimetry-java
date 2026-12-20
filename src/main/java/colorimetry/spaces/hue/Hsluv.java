@@ -1,7 +1,9 @@
 package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.cie.CieLchuv;
+import colorimetry.spaces.rgb.Bt709;
 
 /**
  * HSLuv color space descriptor.
@@ -25,12 +27,8 @@ public final class Hsluv implements ColorSpace {
     private static final double KAPPA = 903.2962962;
     private static final double EPSILON = 0.0088564516;
 
-    // sRGB XYZ to linear RGB matrix (same as BT.709 inverse)
-    private static final double[][] M_INV = {
-        { 3.2404541621, -1.5371385940, -0.4985314096},
-        {-0.9692660305,  1.8760108454,  0.0415560175},
-        { 0.0556434309, -0.2040259135,  1.0572251882}
-    };
+    // XYZ D65 to linear sRGB, the inverse of the library's BT.709 matrix
+    private static final double[][] M_INV = ColorMath.invert(Bt709.INSTANCE.rgbToXyzMatrix());
 
     private Hsluv() {}
 

@@ -1,6 +1,7 @@
 package colorimetry.spaces.rgb;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.types.RgbLike;
 import colorimetry.spaces.xyz.XyzD65;
 
@@ -25,8 +26,16 @@ public final class AdobeRgb implements RgbLike {
     private final boolean linear;
 
     private static final String[] NAMES = {"Red", "Green", "Blue"};
-    private static final double[] LUMA = {0.2973769, 0.6273491, 0.0752741};
     private static final double MAX = 255.0, MIN = 0.0;
+
+    // Adobe RGB primaries (xy) and white of the parent; matrices derived at load
+    private static final double[][] PRIMARIES = {{0.64, 0.33}, {0.21, 0.71}, {0.15, 0.06}};
+    private static final double[][] TO_XYZ = ColorMath.rgbToXyz(PRIMARIES, XyzD65.INSTANCE.referenceWhite());
+    private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
+
+    // Same matrices with the [0, MAX] channel scale folded in, for the conversion path
+    private static final double[][] RAW_TO_XYZ = ColorMath.scale(TO_XYZ, 1.0 / MAX);
+    private static final double[][] XYZ_TO_RAW = ColorMath.scale(FROM_XYZ, MAX);
 
     // Transfer function, Adobe RGB (1998): pure power, gamma 563/256 (about 2.2)
     private static final TransferCurve CURVE = TransferCurve.power(256.0 / 563.0);
@@ -89,7 +98,7 @@ public final class AdobeRgb implements RgbLike {
     @Override
     public double[] toParent(double[] raw) {
         if (linear) {
-            return linearToXyz(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX);
+            return ColorMath.multiply(RAW_TO_XYZ, raw);
         }
 
         return CURVE.decode(raw, MAX);
@@ -98,50 +107,17 @@ public final class AdobeRgb implements RgbLike {
     @Override
     public double[] fromParent(double[] parentRaw) {
         if (linear) {
-            double[] lin = xyzToLinear(parentRaw);
-
-            return new double[] {
-                lin[0] * MAX,
-                lin[1] * MAX,
-                lin[2] * MAX
-            };
+            return ColorMath.multiply(XYZ_TO_RAW, parentRaw);
         }
 
         return CURVE.encode(parentRaw, MAX);
     }
 
-    // ===== MATRIX (Adobe RGB primaries) =====
+    // ===== MATRIX =====
 
-    /**
-     * Converts linear [0,1] RGB to CIE XYZ D65 using the Adobe RGB (1998)
-     * primaries matrix.
-     *
-     * @param r red channel in [0, 1]
-     * @param g green channel in [0, 1]
-     * @param b blue channel in [0, 1]
-     * @return CIE XYZ D65 triplet
-     */
-    static double[] linearToXyz(double r, double g, double b) {
-        return new double[] {
-            0.5767309 * r + 0.1855540 * g + 0.1881852 * b,
-            LUMA[0] * r + LUMA[1] * g + LUMA[2] * b,
-            0.0270343 * r + 0.0706872 * g + 0.9911085 * b
-        };
-    }
-
-    /**
-     * Converts CIE XYZ D65 to linear [0,1] RGB using the inverse Adobe RGB
-     * (1998) matrix.
-     *
-     * @param xyz CIE XYZ D65 triplet
-     * @return linear RGB in [0, 1] (may exceed bounds for out-of-gamut colors)
-     */
-    static double[] xyzToLinear(double[] xyz) {
-        return new double[] {
-             2.0415879 * xyz[0] - 0.5650070 * xyz[1] - 0.3447314 * xyz[2],
-            -0.9692660 * xyz[0] + 1.8760108 * xyz[1] + 0.0415560 * xyz[2],
-             0.0134474 * xyz[0] - 0.1183897 * xyz[1] + 1.0154096 * xyz[2]
-        };
+    @Override
+    public double[][] rgbToXyzMatrix() {
+        return ColorMath.copy(TO_XYZ);
     }
 
     // ===== COLORSPACE OVERRIDES =====
@@ -167,6 +143,6 @@ public final class AdobeRgb implements RgbLike {
 
     @Override
     public double[] lumaCoefficients() {
-        return LUMA.clone();
+        return TO_XYZ[1].clone();
     }
 }

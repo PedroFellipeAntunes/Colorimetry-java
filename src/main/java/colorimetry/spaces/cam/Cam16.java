@@ -40,7 +40,7 @@ public final class Cam16 implements ColorSpace {
     };
 
     // ===== PRECOMPUTED VIEWING CONDITION CONSTANTS =====
-    // D65 white in [0,100] scale: (95.047, 100, 108.883)
+    // Adopted white: the parent XYZ D65 white, in [0, 100] scale
     // La = 64 cd/m², Yb = 20, average surround
 
     // Surround: average
@@ -78,7 +78,8 @@ public final class Cam16 implements ColorSpace {
         D = Math.max(0.0, Math.min(1.0, dRaw));
 
         // White point in [0, 100] scale
-        double[] rgbW = matMul(M16, new double[] {95.047, 100.0, 108.883});
+        double[] white = XyzD65.INSTANCE.referenceWhite();
+        double[] rgbW = matMul(M16, new double[] {white[0] * YW, white[1] * YW, white[2] * YW});
         D_RGB = new double[] {
             D * YW / rgbW[0] + 1.0 - D,
             D * YW / rgbW[1] + 1.0 - D,

@@ -1,6 +1,7 @@
 package colorimetry.spaces.rgb;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD60;
 
 /**
@@ -17,8 +18,12 @@ public final class AcesCg implements ColorSpace {
     public static final AcesCg INSTANCE = new AcesCg();
 
     private static final String[] NAMES = {"Red", "Green", "Blue"};
-    private static final double[] LUMA = {0.2722287168, 0.6740817658, 0.0536895174};
     private static final double MAX = 1.0, MIN = 0.0;
+
+    // ACES AP1 primaries (xy) and white of the parent; matrices derived at load
+    private static final double[][] PRIMARIES = {{0.713, 0.293}, {0.165, 0.830}, {0.128, 0.044}};
+    private static final double[][] TO_XYZ = ColorMath.rgbToXyz(PRIMARIES, XyzD60.INSTANCE.referenceWhite());
+    private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
 
     private AcesCg() {}
 
@@ -68,20 +73,12 @@ public final class AcesCg implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        return new double[] {
-            0.6624541811 * raw[0] + 0.1340042065 * raw[1] + 0.1561876870 * raw[2],
-            LUMA[0] * raw[0] + LUMA[1] * raw[1] + LUMA[2] * raw[2],
-           -0.0055746495 * raw[0] + 0.0040607335 * raw[1] + 1.0103391003 * raw[2]
-        };
+        return ColorMath.multiply(TO_XYZ, raw);
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        return new double[] {
-             1.6410233797 * parentRaw[0] - 0.3248032942 * parentRaw[1] - 0.2364246952 * parentRaw[2],
-            -0.6636628587 * parentRaw[0] + 1.6153315917 * parentRaw[1] + 0.0167563477 * parentRaw[2],
-             0.0117218943 * parentRaw[0] - 0.0082844420 * parentRaw[1] + 0.9883948585 * parentRaw[2]
-        };
+        return ColorMath.multiply(FROM_XYZ, parentRaw);
     }
 
     // ===== COLORSPACE OVERRIDES =====
@@ -102,6 +99,6 @@ public final class AcesCg implements ColorSpace {
      * @return array of {Wr, Wg, Wb} summing to 1.0
      */
     public double[] lumaCoefficients() {
-        return LUMA.clone();
+        return TO_XYZ[1].clone();
     }
 }

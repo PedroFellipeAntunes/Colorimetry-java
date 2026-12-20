@@ -17,6 +17,14 @@ import colorimetry.ColorSpace;
  */
 public interface RgbLike extends ColorSpace {
     /**
+     * Returns the linear RGB to XYZ matrix of this space, derived from its
+     * primaries and the reference white of its XYZ parent.
+     *
+     * @return copy of the 3x3 matrix, rows X, Y, Z; columns R, G, B
+     */
+    double[][] rgbToXyzMatrix();
+
+    /**
      * Returns the luma coefficients for this RGB space. These are the Y-row of
      * the RGB-to-XYZ matrix, representing the relative luminance contribution
      * of each primary.

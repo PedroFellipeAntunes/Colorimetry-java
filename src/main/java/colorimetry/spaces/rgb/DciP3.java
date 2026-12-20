@@ -1,6 +1,7 @@
 package colorimetry.spaces.rgb;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.types.RgbLike;
 import colorimetry.spaces.xyz.XyzDci;
 
@@ -28,8 +29,16 @@ public final class DciP3 implements RgbLike {
     private final boolean linear;
 
     private static final String[] NAMES = {"Red", "Green", "Blue"};
-    private static final double[] LUMA = {0.2094916779, 0.7215952542, 0.0689130679};
     private static final double MAX = 255.0, MIN = 0.0;
+
+    // DCI-P3 primaries (xy) and white of the parent; matrices derived at load
+    private static final double[][] PRIMARIES = {{0.680, 0.320}, {0.265, 0.690}, {0.150, 0.060}};
+    private static final double[][] TO_XYZ = ColorMath.rgbToXyz(PRIMARIES, XyzDci.INSTANCE.referenceWhite());
+    private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
+
+    // Same matrices with the [0, MAX] channel scale folded in, for the conversion path
+    private static final double[][] RAW_TO_XYZ = ColorMath.scale(TO_XYZ, 1.0 / MAX);
+    private static final double[][] XYZ_TO_RAW = ColorMath.scale(FROM_XYZ, MAX);
 
     // Transfer function, DCI-P3: pure power, gamma 2.6
     private static final TransferCurve CURVE = TransferCurve.power(1.0 / 2.6);
@@ -92,7 +101,7 @@ public final class DciP3 implements RgbLike {
     @Override
     public double[] toParent(double[] raw) {
         if (linear) {
-            return linearToXyz(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX);
+            return ColorMath.multiply(RAW_TO_XYZ, raw);
         }
 
         return CURVE.decode(raw, MAX);
@@ -101,49 +110,17 @@ public final class DciP3 implements RgbLike {
     @Override
     public double[] fromParent(double[] parentRaw) {
         if (linear) {
-            double[] lin = xyzToLinear(parentRaw);
-
-            return new double[] {
-                lin[0] * MAX,
-                lin[1] * MAX,
-                lin[2] * MAX
-            };
+            return ColorMath.multiply(XYZ_TO_RAW, parentRaw);
         }
 
         return CURVE.encode(parentRaw, MAX);
     }
 
-    // ===== MATRIX (DCI-P3 primaries, DCI white) =====
+    // ===== MATRIX =====
 
-    /**
-     * Converts linear [0,1] RGB to CIE XYZ DCI using the DCI-P3 primaries
-     * matrix.
-     *
-     * @param r red channel in [0, 1]
-     * @param g green channel in [0, 1]
-     * @param b blue channel in [0, 1]
-     * @return CIE XYZ DCI triplet
-     */
-    static double[] linearToXyz(double r, double g, double b) {
-        return new double[] {
-            0.4451698156 * r + 0.2771344092 * g + 0.1722826698 * b,
-            LUMA[0] * r + LUMA[1] * g + LUMA[2] * b,
-            0.0000000000 * r + 0.0470605601 * g + 0.9073553944 * b
-        };
-    }
-
-    /**
-     * Converts CIE XYZ DCI to linear [0,1] RGB using the inverse DCI-P3 matrix.
-     *
-     * @param xyz CIE XYZ DCI triplet
-     * @return linear RGB in [0, 1] (may exceed bounds for out-of-gamut colors)
-     */
-    static double[] xyzToLinear(double[] xyz) {
-        return new double[] {
-             2.7253940305 * xyz[0] - 1.0180030062 * xyz[1] - 0.4401631952 * xyz[2],
-            -0.7951680258 * xyz[0] + 1.6897320548 * xyz[1] + 0.0226471906 * xyz[2],
-             0.0412418914 * xyz[0] - 0.0876390192 * xyz[1] + 1.1009293786 * xyz[2]
-        };
+    @Override
+    public double[][] rgbToXyzMatrix() {
+        return ColorMath.copy(TO_XYZ);
     }
 
     // ===== COLORSPACE OVERRIDES =====
@@ -169,6 +146,6 @@ public final class DciP3 implements RgbLike {
 
     @Override
     public double[] lumaCoefficients() {
-        return LUMA.clone();
+        return TO_XYZ[1].clone();
     }
 }

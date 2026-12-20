@@ -1,6 +1,7 @@
 package colorimetry.spaces.xyz;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.types.XyzLike;
 
 /**
@@ -8,7 +9,7 @@ import colorimetry.types.XyzLike;
  *
  * Source: CIE 015:2018, "Colorimetry, 4th Edition".
  *         D50 white point chromaticity: x = 0.3457, y = 0.3585.
- *         Tristimulus: X = 0.96422, Y = 1.00000, Z = 0.82521.
+ *         Tristimulus: derived from the chromaticity with Y = 1.
  *
  * Parent of color spaces that reference D50 as their adapted white point,
  * including CIE Lab, CIE LCh, and ProPhoto RGB. Also the standard white
@@ -22,28 +23,20 @@ public final class XyzD50 implements XyzLike {
 
     private static final String[] NAMES = {"X", "Y", "Z"};
 
-    // Bradford chromatic adaptation: D50 → Illuminant E
-    private static final double[][] D50_TO_E = {
-        { 1.0025535214,  0.0036237643,  0.0359836639},
-        { 0.0096913857,  0.9819124889,  0.0105947374},
-        { 0.0089181318, -0.0160789393,  1.2208769867}
-    };
+    // D50 white point tristimulus, from its chromaticity
+    private static final double[] NEUTRAL = ColorMath.xyToXyz(0.3457, 0.3585);
 
-    // Bradford chromatic adaptation: Illuminant E → D50
-    private static final double[][] E_TO_D50 = {
-        { 0.9977544968, -0.0041631883, -0.0293713085},
-        {-0.0097677169,  1.0183167521, -0.0085490352},
-        {-0.0074169312,  0.0134416336,  0.8191852976}
-    };
+    // Bradford chromatic adaptation: D50 -> Illuminant E
+    private static final double[][] D50_TO_E = ColorMath.bradford(NEUTRAL, Xyz.WHITE);
 
-    // D50 white point tristimulus values
-    private static final double[] NEUTRAL = {0.96422, 1.00000, 0.82521};
+    // Bradford chromatic adaptation: Illuminant E -> D50
+    private static final double[][] E_TO_D50 = ColorMath.invert(D50_TO_E);
 
     private XyzD50() {}
 
     @Override
     public double[] referenceWhite() {
-        return new double[] {0.96422, 1.00000, 0.82521};
+        return NEUTRAL.clone();
     }
 
     @Override
@@ -91,21 +84,13 @@ public final class XyzD50 implements XyzLike {
     @Override
     public double[] toParent(double[] raw) {
         // Bradford D50 → Illuminant E (absolute root)
-        return new double[] {
-            D50_TO_E[0][0] * raw[0] + D50_TO_E[0][1] * raw[1] + D50_TO_E[0][2] * raw[2],
-            D50_TO_E[1][0] * raw[0] + D50_TO_E[1][1] * raw[1] + D50_TO_E[1][2] * raw[2],
-            D50_TO_E[2][0] * raw[0] + D50_TO_E[2][1] * raw[1] + D50_TO_E[2][2] * raw[2]
-        };
+        return ColorMath.multiply(D50_TO_E, raw);
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
         // Illuminant E (absolute root) → Bradford → D50
-        return new double[] {
-            E_TO_D50[0][0] * parentRaw[0] + E_TO_D50[0][1] * parentRaw[1] + E_TO_D50[0][2] * parentRaw[2],
-            E_TO_D50[1][0] * parentRaw[0] + E_TO_D50[1][1] * parentRaw[1] + E_TO_D50[1][2] * parentRaw[2],
-            E_TO_D50[2][0] * parentRaw[0] + E_TO_D50[2][1] * parentRaw[1] + E_TO_D50[2][2] * parentRaw[2]
-        };
+        return ColorMath.multiply(E_TO_D50, parentRaw);
     }
 
     // ===== COLORSPACE OVERRIDES =====

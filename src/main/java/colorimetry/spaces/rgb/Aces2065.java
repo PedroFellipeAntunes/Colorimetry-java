@@ -1,6 +1,7 @@
 package colorimetry.spaces.rgb;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD60;
 
 /**
@@ -16,8 +17,12 @@ public final class Aces2065 implements ColorSpace {
     public static final Aces2065 INSTANCE = new Aces2065();
 
     private static final String[] NAMES = {"Red", "Green", "Blue"};
-    private static final double[] LUMA = {0.3439664498, 0.7281660966, -0.0721325464};
     private static final double MAX = 1.0, MIN = 0.0;
+
+    // ACES AP0 primaries (xy) and white of the parent; matrices derived at load
+    private static final double[][] PRIMARIES = {{0.7347, 0.2653}, {0.0, 1.0}, {0.0001, -0.077}};
+    private static final double[][] TO_XYZ = ColorMath.rgbToXyz(PRIMARIES, XyzD60.INSTANCE.referenceWhite());
+    private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
 
     private Aces2065() {}
 
@@ -72,20 +77,12 @@ public final class Aces2065 implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        return new double[] {
-            0.9525523959 * raw[0] + 0.0000000000 * raw[1] + 0.0000936786 * raw[2],
-            LUMA[0] * raw[0] + LUMA[1] * raw[1] + LUMA[2] * raw[2],
-            0.0000000000 * raw[0] + 0.0000000000 * raw[1] + 1.0088251844 * raw[2]
-        };
+        return ColorMath.multiply(TO_XYZ, raw);
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        return new double[] {
-             1.0498110175 * parentRaw[0] + 0.0000000000 * parentRaw[1] - 0.0000974845 * parentRaw[2],
-            -0.4959030231 * parentRaw[0] + 1.3733130458 * parentRaw[1] + 0.0982400361 * parentRaw[2],
-             0.0000000000 * parentRaw[0] + 0.0000000000 * parentRaw[1] + 0.9912520182 * parentRaw[2]
-        };
+        return ColorMath.multiply(FROM_XYZ, parentRaw);
     }
 
     // ===== COLORSPACE OVERRIDES =====
@@ -106,6 +103,6 @@ public final class Aces2065 implements ColorSpace {
      * @return array of {Wr, Wg, Wb} summing to 1.0
      */
     public double[] lumaCoefficients() {
-        return LUMA.clone();
+        return TO_XYZ[1].clone();
     }
 }

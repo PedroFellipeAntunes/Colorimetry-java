@@ -28,6 +28,8 @@ Full catalog of all color spaces in Colorimetry, grouped by family. See the [hie
 
 </div>
 
+White points are derived from each standard's xy chromaticity (D65 = 0.3127, 0.3290), not the tabulated ASTM tristimulus values, so CIE Lab results differ from ASTM-based references such as Lindbloom by up to about 0.0075. See [White points](ARCHITECTURE.md#white-points).
+
 ## RGB
 
 Each RGB space provides both a linear-light variant (`INSTANCE`) and a gamma-encoded variant (`.gamma()`). The linear variant lives in the conversion tree; the gamma variant is its child.

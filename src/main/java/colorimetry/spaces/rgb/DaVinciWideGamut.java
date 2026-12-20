@@ -1,6 +1,7 @@
 package colorimetry.spaces.rgb;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
 
 /**
@@ -21,8 +22,12 @@ public final class DaVinciWideGamut implements ColorSpace {
     public static final DaVinciWideGamut INSTANCE = new DaVinciWideGamut();
 
     private static final String[] NAMES = {"Red", "Green", "Blue"};
-    private static final double[] LUMA = {0.2741185109, 0.8736318959, -0.1477504068};
     private static final double MAX = 1.0, MIN = 0.0;
+
+    // DaVinci Wide Gamut primaries (xy) and white of the parent; matrices derived at load
+    private static final double[][] PRIMARIES = {{0.8000, 0.3130}, {0.1682, 0.9877}, {0.0790, -0.1155}};
+    private static final double[][] TO_XYZ = ColorMath.rgbToXyz(PRIMARIES, XyzD65.INSTANCE.referenceWhite());
+    private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
 
     private DaVinciWideGamut() {}
 
@@ -67,46 +72,12 @@ public final class DaVinciWideGamut implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        return linearToXyz(raw[0], raw[1], raw[2]);
+        return ColorMath.multiply(TO_XYZ, raw);
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        return xyzToLinear(parentRaw);
-    }
-
-    // ===== MATRIX =====
-
-    /**
-     * Converts linear [0,1] RGB to CIE XYZ D65 using the DaVinci Wide Gamut
-     * primaries matrix.
-     *
-     * @param r red channel in [0, 1]
-     * @param g green channel in [0, 1]
-     * @param b blue channel in [0, 1]
-     * @return CIE XYZ D65 triplet
-     */
-    static double[] linearToXyz(double r, double g, double b) {
-        return new double[] {
-            0.7006223921 * r + 0.1487748151 * g + 0.1010587198 * b,
-            LUMA[0] * r + LUMA[1] * g + LUMA[2] * b,
-           -0.0989629129 * r - 0.1378953251 * g + 1.3259159887 * b
-        };
-    }
-
-    /**
-     * Converts CIE XYZ D65 to linear [0,1] RGB using the inverse DaVinci Wide
-     * Gamut matrix.
-     *
-     * @param xyz CIE XYZ D65 triplet
-     * @return linear RGB in [0, 1] (may exceed bounds for out-of-gamut colors)
-     */
-    static double[] xyzToLinear(double[] xyz) {
-        return new double[] {
-             1.5166720420 * xyz[0] - 0.2814780479 * xyz[1] - 0.1469636332 * xyz[2],
-            -0.4649171012 * xyz[0] + 1.2514237757 * xyz[1] + 0.1748846089 * xyz[2],
-             0.0648490471 * xyz[0] + 0.1091393437 * xyz[1] + 0.7614146215 * xyz[2]
-        };
+        return ColorMath.multiply(FROM_XYZ, parentRaw);
     }
 
     // ===== COLORSPACE OVERRIDES =====
@@ -127,6 +98,6 @@ public final class DaVinciWideGamut implements ColorSpace {
      * @return array of {Wr, Wg, Wb} summing to 1.0
      */
     public double[] lumaCoefficients() {
-        return LUMA.clone();
+        return TO_XYZ[1].clone();
     }
 }

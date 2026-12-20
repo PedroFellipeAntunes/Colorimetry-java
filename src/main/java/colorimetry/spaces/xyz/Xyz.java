@@ -16,6 +16,9 @@ import colorimetry.ColorSpace;
 public final class Xyz implements ColorSpace {
     public static final Xyz INSTANCE = new Xyz();
 
+    /** Illuminant E white point (X = Y = Z = 1), the neutral of the root. */
+    static final double[] WHITE = {1.0, 1.0, 1.0};
+
     private static final String[] NAMES = {"X", "Y", "Z"};
 
     private Xyz() {}

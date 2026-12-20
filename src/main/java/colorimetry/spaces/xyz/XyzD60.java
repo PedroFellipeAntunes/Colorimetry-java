@@ -1,6 +1,7 @@
 package colorimetry.spaces.xyz;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.types.XyzLike;
 
 /**
@@ -8,7 +9,7 @@ import colorimetry.types.XyzLike;
  *
  * Source: SMPTE ST 2065-1:2012, "Academy Color Encoding Specification".
  *         White point chromaticity: x = 0.32168, y = 0.33767.
- *         Tristimulus: X = 0.95265, Y = 1.00000, Z = 1.00883.
+ *         Tristimulus: derived from the chromaticity with Y = 1.
  *
  * Conversion to the absolute Xyz root uses Bradford chromatic adaptation
  * from D60 to Illuminant E.
@@ -18,28 +19,20 @@ public final class XyzD60 implements XyzLike {
 
     private static final String[] NAMES = {"X", "Y", "Z"};
 
+    // D60 white point tristimulus, from its chromaticity
+    private static final double[] NEUTRAL = ColorMath.xyToXyz(0.32168, 0.33767);
+
     // Bradford chromatic adaptation: D60 -> Illuminant E
-    private static final double[][] D60_TO_E = {
-        { 1.0366114829,  0.0208452296, -0.0082958770},
-        { 0.0311722122,  0.9745611329, -0.0042199764},
-        { 0.0004189314, -0.0020015282,  0.9928404350}
-    };
+    private static final double[][] D60_TO_E = ColorMath.bradford(NEUTRAL, Xyz.WHITE);
 
     // Bradford chromatic adaptation: Illuminant E -> D60
-    private static final double[][] E_TO_D60 = {
-        { 0.9652987447, -0.0206307280,  0.0079780579},
-        {-0.0308779796,  1.0267717883,  0.0041061913},
-        {-0.0004695589,  0.0020786377,  1.0072161056}
-    };
-
-    // D60 white point tristimulus values
-    private static final double[] NEUTRAL = {0.95265, 1.00000, 1.00883};
+    private static final double[][] E_TO_D60 = ColorMath.invert(D60_TO_E);
 
     private XyzD60() {}
 
     @Override
     public double[] referenceWhite() {
-        return new double[] {0.95265, 1.00000, 1.00883};
+        return NEUTRAL.clone();
     }
 
     @Override
@@ -86,20 +79,12 @@ public final class XyzD60 implements XyzLike {
 
     @Override
     public double[] toParent(double[] raw) {
-        return new double[] {
-            D60_TO_E[0][0] * raw[0] + D60_TO_E[0][1] * raw[1] + D60_TO_E[0][2] * raw[2],
-            D60_TO_E[1][0] * raw[0] + D60_TO_E[1][1] * raw[1] + D60_TO_E[1][2] * raw[2],
-            D60_TO_E[2][0] * raw[0] + D60_TO_E[2][1] * raw[1] + D60_TO_E[2][2] * raw[2]
-        };
+        return ColorMath.multiply(D60_TO_E, raw);
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        return new double[] {
-            E_TO_D60[0][0] * parentRaw[0] + E_TO_D60[0][1] * parentRaw[1] + E_TO_D60[0][2] * parentRaw[2],
-            E_TO_D60[1][0] * parentRaw[0] + E_TO_D60[1][1] * parentRaw[1] + E_TO_D60[1][2] * parentRaw[2],
-            E_TO_D60[2][0] * parentRaw[0] + E_TO_D60[2][1] * parentRaw[1] + E_TO_D60[2][2] * parentRaw[2]
-        };
+        return ColorMath.multiply(E_TO_D60, parentRaw);
     }
 
     // ===== COLORSPACE OVERRIDES =====

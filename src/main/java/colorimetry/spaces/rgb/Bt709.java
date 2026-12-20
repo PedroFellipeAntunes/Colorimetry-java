@@ -1,6 +1,7 @@
 package colorimetry.spaces.rgb;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.types.RgbLike;
 import colorimetry.spaces.xyz.XyzD65;
 
@@ -26,9 +27,16 @@ public final class Bt709 implements RgbLike {
 
     private static final String[] NAMES = {"Red", "Green", "Blue"};
 
-    // Y-row of RGB-to-XYZ matrix: relative luminance contribution of each primary
-    private static final double[] LUMA = {0.2126729, 0.7151522, 0.0721750};
     private static final double MAX = 255.0, MIN = 0.0;
+
+    // BT.709 primaries (xy) and white of the parent; matrices derived at load
+    private static final double[][] PRIMARIES = {{0.64, 0.33}, {0.30, 0.60}, {0.15, 0.06}};
+    private static final double[][] TO_XYZ = ColorMath.rgbToXyz(PRIMARIES, XyzD65.INSTANCE.referenceWhite());
+    private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
+
+    // Same matrices with the [0, MAX] channel scale folded in, for the conversion path
+    private static final double[][] RAW_TO_XYZ = ColorMath.scale(TO_XYZ, 1.0 / MAX);
+    private static final double[][] XYZ_TO_RAW = ColorMath.scale(FROM_XYZ, MAX);
 
     // Transfer function, sRGB piecewise curve (IEC 61966-2-1)
     private static final TransferCurve CURVE = TransferCurve.SRGB;
@@ -91,8 +99,8 @@ public final class Bt709 implements RgbLike {
     @Override
     public double[] toParent(double[] raw) {
         if (linear) {
-            // Linear [0,255] -> normalize to [0,1] -> XYZ D65 via matrix
-            return linearToXyz(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX);
+            // Linear [0,255] -> XYZ D65 via the matrix with the 1/255 scale folded in
+            return ColorMath.multiply(RAW_TO_XYZ, raw);
         }
 
         // Gamma [0,255] -> remove sRGB curve -> linear [0,255]
@@ -102,50 +110,19 @@ public final class Bt709 implements RgbLike {
     @Override
     public double[] fromParent(double[] parentRaw) {
         if (linear) {
-            // XYZ D65 -> linear [0,1] -> scale to [0,255]
-            double[] lin = xyzToLinear(parentRaw);
-
-            return new double[] {
-                lin[0] * MAX,
-                lin[1] * MAX,
-                lin[2] * MAX
-            };
+            // XYZ D65 -> linear [0,255] via the inverse matrix with the 255 scale folded in
+            return ColorMath.multiply(XYZ_TO_RAW, parentRaw);
         }
 
         // Linear [0,255] -> apply sRGB curve -> gamma [0,255]
         return CURVE.encode(parentRaw, MAX);
     }
 
-    // ===== MATRIX (BT.709 primaries) =====
+    // ===== MATRIX =====
 
-    /**
-     * Converts linear [0,1] RGB to CIE XYZ D65 using the BT.709 primaries matrix.
-     *
-     * @param r red channel in [0, 1]
-     * @param g green channel in [0, 1]
-     * @param b blue channel in [0, 1]
-     * @return CIE XYZ D65 triplet
-     */
-    static double[] linearToXyz(double r, double g, double b) {
-        return new double[] {
-            0.4124564 * r + 0.3575761 * g + 0.1804375 * b,
-            LUMA[0] * r + LUMA[1] * g + LUMA[2] * b,
-            0.0193339 * r + 0.1191920 * g + 0.9503041 * b
-        };
-    }
-
-    /**
-     * Converts CIE XYZ D65 to linear [0,1] RGB using the inverse BT.709 matrix.
-     *
-     * @param xyz CIE XYZ D65 triplet
-     * @return linear RGB in [0, 1] (may exceed bounds for out-of-gamut colors)
-     */
-    static double[] xyzToLinear(double[] xyz) {
-        return new double[] {
-             3.2404542 * xyz[0] - 1.5371385 * xyz[1] - 0.4985314 * xyz[2],
-            -0.9692660 * xyz[0] + 1.8760108 * xyz[1] + 0.0415560 * xyz[2],
-             0.0556434 * xyz[0] - 0.2040259 * xyz[1] + 1.0572252 * xyz[2]
-        };
+    @Override
+    public double[][] rgbToXyzMatrix() {
+        return ColorMath.copy(TO_XYZ);
     }
 
     // ===== COLORSPACE OVERRIDES =====
@@ -171,6 +148,6 @@ public final class Bt709 implements RgbLike {
 
     @Override
     public double[] lumaCoefficients() {
-        return LUMA.clone();
+        return TO_XYZ[1].clone();
     }
 }

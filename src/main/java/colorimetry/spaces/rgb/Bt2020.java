@@ -1,6 +1,7 @@
 package colorimetry.spaces.rgb;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.types.RgbLike;
 import colorimetry.spaces.xyz.XyzD65;
 
@@ -26,9 +27,16 @@ public final class Bt2020 implements RgbLike {
 
     private static final String[] NAMES = {"Red", "Green", "Blue"};
 
-    // Y-row of RGB-to-XYZ matrix: relative luminance contribution of each primary
-    private static final double[] LUMA = {0.2627002, 0.6779981, 0.0593017};
     private static final double MAX = 255.0, MIN = 0.0;
+
+    // BT.2020 primaries (xy) and white of the parent; matrices derived at load
+    private static final double[][] PRIMARIES = {{0.708, 0.292}, {0.170, 0.797}, {0.131, 0.046}};
+    private static final double[][] TO_XYZ = ColorMath.rgbToXyz(PRIMARIES, XyzD65.INSTANCE.referenceWhite());
+    private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
+
+    // Same matrices with the [0, MAX] channel scale folded in, for the conversion path
+    private static final double[][] RAW_TO_XYZ = ColorMath.scale(TO_XYZ, 1.0 / MAX);
+    private static final double[][] XYZ_TO_RAW = ColorMath.scale(FROM_XYZ, MAX);
 
     // Transfer function, BT.709 OETF (10-bit constants): V = 4.5 * L below 0.018, V = 1.099 * L^0.45 - 0.099 above
     private static final TransferCurve CURVE = TransferCurve.BT709_OETF;
@@ -91,8 +99,8 @@ public final class Bt2020 implements RgbLike {
     @Override
     public double[] toParent(double[] raw) {
         if (linear) {
-            // Linear [0,255] -> normalize to [0,1] -> XYZ D65 via matrix
-            return linearToXyz(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX);
+            // Linear [0,255] -> XYZ D65 via the matrix with the 1/255 scale folded in
+            return ColorMath.multiply(RAW_TO_XYZ, raw);
         }
 
         // Gamma [0,255] -> remove BT.2020 curve -> linear [0,255]
@@ -102,50 +110,19 @@ public final class Bt2020 implements RgbLike {
     @Override
     public double[] fromParent(double[] parentRaw) {
         if (linear) {
-            // XYZ D65 -> linear [0,1] -> scale to [0,255]
-            double[] lin = xyzToLinear(parentRaw);
-
-            return new double[] {
-                lin[0] * MAX,
-                lin[1] * MAX,
-                lin[2] * MAX
-            };
+            // XYZ D65 -> linear [0,255] via the inverse matrix with the 255 scale folded in
+            return ColorMath.multiply(XYZ_TO_RAW, parentRaw);
         }
 
         // Linear [0,255] -> apply BT.2020 curve -> gamma [0,255]
         return CURVE.encode(parentRaw, MAX);
     }
 
-    // ===== MATRIX (BT.2020 primaries) =====
+    // ===== MATRIX =====
 
-    /**
-     * Converts linear [0,1] RGB to CIE XYZ D65 using BT.2020 primaries.
-     *
-     * @param r red channel in [0, 1]
-     * @param g green channel in [0, 1]
-     * @param b blue channel in [0, 1]
-     * @return CIE XYZ D65 triplet
-     */
-    static double[] linearToXyz(double r, double g, double b) {
-        return new double[] {
-            0.6369580 * r + 0.1446169 * g + 0.1688810 * b,
-            LUMA[0] * r + LUMA[1] * g + LUMA[2] * b,
-            0.0000000 * r + 0.0280727 * g + 1.0609851 * b
-        };
-    }
-
-    /**
-     * Converts CIE XYZ D65 to linear [0,1] RGB using inverse BT.2020 matrix.
-     *
-     * @param xyz CIE XYZ D65 triplet
-     * @return linear RGB in [0, 1] (may exceed bounds for out-of-gamut colors)
-     */
-    static double[] xyzToLinear(double[] xyz) {
-        return new double[] {
-             1.7166512 * xyz[0] - 0.3556708 * xyz[1] - 0.2533663 * xyz[2],
-            -0.6666844 * xyz[0] + 1.6164812 * xyz[1] + 0.0157685 * xyz[2],
-             0.0176399 * xyz[0] - 0.0427706 * xyz[1] + 0.9421031 * xyz[2]
-        };
+    @Override
+    public double[][] rgbToXyzMatrix() {
+        return ColorMath.copy(TO_XYZ);
     }
 
     // ===== COLORSPACE OVERRIDES =====
@@ -171,6 +148,6 @@ public final class Bt2020 implements RgbLike {
 
     @Override
     public double[] lumaCoefficients() {
-        return LUMA.clone();
+        return TO_XYZ[1].clone();
     }
 }

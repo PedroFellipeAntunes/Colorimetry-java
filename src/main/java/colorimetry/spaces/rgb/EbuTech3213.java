@@ -1,6 +1,7 @@
 package colorimetry.spaces.rgb;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.types.RgbLike;
 import colorimetry.spaces.xyz.XyzD65;
 
@@ -26,8 +27,16 @@ public final class EbuTech3213 implements RgbLike {
     private final boolean linear;
 
     private static final String[] NAMES = {"Red", "Green", "Blue"};
-    private static final double[] LUMA = {0.2220043100, 0.7066547659, 0.0713409241};
     private static final double MAX = 255.0, MIN = 0.0;
+
+    // EBU Tech 3213 primaries (xy) and white of the parent; matrices derived at load
+    private static final double[][] PRIMARIES = {{0.640, 0.330}, {0.290, 0.600}, {0.150, 0.060}};
+    private static final double[][] TO_XYZ = ColorMath.rgbToXyz(PRIMARIES, XyzD65.INSTANCE.referenceWhite());
+    private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
+
+    // Same matrices with the [0, MAX] channel scale folded in, for the conversion path
+    private static final double[][] RAW_TO_XYZ = ColorMath.scale(TO_XYZ, 1.0 / MAX);
+    private static final double[][] XYZ_TO_RAW = ColorMath.scale(FROM_XYZ, MAX);
 
     // Transfer function, EBU Tech 3213: pure power, gamma 2.8
     private static final TransferCurve CURVE = TransferCurve.power(1.0 / 2.8);
@@ -90,7 +99,7 @@ public final class EbuTech3213 implements RgbLike {
     @Override
     public double[] toParent(double[] raw) {
         if (linear) {
-            return linearToXyz(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX);
+            return ColorMath.multiply(RAW_TO_XYZ, raw);
         }
 
         return CURVE.decode(raw, MAX);
@@ -99,50 +108,17 @@ public final class EbuTech3213 implements RgbLike {
     @Override
     public double[] fromParent(double[] parentRaw) {
         if (linear) {
-            double[] lin = xyzToLinear(parentRaw);
-
-            return new double[] {
-                lin[0] * MAX,
-                lin[1] * MAX,
-                lin[2] * MAX
-            };
+            return ColorMath.multiply(XYZ_TO_RAW, parentRaw);
         }
 
         return CURVE.encode(parentRaw, MAX);
     }
 
-    // ===== MATRIX (EBU Tech 3213 primaries) =====
+    // ===== MATRIX =====
 
-    /**
-     * Converts linear [0,1] RGB to CIE XYZ D65 using the EBU Tech 3213
-     * primaries matrix.
-     *
-     * @param r red channel in [0, 1]
-     * @param g green channel in [0, 1]
-     * @param b blue channel in [0, 1]
-     * @return CIE XYZ D65 triplet
-     */
-    static double[] linearToXyz(double r, double g, double b) {
-        return new double[] {
-            0.4305538133 * r + 0.3415498035 * g + 0.1783523102 * b,
-            LUMA[0] * r + LUMA[1] * g + LUMA[2] * b,
-            0.0201822100 * r + 0.1295533738 * g + 0.9393221670 * b
-        };
-    }
-
-    /**
-     * Converts CIE XYZ D65 to linear [0,1] RGB using the inverse EBU Tech 3213
-     * matrix.
-     *
-     * @param xyz CIE XYZ D65 triplet
-     * @return linear RGB in [0, 1] (may exceed bounds for out-of-gamut colors)
-     */
-    static double[] xyzToLinear(double[] xyz) {
-        return new double[] {
-             3.0633610901 * xyz[0] - 1.3933901749 * xyz[1] - 0.4758237380 * xyz[2],
-            -0.9692436363 * xyz[0] + 1.8759675015 * xyz[1] + 0.0415550574 * xyz[2],
-             0.0678610476 * xyz[0] - 0.2287992696 * xyz[1] + 1.0690896180 * xyz[2]
-        };
+    @Override
+    public double[][] rgbToXyzMatrix() {
+        return ColorMath.copy(TO_XYZ);
     }
 
     // ===== COLORSPACE OVERRIDES =====
@@ -168,6 +144,6 @@ public final class EbuTech3213 implements RgbLike {
 
     @Override
     public double[] lumaCoefficients() {
-        return LUMA.clone();
+        return TO_XYZ[1].clone();
     }
 }
