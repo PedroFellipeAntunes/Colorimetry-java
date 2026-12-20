@@ -1,7 +1,9 @@
 package colorimetry.spaces.perceptual;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.types.LabLike;
+import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD65;
 
 /**
@@ -9,6 +11,11 @@ import colorimetry.spaces.xyz.XyzD65;
  *
  * Source: B. Ottosson, "A perceptual color space for image processing", 2020.
  *         https://bottosson.github.io/posts/oklab/
+ *
+ * Oklab is defined from linear sRGB (Ottosson's M1 for sRGB). The XYZ D65 to
+ * LMS matrix is derived from it through this library's sRGB matrix, as CSS
+ * Color 4 does, so sRGB white maps exactly to (1, 0, 0) and OkHSL/OkHSV see
+ * the same sRGB gamut as the conversion pipeline.
  */
 public final class Oklab implements LabLike {
     public static final Oklab INSTANCE = new Oklab();
@@ -23,6 +30,27 @@ public final class Oklab implements LabLike {
     private static final double[] MINS = {0.0, -A_MAX, -B_MAX};
     private static final double[] MAXS = {1.0, A_MAX, B_MAX};
     private static final double[] DEFAULTS = {0.5, 0.0, 0.0};
+
+    // Ottosson (2020): linear sRGB to LMS, the normative definition
+    private static final double[][] SRGB_TO_LMS = {
+        {0.4122214708, 0.5363325363, 0.0514459929},
+        {0.2119034982, 0.6806995451, 0.1073969566},
+        {0.0883024619, 0.2817188376, 0.6299787005}
+    };
+
+    // Cube-rooted LMS to Lab: Ottosson (2020) in the double precision of CSS
+    // Color 4. The 10-decimal published values leave white at L = 0.9999999935,
+    // b = 3.7e-8; these map LMS (1, 1, 1) exactly to (1, 0, 0)
+    private static final double[][] LMS_TO_LAB = {
+        {0.2104542683093140, 0.7936177747023054, -0.0040720430116193},
+        {1.9779985324311684, -2.4285922420485799, 0.4505937096174110},
+        {0.0259040424655478, 0.7827717124575296, -0.8086757549230774}
+    };
+
+    private static final double[][] LAB_TO_LMS = ColorMath.invert(LMS_TO_LAB);
+    private static final double[][] LMS_TO_SRGB = ColorMath.invert(SRGB_TO_LMS);
+    private static final double[][] XYZ_TO_LMS = ColorMath.multiply(SRGB_TO_LMS, ColorMath.invert(Bt709.INSTANCE.rgbToXyzMatrix()));
+    private static final double[][] LMS_TO_XYZ = ColorMath.invert(XYZ_TO_LMS);
 
     private Oklab() {}
 
@@ -78,10 +106,10 @@ public final class Oklab implements LabLike {
      * @return CIE XYZ D65 triplet
      */
     static double[] rawOklabToXyz(double L, double a, double b) {
-        // Inverse of the Lab→LMS matrix to get cone response cube roots
-        double l_ = L + 0.3963377774 * a + 0.2158037573 * b;
-        double m_ = L - 0.1055613458 * a - 0.0638541728 * b;
-        double s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+        // Lab to cone response cube roots
+        double l_ = ColorMath.dot(LAB_TO_LMS[0], L, a, b);
+        double m_ = ColorMath.dot(LAB_TO_LMS[1], L, a, b);
+        double s_ = ColorMath.dot(LAB_TO_LMS[2], L, a, b);
 
         // Undo the cube root (perceptual linearization)
         double l = l_ * l_ * l_;
@@ -90,9 +118,9 @@ public final class Oklab implements LabLike {
 
         // LMS to XYZ D65
         return new double[] {
-             1.2270138511 * l - 0.5577999807 * m + 0.2812561490 * s,
-            -0.0405801784 * l + 1.1122568696 * m - 0.0716766787 * s,
-            -0.0763812845 * l - 0.4214819784 * m + 1.5861632204 * s
+            ColorMath.dot(LMS_TO_XYZ[0], l, m, s),
+            ColorMath.dot(LMS_TO_XYZ[1], l, m, s),
+            ColorMath.dot(LMS_TO_XYZ[2], l, m, s)
         };
     }
 
@@ -105,9 +133,9 @@ public final class Oklab implements LabLike {
      */
     static double[] rawXyzToOklab(double[] xyz) {
         // XYZ D65 to LMS cone response
-        double l = 0.8189330101 * xyz[0] + 0.3618667424 * xyz[1] - 0.1288597137 * xyz[2];
-        double m = 0.0329845436 * xyz[0] + 0.9293118715 * xyz[1] + 0.0361456387 * xyz[2];
-        double s = 0.0482003018 * xyz[0] + 0.2643662691 * xyz[1] + 0.6338517070 * xyz[2];
+        double l = ColorMath.dot(XYZ_TO_LMS[0], xyz[0], xyz[1], xyz[2]);
+        double m = ColorMath.dot(XYZ_TO_LMS[1], xyz[0], xyz[1], xyz[2]);
+        double s = ColorMath.dot(XYZ_TO_LMS[2], xyz[0], xyz[1], xyz[2]);
 
         // Cube root for perceptual linearization
         double l_ = Math.cbrt(l);
@@ -116,10 +144,28 @@ public final class Oklab implements LabLike {
 
         // LMS cube roots to Lab
         return new double[] {
-            0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
-            1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
-            0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
+            ColorMath.dot(LMS_TO_LAB[0], l_, m_, s_),
+            ColorMath.dot(LMS_TO_LAB[1], l_, m_, s_),
+            ColorMath.dot(LMS_TO_LAB[2], l_, m_, s_)
         };
+    }
+
+    /**
+     * Lab to cube-rooted LMS matrix, for gamut computations (OkHSL, OkHSV).
+     *
+     * @return copy of the 3x3 matrix
+     */
+    public static double[][] labToLmsMatrix() {
+        return ColorMath.copy(LAB_TO_LMS);
+    }
+
+    /**
+     * LMS to linear sRGB matrix, for gamut computations (OkHSL, OkHSV).
+     *
+     * @return copy of the 3x3 matrix
+     */
+    public static double[][] lmsToLinearSrgbMatrix() {
+        return ColorMath.copy(LMS_TO_SRGB);
     }
 
     // ===== PARENT HIERARCHY =====

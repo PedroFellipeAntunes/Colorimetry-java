@@ -55,6 +55,21 @@ public final class ColorMath {
     }
 
     /**
+     * Dot product of a matrix row (or any 3-vector) with (x, y, z). Same
+     * order of operations as one component of {@link #multiply(double[][], double[])},
+     * for callers that build the result without an intermediate array.
+     *
+     * @param row 3-vector
+     * @param x first component
+     * @param y second component
+     * @param z third component
+     * @return row[0] * x + row[1] * y + row[2] * z
+     */
+    public static double dot(double[] row, double x, double y, double z) {
+        return row[0] * x + row[1] * y + row[2] * z;
+    }
+
+    /**
      * Multiplies two 3x3 matrices.
      *
      * @param a left matrix

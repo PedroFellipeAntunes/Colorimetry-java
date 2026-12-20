@@ -1,0 +1,90 @@
+package colorimetry_test.unit;
+
+import colorimetry.ColorValue;
+import colorimetry.spaces.cie.CieLab;
+import colorimetry.spaces.cie.CieLuv;
+import colorimetry.spaces.hue.Hsluv;
+import colorimetry.spaces.hue.OkHsl;
+import colorimetry.spaces.hue.OkHsv;
+import colorimetry.spaces.perceptual.Oklab;
+import colorimetry.spaces.rgb.Bt709;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/**
+ * Published reference values: white and grays are neutral, sRGB red matches
+ * Lindbloom (CIE Lab, Luv) and Ottosson (Oklab, OkHSL).
+ */
+class ReferenceTests {
+    private static final ColorValue RED = ColorValue.of(Bt709.INSTANCE.gamma(), 255, 0, 0);
+
+    @Test
+    void whiteIsNeutral() {
+        ColorValue white = ColorValue.of(Bt709.INSTANCE.gamma(), 255, 255, 255);
+
+        assertArrayEquals(new double[] {100, 0, 0}, white.to(CieLab.INSTANCE).get(), 1e-3);
+        assertArrayEquals(new double[] {1, 0, 0}, white.to(Oklab.INSTANCE).get(), 1e-9);
+    }
+
+    @Test
+    void graysAreNeutral() {
+        for (int v : new int[] {1, 17, 64, 119, 128, 200, 254}) {
+            double[] lab = ColorValue.of(Bt709.INSTANCE.gamma(), v, v, v).to(CieLab.INSTANCE).get();
+            double[] ok = ColorValue.of(Bt709.INSTANCE.gamma(), v, v, v).to(Oklab.INSTANCE).get();
+
+            assertEquals(0.0, lab[1], 1e-3, "Lab a* gray " + v);
+            assertEquals(0.0, lab[2], 1e-3, "Lab b* gray " + v);
+            assertEquals(0.0, ok[1], 1e-3, "Oklab a gray " + v);
+            assertEquals(0.0, ok[2], 1e-3, "Oklab b gray " + v);
+        }
+    }
+
+    @Test
+    void redLab() {
+        assertArrayEquals(new double[] {54.29, 80.81, 69.89}, RED.to(CieLab.INSTANCE).get(), 0.01);
+    }
+
+    @Test
+    void redLuv() {
+        assertArrayEquals(new double[] {53.24, 175.01, 37.76}, RED.to(CieLuv.INSTANCE).get(), 0.01);
+    }
+
+    @Test
+    void oklabTable() {
+        double[][] xyz = {{0.950, 1.000, 1.089}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+        double[][] lab = {{1.000, 0.000, 0.000}, {0.450, 1.236, -0.019}, {0.922, -0.671, 0.263}, {0.153, -1.415, -0.449}};
+
+        for (int i = 0; i < xyz.length; i++) {
+            assertArrayEquals(lab[i], Oklab.INSTANCE.fromParent(xyz[i]), 1e-3, "XYZ row " + i);
+        }
+    }
+
+    @Test
+    void redOklab() {
+        // Ottosson (2020) reference implementation, linear sRGB path. The reference
+        // rounds its matrices to 10 decimals and the library uses the double precision
+        // of CSS Color 4, so channels agree to 1e-7 and hues to 1e-5 degrees
+        assertArrayEquals(new double[] {0.6279553606, 0.2248630611, 0.1258462985}, RED.to(Oklab.INSTANCE).get(), 1e-7);
+    }
+
+    @Test
+    void redOkhsl() {
+        // Ottosson (2021) reference implementation: sRGB red is on the gamut edge, s = 1
+        assertArrayEquals(new double[] {29.2338851923, 1.0, 0.5680846525}, RED.to(OkHsl.INSTANCE).get(), 1e-5);
+    }
+
+    @Test
+    void redOkhsv() {
+        // Ottosson (2021) reference implementation (its cusp approximation gives s = 0.99952 for red)
+        assertArrayEquals(new double[] {29.2338851923, 0.9995219692, 1.0}, RED.to(OkHsv.INSTANCE).get(), 1e-5);
+    }
+
+    @Test
+    void redHsluv() {
+        // hsluv.org reference implementation
+        assertArrayEquals(new double[] {12.1770506301, 100.0, 53.2371155954}, RED.to(Hsluv.INSTANCE).get(), 1e-6);
+    }
+}

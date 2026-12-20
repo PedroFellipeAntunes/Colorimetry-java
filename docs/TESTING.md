@@ -40,6 +40,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `LumaTests` | Luma coefficients sum to 1 for every RGB space; BT.601, SMPTE 240M, HCY and HSP use the documented weights. |
 | `DefaultParentTests` | Hue spaces and CMY default to the gamma-encoded RGB parent (HSB/HSL hue, CMY, Lightness reference values). |
 | `BridgeTests` | Hex parsing accepts only `#RRGGBB`/`#RRGGBBAA` (with or without `#`), and hex/AWT output is valid for any alpha. |
+| `ReferenceTests` | Published reference values (Lindbloom, Ottosson, hsluv.org), neutral white and grays. |
 
 Unit test classes end in `Tests`. Test programs end in `Test` and are not run by `mvn test`.
 

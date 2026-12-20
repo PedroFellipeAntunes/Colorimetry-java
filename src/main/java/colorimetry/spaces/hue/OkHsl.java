@@ -1,6 +1,7 @@
 package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.perceptual.Oklab;
 
 /**
@@ -19,6 +20,11 @@ public final class OkHsl implements ColorSpace {
 
     private static final String[] NAMES = {"Hue", "Saturation", "Lightness"};
     private static final double[] MAXS = {360.0, 1.0, 1.0};
+
+    // Matrices taken from Oklab, so the sRGB gamut boundary used here is the
+    // one the conversion pipeline produces
+    private static final double[][] LAB_TO_LMS = Oklab.labToLmsMatrix();
+    private static final double[][] LMS_TO_SRGB = Oklab.lmsToLinearSrgbMatrix();
 
     private OkHsl() {}
 
@@ -79,42 +85,38 @@ public final class OkHsl implements ColorSpace {
     }
 
     static double computeMaxSaturation(double a, double b) {
-        double k0, k1, k2, k3, k4, wl, wm, ws;
+        double k0, k1, k2, k3, k4;
+        double[] w;
 
+        // Polynomial initial guess per channel that clips first (Ottosson 2021)
         if (-1.88170328 * a - 0.80936493 * b > 1) {
             k0 = 1.19086277;
             k1 = 1.76576728;
             k2 = 0.59662641;
             k3 = 0.75515197;
             k4 = 0.56771245;
-            wl = 4.0767416621;
-            wm = -3.3077115913;
-            ws = 0.2309699292;
+            w = LMS_TO_SRGB[0];
         } else if (1.81444104 * a - 1.19445276 * b > 1) {
             k0 = 0.73956515;
             k1 = -0.45954404;
             k2 = 0.08285427;
             k3 = 0.12541070;
             k4 = 0.14503204;
-            wl = -1.2684380046;
-            wm = 2.6097574011;
-            ws = -0.3413193965;
+            w = LMS_TO_SRGB[1];
         } else {
             k0 = 1.35733652;
             k1 = -0.00915799;
             k2 = -1.15130210;
             k3 = -0.50559606;
             k4 = 0.00692167;
-            wl = -0.0041960863;
-            wm = -0.7034186147;
-            ws = 1.7076147010;
+            w = LMS_TO_SRGB[2];
         }
 
         double S = k0 + k1 * a + k2 * b + k3 * a * a + k4 * a * b;
 
-        double kl = 0.3963377774 * a + 0.2158037573 * b;
-        double km = -0.1055613458 * a - 0.0638541728 * b;
-        double ks = -0.0894841775 * a - 1.2914855480 * b;
+        double kl = chromaWeight(0, a, b);
+        double km = chromaWeight(1, a, b);
+        double ks = chromaWeight(2, a, b);
 
         double l_ = 1.0 + S * kl;
         double m_ = 1.0 + S * km;
@@ -132,28 +134,41 @@ public final class OkHsl implements ColorSpace {
         double mdS2 = 6.0 * km * km * m_;
         double sdS2 = 6.0 * ks * ks * s_;
 
-        double f = wl * l + wm * m + ws * s;
-        double f1 = wl * ldS + wm * mdS + ws * sdS;
-        double f2 = wl * ldS2 + wm * mdS2 + ws * sdS2;
+        double f = ColorMath.dot(w, l, m, s);
+        double f1 = ColorMath.dot(w, ldS, mdS, sdS);
+        double f2 = ColorMath.dot(w, ldS2, mdS2, sdS2);
 
         S = S - f * f1 / (f1 * f1 - 0.5 * f * f2);
 
         return S;
     }
 
+    /**
+     * Chroma part of one row of the Lab to LMS matrix: the change of that
+     * cube-rooted cone response per unit of chroma along (a, b).
+     *
+     * @param row LMS row (0 = L, 1 = M, 2 = S)
+     * @param a normalized hue direction a
+     * @param b normalized hue direction b
+     * @return row[1] * a + row[2] * b
+     */
+    private static double chromaWeight(int row, double a, double b) {
+        return LAB_TO_LMS[row][1] * a + LAB_TO_LMS[row][2] * b;
+    }
+
     static double[] oklabToLinearSrgb(double L, double a, double b) {
-        double l_ = L + 0.3963377774 * a + 0.2158037573 * b;
-        double m_ = L - 0.1055613458 * a - 0.0638541728 * b;
-        double s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+        double l_ = ColorMath.dot(LAB_TO_LMS[0], L, a, b);
+        double m_ = ColorMath.dot(LAB_TO_LMS[1], L, a, b);
+        double s_ = ColorMath.dot(LAB_TO_LMS[2], L, a, b);
 
         double l = l_ * l_ * l_;
         double m = m_ * m_ * m_;
         double s = s_ * s_ * s_;
 
         return new double[] {
-            4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-            -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-            -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
+            ColorMath.dot(LMS_TO_SRGB[0], l, m, s),
+            ColorMath.dot(LMS_TO_SRGB[1], l, m, s),
+            ColorMath.dot(LMS_TO_SRGB[2], l, m, s)
         };
     }
 
@@ -217,9 +232,9 @@ public final class OkHsl implements ColorSpace {
             double dL = L1 - L0;
             double dC = C1;
 
-            double kl = 0.3963377774 * a + 0.2158037573 * b;
-            double km = -0.1055613458 * a - 0.0638541728 * b;
-            double ks = -0.0894841775 * a - 1.2914855480 * b;
+            double kl = chromaWeight(0, a, b);
+            double km = chromaWeight(1, a, b);
+            double ks = chromaWeight(2, a, b);
 
             double ldt = dL + dC * kl;
             double mdt = dL + dC * km;
@@ -244,23 +259,23 @@ public final class OkHsl implements ColorSpace {
             double mdt2 = 6.0 * mdt * mdt * m_;
             double sdt2 = 6.0 * sdt * sdt * s_;
 
-            double r = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s - 1.0;
-            double r1 = 4.0767416621 * ldt_ - 3.3077115913 * mdt_ + 0.2309699292 * sdt_;
-            double r2 = 4.0767416621 * ldt2 - 3.3077115913 * mdt2 + 0.2309699292 * sdt2;
+            double r = ColorMath.dot(LMS_TO_SRGB[0], l, m, s) - 1.0;
+            double r1 = ColorMath.dot(LMS_TO_SRGB[0], ldt_, mdt_, sdt_);
+            double r2 = ColorMath.dot(LMS_TO_SRGB[0], ldt2, mdt2, sdt2);
 
             double ur = r1 / (r1 * r1 - 0.5 * r * r2);
             double tr = -r * ur;
 
-            double g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s - 1.0;
-            double g1 = -1.2684380046 * ldt_ + 2.6097574011 * mdt_ - 0.3413193965 * sdt_;
-            double g2 = -1.2684380046 * ldt2 + 2.6097574011 * mdt2 - 0.3413193965 * sdt2;
+            double g = ColorMath.dot(LMS_TO_SRGB[1], l, m, s) - 1.0;
+            double g1 = ColorMath.dot(LMS_TO_SRGB[1], ldt_, mdt_, sdt_);
+            double g2 = ColorMath.dot(LMS_TO_SRGB[1], ldt2, mdt2, sdt2);
 
             double ug = g1 / (g1 * g1 - 0.5 * g * g2);
             double tg = -g * ug;
 
-            double bb = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s - 1.0;
-            double b1 = -0.0041960863 * ldt_ - 0.7034186147 * mdt_ + 1.7076147010 * sdt_;
-            double b2 = -0.0041960863 * ldt2 - 0.7034186147 * mdt2 + 1.7076147010 * sdt2;
+            double bb = ColorMath.dot(LMS_TO_SRGB[2], l, m, s) - 1.0;
+            double b1 = ColorMath.dot(LMS_TO_SRGB[2], ldt_, mdt_, sdt_);
+            double b2 = ColorMath.dot(LMS_TO_SRGB[2], ldt2, mdt2, sdt2);
 
             double ub = b1 / (b1 * b1 - 0.5 * bb * b2);
             double tb = -bb * ub;
