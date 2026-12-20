@@ -2,7 +2,7 @@ package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
 import colorimetry.types.RgbLike;
-import colorimetry.spaces.rgb.Bt709RgbLinear;
+import colorimetry.spaces.rgb.Bt709;
 
 /**
  * HSP (Hue, Saturation, Perceived brightness) color space descriptor.
@@ -11,7 +11,7 @@ import colorimetry.spaces.rgb.Bt709RgbLinear;
  *         http://alienryderflex.com/hsp.html
  */
 public final class Hsp implements ColorSpace {
-    public static final Hsp INSTANCE = new Hsp(Bt709RgbLinear.INSTANCE);
+    public static final Hsp INSTANCE = new Hsp(Bt709.INSTANCE);
 
     private final RgbLike parent;
 
@@ -46,38 +46,38 @@ public final class Hsp implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == Bt709RgbLinear.INSTANCE) {
+        if (parent == Bt709.INSTANCE) {
             return "HSP";
         }
-        
+
         return "HSP (" + parent.displayName() + ")";
     }
-    
+
     @Override
     public int componentCount() {
         return NAMES.length;
     }
-    
+
     @Override
     public double componentMin(int i) {
         return 0.0;
     }
-    
+
     @Override
     public double componentMax(int i) {
         return MAXS[i];
     }
-    
+
     @Override
     public double componentDefault(int i) {
         return DEFAULTS[i];
     }
-    
+
     @Override
     public boolean hasPalette() {
         return true;
     }
-    
+
     @Override
     public int[] paletteChannels() {
         return new int[] {0, 2};
@@ -109,11 +109,11 @@ public final class Hsp implements ColorSpace {
         double mid = 1.0 - saturation * (1.0 - hueFraction);
         double min = 1.0 - saturation;
         double denominator = weightMax + weightMid * mid * mid + weightMin * min * min;
-        
+
         if (denominator <= 0.0) {
             return 0.0;
         }
-        
+
         return perceived / Math.sqrt(denominator);
     }
 
@@ -130,25 +130,25 @@ public final class Hsp implements ColorSpace {
     private double[] hspToRgb(double hue, double saturation, double perceived) {
         double s = saturation / 100.0;
         double p = perceived / 100.0;
-        
+
         if (p == 0.0) {
             return new double[] {0.0, 0.0, 0.0};
         }
-        
+
         // Achromatic: all channels equal to perceived brightness
         if (s == 0.0) {
             return new double[] {p, p, p};
         }
-        
+
         double h = ColorSpace.wrap(hue, 360.0) / 360.0;
         double segment = h * 6.0;
         int sector = (int) segment;
         double fraction = segment - sector;
-        
+
         double red;
         double green;
         double blue;
-        
+
         // Each sector rotates which channel is max/mid/min and which luma weights apply.
         // solveMaxChannel finds the max value that satisfies P² = Σ(wi * ci²).
         // mid = max*(1-s*(1-t)), min = max*(1-s) where t is the hue fraction.
@@ -196,7 +196,7 @@ public final class Hsp implements ColorSpace {
                 break;
             }
         }
-        
+
         return new double[] {
             ColorSpace.clamp(red, 0.0, 1.0),
             ColorSpace.clamp(green, 0.0, 1.0),
@@ -220,13 +220,13 @@ public final class Hsp implements ColorSpace {
         double delta = max - min;
         // Saturation identical to HSB: chroma relative to max channel
         double saturation = max == 0.0 ? 0.0 : delta / max;
-        
+
         // Perceived brightness: weighted RMS instead of simple max
         double perceived = Math.sqrt(wr * red * red + wg * green * green + wb * blue * blue);
-        
+
         // Hue extraction identical to HSB
         double hue;
-        
+
         if (delta == 0.0) {
             hue = 0.0;
         } else if (max == red) {
@@ -236,7 +236,7 @@ public final class Hsp implements ColorSpace {
         } else {
             hue = ((red - green) / delta + 4.0) / 6.0;
         }
-        
+
         return new double[] {hue * 360.0, saturation * 100.0, perceived * 100.0};
     }
 
@@ -251,7 +251,7 @@ public final class Hsp implements ColorSpace {
     public double[] toParent(double[] raw) {
         // HSP → linear RGB [0,1] → Rgb raw [0,255]
         double[] rgb = hspToRgb(raw[0], raw[1], raw[2]);
-        
+
         return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
     }
 

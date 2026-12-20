@@ -1,7 +1,6 @@
 package colorimetry.spaces.rgb;
 
 import colorimetry.ColorSpace;
-import colorimetry.types.RgbLike;
 import colorimetry.spaces.xyz.XyzD60;
 
 /**
@@ -10,14 +9,19 @@ import colorimetry.spaces.xyz.XyzD60;
  * Source: SMPTE ST 2065-1:2012, "Academy Color Encoding Specification".
  *         Primaries: R(0.7347, 0.2653), G(0.0, 1.0), B(0.0001, -0.077).
  *         White point: D60.
+ *
+ * Scene-referred, unbounded, no standardized gamma curve.
  */
-public final class Aces2065 implements RgbLike {
+public final class Aces2065 implements ColorSpace {
     public static final Aces2065 INSTANCE = new Aces2065();
 
     private static final String[] NAMES = {"Red", "Green", "Blue"};
     private static final double[] LUMA = {0.3439664498, 0.7281660966, -0.0721325464};
+    private static final double MAX = 1.0, MIN = 0.0;
 
     private Aces2065() {}
+
+    // ===== METADATA =====
 
     @Override
     public String displayName() {
@@ -36,17 +40,17 @@ public final class Aces2065 implements RgbLike {
 
     @Override
     public double componentMin(int i) {
-        return 0.0;
+        return MIN;
     }
 
     @Override
     public double componentMax(int i) {
-        return 1.0;
+        return MAX;
     }
 
     @Override
     public double componentDefault(int i) {
-        return 0.0;
+        return MIN;
     }
 
     @Override
@@ -96,7 +100,11 @@ public final class Aces2065 implements RgbLike {
         return normalized.clone();
     }
 
-    @Override
+    /**
+     * Returns the luma coefficients for ACES 2065-1.
+     *
+     * @return array of {Wr, Wg, Wb} summing to 1.0
+     */
     public double[] lumaCoefficients() {
         return LUMA.clone();
     }

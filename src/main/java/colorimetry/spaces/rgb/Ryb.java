@@ -14,12 +14,13 @@ import colorimetry.ColorSpace;
  *
  * Uses trilinear interpolation of 8 RGB corners to map the RYB cube to RGB.
  * Corner values approximate Johannes Itten's color wheel for subtractive
- * paint mixing.
+ * paint mixing. Parent is the gamma-encoded BT.709 variant (sRGB).
  */
 public final class Ryb implements ColorSpace {
     public static final Ryb INSTANCE = new Ryb();
 
     private static final String[] NAMES = {"Red", "Yellow", "Blue"};
+    private static final double MAX = 255.0, MIN = 0.0;
 
     // Full 8-corner lookup: CORNERS[r][y][b] = {R, G, B}
     // Values from Gossett and Chen (2004), based on Itten's color model.
@@ -57,17 +58,17 @@ public final class Ryb implements ColorSpace {
 
     @Override
     public double componentMin(int i) {
-        return 0.0;
+        return MIN;
     }
 
     @Override
     public double componentMax(int i) {
-        return 255.0;
+        return MAX;
     }
 
     @Override
     public double componentDefault(int i) {
-        return 0.0;
+        return MIN;
     }
 
     // ===== MATH =====
@@ -211,21 +212,21 @@ public final class Ryb implements ColorSpace {
 
     @Override
     public ColorSpace parentSpace() {
-        return SRgb.INSTANCE;
+        return Bt709.INSTANCE.gamma();
     }
 
     @Override
     public double[] toParent(double[] raw) {
-        double[] rgb = rybToRgb(raw[0] / 255.0, raw[1] / 255.0, raw[2] / 255.0);
+        double[] rgb = rybToRgb(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX);
 
-        return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
+        return new double[] {rgb[0] * MAX, rgb[1] * MAX, rgb[2] * MAX};
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        double[] ryb = rgbToRyb(parentRaw[0] / 255.0, parentRaw[1] / 255.0, parentRaw[2] / 255.0);
+        double[] ryb = rgbToRyb(parentRaw[0] / MAX, parentRaw[1] / MAX, parentRaw[2] / MAX);
 
-        return new double[] {ryb[0] * 255.0, ryb[1] * 255.0, ryb[2] * 255.0};
+        return new double[] {ryb[0] * MAX, ryb[1] * MAX, ryb[2] * MAX};
     }
 
     // ===== COLORSPACE OVERRIDES =====
@@ -237,11 +238,11 @@ public final class Ryb implements ColorSpace {
 
     @Override
     public double[] normalize(double[] raw) {
-        return new double[] {raw[0] / 255.0, raw[1] / 255.0, raw[2] / 255.0};
+        return new double[] {raw[0] / MAX, raw[1] / MAX, raw[2] / MAX};
     }
 
     @Override
     public double[] denormalize(double[] normalized) {
-        return new double[] {normalized[0] * 255.0, normalized[1] * 255.0, normalized[2] * 255.0};
+        return new double[] {normalized[0] * MAX, normalized[1] * MAX, normalized[2] * MAX};
     }
 }

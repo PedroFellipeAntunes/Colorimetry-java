@@ -1,7 +1,7 @@
 package colorimetry.bridge;
 
 import colorimetry.*;
-import colorimetry.spaces.rgb.SRgb;
+import colorimetry.spaces.rgb.Bt709;
 
 /**
  * Conversion utilities between ColorValue and java.awt.Color.
@@ -18,7 +18,7 @@ public final class ColorAwt {
      * @return AWT Color with alpha
      */
     public static java.awt.Color toAWT(ColorValue color) {
-        ColorValue rgb = color.to(SRgb.INSTANCE);
+        ColorValue rgb = color.to(Bt709.INSTANCE.gamma());
 
         int r = (int) Math.round(ColorSpace.clamp(rgb.get(0), 0.0, 255.0));
         int g = (int) Math.round(ColorSpace.clamp(rgb.get(1), 0.0, 255.0));
@@ -38,7 +38,7 @@ public final class ColorAwt {
         double alpha = color.getAlpha() / 255.0 * ColorValue.ALPHA_MAX;
 
         return ColorValue.of(
-            SRgb.INSTANCE,
+            Bt709.INSTANCE.gamma(),
             new double[] {color.getRed(), color.getGreen(), color.getBlue()},
             alpha
         );

@@ -30,27 +30,27 @@ public final class Oklab implements LabLike {
     public String displayName() {
         return "OK Lab";
     }
-    
+
     @Override
     public int componentCount() {
         return NAMES.length;
     }
-    
+
     @Override
     public double componentMin(int i) {
         return MINS[i];
     }
-    
+
     @Override
     public double componentMax(int i) {
         return MAXS[i];
     }
-    
+
     @Override
     public double componentDefault(int i) {
         return DEFAULTS[i];
     }
-    
+
     @Override
     public double componentStep(int i) {
         return 0.001;
@@ -82,14 +82,14 @@ public final class Oklab implements LabLike {
         double l_ = L + 0.3963377774 * a + 0.2158037573 * b;
         double m_ = L - 0.1055613458 * a - 0.0638541728 * b;
         double s_ = L - 0.0894841775 * a - 1.2914855480 * b;
-        
+
         // Undo the cube root (perceptual linearization)
         double l = l_ * l_ * l_;
         double m = m_ * m_ * m_;
         double s = s_ * s_ * s_;
-        
+
         // LMS to XYZ D65
-        return new double[]{
+        return new double[] {
              1.2270138511 * l - 0.5577999807 * m + 0.2812561490 * s,
             -0.0405801784 * l + 1.1122568696 * m - 0.0716766787 * s,
             -0.0763812845 * l - 0.4214819784 * m + 1.5861632204 * s
@@ -108,14 +108,14 @@ public final class Oklab implements LabLike {
         double l = 0.8189330101 * xyz[0] + 0.3618667424 * xyz[1] - 0.1288597137 * xyz[2];
         double m = 0.0329845436 * xyz[0] + 0.9293118715 * xyz[1] + 0.0361456387 * xyz[2];
         double s = 0.0482003018 * xyz[0] + 0.2643662691 * xyz[1] + 0.6338517070 * xyz[2];
-        
+
         // Cube root for perceptual linearization
         double l_ = Math.cbrt(l);
         double m_ = Math.cbrt(m);
         double s_ = Math.cbrt(s);
-        
+
         // LMS cube roots to Lab
-        return new double[]{
+        return new double[] {
             0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
             1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
             0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
@@ -143,7 +143,7 @@ public final class Oklab implements LabLike {
 
     @Override
     public double[] normalize(double[] raw) {
-        return new double[]{
+        return new double[] {
             raw[0] / MAXS[0],
             (raw[1] - MINS[1]) / (MAXS[1] - MINS[1]),
             (raw[2] - MINS[2]) / (MAXS[2] - MINS[2])
@@ -152,7 +152,7 @@ public final class Oklab implements LabLike {
 
     @Override
     public double[] denormalize(double[] normalized) {
-        return new double[]{
+        return new double[] {
             normalized[0] * MAXS[0],
             normalized[1] * (MAXS[1] - MINS[1]) + MINS[1],
             normalized[2] * (MAXS[2] - MINS[2]) + MINS[2]

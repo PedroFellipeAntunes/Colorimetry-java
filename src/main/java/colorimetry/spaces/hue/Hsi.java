@@ -2,7 +2,7 @@ package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
 import colorimetry.types.RgbLike;
-import colorimetry.spaces.rgb.Bt709RgbLinear;
+import colorimetry.spaces.rgb.Bt709;
 
 /**
  * HSI (Hue, Saturation, Intensity) color space descriptor.
@@ -11,7 +11,7 @@ import colorimetry.spaces.rgb.Bt709RgbLinear;
  *         Addison-Wesley, 1992.
  */
 public final class Hsi implements ColorSpace {
-    public static final Hsi INSTANCE = new Hsi(Bt709RgbLinear.INSTANCE);
+    public static final Hsi INSTANCE = new Hsi(Bt709.INSTANCE);
 
     private final RgbLike parent;
 
@@ -37,38 +37,38 @@ public final class Hsi implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == Bt709RgbLinear.INSTANCE) {
+        if (parent == Bt709.INSTANCE) {
             return "HSI";
         }
-        
+
         return "HSI (" + parent.displayName() + ")";
     }
-    
+
     @Override
     public int componentCount() {
         return NAMES.length;
     }
-    
+
     @Override
     public double componentMin(int i) {
         return 0.0;
     }
-    
+
     @Override
     public double componentMax(int i) {
         return MAXS[i];
     }
-    
+
     @Override
     public double componentDefault(int i) {
         return DEFAULTS[i];
     }
-    
+
     @Override
     public boolean hasPalette() {
         return true;
     }
-    
+
     @Override
     public int[] paletteChannels() {
         return new int[] {0, 2};
@@ -100,17 +100,17 @@ public final class Hsi implements ColorSpace {
     private static double[] hsiToRgb(double hue, double saturation, double intensity) {
         double s = saturation / 100.0;
         double i = intensity / 100.0;
-        
+
         // Achromatic: no hue contribution
         if (s == 0.0) {
             return new double[] {i, i, i};
         }
-        
+
         double hRad = ColorSpace.wrap(hue, 360.0) * TWO_PI / 360.0;
         double red;
         double green;
         double blue;
-        
+
         // Each 120° sector computes the dominant channel via cosine ratio,
         // the minimum channel via (1-s), and the third from the intensity constraint
         if (hRad < TWO_PI_THIRDS) {
@@ -131,7 +131,7 @@ public final class Hsi implements ColorSpace {
             blue = i * (1.0 + s * Math.cos(hRad) / Math.cos(PI_THIRDS - hRad));
             red = 3.0 * i - green - blue;
         }
-        
+
         return new double[] {
             ColorSpace.clamp(red, 0.0, 1.0),
             ColorSpace.clamp(green, 0.0, 1.0),
@@ -151,11 +151,11 @@ public final class Hsi implements ColorSpace {
     private static double[] rgbToHsi(double red, double green, double blue) {
         // Intensity = arithmetic mean of the three channels
         double intensity = (red + green + blue) / 3.0;
-        
+
         if (intensity == 0.0) {
             return new double[] {0.0, 0.0, 0.0};
         }
-        
+
         // Saturation = 1 - (darkest channel / intensity)
         double min = Math.min(red, Math.min(green, blue));
         double saturation = 1.0 - min / intensity;
@@ -164,21 +164,21 @@ public final class Hsi implements ColorSpace {
         double numerator = 0.5 * ((red - green) + (red - blue));
         double denominator = Math.sqrt((red - green) * (red - green) + (red - blue) * (green - blue));
         double hue;
-        
+
         if (denominator == 0.0) {
             hue = 0.0;
         } else {
             // Clamp to [-1,1] to guard against floating-point drift in acos
             hue = Math.acos(ColorSpace.clamp(numerator / denominator, -1.0, 1.0));
-            
+
             // arccos gives [0, π]; mirror to [π, 2π] when blue > green
             if (blue > green) {
                 hue = TWO_PI - hue;
             }
-            
+
             hue = hue / TWO_PI;
         }
-        
+
         return new double[] {hue * 360.0, saturation * 100.0, intensity * 100.0};
     }
 
@@ -193,7 +193,7 @@ public final class Hsi implements ColorSpace {
     public double[] toParent(double[] raw) {
         // HSI → linear RGB [0,1] → Rgb raw [0,255]
         double[] rgb = hsiToRgb(raw[0], raw[1], raw[2]);
-        
+
         return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
     }
 

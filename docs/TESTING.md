@@ -1,9 +1,13 @@
 # Testing
 
-All test programs, what they generate, and how to run them. Every test outputs to `color_tests/` (gitignored).
+There are two kinds of tests:
+
+- **Unit tests (JUnit)** check values automatically and run with `mvn test`. A failure fails the build.
+- **Test programs** generate images, CSVs and reports that need a person to look at them. Run them one at a time with `mvn exec:java`. Every program outputs to `color_tests/` (gitignored).
 
 ## Table of contents
 
+- [Unit tests](#unit-tests)
 - [ColorSpaceAtlasTest](#colorspaceatlastest)
 - [ColorSpaceTreeTest](#colorspacetreetest)
 - [ColorSpaceGamutExport](#colorspacegamutexport)
@@ -17,9 +21,26 @@ All test programs, what they generate, and how to run them. Every test outputs t
 - [DistanceTest](#distancetest)
 - [Utilities](#utilities)
 
+## Unit tests
+
+```bash
+mvn test
+```
+
+JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Each one iterates over the registries, so a newly registered color space or distance metric is tested automatically without writing any test code.
+
+| Class | What it checks |
+|-------|----------------|
+| `RoundTripTests` | Every registered space: BT.709 Gamma cube (step 17) converted to the space and back throws no exceptions and does not get a FAIL result. Same measurement and thresholds as [RoundTripTest](#roundtriptest). |
+| `HierarchyTests` | Every registered space reaches the `Xyz` root without loops, has a registered parent, and has a unique display name. Every `RgbLike` space has consistent, registered `linear()` and `gamma()` variants. |
+| `MetricTests` | Every registered metric: distance from a vector to itself is 0, distances are never negative, and `d(a, b) = d(b, a)`. |
+| `NaNDetectionTests` | A conversion whose result is NaN throws `ArithmeticException`, and the message names the failing step and the conversion chain. |
+
+Unit test classes end in `Tests`. Test programs end in `Test` and are not run by `mvn test`.
+
 ## ColorSpaceAtlasTest
 
-Generates a 4096x4096 atlas PNG for each registered color space. The atlas is a 16x16 grid of 256x256 tiles. One channel varies across the grid (tile 0 = 0.0, tile 255 = 1.0), another varies across X within each tile, and the remaining channel varies across Y. All values are generated via `ofNormalized` (0-1 range) in the target space and converted to sRGB for display.
+Generates a 4096x4096 atlas PNG for each registered color space. The atlas is a 16x16 grid of 256x256 tiles. One channel varies across the grid (tile 0 = 0.0, tile 255 = 1.0), another varies across X within each tile, and the remaining channel varies across Y. All values are generated via `ofNormalized` (0-1 range) in the target space and converted to BT.709 Gamma for display.
 
 **Output:** `color_tests/color_spaces/atlas_{spaceName}.png`
 
@@ -59,17 +80,17 @@ Color Space Tree
 CIE XYZ
 ├── CIE XYZ D65
 │   ├── xyY
-│   ├── BT.709 RGB Linear  [bounded]
-│   │   ├── sRGB  [bounded]
+│   ├── BT.709 Linear  [bounded]
+│   │   ├── BT.709 Gamma  [bounded]
 │   │   ├── HSB  [bounded, cylindrical, palette]
 ...
-Total: 53 spaces (+1 root)
-  Bounded: 22 | Cylindrical: 21 | Palette: 21
+Total: 63 spaces (+1 root)
+  Bounded: 30 | Cylindrical: 21 | Palette: 21
 ```
 
 ## ColorSpaceGamutExport
 
-Iterates the sRGB cube, converts each sample from sRGB to a target color space, and writes a CSV with the normalized coordinates. This is the opposite direction of `ColorSpaceAtlasTest` (which goes from the target space to sRGB). The CSV has a metadata header line and columns `x;y;z;r;g;b` where x/y/z are the normalized [0,1] target space coordinates and r/g/b are the original sRGB values.
+Iterates the BT.709 Gamma cube, converts each sample from BT.709 Gamma to a target color space, and writes a CSV with the normalized coordinates. This is the opposite direction of `ColorSpaceAtlasTest` (which goes from the target space to BT.709 Gamma). The CSV has a metadata header line and columns `x;y;z;r;g;b` where x/y/z are the normalized [0,1] target space coordinates and r/g/b are the original BT.709 Gamma values.
 
 This test is used to verify that `normalize`/`denormalize` and `componentMin`/`componentMax` are correct. If any x/y/z value falls outside [0, 1], the bounds or normalization of that space are wrong.
 
@@ -81,9 +102,9 @@ This test is used to verify that `normalize`/`denormalize` and `componentMin`/`c
 |---|------|---------|-------------|
 | 0 | spaceName | `""` (all) | Filter by space display name. Empty runs all registered spaces. |
 | 1 | step | `1` | Sampling step for the RGB cube. `1` samples every value (256^3 = 16M samples), `4` samples every 4th value (64^3 = 262K samples). Higher values run faster but produce coarser data. |
-| 2 | volume | `true` | Sampling mode. `true` processes the entire sRGB cube (all interior + surface points). `false` processes only the 6 faces of the cube (surface only). |
+| 2 | volume | `true` | Sampling mode. `true` processes the entire BT.709 Gamma cube (all interior + surface points). `false` processes only the 6 faces of the cube (surface only). |
 
-The `volume` argument controls how much of the sRGB cube is sampled:
+The `volume` argument controls how much of the BT.709 Gamma cube is sampled:
 - **`true` (volume):** samples every point inside and on the surface of the cube. Slower, but captures the complete internal structure of the gamut. Useful for spaces with non-linear internal mappings (CAM models, perceptual spaces) where the interior shape matters.
 - **`false` (surface):** samples only the 6 boundary faces of the cube, skipping any point where all three RGB channels are strictly between 0 and 255. Much faster and produces smaller CSVs. Sufficient for most spaces, since gamut boundary issues show up on the surface.
 
@@ -170,8 +191,8 @@ Applies all registered grayscale methods to each atlas PNG previously generated 
 # All atlases, all methods
 mvn exec:java -Dexec.mainClass=colorimetry_test.GrayscaleAtlasTest
 
-# Only sRGB atlas, only BT.709 method
-mvn exec:java -Dexec.mainClass=colorimetry_test.GrayscaleAtlasTest -Dexec.args="sRGB BT.709"
+# Only BT.709 Gamma atlas, only BT.709 method
+mvn exec:java -Dexec.mainClass=colorimetry_test.GrayscaleAtlasTest -Dexec.args='"BT.709 Gamma" "BT.709"'
 ```
 
 **Note:** this test can be slow and memory-intensive when processing all atlases with all methods. Filter by atlas and method name when possible.
@@ -207,23 +228,23 @@ Samples the source space cube, converts each sample to the target space and back
 
 | # | Name | Default | Description |
 |---|------|---------|-------------|
-| 0 | source | `"srgb"` | Source space name |
+| 0 | source | `"bt709gamma"` | Source space name |
 | 1 | target | `""` (all) | Target space filter. Non-empty enables detailed mode. |
 | 2 | step | `17` | RGB sampling step (17 = 4096 samples) |
 
 **Examples:**
 
 ```bash
-# sRGB to all, step 17
+# BT.709 Gamma to all, step 17
 mvn exec:java -Dexec.mainClass=colorimetry_test.RoundTripTest
 
-# BT.2020 to sRGB, detailed
-mvn exec:java -Dexec.mainClass=colorimetry_test.RoundTripTest -Dexec.args='"BT.2020" "sRGB"'
+# BT.2020 Linear to BT.709 Gamma, detailed
+mvn exec:java -Dexec.mainClass=colorimetry_test.RoundTripTest -Dexec.args='"BT.2020 Linear" "BT.709 Gamma"'
 ```
 
 ## ConversionBenchmark
 
-Finds the most distant pair of color spaces by computing the tree diameter via two BFS traversals, then benchmarks conversion in both directions.
+Finds the most distant pair of color spaces by computing the tree diameter via two BFS traversals, then benchmarks back-and-forth conversion (A to B to A) per iteration.
 
 **Output:** console only.
 
@@ -231,11 +252,11 @@ Finds the most distant pair of color spaces by computing the tree diameter via t
 
 | # | Name | Default | Description |
 |---|------|---------|-------------|
-| 0 | iterations | `100000` | Number of timed conversions per direction |
+| 0 | iterations | `100000` | Number of timed round-trip conversions |
 
 ## NaNTest
 
-Forces a NaN through the conversion pipeline via a fake unbounded color space to verify that the NaN detection fires correctly. Diagnostic test.
+Forces a NaN through the conversion pipeline via `BrokenSpace` (a fake unbounded color space) and prints the resulting exception message, including the step that produced the NaN and the full conversion chain. Diagnostic test. `NaNDetectionTests` checks the same behavior automatically.
 
 **Output:** console only.
 
@@ -268,3 +289,11 @@ Parallel task execution with memory-aware batching. Computes batch size from ava
 ### ErrorLog
 
 Thread-safe error accumulator with deduplication and capped output.
+
+### RoundTrip
+
+Round-trip measurement shared by `RoundTripTest` and `RoundTripTests`. `run()` returns max/mean error, clip and exception counts, and `tag()` categorizes the result as PASS, CLIP, WARN or FAIL. Holds the thresholds, so both use the same criteria.
+
+### BrokenSpace
+
+Unregistered fake color space whose `fromParent()` always produces NaN. Used by `NaNTest` and `NaNDetectionTests`.

@@ -5,8 +5,7 @@ Full catalog of all color spaces in Colorimetry, grouped by family. See the [hie
 ## Table of contents
 
 - [XYZ adapted](#xyz-adapted)
-- [Linear RGB](#linear-rgb)
-- [Gamma RGB](#gamma-rgb)
+- [RGB](#rgb)
 - [Subtractive and artistic](#subtractive-and-artistic)
 - [Hue-based (cylindrical from RGB)](#hue-based-cylindrical-from-rgb)
 - [CIE perceptual](#cie-perceptual)
@@ -29,40 +28,25 @@ Full catalog of all color spaces in Colorimetry, grouped by family. See the [hie
 
 </div>
 
-## Linear RGB
+## RGB
+
+Each RGB space provides both a linear-light variant (`INSTANCE`) and a gamma-encoded variant (`.gamma()`). The linear variant lives in the conversion tree; the gamma variant is its child.
 
 <div align="center">
 
-| Name | Channels | Bounded | Source |
-|------|----------|---------|--------|
-| BT.709 RGB Linear | R, G, B [0, 255] | Yes | ITU-R BT.709 |
-| BT.601 RGB Linear | R, G, B [0, 255] | Yes | ITU-R BT.601 |
-| BT.2020 RGB Linear | R, G, B [0, 255] | Yes | ITU-R BT.2020 |
-| Display P3 Linear | R, G, B [0, 255] | Yes | Apple / DCI-P3 D65 |
-| Adobe RGB Linear | R, G, B [0, 255] | Yes | Adobe Systems, 1998 |
-| ProPhoto RGB Linear | R, G, B [0, 255] | Yes | Kodak ROMM RGB |
-| DCI-P3 Linear | R, G, B [0, 255] | Yes | SMPTE RP 431-2:2011 |
-| EBU Tech 3213 Linear | R, G, B [0, 255] | Yes | EBU Tech 3213-E:1975 (PAL/SECAM) |
-| SMPTE C Linear | R, G, B [0, 255] | Yes | SMPTE 170M:2004 (NTSC SDTV) |
-| DaVinci Wide Gamut | R, G, B [0, 1] | No | Blackmagic Design, 2021 |
-
-</div>
-
-## Gamma RGB
-
-<div align="center">
-
-| Name | Channels | Bounded | Source |
-|------|----------|---------|--------|
-| sRGB | R, G, B [0, 255] | Yes | IEC 61966-2-1, 1999 |
-| Adobe RGB | R, G, B [0, 255] | Yes | Adobe Systems, 1998 |
-| Display P3 | R, G, B [0, 255] | Yes | Apple / DCI-P3 D65 |
-| ProPhoto RGB | R, G, B [0, 255] | Yes | Kodak ROMM RGB |
-| Rec. 2020 | R, G, B [0, 255] | Yes | ITU-R BT.2020, 2012 |
-| DCI-P3 | R, G, B [0, 255] | Yes | SMPTE RP 431-2:2011 (gamma 2.6) |
-| EBU Tech 3213 | R, G, B [0, 255] | Yes | EBU Tech 3213-E:1975 (gamma 2.8) |
-| SMPTE C | R, G, B [0, 255] | Yes | SMPTE 170M:2004 (BT.709 TF) |
-| SMPTE 240M | R, G, B [0, 255] | Yes | ANSI/SMPTE 240M-1995 |
+| Name | Channels | Gamma | Source |
+|------|----------|-------|--------|
+| BT.709 | R, G, B [0, 255] | sRGB (IEC 61966-2-1) | ITU-R BT.709 |
+| BT.601 | R, G, B [0, 255] | sRGB (IEC 61966-2-1) | ITU-R BT.601 |
+| BT.2020 | R, G, B [0, 255] | BT.2020 OETF | ITU-R BT.2020 |
+| Display P3 | R, G, B [0, 255] | sRGB (IEC 61966-2-1) | Apple / DCI-P3 D65 |
+| Adobe RGB | R, G, B [0, 255] | Power 563/256 | Adobe Systems, 1998 |
+| ProPhoto RGB | R, G, B [0, 255] | Gamma 1.8 with linear segment | Kodak ROMM RGB |
+| DCI-P3 | R, G, B [0, 255] | Power 2.6 | SMPTE RP 431-2:2011 |
+| EBU Tech 3213 | R, G, B [0, 255] | Power 2.8 | EBU Tech 3213-E:1975 (PAL/SECAM) |
+| SMPTE C | R, G, B [0, 255] | BT.709 OETF | SMPTE 170M:2004 (NTSC SDTV) |
+| SMPTE 240M | R, G, B [0, 255] | SMPTE 240M OETF | ANSI/SMPTE 240M-1995 |
+| DaVinci Wide Gamut | R, G, B [0, 1] | None (linear only) | Blackmagic Design, 2021 |
 
 </div>
 
@@ -128,8 +112,8 @@ Full catalog of all color spaces in Colorimetry, grouped by family. See the [hie
 
 | Name | Channels | Bounded | Source |
 |------|----------|---------|--------|
-| OK Lab | L [0, 1], a [-0.28, 0.28], b [-0.31, 0.31] | No | B. Ottosson, 2020 |
-| OK LCh | L [0, 1], C [0, 0.33], H [0, 360) | No | B. Ottosson, 2020 (cylindrical) |
+| OK Lab | L [0, 1], a [-0.276, 0.276], b [-0.312, 0.312] | No | B. Ottosson, 2020 |
+| OK LCh | L [0, 1], C [0, 0.330], H [0, 360) | No | B. Ottosson, 2020 (cylindrical) |
 | Ok HSL | H [0, 360), S [0, 1], L [0, 1] | No | B. Ottosson, 2020 |
 | Ok HSV | H [0, 360), S [0, 1], V [0, 1] | No | B. Ottosson, 2020 |
 | JzAzBz | Jz [0, 0.25], Az [-0.15, 0.15], Bz [-0.20, 0.15] | No | Safdar et al., 2017 |

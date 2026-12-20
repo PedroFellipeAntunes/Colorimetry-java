@@ -98,14 +98,14 @@ public interface ColorSpace {
      */
     default boolean isBounded() {
         ColorSpace parent = parentSpace();
-        
+
         if (parent != null) {
             return parent.isBounded();
         }
-        
+
         throw new UnsupportedOperationException(displayName() + " must implement isBounded or declare a parent");
     }
-    
+
     /**
      * Returns the midpoint of all channels, used as a guaranteed in-gamut
      * anchor point for gamut mapping bisection. Computed from
@@ -157,11 +157,11 @@ public interface ColorSpace {
     default String[] componentNames(boolean full) {
         int count = componentCount();
         String[] names = new String[count];
-        
+
         for (int i = 0; i < count; i++) {
             names[i] = componentName(i, full);
         }
-        
+
         return names;
     }
 
@@ -173,13 +173,13 @@ public interface ColorSpace {
      */
     static String shortOf(String fullName) {
         StringBuilder sb = new StringBuilder();
-        
+
         for (char c : fullName.toCharArray()) {
             if (Character.isUpperCase(c)) {
                 sb.append(c);
             }
         }
-        
+
         return sb.toString();
     }
 
@@ -220,7 +220,7 @@ public interface ColorSpace {
     }
 
     // ===== CYLINDRICAL METADATA =====
-    
+
     /**
      * Whether this space uses cylindrical coordinates (hue angle + radius).
      * Cylindrical spaces require angular interpolation on the hue channel and
@@ -331,6 +331,6 @@ public interface ColorSpace {
      * @return {xAxis, yAxis} — e.g. {0, 2} means Hue × Brightness
      */
     default int[] paletteChannels() {
-        return new int[]{0, 0};
+        return new int[] {0, 0};
     }
 }

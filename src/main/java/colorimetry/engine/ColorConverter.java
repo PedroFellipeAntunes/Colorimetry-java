@@ -19,6 +19,11 @@ import java.util.Set;
  *
  * Chain resolution is cached per thread. Repeated conversions between the
  * same pair of spaces skip chain building entirely.
+ *
+ * NaN produced by a conversion step is tolerated while gamut mapping can
+ * still recover from it. If NaN reaches the final result, an
+ * {@link ArithmeticException} is thrown naming the step that produced it and
+ * the full conversion chain.
  */
 public final class ColorConverter {
     /** Tolerance for the in-gamut check (absolute, per channel). */
@@ -87,6 +92,7 @@ public final class ColorConverter {
      * @param target destination color space
      * @param raw values in source's native units
      * @return values in target's native units
+     * @throws ArithmeticException if the result contains NaN
      */
     public static double[] convert(ColorSpace source, ColorSpace target, double[] raw) {
         if (source == target) {
@@ -103,6 +109,9 @@ public final class ColorConverter {
 
         double[] current = raw.clone();
 
+        // First step that produced NaN, reported only if NaN reaches the result
+        String nanStep = null;
+
         // Walk source up to LCA via toParent(), checking gamut at each step
         for (ColorSpace cs : srcChain) {
             // Stop when we reach the LCA (shared ancestor of both chains)
@@ -113,6 +122,10 @@ public final class ColorConverter {
             ColorSpace parent = cs.parentSpace();
             double[] childValues = current;
             current = cs.toParent(current);
+
+            if (nanStep == null && hasNaN(current)) {
+                nanStep = cs.displayName() + ".toParent()";
+            }
 
             if (!inGamut(parent, current)) {
                 // Large overshoot on a fully bounded space: bisection gamut mapping
@@ -131,6 +144,10 @@ public final class ColorConverter {
             double[] parentValues = current;
             current = child.fromParent(parentValues);
 
+            if (nanStep == null && hasNaN(current)) {
+                nanStep = child.displayName() + ".fromParent()";
+            }
+
             if (!inGamut(child, current)) {
                 // Large overshoot on a fully bounded space: bisection gamut mapping
                 if (child.isBounded() && !nearlyInGamut(child, current)) {
@@ -142,7 +159,64 @@ public final class ColorConverter {
             }
         }
 
+        if (hasNaN(current)) {
+            String step = nanStep != null ? nanStep : "input";
+
+            throw new ArithmeticException("NaN in result of " + source.displayName() + " -> " + target.displayName()
+                + " (first produced by " + step + ", chain: " + describeChain(srcChain, tgtChain, lcaIndex) + ")");
+        }
+
         return current;
+    }
+
+    /**
+     * Tests whether any value is NaN.
+     *
+     * @param values values to test
+     * @return true if at least one value is NaN
+     */
+    private static boolean hasNaN(double[] values) {
+        for (double v : values) {
+            if (Double.isNaN(v)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Describes the conversion path from source up to the LCA and down to
+     * the target, for error messages.
+     *
+     * @param srcChain source ancestor chain (source to root)
+     * @param tgtChain target ancestor chain (target to root)
+     * @param lcaIndex index of the LCA in the target chain
+     * @return path such as "HSB -> BT.709 Linear -> CIE XYZ D65 -> OK Lab"
+     */
+    private static String describeChain(List<ColorSpace> srcChain, List<ColorSpace> tgtChain, int lcaIndex) {
+        ColorSpace lca = tgtChain.get(lcaIndex);
+        StringBuilder sb = new StringBuilder();
+
+        // Walk up from source to LCA (inclusive)
+        for (ColorSpace cs : srcChain) {
+            if (sb.length() > 0) {
+                sb.append(" -> ");
+            }
+
+            sb.append(cs.displayName());
+
+            if (cs == lca) {
+                break;
+            }
+        }
+
+        // Walk down from LCA to target
+        for (int i = lcaIndex - 1; i >= 0; i--) {
+            sb.append(" -> ").append(tgtChain.get(i).displayName());
+        }
+
+        return sb.toString();
     }
 
     /**

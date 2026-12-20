@@ -2,7 +2,7 @@ package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
 import colorimetry.types.RgbLike;
-import colorimetry.spaces.rgb.Bt601RgbLinear;
+import colorimetry.spaces.rgb.Bt601;
 
 /**
  * HCY (Hue, Chroma, Luma) color space descriptor.
@@ -11,7 +11,7 @@ import colorimetry.spaces.rgb.Bt601RgbLinear;
  *         BT.601 luma coefficients (Wr=0.299, Wg=0.587, Wb=0.114).
  */
 public final class Hcy implements ColorSpace {
-    public static final Hcy INSTANCE = new Hcy(Bt601RgbLinear.INSTANCE);
+    public static final Hcy INSTANCE = new Hcy(Bt601.INSTANCE);
 
     private final RgbLike parent;
 
@@ -46,38 +46,38 @@ public final class Hcy implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == Bt601RgbLinear.INSTANCE) {
+        if (parent == Bt601.INSTANCE) {
             return "HCY";
         }
-        
+
         return "HCY (" + parent.displayName() + ")";
     }
-    
+
     @Override
     public int componentCount() {
         return NAMES.length;
     }
-    
+
     @Override
     public double componentMin(int i) {
         return 0.0;
     }
-    
+
     @Override
     public double componentMax(int i) {
         return MAXS[i];
     }
-    
+
     @Override
     public double componentDefault(int i) {
         return DEFAULTS[i];
     }
-    
+
     @Override
     public boolean hasPalette() {
         return true;
     }
-    
+
     @Override
     public int[] paletteChannels() {
         return new int[] {0, 2};
@@ -104,18 +104,18 @@ public final class Hcy implements ColorSpace {
         double c = chroma / 100.0;
         double y = luma / 100.0;
         double h = ColorSpace.wrap(hue, 360.0) / 360.0;
-        
+
         double segment = h * 6.0;
         // Secondary = the non-dominant chromatic channel within the sector
         double secondary = c * (1.0 - Math.abs(segment % 2.0 - 1.0));
-        
+
         double red;
         double green;
         double blue;
-        
+
         // Build pure-chroma RGB (no lightness yet): dominant = c, secondary = x, third = 0
         int sector = (int) segment;
-        
+
         switch (sector % 6) {
             case 0: {
                 red = c;
@@ -154,10 +154,10 @@ public final class Hcy implements ColorSpace {
                 break;
             }
         }
-        
+
         // Shift all channels so weighted luma equals target Y
         double offset = y - (wr * red + wg * green + wb * blue);
-        
+
         return new double[] {
             ColorSpace.clamp(red + offset, 0.0, 1.0),
             ColorSpace.clamp(green + offset, 0.0, 1.0),
@@ -181,7 +181,7 @@ public final class Hcy implements ColorSpace {
         // Luma = BT.601 weighted sum (not max like HSB, not midpoint like HSL)
         double luma = wr * red + wg * green + wb * blue;
         double hue;
-        
+
         if (chroma == 0.0) {
             hue = 0.0;
         } else if (max == red) {
@@ -191,7 +191,7 @@ public final class Hcy implements ColorSpace {
         } else {
             hue = ((red - green) / chroma + 4.0) / 6.0;
         }
-        
+
         return new double[] {hue * 360.0, chroma * 100.0, luma * 100.0};
     }
 
@@ -206,7 +206,7 @@ public final class Hcy implements ColorSpace {
     public double[] toParent(double[] raw) {
         // HCY → linear RGB [0,1] → Rgb raw [0,255]
         double[] rgb = hcyToRgb(raw[0], raw[1], raw[2]);
-        
+
         return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
     }
 

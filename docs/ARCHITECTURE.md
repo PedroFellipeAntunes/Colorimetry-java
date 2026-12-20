@@ -12,17 +12,23 @@ Internal design of the Colorimetry conversion engine.
 When `color.to(targetSpace)` is called, `ColorConverter` finds the **Lowest Common Ancestor (LCA)** of the two spaces in the hierarchy tree, walks up from the source via `toParent()`, then down to the target via `fromParent()`. Spaces in the same family never touch XYZ:
 
 ```
-HSB → HSL (same family, LCA = BT.709 RGB Linear)
-  HSB ──toParent──▷ BT.709 RGB Linear ──fromParent──▷ HSL
+HSB → HSL (same family, LCA = BT.709 Linear)
+  HSB ──toParent──▷ BT.709 Linear ──fromParent──▷ HSL
 
 OK Lab → OK LCh (parent to child)
   OK Lab ──fromParent──▷ OK LCh
 
 HSB → OK Lab (cross-family, LCA = CIE XYZ D65)
-  HSB ──toParent──▷ BT.709 RGB Linear ──toParent──▷ XYZ D65 ──fromParent──▷ OK Lab
+  HSB ──toParent──▷ BT.709 Linear ──toParent──▷ XYZ D65 ──fromParent──▷ OK Lab
 ```
 
-Chain resolution (building ancestor lists, finding LCA) is cached per thread via `ThreadLocal<ChainCache>`. Repeated conversions between the same pair of spaces skip chain building entirely. The converter also provides `convertRaw()` for pure math without gamut checks, used internally by the gamut mapper.
+Chain resolution (building ancestor lists, finding LCA) is cached per thread via `ThreadLocal<ChainCache>`. Repeated conversions between the same pair of spaces skip chain building entirely. The cache is direction-agnostic: converting A to B and then B to A reuses the same cached chains without rebuilding. The converter also provides `convertRaw()` for pure math without gamut checks, used internally by the gamut mapper.
+
+A step that produces NaN is tolerated while gamut mapping can still recover from it (NaN counts as out of gamut). If NaN reaches the final result, `convert()` throws an `ArithmeticException` naming the step that first produced it and the full chain, for example:
+
+```
+NaN in result of BT.709 Gamma -> BrokenSpace (first produced by BrokenSpace.fromParent(), chain: BT.709 Gamma -> BT.709 Linear -> CIE XYZ D65 -> BrokenSpace)
+```
 
 ## Gamut mapping
 

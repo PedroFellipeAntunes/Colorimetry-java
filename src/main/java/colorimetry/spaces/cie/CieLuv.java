@@ -59,7 +59,7 @@ public final class CieLuv implements ColorSpace {
         if (parent == XyzD65.INSTANCE) {
             return "CIE Luv";
         }
-        
+
         return "CIE Luv (" + parent.displayName() + ")";
     }
 
@@ -107,7 +107,7 @@ public final class CieLuv implements ColorSpace {
         if (yRatio > EPSILON) {
             return 116.0 * Math.cbrt(yRatio) - 16.0;
         }
-        
+
         return KAPPA * yRatio;
     }
 
@@ -121,10 +121,10 @@ public final class CieLuv implements ColorSpace {
     private static double yRatio(double L) {
         if (L > 8.0) {
             double t = (L + 16.0) / 116.0;
-            
+
             return t * t * t;
         }
-        
+
         return L / KAPPA;
     }
 
@@ -212,7 +212,7 @@ public final class CieLuv implements ColorSpace {
             normalized[2] * (MAXS[2] - MINS[2]) + MINS[2]
         };
     }
-    
+
     @Override
     public boolean isChannelBounded(int i) {
         // L* [0, 100] is physically bounded; u* and v* are not

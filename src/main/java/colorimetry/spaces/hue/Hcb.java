@@ -2,7 +2,7 @@ package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
 import colorimetry.types.RgbLike;
-import colorimetry.spaces.rgb.Bt709RgbLinear;
+import colorimetry.spaces.rgb.Bt709;
 
 /**
  * HCB (Hue, Chroma, Brightness) color space descriptor.
@@ -12,7 +12,7 @@ import colorimetry.spaces.rgb.Bt709RgbLinear;
  *         the raw chroma instead of the relative saturation.
  */
 public final class Hcb implements ColorSpace {
-    public static final Hcb INSTANCE = new Hcb(Bt709RgbLinear.INSTANCE);
+    public static final Hcb INSTANCE = new Hcb(Bt709.INSTANCE);
 
     private final RgbLike parent;
 
@@ -38,38 +38,38 @@ public final class Hcb implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == Bt709RgbLinear.INSTANCE) {
+        if (parent == Bt709.INSTANCE) {
             return "HCB";
         }
-        
+
         return "HCB (" + parent.displayName() + ")";
     }
-    
+
     @Override
     public int componentCount() {
         return NAMES.length;
     }
-    
+
     @Override
     public double componentMin(int i) {
         return 0.0;
     }
-    
+
     @Override
     public double componentMax(int i) {
         return MAXS[i];
     }
-    
+
     @Override
     public double componentDefault(int i) {
         return DEFAULTS[i];
     }
-    
+
     @Override
     public boolean hasPalette() {
         return true;
     }
-    
+
     @Override
     public int[] paletteChannels() {
         return new int[] {0, 2};
@@ -94,23 +94,23 @@ public final class Hcb implements ColorSpace {
      */
     private static double[] hcbToRgb(double hue, double chroma, double brightness) {
         double v = brightness / 100.0;
-        
+
         if (v == 0.0) {
             return new double[] {0.0, 0.0, 0.0};
         }
-        
+
         // Recover relative saturation from raw chroma; clamp to 1.0 since C can't exceed V
         double c = chroma / 100.0;
         double s = ColorSpace.clamp(c / v, 0.0, 1.0);
         double h = ColorSpace.wrap(hue, 360.0) / 360.0;
-        
+
         // Standard HSB sector logic from here
         int sector = (int) (h * 6.0);
         double fraction = h * 6.0 - sector;
         double low = v * (1.0 - s);
         double falling = v * (1.0 - fraction * s);
         double rising = v * (1.0 - (1.0 - fraction) * s);
-        
+
         switch (sector % 6) {
             case 0: return new double[] {v, rising, low};
             case 1: return new double[] {falling, v, low};
@@ -137,7 +137,7 @@ public final class Hcb implements ColorSpace {
         // Raw chroma instead of relative saturation (the key difference from HSB)
         double chroma = max - min;
         double hue;
-        
+
         // Hue extraction identical to HSB
         if (chroma == 0.0) {
             hue = 0.0;
@@ -148,7 +148,7 @@ public final class Hcb implements ColorSpace {
         } else {
             hue = ((red - green) / chroma + 4.0) / 6.0;
         }
-        
+
         return new double[] {hue * 360.0, chroma * 100.0, max * 100.0};
     }
 
@@ -163,7 +163,7 @@ public final class Hcb implements ColorSpace {
     public double[] toParent(double[] raw) {
         // HCB → linear RGB [0,1] → Rgb raw [0,255]
         double[] rgb = hcbToRgb(raw[0], raw[1], raw[2]);
-        
+
         return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
     }
 

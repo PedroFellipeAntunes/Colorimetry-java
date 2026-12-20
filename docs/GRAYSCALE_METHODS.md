@@ -11,7 +11,7 @@ All grayscale methods in Colorimetry. Each method declares a native color space 
 
 ## Channel-based
 
-Extracts a single sRGB channel and uses it as the gray value.
+Extracts a single BT.709 Gamma channel and uses it as the gray value.
 
 <div align="center">
 
@@ -25,7 +25,7 @@ Extracts a single sRGB channel and uses it as the gray value.
 
 ## Simple statistics
 
-Computes gray from basic statistics of sRGB channels.
+Computes gray from basic statistics of BT.709 Gamma channels.
 
 <div align="center">
 
@@ -41,7 +41,7 @@ Computes gray from basic statistics of sRGB channels.
 
 ## Luma (gamma-weighted)
 
-Weighted sum of gamma-encoded sRGB channels. Each standard defines different coefficients tuned for its target display.
+Weighted sum of gamma-encoded BT.709 channels. Each standard defines different coefficients tuned for its target display.
 
 <div align="center">
 

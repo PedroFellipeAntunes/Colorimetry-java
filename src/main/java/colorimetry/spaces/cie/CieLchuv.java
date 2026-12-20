@@ -84,7 +84,7 @@ public final class CieLchuv implements ColorSpace {
     public double[] toParent(double[] raw) {
         // LCh → Luv: polar to cartesian
         double hRad = Math.toRadians(ColorSpace.wrap(raw[2], 360.0));
-        
+
         return new double[] {
             raw[0],
             raw[1] * Math.cos(hRad),

@@ -2,44 +2,62 @@ package colorimetry.spaces.rgb;
 
 import colorimetry.ColorSpace;
 import colorimetry.types.RgbLike;
+import colorimetry.spaces.xyz.XyzD65;
 
 /**
- * SMPTE C color space descriptor (BT.709 transfer function encoded).
+ * SMPTE C color space descriptor. Provides both the linear-light and
+ * gamma-encoded variants as cached instances.
  *
- * Source: SMPTE 170M:2004, "Composite Analog Video Signal -- NTSC for Studio Applications".
- *         Transfer function per ITU-R BT.709-6.
+ * Source: SMPTE 170M:2004, "Composite Analog Video Signal -- NTSC for
+ *         Studio Applications".
+ *         Primaries: R(0.630, 0.340), G(0.310, 0.595), B(0.155, 0.070).
+ *         White point: D65.
+ *         Gamma: BT.709 piecewise transfer function.
  *
- * The display-encoded form of the SMPTE C color space. Uses the same
- * piecewise transfer function defined in BT.709.
- *
- * Transfer function:
- *   Encode (linear to display):
- *     V = 4.5 * L                        for L below 0.018
- *     V = 1.099 * L^0.45 - 0.099         for L at or above 0.018
- *   Decode (display to linear):
- *     L = V / 4.5                         for V below 0.081
- *     L = ((V + 0.099) / 1.099)^(1/0.45)  for V at or above 0.081
+ * Usage:
+ *   ColorValue.of(SmpteC.INSTANCE, linearValues);
+ *   ColorValue.of(SmpteC.INSTANCE.gamma(), gammaValues);
  */
 public final class SmpteC implements RgbLike {
-    public static final SmpteC INSTANCE = new SmpteC();
+    /** Linear-light variant. Lives in the conversion tree (parent is XYZ D65). */
+    public static final SmpteC INSTANCE = new SmpteC(true);
+    private static final SmpteC GAMMA = new SmpteC(false);
 
-    // ===== METADATA =====
+    private final boolean linear;
 
     private static final String[] NAMES = {"Red", "Green", "Blue"};
     private static final double[] LUMA = {0.2123763607, 0.7010598569, 0.0865637824};
+    private static final double MAX = 255.0, MIN = 0.0;
 
+    // BT.709 transfer function constants
     private static final double ALPHA = 1.099;
     private static final double BETA = 0.018;
-    private static final double GAMMA = 0.45;
-    private static final double INV_GAMMA = 1.0 / GAMMA;
+    private static final double GAMMA_EXP = 0.45;
+    private static final double INV_GAMMA_EXP = 1.0 / GAMMA_EXP;
     private static final double LINEAR_SCALE = 4.5;
     private static final double LINEAR_CUTOFF = 0.081;
 
-    private SmpteC() {}
+    private SmpteC(boolean linear) {
+        this.linear = linear;
+    }
+
+    @Override
+    public SmpteC linear() {
+        return INSTANCE;
+    }
+
+    @Override
+    public SmpteC gamma() {
+        return GAMMA;
+    }
+
+    // ===== METADATA =====
 
     @Override
     public String displayName() {
-        return "SMPTE C";
+        String name = "SMPTE C";
+
+        return linear ? name + " Linear" : name + " Gamma";
     }
 
     @Override
@@ -49,22 +67,17 @@ public final class SmpteC implements RgbLike {
 
     @Override
     public double componentMin(int i) {
-        return 0.0;
+        return MIN;
     }
 
     @Override
     public double componentMax(int i) {
-        return 255.0;
+        return MAX;
     }
 
     @Override
     public double componentDefault(int i) {
-        return 0.0;
-    }
-
-    @Override
-    public boolean isBounded() {
-        return true;
+        return MIN;
     }
 
     @Override
@@ -72,48 +85,108 @@ public final class SmpteC implements RgbLike {
         return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
     }
 
-    // ===== TRANSFER FUNCTION =====
-
-    private static double gammaToLinear(double v) {
-        if (v < LINEAR_CUTOFF) {
-            return v / LINEAR_SCALE;
-        }
-        
-        return Math.pow((v + (ALPHA - 1.0)) / ALPHA, INV_GAMMA);
-    }
-
-    private static double linearToGamma(double l) {
-        if (l < BETA) {
-            return LINEAR_SCALE * l;
-        }
-        
-        return ALPHA * Math.pow(l, GAMMA) - (ALPHA - 1.0);
-    }
-
     // ===== PARENT HIERARCHY =====
 
     @Override
     public ColorSpace parentSpace() {
-        return SmpteCLinear.INSTANCE;
+        return linear ? XyzD65.INSTANCE : INSTANCE;
     }
 
     @Override
     public double[] toParent(double[] raw) {
-        // Decode: gamma [0,255] -> linear [0,255]
-        return new double[]{
-            gammaToLinear(raw[0] / 255.0) * 255.0,
-            gammaToLinear(raw[1] / 255.0) * 255.0,
-            gammaToLinear(raw[2] / 255.0) * 255.0
+        if (linear) {
+            return linearToXyz(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX);
+        }
+
+        return new double[] {
+            removeGamma(raw[0] / MAX) * MAX,
+            removeGamma(raw[1] / MAX) * MAX,
+            removeGamma(raw[2] / MAX) * MAX
         };
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        // Encode: linear [0,255] -> gamma [0,255]
-        return new double[]{
-            linearToGamma(parentRaw[0] / 255.0) * 255.0,
-            linearToGamma(parentRaw[1] / 255.0) * 255.0,
-            linearToGamma(parentRaw[2] / 255.0) * 255.0
+        if (linear) {
+            double[] lin = xyzToLinear(parentRaw);
+
+            return new double[] {
+                lin[0] * MAX,
+                lin[1] * MAX,
+                lin[2] * MAX
+            };
+        }
+
+        return new double[] {
+            applyGamma(parentRaw[0] / MAX) * MAX,
+            applyGamma(parentRaw[1] / MAX) * MAX,
+            applyGamma(parentRaw[2] / MAX) * MAX
+        };
+    }
+
+    // ===== TRANSFER FUNCTION (BT.709 piecewise) =====
+
+    /**
+     * BT.709 OETF gamma decode. Piecewise: linear below 0.081, power curve
+     * above. Converts a [0,1] gamma-encoded value to linear light.
+     *
+     * @param v gamma-encoded value in [0, 1]
+     * @return linear-light value
+     */
+    private static double removeGamma(double v) {
+        if (v < LINEAR_CUTOFF) {
+            return v / LINEAR_SCALE;
+        }
+
+        return Math.pow((v + (ALPHA - 1.0)) / ALPHA, INV_GAMMA_EXP);
+    }
+
+    /**
+     * BT.709 OETF gamma encode. Piecewise: linear below 0.018, power curve
+     * above.
+     *
+     * @param v linear-light value
+     * @return gamma-encoded value
+     */
+    private static double applyGamma(double v) {
+        if (v < BETA) {
+            return LINEAR_SCALE * v;
+        }
+
+        return ALPHA * Math.pow(v, GAMMA_EXP) - (ALPHA - 1.0);
+    }
+
+    // ===== MATRIX (SMPTE C primaries) =====
+
+    /**
+     * Converts linear [0,1] RGB to CIE XYZ D65 using the SMPTE C primaries
+     * matrix.
+     *
+     * @param r red channel in [0, 1]
+     * @param g green channel in [0, 1]
+     * @param b blue channel in [0, 1]
+     * @return CIE XYZ D65 triplet
+     */
+    static double[] linearToXyz(double r, double g, double b) {
+        return new double[] {
+            0.3935209037 * r + 0.3652580767 * g + 0.1916769467 * b,
+            LUMA[0] * r + LUMA[1] * g + LUMA[2] * b,
+            0.0187390907 * r + 0.1119339267 * g + 0.9583847334 * b
+        };
+    }
+
+    /**
+     * Converts CIE XYZ D65 to linear [0,1] RGB using the inverse SMPTE C
+     * matrix.
+     *
+     * @param xyz CIE XYZ D65 triplet
+     * @return linear RGB in [0, 1] (may exceed bounds for out-of-gamut colors)
+     */
+    static double[] xyzToLinear(double[] xyz) {
+        return new double[] {
+             3.5060032827 * xyz[0] - 1.7397907263 * xyz[1] - 0.5440582684 * xyz[2],
+            -1.0690475599 * xyz[0] + 1.9777788827 * xyz[1] + 0.0351714193 * xyz[2],
+             0.0563065917 * xyz[0] - 0.1969756548 * xyz[1] + 1.0499523282 * xyz[2]
         };
     }
 
@@ -126,15 +199,15 @@ public final class SmpteC implements RgbLike {
 
     @Override
     public double[] normalize(double[] raw) {
-        return new double[]{raw[0] / 255.0, raw[1] / 255.0, raw[2] / 255.0};
+        return new double[] {raw[0] / MAX, raw[1] / MAX, raw[2] / MAX};
     }
 
     @Override
     public double[] denormalize(double[] normalized) {
-        return new double[]{
-            normalized[0] * 255.0,
-            normalized[1] * 255.0,
-            normalized[2] * 255.0
+        return new double[] {
+            normalized[0] * MAX,
+            normalized[1] * MAX,
+            normalized[2] * MAX
         };
     }
 

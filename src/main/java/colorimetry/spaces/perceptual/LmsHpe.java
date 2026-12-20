@@ -69,6 +69,7 @@ public final class LmsHpe implements ColorSpace {
     public double componentStep(int i) {
         return 0.001;
     }
+
     // ===== PARENT HIERARCHY =====
 
     @Override

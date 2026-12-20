@@ -24,28 +24,29 @@ public final class ColorSpaceRegistry {
         INSTANCE.register(XyzDci.INSTANCE);
         INSTANCE.register(Xyy.INSTANCE);
 
-        // Linear RGB
-        INSTANCE.register(Bt709RgbLinear.INSTANCE);
-        INSTANCE.register(Bt601RgbLinear.INSTANCE);
-        INSTANCE.register(Bt2020RgbLinear.INSTANCE);
-        INSTANCE.register(DisplayP3Linear.INSTANCE);
-        INSTANCE.register(AdobeRgbLinear.INSTANCE);
-        INSTANCE.register(ProPhotoRgbLinear.INSTANCE);
-        INSTANCE.register(DaVinciWideGamut.INSTANCE);
-        INSTANCE.register(DciP3Linear.INSTANCE);
-        INSTANCE.register(EbuTech3213Linear.INSTANCE);
-        INSTANCE.register(SmpteCLinear.INSTANCE);
-
-        // Gamma RGB
-        INSTANCE.register(SRgb.INSTANCE);
-        INSTANCE.register(AdobeRgb.INSTANCE);
+        // RGB
+        INSTANCE.register(Bt709.INSTANCE);
+        INSTANCE.register(Bt709.INSTANCE.gamma());
+        INSTANCE.register(Bt601.INSTANCE);
+        INSTANCE.register(Bt601.INSTANCE.gamma());
+        INSTANCE.register(Bt2020.INSTANCE);
+        INSTANCE.register(Bt2020.INSTANCE.gamma());
         INSTANCE.register(DisplayP3.INSTANCE);
+        INSTANCE.register(DisplayP3.INSTANCE.gamma());
+        INSTANCE.register(AdobeRgb.INSTANCE);
+        INSTANCE.register(AdobeRgb.INSTANCE.gamma());
         INSTANCE.register(ProPhotoRgb.INSTANCE);
-        INSTANCE.register(Rec2020.INSTANCE);
+        INSTANCE.register(ProPhotoRgb.INSTANCE.gamma());
         INSTANCE.register(DciP3.INSTANCE);
+        INSTANCE.register(DciP3.INSTANCE.gamma());
         INSTANCE.register(EbuTech3213.INSTANCE);
+        INSTANCE.register(EbuTech3213.INSTANCE.gamma());
         INSTANCE.register(SmpteC.INSTANCE);
+        INSTANCE.register(SmpteC.INSTANCE.gamma());
+
+        // No Gamma RGB
         INSTANCE.register(Smpte240m.INSTANCE);
+        INSTANCE.register(DaVinciWideGamut.INSTANCE);
 
         // Subtractive and artistic
         INSTANCE.register(Cmy.INSTANCE);

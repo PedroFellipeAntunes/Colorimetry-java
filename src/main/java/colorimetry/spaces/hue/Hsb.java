@@ -2,7 +2,7 @@ package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
 import colorimetry.types.RgbLike;
-import colorimetry.spaces.rgb.Bt709RgbLinear;
+import colorimetry.spaces.rgb.Bt709;
 
 /**
  * HSB (Hue, Saturation, Brightness) color space descriptor.
@@ -11,7 +11,7 @@ import colorimetry.spaces.rgb.Bt709RgbLinear;
  * Source: A. R. Smith, "Color Gamut Transform Pairs", SIGGRAPH 1978.
  */
 public final class Hsb implements ColorSpace {
-    public static final Hsb INSTANCE = new Hsb(Bt709RgbLinear.INSTANCE);
+    public static final Hsb INSTANCE = new Hsb(Bt709.INSTANCE);
 
     private final RgbLike parent;
 
@@ -37,38 +37,38 @@ public final class Hsb implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == Bt709RgbLinear.INSTANCE) {
+        if (parent == Bt709.INSTANCE) {
             return "HSB";
         }
-        
+
         return "HSB (" + parent.displayName() + ")";
     }
-    
+
     @Override
     public int componentCount() {
         return NAMES.length;
     }
-    
+
     @Override
     public double componentMin(int i) {
         return 0.0;
     }
-    
+
     @Override
     public double componentMax(int i) {
         return MAXS[i];
     }
-    
+
     @Override
     public double componentDefault(int i) {
         return DEFAULTS[i];
     }
-    
+
     @Override
     public boolean hasPalette() {
         return true;
     }
-    
+
     @Override
     public int[] paletteChannels() {
         return new int[] {0, 2};
@@ -92,12 +92,12 @@ public final class Hsb implements ColorSpace {
     private static double[] hsbToRgb(double hue, double saturation, double brightness) {
         double s = saturation / 100.0;
         double v = brightness / 100.0;
-        
+
         // Achromatic: no hue contribution
         if (s == 0.0) {
             return new double[] {v, v, v};
         }
-        
+
         // Wrap hue to [0,1) and split into 6 sectors of 60° each
         double h = ColorSpace.wrap(hue, 360.0) / 360.0;
         int sector = (int) (h * 6.0);
@@ -106,7 +106,7 @@ public final class Hsb implements ColorSpace {
         double low = v * (1.0 - s);
         double falling = v * (1.0 - fraction * s);
         double rising = v * (1.0 - (1.0 - fraction) * s);
-        
+
         // Each sector rotates which channel is max, rising, or low
         switch (sector % 6) {
             case 0: return new double[] {v, rising, low};
@@ -130,12 +130,12 @@ public final class Hsb implements ColorSpace {
         double max = Math.max(red, Math.max(green, blue));
         double min = Math.min(red, Math.min(green, blue));
         double delta = max - min;
-        
+
         // Brightness = max channel, saturation = chroma relative to brightness
         double brightness = max;
         double saturation = max == 0.0 ? 0.0 : delta / max;
         double hue;
-        
+
         // Hue: which channel is dominant determines the 60° sector offset
         if (delta == 0.0) {
             hue = 0.0;
@@ -146,7 +146,7 @@ public final class Hsb implements ColorSpace {
         } else {
             hue = ((red - green) / delta + 4.0) / 6.0;
         }
-        
+
         return new double[] {hue * 360.0, saturation * 100.0, brightness * 100.0};
     }
 
@@ -161,7 +161,7 @@ public final class Hsb implements ColorSpace {
     public double[] toParent(double[] raw) {
         // HSB → linear RGB [0,1] → Rgb raw [0,255]
         double[] rgb = hsbToRgb(raw[0], raw[1], raw[2]);
-        
+
         return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
     }
 

@@ -40,29 +40,32 @@ Requires Java 11+.
 4. Declare `parentSpace()` - pick the closest existing space in the hierarchy.
 5. Implement `toParent()` and `fromParent()` with the conversion math.
 6. Implement `normalize()` and `denormalize()` for the 0-1 range mapping.
-7. Root spaces (parent = `Xyz`) must also override `isBounded()`. Child spaces inherit this from their root ancestor.
+7. Override `isBounded()` only when the space's bounded status differs from its parent's. `isBounded()` is inherited naturally through `parentSpace()`, so most child spaces never need to override it.
 8. For cylindrical spaces, override `isCylindrical()` (return `true`), `hueChannel()`, and `radialChannel()`.
 9. For spaces where only some channels are bounded, override `isChannelBounded(int i)`.
-10. For spaces with a configurable parent, implement a static `of(parent)` factory and override `acceptedParentType()` returning the appropriate marker interface (`RgbLike.class`, `XyzLike.class`, or `LabLike.class`).
+10. For spaces with a configurable parent, implement a static `of(parent)` factory and override `acceptedParentType()` returning the appropriate marker interface (`RgbLike.class`, `XyzLike.class`, or `LabLike.class`). RGB spaces that implement `RgbLike` must provide `linear()` and `gamma()` methods returning cached instances, with `INSTANCE` being the linear variant.
 11. Register in `ColorSpaceRegistry` static block.
-12. Run `ColorSpaceAtlasTest`, `ColorSpaceTreeTest`, `ColorSpaceGamutExport`, and `RoundTripTest` to verify. See [Testing](docs/TESTING.md) for details on each test and its arguments.
+12. Run `mvn test`. The unit tests pick up the new space automatically and check its round-trip accuracy, parent chain, and name.
+13. Run `ColorSpaceAtlasTest`, `ColorSpaceTreeTest`, `ColorSpaceGamutExport`, and `RoundTripTest` and check the output visually. See [Testing](docs/TESTING.md) for details on each test and its arguments.
 
 ## Adding a grayscale method
 
 1. Create a class in the appropriate subpackage under `colorimetry/grayscale/` (e.g. `grayscale/luma/`, `grayscale/perceptual/`, `grayscale/simple/`, `grayscale/channel/`). Implement `Grayscale`.
 2. Add a `public static final INSTANCE` singleton.
-3. Implement `nativeSpace()` - return the color space where the method operates (e.g. `CieLab.INSTANCE`, `Oklab.INSTANCE`, `SRgb.INSTANCE`).
+3. Implement `nativeSpace()` - return the color space where the method operates (e.g. `CieLab.INSTANCE`, `Oklab.INSTANCE`, `Bt709.INSTANCE.gamma()`).
 4. Implement `toGrayNative()` - receives raw values in the native space, returns achromatic values in the same space (e.g. zero chromatic channels). The `default toGray` in the interface handles conversion to/from the native space automatically.
 5. For luma-weighted methods, use the shared `Grayscale.applyLuma(raw, luma)` utility with coefficients from `RgbLike.lumaCoefficients()`.
-5. Register in `GrayscaleRegistry` static block.
-6. Run `GrayscaleGradientTest` and `GrayscaleAtlasTest` to verify the result visually. See [Testing](docs/TESTING.md) for details.
+6. Register in `GrayscaleRegistry` static block.
+7. Run `mvn test` to make sure nothing else broke.
+8. Run `GrayscaleGradientTest` and `GrayscaleAtlasTest` to verify the result visually. See [Testing](docs/TESTING.md) for details.
 
 ## Pull requests
 
 - One feature per PR.
 - Branch from `main`.
 - Follow the [code style](docs/CODE_STYLE.md).
-- Run the relevant tests for what you changed (see [Adding a color space](#adding-a-color-space) or [Adding a grayscale method](#adding-a-grayscale-method)) and check the output before submitting.
+- Run `mvn test`. It must pass.
+- Run the relevant test programs for what you changed (see [Adding a color space](#adding-a-color-space) or [Adding a grayscale method](#adding-a-grayscale-method)) and check the output before submitting.
 - Describe what was changed and why in the PR description.
 
 ## Further reading

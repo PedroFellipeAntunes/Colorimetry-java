@@ -9,12 +9,12 @@ import colorimetry.types.RgbLike;
  * Subtractive complement of RGB: C = 100 - R%, M = 100 - G%, Y = 100 - B%.
  */
 public final class Cmy implements ColorSpace {
-    public static final Cmy INSTANCE = new Cmy(Bt709RgbLinear.INSTANCE);
+    public static final Cmy INSTANCE = new Cmy(Bt709.INSTANCE);
 
     private final RgbLike parent;
 
     private static final String[] NAMES = {"Cyan", "Magenta", "Yellow"};
-    private static final double[] MAXS = {100.0, 100.0, 100.0};
+    private static final double MAX = 100.0;
 
     private Cmy(RgbLike parent) {
         this.parent = parent;
@@ -32,7 +32,7 @@ public final class Cmy implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == Bt709RgbLinear.INSTANCE) {
+        if (parent == Bt709.INSTANCE) {
             return "CMY";
         }
 
@@ -56,13 +56,14 @@ public final class Cmy implements ColorSpace {
 
     @Override
     public double componentMax(int i) {
-        return MAXS[i];
+        return MAX;
     }
 
     @Override
     public double componentDefault(int i) {
         return 0.0;
     }
+
     // ===== PARENT HIERARCHY =====
 
     @Override
@@ -95,18 +96,18 @@ public final class Cmy implements ColorSpace {
     @Override
     public double[] normalize(double[] raw) {
         return new double[] {
-            raw[0] / MAXS[0],
-            raw[1] / MAXS[1],
-            raw[2] / MAXS[2]
+            raw[0] / MAX,
+            raw[1] / MAX,
+            raw[2] / MAX
         };
     }
 
     @Override
     public double[] denormalize(double[] normalized) {
         return new double[] {
-            normalized[0] * MAXS[0],
-            normalized[1] * MAXS[1],
-            normalized[2] * MAXS[2]
+            normalized[0] * MAX,
+            normalized[1] * MAX,
+            normalized[2] * MAX
         };
     }
 

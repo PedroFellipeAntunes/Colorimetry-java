@@ -53,35 +53,35 @@ public final class CieLab implements LabLike {
         if (parent == XyzD50.INSTANCE) {
             return "CIE Lab";
         }
-        
+
         return "CIE Lab (" + parent.displayName() + ")";
     }
-    
+
     @Override
     public int componentCount() {
         return NAMES.length;
     }
-    
+
     @Override
     public double componentMin(int i) {
         return MINS[i];
     }
-    
+
     @Override
     public double componentMax(int i) {
         return MAXS[i];
     }
-    
+
     @Override
     public double componentDefault(int i) {
         return DEFAULTS[i];
     }
-    
+
     @Override
     public double componentStep(int i) {
         return 0.1;
     }
-    
+
     @Override
     public boolean isChannelBounded(int i) {
         // L* [0, 100] is physically bounded; a* and b* are not

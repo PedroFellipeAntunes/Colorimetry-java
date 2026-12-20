@@ -2,7 +2,7 @@ package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
 import colorimetry.types.RgbLike;
-import colorimetry.spaces.rgb.Bt709RgbLinear;
+import colorimetry.spaces.rgb.Bt709;
 
 /**
  * HCL (Hue, Chroma, Lightness) color space descriptor.
@@ -11,7 +11,7 @@ import colorimetry.spaces.rgb.Bt709RgbLinear;
  *         the raw chroma instead of the relative saturation.
  */
 public final class Hcl implements ColorSpace {
-    public static final Hcl INSTANCE = new Hcl(Bt709RgbLinear.INSTANCE);
+    public static final Hcl INSTANCE = new Hcl(Bt709.INSTANCE);
 
     private final RgbLike parent;
 
@@ -37,38 +37,38 @@ public final class Hcl implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == Bt709RgbLinear.INSTANCE) {
+        if (parent == Bt709.INSTANCE) {
             return "HCL";
         }
-        
+
         return "HCL (" + parent.displayName() + ")";
     }
-    
+
     @Override
     public int componentCount() {
         return NAMES.length;
     }
-    
+
     @Override
     public double componentMin(int i) {
         return 0.0;
     }
-    
+
     @Override
     public double componentMax(int i) {
         return MAXS[i];
     }
-    
+
     @Override
     public double componentDefault(int i) {
         return DEFAULTS[i];
     }
-    
+
     @Override
     public boolean hasPalette() {
         return true;
     }
-    
+
     @Override
     public int[] paletteChannels() {
         return new int[] {0, 2};
@@ -123,23 +123,23 @@ public final class Hcl implements ColorSpace {
         if (hueOffset < 0.0) {
             hueOffset += 1.0;
         }
-        
+
         if (hueOffset > 1.0) {
             hueOffset -= 1.0;
         }
-        
+
         if (hueOffset < 1.0 / 6.0) {
             return lower + (upper - lower) * 6.0 * hueOffset;
         }
-        
+
         if (hueOffset < 0.5) {
             return upper;
         }
-        
+
         if (hueOffset < 2.0 / 3.0) {
             return lower + (upper - lower) * (2.0 / 3.0 - hueOffset) * 6.0;
         }
-        
+
         return lower;
     }
 
@@ -184,7 +184,7 @@ public final class Hcl implements ColorSpace {
     public double[] toParent(double[] raw) {
         // HCL → RGB [0,1] → raw [0,255]
         double[] rgb = hclToRgb(raw[0], raw[1], raw[2]);
-        
+
         return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
     }
 

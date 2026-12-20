@@ -56,7 +56,7 @@ public final class GrayscaleGradientTest {
 
         int yCh;
         int fixedCh;
-        
+
         switch (xCh) {
             case 0: {
                 yCh = 2;
@@ -104,7 +104,7 @@ public final class GrayscaleGradientTest {
 
         for (int x = 0; x < WIDTH; x++) {
             double xValue = xMin + (xMax - xMin) * x / (WIDTH - 1);
-            
+
             for (int y = 0; y < HEIGHT; y++) {
                 double yValue = yMax - (yMax - yMin) * y / (HEIGHT - 1);
 
@@ -144,13 +144,13 @@ public final class GrayscaleGradientTest {
             for (int x = 0; x < WIDTH; x++) {
                 for (int y = 0; y < HEIGHT; y++) {
                     ColorValue source = reference[x][y];
-                    
+
                     if (source == null) {
                         pixels[y * WIDTH + x] = 0xFFFF00FF;
-                        
+
                         continue;
                     }
-                    
+
                     String context = String.format("raw=[%.1f, %.1f, %.1f]", source.get()[0], source.get()[1], source.get()[2]);
                     pixels[y * WIDTH + x] = ColorTestUtil.toGrayscalePixel(source, method, log, context);
                 }
@@ -160,7 +160,7 @@ public final class GrayscaleGradientTest {
             image.setRGB(0, 0, WIDTH, HEIGHT, pixels, 0, WIDTH);
 
             File outputFile = new File(outputDir, "gray_" + methodName + ".png");
-            
+
             try {
                 ImageIO.write(image, "PNG", outputFile);
             } catch (IOException e) {

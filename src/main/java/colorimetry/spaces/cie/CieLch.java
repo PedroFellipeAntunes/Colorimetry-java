@@ -11,7 +11,7 @@ import colorimetry.types.LabLike;
  */
 public final class CieLch implements ColorSpace {
     public static final CieLch INSTANCE = new CieLch();
-    
+
     // ===== METADATA =====
 
     private static final double C_MAX = 150.0;
@@ -22,48 +22,48 @@ public final class CieLch implements ColorSpace {
     private static final double[] DEFAULTS = {50.0, C_MAX * 0.3, 0.0};
 
     private CieLch() {}
-    
+
     @Override
     public String displayName() {
         return "CIE LCh";
     }
-    
+
     @Override
     public int componentCount() {
         return NAMES.length;
     }
-    
+
     @Override
     public double componentMin(int i) {
         return 0.0;
     }
-    
+
     @Override
     public double componentMax(int i) {
         return MAXS[i];
     }
-    
+
     @Override
     public double componentDefault(int i) {
         return DEFAULTS[i];
     }
-    
+
     @Override
     public double componentStep(int i) {
         return 0.1;
     }
-    
+
     @Override
     public boolean isChannelBounded(int i) {
         // L* [0, 100] and H [0, 360) are bounded; C is not
         return i == 0 || i == 2;
     }
-    
+
     @Override
     public boolean hasPalette() {
         return true;
     }
-    
+
     @Override
     public int[] paletteChannels() {
         return new int[] {2, 0};
@@ -85,7 +85,7 @@ public final class CieLch implements ColorSpace {
     public double[] toParent(double[] raw) {
         // LCh → Lab: polar to cartesian
         double hRad = Math.toRadians(ColorSpace.wrap(raw[2], 360.0));
-        
+
         return new double[] {raw[0], raw[1] * Math.cos(hRad), raw[1] * Math.sin(hRad)};
     }
 

@@ -85,7 +85,7 @@ double alpha = semi.alpha(); // 0.5
 
 // Hex - from any space
 String hex = sky.toHex(); // "#2E8BE6"
-ColorValue fromHex = ColorValue.fromHex("#FF6600"); // always sRGB
+ColorValue fromHex = ColorValue.fromHex("#FF6600"); // always BT.709 Gamma
 
 // java.awt.Color bridge
 java.awt.Color awt = sky.toAWT();
@@ -95,7 +95,7 @@ ColorValue back = ColorValue.fromAWT(awt);
 ColorValue gray = sky.toGrayscale(Bt709Luma.INSTANCE);
 ```
 
-`ColorValue` stores colors in the native units of their space. HSB stores hue in degrees (0-360), saturation and brightness in percent (0-100). sRGB stores channels as integers (0-255). CIE Lab stores L\* in 0-100 and a\*, b\* in -128 to 127. The `normalize` / `denormalize` methods provide a uniform 0-1 range when native units aren't needed.
+`ColorValue` stores colors in the native units of their space. HSB stores hue in degrees (0-360), saturation and brightness in percent (0-100). BT.709 Gamma stores channels as integers (0-255). CIE Lab stores L\* in 0-100 and a\*, b\* in -128 to 127. The `normalize` / `denormalize` methods provide a uniform 0-1 range when native units aren't needed.
 
 ### Validation
 
@@ -132,8 +132,8 @@ All color spaces form a tree rooted at `Xyz` (CIE XYZ with Illuminant E). Each s
 CIE XYZ
 ├── CIE XYZ D65
 │   ├── xyY
-│   ├── BT.709 RGB Linear  [bounded]
-│   │   ├── sRGB  [bounded]
+│   ├── BT.709 Linear  [bounded]
+│   │   ├── BT.709 Gamma  [bounded]
 │   │   │   └── RYB  [bounded]
 │   │   ├── CMY  [bounded]
 │   │   │   └── CMYK  [bounded]
@@ -144,21 +144,22 @@ CIE XYZ
 │   │   ├── HCL  [bounded, cylindrical, palette]
 │   │   ├── HwB  [bounded, cylindrical, palette]
 │   │   └── HSP  [bounded, cylindrical, palette]
-│   ├── BT.601 RGB Linear  [bounded]
+│   ├── BT.601 Linear  [bounded]
+│   │   ├── BT.601 Gamma  [bounded]
 │   │   └── HCY  [bounded, cylindrical, palette]
-│   ├── BT.2020 RGB Linear  [bounded]
-│   │   ├── Rec. 2020  [bounded]
+│   ├── BT.2020 Linear  [bounded]
+│   │   ├── BT.2020 Gamma  [bounded]
 │   │   └── ICtCp
 │   ├── Display P3 Linear  [bounded]
-│   │   └── Display P3  [bounded]
+│   │   └── Display P3 Gamma  [bounded]
 │   ├── Adobe RGB Linear  [bounded]
-│   │   └── Adobe RGB  [bounded]
-│   ├── DaVinci Wide Gamut
+│   │   └── Adobe RGB Gamma  [bounded]
 │   ├── EBU Tech 3213 Linear  [bounded]
-│   │   └── EBU Tech 3213  [bounded]
+│   │   └── EBU Tech 3213 Gamma  [bounded]
 │   ├── SMPTE C Linear  [bounded]
-│   │   ├── SMPTE C  [bounded]
+│   │   ├── SMPTE C Gamma  [bounded]
 │   │   └── SMPTE 240M  [bounded]
+│   ├── DaVinci Wide Gamut
 │   ├── CIE Luv
 │   │   └── CIE LCHuv  [cylindrical, palette]
 │   │       ├── HSLuv  [cylindrical, palette]
@@ -181,7 +182,7 @@ CIE XYZ
 │   └── ZCAM  [cylindrical, palette]
 ├── CIE XYZ D50
 │   ├── ProPhoto RGB Linear  [bounded]
-│   │   └── ProPhoto RGB  [bounded]
+│   │   └── ProPhoto RGB Gamma  [bounded]
 │   └── CIE Lab
 │       ├── CIE LCh  [cylindrical, palette]
 │       └── MSH  [cylindrical, palette]
@@ -190,7 +191,7 @@ CIE XYZ
 │   └── ACEScg
 └── CIE XYZ DCI
     └── DCI-P3 Linear  [bounded]
-        └── DCI-P3  [bounded]
+        └── DCI-P3 Gamma  [bounded]
 ```
 
 ### Configurable parents
@@ -199,10 +200,10 @@ Many spaces accept different parents via a static `of()` factory. This lets you 
 
 ```java
 import colorimetry.spaces.hue.Hsb;
-import colorimetry.spaces.rgb.Bt2020RgbLinear;
+import colorimetry.spaces.rgb.Bt2020;
 
 // HSB using BT.2020 primaries instead of the default BT.709
-ColorSpace hsb2020 = Hsb.of(Bt2020RgbLinear.INSTANCE);
+ColorSpace hsb2020 = Hsb.of(Bt2020.INSTANCE);
 ColorValue color = ColorValue.of(hsb2020, 120, 80, 90);
 ```
 
@@ -226,7 +227,7 @@ public final class MySpace implements ColorSpace {
 
     @Override
     public ColorSpace parentSpace() {
-        return Bt709RgbLinear.INSTANCE;
+        return Bt709.INSTANCE;
     }
 
     @Override
@@ -255,7 +256,7 @@ public final class MySpace implements ColorSpace {
 ColorSpaceRegistry.register(MySpace.INSTANCE);
 ```
 
-Root spaces (those whose parent is `Xyz`) must also override `isBounded()`. Child spaces inherit this from their root ancestor.
+Override `isBounded()` only when the space's bounded status differs from its parent's. `isBounded()` is inherited naturally through `parentSpace()`, so most child spaces never need to override it.
 
 For cylindrical spaces, override `isCylindrical()` (return `true`), `hueChannel()`, and `radialChannel()`.
 
@@ -271,7 +272,7 @@ Each grayscale method declares a native color space and a core operation that ze
 ColorValue ──toGray(space, raw)──▷ Gray ColorValue (same space)
 ```
 
-Each method uses the color space that natively represents its concept. BT.709 Luma uses sRGB (weighted average of gamma-encoded channels), Relative Luminance uses linear RGB (linearized channels), CIE L\* Lightness uses CIE Lab (extracts L\*), HSP Perceived Brightness uses HSP (extracts P).
+Each method uses the color space that natively represents its concept. BT.709 Luma uses BT.709 Gamma (weighted average of gamma-encoded channels), Relative Luminance uses linear RGB (linearized channels), CIE L\* Lightness uses CIE Lab (extracts L\*), HSP Perceived Brightness uses HSP (extracts P).
 
 ### Creating a grayscale method
 
@@ -307,4 +308,4 @@ GrayscaleRegistry.register(MyGrayscale.INSTANCE);
 - [Contributing](CONTRIBUTING.md) - how to add new spaces, methods, and submit PRs.
 - [Code style](docs/CODE_STYLE.md) - formatting rules and comment conventions.
 - [Architecture](docs/ARCHITECTURE.md) - conversion pipeline and gamut mapping internals.
-- [Testing](docs/TESTING.md) - all test programs, arguments, and usage examples.
+- [Testing](docs/TESTING.md) - unit tests (`mvn test`), all test programs, arguments, and usage examples.

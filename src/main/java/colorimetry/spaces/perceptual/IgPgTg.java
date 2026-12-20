@@ -75,7 +75,7 @@ public final class IgPgTg implements ColorSpace {
     public double componentStep(int i) {
         return 0.001;
     }
-    
+
     @Override
     public boolean isChannelBounded(int i) {
         return i == 0;
@@ -85,7 +85,7 @@ public final class IgPgTg implements ColorSpace {
 
     private static double pqEncode(double x) {
         double xp = Math.pow(Math.max(x, 0.0) / PQ_LMAX, PQ_M1);
-        
+
         return Math.pow((PQ_C1 + PQ_C2 * xp) / (1.0 + PQ_C3 * xp), PQ_M2);
     }
 
@@ -93,7 +93,7 @@ public final class IgPgTg implements ColorSpace {
         double xp = Math.pow(Math.max(x, 0.0), 1.0 / PQ_M2);
         double num = Math.max(xp - PQ_C1, 0.0);
         double den = PQ_C2 - PQ_C3 * xp;
-        
+
         return PQ_LMAX * Math.pow(num / den, 1.0 / PQ_M1);
     }
 
@@ -109,10 +109,10 @@ public final class IgPgTg implements ColorSpace {
         double a = m[0][0], b = m[0][1], c = m[0][2];
         double d = m[1][0], e = m[1][1], f = m[1][2];
         double g = m[2][0], h = m[2][1], k = m[2][2];
-        
+
         double det = a * (e * k - f * h) - b * (d * k - f * g) + c * (d * h - e * g);
         double inv = 1.0 / det;
-        
+
         return new double[][] {
             {(e * k - f * h) * inv, (c * h - b * k) * inv, (b * f - c * e) * inv},
             {(f * g - d * k) * inv, (a * k - c * g) * inv, (c * d - a * f) * inv},

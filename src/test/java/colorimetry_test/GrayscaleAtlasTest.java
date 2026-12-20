@@ -31,11 +31,11 @@ public final class GrayscaleAtlasTest {
 
     public static void main(String[] args) throws Exception {
         File atlasDir = new File("color_tests/color_spaces");
-        
+
         if (!atlasDir.isDirectory()) {
             System.err.println("Atlas directory not found: " + atlasDir.getAbsolutePath());
             System.err.println("Run ColorSpaceAtlasTest first.");
-            
+
             return;
         }
 
@@ -47,7 +47,7 @@ public final class GrayscaleAtlasTest {
 
         if (atlasFiles == null || atlasFiles.length == 0) {
             System.err.println("No atlas images found in " + atlasDir.getAbsolutePath());
-            
+
             return;
         }
 
@@ -144,7 +144,7 @@ public final class GrayscaleAtlasTest {
             grayImage.setRGB(0, 0, width, height, outPixels, 0, width);
 
             File outputFile = new File(outputDir, "gray_" + methodName + ".png");
-            
+
             try {
                 ImageIO.write(grayImage, "PNG", outputFile);
             } catch (IOException e) {

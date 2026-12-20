@@ -31,7 +31,7 @@ public interface Grayscale {
      * @return achromatic values in native space units
      */
     double[] toGrayNative(double[] raw);
-    
+
     /**
      * Applies luma coefficients to RGB channels to produce a uniform gray. Used
      * by luma-based grayscale methods that derive their weights from the Y-row
@@ -45,7 +45,7 @@ public interface Grayscale {
     static double[] applyLuma(double[] raw, double[] luma) {
         double y = luma[0] * raw[0] + luma[1] * raw[1] + luma[2] * raw[2];
 
-        return new double[]{y, y, y};
+        return new double[] {y, y, y};
     }
 
     /**

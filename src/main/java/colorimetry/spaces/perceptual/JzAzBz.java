@@ -14,7 +14,7 @@ import colorimetry.spaces.xyz.XyzD65;
  * A perceptually uniform space designed for HDR/WCG content. Uses the Perceptual
  * Quantizer (SMPTE ST 2084) transfer function internally with a re-optimized m2
  * exponent.
- * 
+ *
  * SDR white (Y=1 in the library's XYZ scale) is mapped to 203 cd/m² per
  * ITU-R BT.2408 before PQ encoding.
  */

@@ -26,27 +26,27 @@ public final class Oklch implements ColorSpace {
     public String displayName() {
         return "OK LCh";
     }
-    
+
     @Override
     public int componentCount() {
         return NAMES.length;
     }
-    
+
     @Override
     public double componentMin(int i) {
         return 0.0;
     }
-    
+
     @Override
     public double componentMax(int i) {
         return MAXS[i];
     }
-    
+
     @Override
     public double componentDefault(int i) {
         return DEFAULTS[i];
     }
-    
+
     @Override
     public double componentStep(int i) {
         return 0.001;
@@ -56,12 +56,12 @@ public final class Oklch implements ColorSpace {
         // L [0, 1] and H [0, 360) are bounded; C is not
         return i == 0 || i == 2;
     }
-    
+
     @Override
     public boolean hasPalette() {
         return true;
     }
-    
+
     @Override
     public int[] paletteChannels() {
         return new int[] {2, 0};
@@ -83,7 +83,7 @@ public final class Oklch implements ColorSpace {
     public double[] toParent(double[] raw) {
         // LCh → Lab: polar to cartesian
         double hRad = Math.toRadians(ColorSpace.wrap(raw[2], 360.0));
-        
+
         return new double[] {raw[0], raw[1] * Math.cos(hRad), raw[1] * Math.sin(hRad)};
     }
 

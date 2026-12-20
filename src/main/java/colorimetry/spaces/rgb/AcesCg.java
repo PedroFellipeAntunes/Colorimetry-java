@@ -1,7 +1,6 @@
 package colorimetry.spaces.rgb;
 
 import colorimetry.ColorSpace;
-import colorimetry.types.RgbLike;
 import colorimetry.spaces.xyz.XyzD60;
 
 /**
@@ -11,14 +10,19 @@ import colorimetry.spaces.xyz.XyzD60;
  *         and Compositing".
  *         Primaries: R(0.713, 0.293), G(0.165, 0.830), B(0.128, 0.044).
  *         White point: D60.
+ *
+ * Scene-referred, unbounded, no standardized gamma curve.
  */
-public final class AcesCg implements RgbLike {
+public final class AcesCg implements ColorSpace {
     public static final AcesCg INSTANCE = new AcesCg();
 
     private static final String[] NAMES = {"Red", "Green", "Blue"};
     private static final double[] LUMA = {0.2722287168, 0.6740817658, 0.0536895174};
+    private static final double MAX = 1.0, MIN = 0.0;
 
     private AcesCg() {}
+
+    // ===== METADATA =====
 
     @Override
     public String displayName() {
@@ -37,27 +41,22 @@ public final class AcesCg implements RgbLike {
 
     @Override
     public double componentMin(int i) {
-        return 0.0;
+        return MIN;
     }
 
     @Override
     public double componentMax(int i) {
-        return 1.0;
+        return MAX;
     }
 
     @Override
     public double componentDefault(int i) {
-        return 0.0;
+        return MIN;
     }
 
     @Override
     public double componentStep(int i) {
         return 0.001;
-    }
-
-    @Override
-    public boolean isBounded() {
-        return false;
     }
 
     // ===== PARENT HIERARCHY =====
@@ -97,7 +96,11 @@ public final class AcesCg implements RgbLike {
         return normalized.clone();
     }
 
-    @Override
+    /**
+     * Returns the luma coefficients for ACEScg.
+     *
+     * @return array of {Wr, Wg, Wb} summing to 1.0
+     */
     public double[] lumaCoefficients() {
         return LUMA.clone();
     }

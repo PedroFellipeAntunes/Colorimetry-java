@@ -2,7 +2,7 @@ package colorimetry.grayscale.simple;
 
 import colorimetry.ColorSpace;
 import colorimetry.Grayscale;
-import colorimetry.spaces.rgb.SRgb;
+import colorimetry.spaces.rgb.Bt709;
 
 /**
  * Max decomposition grayscale.
@@ -16,7 +16,7 @@ public final class Max implements Grayscale {
 
     @Override
     public ColorSpace nativeSpace() {
-        return SRgb.INSTANCE;
+        return Bt709.INSTANCE.gamma();
     }
 
     @Override

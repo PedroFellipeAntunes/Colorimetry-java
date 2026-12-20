@@ -1,7 +1,6 @@
 package colorimetry.spaces.rgb;
 
 import colorimetry.ColorSpace;
-import colorimetry.types.RgbLike;
 
 /**
  * SMPTE 240M color space descriptor.
@@ -10,24 +9,21 @@ import colorimetry.types.RgbLike;
  *         High-Definition Production Systems".
  *
  * An interim HDTV standard used from 1988 to 1998, superseded by BT.709.
- * Uses the same primaries as SMPTE C (SMPTE 170M) with a distinct
- * transfer function and luma coefficients.
+ * Uses the same primaries as SMPTE C with a distinct transfer function
+ * and luma coefficients. Parent is the linear variant of SMPTE C.
  *
  * Transfer function:
- *   Encode (linear to display):
- *     V = 4 * L                              for L below 0.0228
- *     V = 1.1115 * L^0.45 - 0.1115           for L at or above 0.0228
- *   Decode (display to linear):
- *     L = V / 4                              for V below 0.0913
- *     L = ((V + 0.1115) / 1.1115)^(1/0.45)   for V at or above 0.0913
+ *   Encode: V = 4 * L                            for L below 0.0228
+ *           V = 1.1115 * L^0.45 - 0.1115         for L at or above 0.0228
+ *   Decode: L = V / 4                            for V below 0.0913
+ *           L = ((V + 0.1115) / 1.1115)^(1/0.45) for V at or above 0.0913
  */
-public final class Smpte240m implements RgbLike {
+public final class Smpte240m implements ColorSpace {
     public static final Smpte240m INSTANCE = new Smpte240m();
-
-    // ===== METADATA =====
 
     private static final String[] NAMES = {"Red", "Green", "Blue"};
     private static final double[] LUMA = {0.2122, 0.7013, 0.0865};
+    private static final double MAX = 255.0, MIN = 0.0;
 
     private static final double ALPHA = 1.1115;
     private static final double BETA = 0.0228;
@@ -37,6 +33,8 @@ public final class Smpte240m implements RgbLike {
     private static final double LINEAR_CUTOFF = 0.0913;
 
     private Smpte240m() {}
+
+    // ===== METADATA =====
 
     @Override
     public String displayName() {
@@ -50,22 +48,17 @@ public final class Smpte240m implements RgbLike {
 
     @Override
     public double componentMin(int i) {
-        return 0.0;
+        return MIN;
     }
 
     @Override
     public double componentMax(int i) {
-        return 255.0;
+        return MAX;
     }
 
     @Override
     public double componentDefault(int i) {
-        return 0.0;
-    }
-
-    @Override
-    public boolean isBounded() {
-        return true;
+        return MIN;
     }
 
     @Override
@@ -75,19 +68,33 @@ public final class Smpte240m implements RgbLike {
 
     // ===== TRANSFER FUNCTION =====
 
-    private static double gammaToLinear(double v) {
+    /**
+     * SMPTE 240M gamma decode. Piecewise: linear below 0.0913, power curve
+     * above. Converts a [0,1] gamma-encoded value to linear light.
+     *
+     * @param v gamma-encoded value in [0, 1]
+     * @return linear-light value
+     */
+    private static double removeGamma(double v) {
         if (v < LINEAR_CUTOFF) {
             return v / LINEAR_SCALE;
         }
-        
+
         return Math.pow((v + (ALPHA - 1.0)) / ALPHA, INV_GAMMA);
     }
 
-    private static double linearToGamma(double l) {
+    /**
+     * SMPTE 240M gamma encode. Piecewise: linear below 0.0228, power curve
+     * above.
+     *
+     * @param l linear-light value
+     * @return gamma-encoded value
+     */
+    private static double applyGamma(double l) {
         if (l < BETA) {
             return LINEAR_SCALE * l;
         }
-        
+
         return ALPHA * Math.pow(l, GAMMA) - (ALPHA - 1.0);
     }
 
@@ -95,26 +102,24 @@ public final class Smpte240m implements RgbLike {
 
     @Override
     public ColorSpace parentSpace() {
-        return SmpteCLinear.INSTANCE;
+        return SmpteC.INSTANCE;
     }
 
     @Override
     public double[] toParent(double[] raw) {
-        // Decode: gamma [0,255] -> linear [0,255]
         return new double[] {
-            gammaToLinear(raw[0] / 255.0) * 255.0,
-            gammaToLinear(raw[1] / 255.0) * 255.0,
-            gammaToLinear(raw[2] / 255.0) * 255.0
+            removeGamma(raw[0] / MAX) * MAX,
+            removeGamma(raw[1] / MAX) * MAX,
+            removeGamma(raw[2] / MAX) * MAX
         };
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        // Encode: linear [0,255] -> gamma [0,255]
         return new double[] {
-            linearToGamma(parentRaw[0] / 255.0) * 255.0,
-            linearToGamma(parentRaw[1] / 255.0) * 255.0,
-            linearToGamma(parentRaw[2] / 255.0) * 255.0
+            applyGamma(parentRaw[0] / MAX) * MAX,
+            applyGamma(parentRaw[1] / MAX) * MAX,
+            applyGamma(parentRaw[2] / MAX) * MAX
         };
     }
 
@@ -127,19 +132,23 @@ public final class Smpte240m implements RgbLike {
 
     @Override
     public double[] normalize(double[] raw) {
-        return new double[] {raw[0] / 255.0, raw[1] / 255.0, raw[2] / 255.0};
+        return new double[] {raw[0] / MAX, raw[1] / MAX, raw[2] / MAX};
     }
 
     @Override
     public double[] denormalize(double[] normalized) {
         return new double[] {
-            normalized[0] * 255.0,
-            normalized[1] * 255.0,
-            normalized[2] * 255.0
+            normalized[0] * MAX,
+            normalized[1] * MAX,
+            normalized[2] * MAX
         };
     }
 
-    @Override
+    /**
+     * Returns the luma coefficients for SMPTE 240M.
+     *
+     * @return array of {Wr, Wg, Wb} summing to 1.0
+     */
     public double[] lumaCoefficients() {
         return LUMA.clone();
     }

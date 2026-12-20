@@ -62,7 +62,7 @@ public final class Cam16Ucs implements ColorSpace {
     public double componentStep(int i) {
         return 0.1;
     }
-    
+
     @Override
     public boolean isChannelBounded(int i) {
         // J' [0, 100] is bounded; a' and b' are not
@@ -127,7 +127,7 @@ public final class Cam16Ucs implements ColorSpace {
 
     @Override
     public double[] normalize(double[] raw) {
-        return new double[]{
+        return new double[] {
             raw[0] / 100.0,
             (raw[1] - MINS[1]) / (MAXS[1] - MINS[1]),
             (raw[2] - MINS[2]) / (MAXS[2] - MINS[2])
@@ -136,7 +136,7 @@ public final class Cam16Ucs implements ColorSpace {
 
     @Override
     public double[] denormalize(double[] normalized) {
-        return new double[]{
+        return new double[] {
             normalized[0] * 100.0,
             normalized[1] * (MAXS[1] - MINS[1]) + MINS[1],
             normalized[2] * (MAXS[2] - MINS[2]) + MINS[2]

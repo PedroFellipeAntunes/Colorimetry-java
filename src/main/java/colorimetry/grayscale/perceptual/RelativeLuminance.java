@@ -2,7 +2,7 @@ package colorimetry.grayscale.perceptual;
 
 import colorimetry.ColorSpace;
 import colorimetry.Grayscale;
-import colorimetry.spaces.rgb.Bt709RgbLinear;
+import colorimetry.spaces.rgb.Bt709;
 
 /**
  * Relative Luminance (CIE Y) grayscale.
@@ -24,7 +24,7 @@ public final class RelativeLuminance implements Grayscale {
 
     @Override
     public ColorSpace nativeSpace() {
-        return Bt709RgbLinear.INSTANCE;
+        return Bt709.INSTANCE; // Linear
     }
 
     @Override

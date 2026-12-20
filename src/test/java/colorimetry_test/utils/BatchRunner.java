@@ -38,7 +38,7 @@ public final class BatchRunner {
 
             for (int j = i; j < end; j++) {
                 T task = tasks.get(j);
-                
+
                 futures.add(pool.submit(() -> {
                     try {
                         action.execute(task);

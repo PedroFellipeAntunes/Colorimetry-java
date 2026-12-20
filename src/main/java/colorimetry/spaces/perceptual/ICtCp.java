@@ -1,7 +1,7 @@
 package colorimetry.spaces.perceptual;
 
 import colorimetry.ColorSpace;
-import colorimetry.spaces.rgb.Bt2020RgbLinear;
+import colorimetry.spaces.rgb.Bt2020;
 
 /**
  * ICtCp color space descriptor.
@@ -37,28 +37,28 @@ public final class ICtCp implements ColorSpace {
     // SDR reference white luminance (BT.2408)
     private static final double SDR_WHITE = 203.0;
 
-    // BT.2020 linear RGB → LMS crosstalk matrix (BT.2100)
+    // BT.2020 linear RGB -> LMS crosstalk matrix (BT.2100)
     private static final double[][] RGB_TO_LMS = {
         {1688.0 / 4096.0, 2146.0 / 4096.0,  262.0 / 4096.0},
         { 683.0 / 4096.0, 2951.0 / 4096.0,  462.0 / 4096.0},
         {  99.0 / 4096.0,  309.0 / 4096.0, 3688.0 / 4096.0}
     };
 
-    // LMS → BT.2020 linear RGB inverse crosstalk matrix
+    // LMS -> BT.2020 linear RGB inverse crosstalk matrix
     private static final double[][] LMS_TO_RGB = {
         { 3.4366066943, -2.5064521187,  0.0698454243},
         {-0.7913295556,  1.9836004518, -0.1922708962},
         {-0.0259498997, -0.0989137147,  1.1248636144}
     };
 
-    // PQ-encoded L'M'S' → ICtCp matrix
+    // PQ-encoded L'M'S' -> ICtCp matrix
     private static final double[][] LMSP_TO_ICTCP = {
         {2048.0 / 4096.0,   2048.0 / 4096.0,     0.0 / 4096.0},
         {6610.0 / 4096.0, -13613.0 / 4096.0,  7003.0 / 4096.0},
         {17933.0 / 4096.0, -17390.0 / 4096.0,  -543.0 / 4096.0}
     };
 
-    // ICtCp → PQ-encoded L'M'S' matrix
+    // ICtCp -> PQ-encoded L'M'S' matrix
     private static final double[][] ICTCP_TO_LMSP = {
         {1.0,  0.0086090370,  0.1110296250},
         {1.0, -0.0086090370, -0.1110296250},
@@ -160,12 +160,12 @@ public final class ICtCp implements ColorSpace {
 
     @Override
     public ColorSpace parentSpace() {
-        return Bt2020RgbLinear.INSTANCE;
+        return Bt2020.INSTANCE;
     }
 
     @Override
     public double[] toParent(double[] raw) {
-        // ICtCp → PQ-encoded L'M'S'
+        // ICtCp -> PQ-encoded L'M'S'
         double[] lmsP = matMul(ICTCP_TO_LMSP, raw);
 
         // PQ decode to absolute luminance
@@ -180,7 +180,7 @@ public final class ICtCp implements ColorSpace {
         lms[1] /= SDR_WHITE;
         lms[2] /= SDR_WHITE;
 
-        // LMS → BT.2020 linear [0,1] → raw [0,255]
+        // LMS -> BT.2020 linear [0,1] -> raw [0,255]
         double[] rgb = matMul(LMS_TO_RGB, lms);
 
         return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
@@ -188,10 +188,10 @@ public final class ICtCp implements ColorSpace {
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        // BT.2020 linear raw [0,255] → [0,1]
+        // BT.2020 linear raw [0,255] -> [0,1]
         double[] rgb = {parentRaw[0] / 255.0, parentRaw[1] / 255.0, parentRaw[2] / 255.0};
 
-        // BT.2020 linear → LMS (crosstalk)
+        // BT.2020 linear -> LMS (crosstalk)
         double[] lms = matMul(RGB_TO_LMS, rgb);
 
         // Scale to absolute luminance (SDR white = 203 nits per BT.2408)
@@ -206,7 +206,7 @@ public final class ICtCp implements ColorSpace {
             pqEncode(lms[2])
         };
 
-        // PQ-encoded L'M'S' → ICtCp
+        // PQ-encoded L'M'S' -> ICtCp
         return matMul(LMSP_TO_ICTCP, lmsP);
     }
 

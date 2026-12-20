@@ -2,7 +2,7 @@ package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
 import colorimetry.types.RgbLike;
-import colorimetry.spaces.rgb.Bt709RgbLinear;
+import colorimetry.spaces.rgb.Bt709;
 
 /**
  * HSL (Hue, Saturation, Lightness) color space descriptor.
@@ -12,7 +12,7 @@ import colorimetry.spaces.rgb.Bt709RgbLinear;
  *         Graphics", SIGGRAPH 1978.
  */
 public final class Hsl implements ColorSpace {
-    public static final Hsl INSTANCE = new Hsl(Bt709RgbLinear.INSTANCE);
+    public static final Hsl INSTANCE = new Hsl(Bt709.INSTANCE);
 
     private final RgbLike parent;
 
@@ -38,38 +38,38 @@ public final class Hsl implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == Bt709RgbLinear.INSTANCE) {
+        if (parent == Bt709.INSTANCE) {
             return "HSL";
         }
-        
+
         return "HSL (" + parent.displayName() + ")";
     }
-    
+
     @Override
     public int componentCount() {
         return NAMES.length;
     }
-    
+
     @Override
     public double componentMin(int i) {
         return 0.0;
     }
-    
+
     @Override
     public double componentMax(int i) {
         return MAXS[i];
     }
-    
+
     @Override
     public double componentDefault(int i) {
         return DEFAULTS[i];
     }
-    
+
     @Override
     public boolean hasPalette() {
         return true;
     }
-    
+
     @Override
     public int[] paletteChannels() {
         return new int[] {0, 2};
@@ -93,18 +93,18 @@ public final class Hsl implements ColorSpace {
     private static double[] hslToRgb(double hue, double saturation, double lightness) {
         double s = saturation / 100.0;
         double l = lightness / 100.0;
-        
+
         // Achromatic: no hue contribution
         if (s == 0.0) {
             return new double[] {l, l, l};
         }
-        
+
         double h = ColorSpace.wrap(hue, 360.0) / 360.0;
         // upper/lower define the channel value range; formula changes at L=0.5
         // because saturation stretches symmetrically around the lightness midpoint
         double upper = l < 0.5 ? l * (1.0 + s) : l + s - l * s;
         double lower = 2.0 * l - upper;
-        
+
         // Each channel is offset by 1/3 of the hue circle (120°)
         return new double[] {
             interpolateChannel(lower, upper, h + 1.0 / 3.0),
@@ -127,23 +127,23 @@ public final class Hsl implements ColorSpace {
         if (hueOffset < 0.0) {
             hueOffset += 1.0;
         }
-        
+
         if (hueOffset > 1.0) {
             hueOffset -= 1.0;
         }
-        
+
         if (hueOffset < 1.0 / 6.0) {
             return lower + (upper - lower) * 6.0 * hueOffset; // rising
         }
-        
+
         if (hueOffset < 0.5) {
             return upper; // plateau
         }
-        
+
         if (hueOffset < 2.0 / 3.0) {
             return lower + (upper - lower) * (2.0 / 3.0 - hueOffset) * 6.0; // falling
         }
-        
+
         return lower; // floor
     }
 
@@ -158,20 +158,20 @@ public final class Hsl implements ColorSpace {
     private static double[] rgbToHsl(double red, double green, double blue) {
         double max = Math.max(red, Math.max(green, blue));
         double min = Math.min(red, Math.min(green, blue));
-        
+
         // Lightness = midpoint between brightest and darkest channel
         double lightness = (max + min) / 2.0;
         double delta = max - min;
         double saturation;
         double hue;
-        
+
         if (delta == 0.0) {
             hue = 0.0;
             saturation = 0.0;
         } else {
             // Saturation formula switches at L=0.5 to stay symmetric around midpoint
             saturation = lightness > 0.5 ? delta / (2.0 - max - min) : delta / (max + min);
-            
+
             // Hue: dominant channel determines the 60° sector offset
             if (max == red) {
                 hue = ((green - blue) / delta + (green < blue ? 6.0 : 0.0)) / 6.0;
@@ -181,7 +181,7 @@ public final class Hsl implements ColorSpace {
                 hue = ((red - green) / delta + 4.0) / 6.0;
             }
         }
-        
+
         return new double[] {hue * 360.0, saturation * 100.0, lightness * 100.0};
     }
 
@@ -196,7 +196,7 @@ public final class Hsl implements ColorSpace {
     public double[] toParent(double[] raw) {
         // HSL → linear RGB [0,1] → Rgb raw [0,255]
         double[] rgb = hslToRgb(raw[0], raw[1], raw[2]);
-        
+
         return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
     }
 

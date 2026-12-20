@@ -83,7 +83,7 @@ public final class ColorSpaceAtlasTest {
         // Assign remaining channels to X and Y axes based on which one is the grid channel
         int xCh;
         int yCh;
-        
+
         switch (gridCh) {
             case 0: {
                 xCh = 1;
@@ -130,7 +130,7 @@ public final class ColorSpaceAtlasTest {
                     normalized[gridCh] = gridNorm;
                     normalized[fXCh] = xNorm;
                     normalized[fYCh] = yNorm;
-                    
+
                     if (channels >= 4) {
                         normalized[3] = 0.5;
                     }

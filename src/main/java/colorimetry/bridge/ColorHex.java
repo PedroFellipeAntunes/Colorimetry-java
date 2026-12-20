@@ -1,7 +1,7 @@
 package colorimetry.bridge;
 
 import colorimetry.*;
-import colorimetry.spaces.rgb.SRgb;
+import colorimetry.spaces.rgb.Bt709;
 
 /**
  * Hex string conversion utilities for colors.
@@ -20,7 +20,7 @@ public final class ColorHex {
      * @return uppercase hex string with leading '#'
      */
     public static String toHex(ColorValue color) {
-        ColorValue rgb = color.to(SRgb.INSTANCE);
+        ColorValue rgb = color.to(Bt709.INSTANCE.gamma());
 
         int r = (int) Math.round(ColorSpace.clamp(rgb.get(0), 0.0, 255.0));
         int g = (int) Math.round(ColorSpace.clamp(rgb.get(1), 0.0, 255.0));
@@ -52,10 +52,10 @@ public final class ColorHex {
             if (clean.length() >= 8) {
                 double a = Integer.parseInt(clean.substring(6, 8), 16) / 255.0 * ColorValue.ALPHA_MAX;
 
-                return ColorValue.of(SRgb.INSTANCE, new double[] {r, g, b}, a);
+                return ColorValue.of(Bt709.INSTANCE.gamma(), new double[] {r, g, b}, a);
             }
 
-            return ColorValue.of(SRgb.INSTANCE, r, g, b);
+            return ColorValue.of(Bt709.INSTANCE.gamma(), r, g, b);
         } catch (NumberFormatException e) {
             return null;
         }

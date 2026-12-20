@@ -137,7 +137,7 @@ public final class Cam16 implements ColorSpace {
     public double componentStep(int i) {
         return i == 2 ? 1.0 : 0.1;
     }
-    
+
     @Override
     public boolean isChannelBounded(int i) {
         // J [0, 100] and h [0, 360) are bounded; C is not

@@ -4,7 +4,7 @@ import colorimetry.*;
 import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.registry.GrayscaleRegistry;
 import colorimetry.registry.MetricRegistry;
-import colorimetry.spaces.rgb.SRgb;
+import colorimetry.spaces.rgb.Bt709;
 
 import java.util.Comparator;
 import java.util.List;
@@ -210,7 +210,7 @@ public final class ColorTestUtil {
         int green = (argb >> 8) & 0xFF;
         int blue = argb & 0xFF;
 
-        return ColorValue.of(SRgb.INSTANCE, red, green, blue);
+        return ColorValue.of(Bt709.INSTANCE.gamma(), red, green, blue);
     }
 
     // ===== REPORTING =====

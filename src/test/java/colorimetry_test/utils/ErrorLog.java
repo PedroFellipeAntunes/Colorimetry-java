@@ -23,7 +23,7 @@ public final class ErrorLog {
      */
     public void log(String context, Exception error) {
         int current = count.incrementAndGet();
-        
+
         if (current <= MAX_LOGGED_ERRORS) {
             entries.add("  " + context + " " + error.getClass().getSimpleName() + ": " + error.getMessage());
         }
@@ -46,8 +46,9 @@ public final class ErrorLog {
         for (String entry : entries) {
             System.out.println(entry);
         }
-        
+
         int total = count.get();
+
         if (total > MAX_LOGGED_ERRORS) {
             System.out.println("  ... and " + (total - MAX_LOGGED_ERRORS) + " more");
         }
