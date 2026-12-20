@@ -2,6 +2,7 @@ package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
 import colorimetry.ColorValue;
+import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.grayscale.simple.LightnessHsl;
 import colorimetry.spaces.hue.Hcb;
 import colorimetry.spaces.hue.Hcl;
@@ -14,6 +15,7 @@ import colorimetry.spaces.hue.Hwb;
 import colorimetry.spaces.rgb.Bt601;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.rgb.Cmy;
+import colorimetry.types.RgbLike;
 
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
@@ -24,6 +26,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * RGB-derived models (hue spaces, CMY) are defined on display values, so
@@ -33,30 +36,34 @@ class DefaultParentTests {
     private static final ColorValue ORANGE = ColorValue.of(Bt709.INSTANCE.gamma(), 255, 128, 0);
 
     /**
-     * Default instances of the RGB-derived models and their expected parent.
+     * Registered spaces built on any RGB space (acceptedParentType is
+     * RgbLike): the hue models and CMY.
      *
-     * @return named pairs of space and expected parent
+     * @return named spaces
      */
-    static Stream<Named<ColorSpace[]>> defaults() {
-        ColorSpace srgb = Bt709.INSTANCE.gamma();
-
-        return Stream.of(
-            Named.of("HSB", new ColorSpace[] {Hsb.INSTANCE, srgb}),
-            Named.of("HSL", new ColorSpace[] {Hsl.INSTANCE, srgb}),
-            Named.of("HSI", new ColorSpace[] {Hsi.INSTANCE, srgb}),
-            Named.of("HCB", new ColorSpace[] {Hcb.INSTANCE, srgb}),
-            Named.of("HCL", new ColorSpace[] {Hcl.INSTANCE, srgb}),
-            Named.of("HwB", new ColorSpace[] {Hwb.INSTANCE, srgb}),
-            Named.of("HSP", new ColorSpace[] {Hsp.INSTANCE, srgb}),
-            Named.of("HCY", new ColorSpace[] {Hcy.INSTANCE, Bt601.INSTANCE.gamma()}),
-            Named.of("CMY", new ColorSpace[] {Cmy.INSTANCE, srgb})
-        );
+    static Stream<Named<ColorSpace>> rgbDerivedSpaces() {
+        return ColorSpaceRegistry.INSTANCE.getEntries().stream()
+            .filter(space -> space.acceptedParentType() == RgbLike.class)
+            .map(space -> Named.of(space.displayName(), space));
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("defaults")
-    void defaultParentIsGamma(ColorSpace[] pair) {
-        assertSame(pair[1], pair[0].parentSpace());
+    @MethodSource("rgbDerivedSpaces")
+    void defaultParentIsGamma(ColorSpace space) {
+        ColorSpace parent = space.parentSpace();
+
+        assertTrue(parent instanceof RgbLike, () -> "parent " + parent.displayName() + " is not RgbLike");
+        assertSame(((RgbLike) parent).gamma(), parent, () -> "parent " + parent.displayName() + " is not a gamma variant");
+    }
+
+    @Test
+    void defaultParentsAreTheDocumentedOnes() {
+        // README: HCY uses BT.601 Gamma (its luma weights), the others BT.709 Gamma
+        assertSame(Bt601.INSTANCE.gamma(), Hcy.INSTANCE.parentSpace(), "HCY");
+
+        for (ColorSpace space : new ColorSpace[] {Hsb.INSTANCE, Hsl.INSTANCE, Hsi.INSTANCE, Hcb.INSTANCE, Hcl.INSTANCE, Hwb.INSTANCE, Hsp.INSTANCE, Cmy.INSTANCE}) {
+            assertSame(Bt709.INSTANCE.gamma(), space.parentSpace(), space::displayName);
+        }
     }
 
     @Test

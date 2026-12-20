@@ -50,7 +50,7 @@ Add the JitPack repository and the dependency to your `pom.xml`:
 
 Clone the repository and install locally:
 
-```bash
+```shell
 git clone https://github.com/PedroFellipeAntunes/Colorimetry-java.git
 cd Colorimetry-java
 mvn install

@@ -5,9 +5,7 @@ import colorimetry.ColorValue;
 import colorimetry.ValidationMode;
 import colorimetry.engine.ColorConverter;
 import colorimetry.registry.ColorSpaceRegistry;
-import colorimetry.spaces.hue.Hsb;
 import colorimetry.spaces.rgb.Bt709;
-import colorimetry.spaces.xyz.XyzD65;
 import colorimetry_test.utils.ColorTestUtil;
 import colorimetry_test.utils.BrokenSpace;
 
@@ -38,6 +36,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class NaNDetectionTests {
     private static final double[] BAD = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY};
 
+    /** Alpha of the converted colors; conversions must keep it. */
+    private static final double ALPHA = 0.25;
+
     /** Fractions of every channel's range that place the base colors of the direct conversion tests. */
     private static final double[] BASE_FRACTIONS = {0.25, 0.5, 0.75};
 
@@ -57,45 +58,10 @@ class NaNDetectionTests {
     }
 
     /**
-     * Converts sRGB colors with one non-finite channel to a space and checks
-     * the result still carries a non-finite value.
-     *
-     * @param target target space
-     */
-    private static void assertPropagates(ColorSpace target) {
-        ColorSpace srgb = Bt709.INSTANCE.gamma();
-
-        for (double bad : BAD) {
-            for (int channel = 0; channel < 3; channel++) {
-                double[] input = {128, 128, 128};
-                input[channel] = bad;
-
-                double[] out = ColorValue.of(srgb, input).to(target).get();
-                String label = "sRGB " + Arrays.toString(input) + " -> " + target.displayName() + " " + Arrays.toString(out);
-
-                assertFalse(ColorTestUtil.allFinite(out), () -> label + " became a color");
-            }
-        }
-    }
-
-    @ParameterizedTest(name = "{0}")
-    @MethodSource("spaces")
-    void nonFiniteInputPropagatesInNone(ColorSpace target) {
-        assertPropagates(target);
-    }
-
-    @ParameterizedTest(name = "{0}")
-    @MethodSource("spaces")
-    void nonFiniteInputPropagatesInResolve(ColorSpace target) {
-        ColorValue.setValidationMode(ValidationMode.RESOLVE);
-        assertPropagates(target);
-    }
-
-    /**
      * Converts colors of a source space with one non-finite channel to every
      * registered space, through {@link ColorValue#to(ColorSpace)} and
      * {@link ColorConverter#convertRaw}, and checks every result still
-     * carries a non-finite value. The base colors are the minimum, middle
+     * carries a non-finite value and the alpha. The base colors are the minimum, middle
      * and maximum of every channel, so black, white and saturation 0 (where
      * spaces drop a channel) are included.
      *
@@ -116,12 +82,14 @@ class NaNDetectionTests {
                     input[channel] = bad;
 
                     for (ColorSpace target : ColorSpaceRegistry.INSTANCE.getEntries()) {
-                        double[] viaTo = ColorValue.of(source, input).to(target).get();
+                        ColorValue converted = ColorValue.of(source, input, ALPHA).to(target);
+                        double[] viaTo = converted.get();
                         double[] viaRaw = ColorConverter.convertRaw(source, target, input);
                         String label = source.displayName() + " " + Arrays.toString(input) + " -> " + target.displayName();
 
                         assertFalse(ColorTestUtil.allFinite(viaTo), () -> label + " by to() became " + Arrays.toString(viaTo));
                         assertFalse(ColorTestUtil.allFinite(viaRaw), () -> label + " by convertRaw became " + Arrays.toString(viaRaw));
+                        assertEquals(ALPHA, converted.alpha(), 0.0, () -> label + " changed the alpha");
                     }
                 }
             }
@@ -143,20 +111,36 @@ class NaNDetectionTests {
 
     @Test
     void droppedChannelBecomesNaNInEveryChannel() {
-        // HSB hue does not count at saturation 0: the space alone gives black,
-        // the converter turns the whole result into NaN
-        double[] out = ColorConverter.convert(Hsb.INSTANCE, Bt709.INSTANCE.gamma(), new double[] {Double.NaN, 0, 0});
+        // Where a space's own toParent drops a non-finite channel (hue at
+        // saturation 0, any channel of black), the converter makes every
+        // channel of the result NaN. Bases at the minimum, middle and maximum
+        // of every channel reach those points
+        int dropped = 0;
 
-        for (double v : out) {
-            assertTrue(Double.isNaN(v), () -> Arrays.toString(out));
+        for (ColorSpace space : ColorSpaceRegistry.INSTANCE.getEntries()) {
+            for (double fraction : new double[] {0.0, 0.5, 1.0}) {
+                for (int channel = 0; channel < space.componentCount(); channel++) {
+                    for (double bad : BAD) {
+                        double[] input = baseColor(space, fraction);
+                        input[channel] = bad;
+
+                        if (!ColorTestUtil.allFinite(space.toParent(input))) {
+                            continue;
+                        }
+
+                        double[] out = ColorConverter.convert(space, space.parentSpace(), input);
+                        String label = space.displayName() + " " + Arrays.toString(input) + " -> " + Arrays.toString(out);
+                        dropped++;
+
+                        for (double v : out) {
+                            assertTrue(Double.isNaN(v), () -> label);
+                        }
+                    }
+                }
+            }
         }
-    }
 
-    @Test
-    void conversionKeepsAlpha() {
-        ColorValue c = ColorValue.of(Hsb.INSTANCE, new double[] {Double.NaN, 0, 0}, 0.25);
-
-        assertEquals(0.25, c.to(Bt709.INSTANCE.gamma()).alpha(), 0.0);
+        assertTrue(dropped > 0, "no space dropped a channel: the test checked nothing");
     }
 
     /**
@@ -321,31 +305,44 @@ class NaNDetectionTests {
         }
     }
 
-    @Test
-    void resolveKeepsNonFiniteValues() {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("spaces")
+    void resolveKeepsNonFiniteValues(ColorSpace space) {
         ColorValue.setValidationMode(ValidationMode.RESOLVE);
-        ColorValue c = ColorValue.of(Bt709.INSTANCE.gamma(), new double[] {Double.NaN, Double.POSITIVE_INFINITY, 300}, Double.NaN);
 
-        assertTrue(Double.isNaN(c.get(0)));
-        assertEquals(Double.POSITIVE_INFINITY, c.get(1));
-        assertEquals(255.0, c.get(2));
-        assertTrue(Double.isNaN(c.alpha()));
-    }
+        for (int channel = 0; channel < space.componentCount(); channel++) {
+            for (double bad : BAD) {
+                double[] input = space.getMidPoint();
+                input[channel] = bad;
+                double kept = ColorValue.of(space, input).get(channel);
+                String label = space.displayName() + " " + Arrays.toString(input);
 
-    @Test
-    void errorRejectsNonFiniteInUnboundedChannel() {
-        ColorValue.setValidationMode(ValidationMode.ERROR);
+                assertEquals(Double.doubleToLongBits(bad), Double.doubleToLongBits(kept), () -> label + " resolved to " + kept);
+            }
+        }
 
         for (double bad : BAD) {
-            assertThrows(IllegalArgumentException.class, () -> ColorValue.of(XyzD65.INSTANCE, 0.5, bad, 0.5));
-            assertThrows(IllegalArgumentException.class, () -> ColorValue.of(XyzD65.INSTANCE, new double[] {0.5, 0.5, 0.5}, bad));
+            double alpha = ColorValue.of(space, space.getMidPoint(), bad).alpha();
+
+            assertEquals(Double.doubleToLongBits(bad), Double.doubleToLongBits(alpha), () -> space.displayName() + " alpha " + bad + " resolved to " + alpha);
         }
     }
 
-    @Test
-    void nanResultThrows() {
-        assertThrows(ArithmeticException.class, () ->
-            ColorConverter.convert(Bt709.INSTANCE.gamma(), BrokenSpace.INSTANCE, new double[] {255, 0, 0}));
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("spaces")
+    void errorRejectsNonFiniteValues(ColorSpace space) {
+        ColorValue.setValidationMode(ValidationMode.ERROR);
+
+        for (double bad : BAD) {
+            for (int channel = 0; channel < space.componentCount(); channel++) {
+                double[] input = space.getMidPoint();
+                input[channel] = bad;
+
+                assertThrows(IllegalArgumentException.class, () -> ColorValue.of(space, input), () -> space.displayName() + " " + Arrays.toString(input));
+            }
+
+            assertThrows(IllegalArgumentException.class, () -> ColorValue.of(space, space.getMidPoint(), bad), () -> space.displayName() + " alpha " + bad);
+        }
     }
 
     @Test

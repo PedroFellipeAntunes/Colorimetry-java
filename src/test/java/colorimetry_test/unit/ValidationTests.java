@@ -99,12 +99,34 @@ class ValidationTests {
         assertEquals(0.1 * turn, ColorValue.of(space, raw).get(hue), 1e-12 * turn, () -> space.displayName() + " hue above a turn");
     }
 
-    @Test
-    void errorThrows() {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("registeredSpaces")
+    void errorRejectsBoundedChannelsOutOfRange(ColorSpace space) {
         ColorValue.setValidationMode(ValidationMode.ERROR);
 
-        assertThrows(IllegalArgumentException.class, () -> ColorValue.of(Hsb.INSTANCE, 370, 50, 50));
+        for (int channel = 0; channel < space.componentCount(); channel++) {
+            if (!space.isChannelBounded(channel)) {
+                continue;
+            }
+
+            double span = space.componentMax(channel) - space.componentMin(channel);
+
+            for (double value : new double[] {space.componentMin(channel) - 0.1 * span, space.componentMax(channel) + 0.1 * span}) {
+                double[] raw = space.getMidPoint();
+                raw[channel] = value;
+
+                assertThrows(IllegalArgumentException.class, () -> ColorValue.of(space, raw), () -> space.displayName() + " " + Arrays.toString(raw));
+            }
+        }
+    }
+
+    @Test
+    void errorRejectsAlphaOutOfRange() {
+        // Alpha is checked the same way in every space; HSB carries it
+        ColorValue.setValidationMode(ValidationMode.ERROR);
+
         assertThrows(IllegalArgumentException.class, () -> ColorValue.of(Hsb.INSTANCE, new double[] {10, 50, 50}, 1.5));
+        assertThrows(IllegalArgumentException.class, () -> ColorValue.of(Hsb.INSTANCE, new double[] {10, 50, 50}, -0.5));
     }
 
     @Test

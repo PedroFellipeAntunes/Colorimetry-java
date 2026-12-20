@@ -25,7 +25,7 @@ There are two kinds of tests:
 
 ## Unit tests
 
-```bash
+```shell
 mvn test
 ```
 
@@ -36,16 +36,16 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `RoundTripTests` | Every registered space: BT.709 Gamma cube (step 17) converted to the space and back throws no exceptions and does not get a FAIL result. Same measurement and thresholds as [RoundTripTest](#roundtriptest). |
 | `HierarchyTests` | Every registered space reaches the `Xyz` root without loops, has a registered parent, and has a unique display name. Every `RgbLike` space has consistent, registered `linear()` and `gamma()` variants. Every cylindrical space has hue and radial channels that are distinct channels of the space; the MSH radial channel is the saturation, 0 for a gray. |
 | `MetricTests` | Every registered metric: distance from a vector to itself is 0, distances are never negative, and `d(a, b) = d(b, a)`. |
-| `NaNDetectionTests` | A conversion whose result is NaN from finite input throws `ArithmeticException`, and the message names the failing step and the conversion chain. NaN or infinity in each channel of every registered space, converted to every registered space by `to()` and `convertRaw` in `NONE` and `RESOLVE` mode, never gives a finite result, and alpha is kept. Every space's `toParent` and `fromParent`, called directly, never give an all-finite result for NaN or infinity in a channel that affects the output, and a NaN reaches every output channel that depends on that input channel. `ERROR` rejects non-finite input in any channel. |
+| `NaNDetectionTests` | A conversion whose result is NaN from finite input throws `ArithmeticException`, and the message names the failing step and the conversion chain. NaN or infinity in each channel of every registered space, converted to every registered space by `to()` and `convertRaw` in `NONE` and `RESOLVE` mode, never gives a finite result, and alpha is kept; where a space drops the value, every channel of the result is NaN. Every space's `toParent` and `fromParent`, called directly, never give an all-finite result for NaN or infinity in a channel that affects the output, and a NaN reaches every output channel that depends on that input channel. In every space, `RESOLVE` keeps NaN and infinity in any channel and the alpha, and `ERROR` rejects them. |
 | `GamutMappingTests` | Colors far outside the gamut map to the nearest in-gamut color (bright XYZ to white, huge Lab a* stays red), and an anchor outside the destination's gamut throws `IllegalStateException` on every call (the cached anchor check never hides it). |
-| `SaturationSingularityTests` | Every cylindrical space: black, white and the 254 sRGB grays, through `to()` and `convertRaw`, never give non-finite values, and the hue models give saturation 0 at black and white. |
-| `WhitePointTests` | Every registered RGB space: white maps to the parent's `referenceWhite()`, the inverse matrix is exact, white is neutral in CIE Lab, and BT.601 and SMPTE C share one matrix. |
+| `SaturationSingularityTests` | Every cylindrical space: black, white and the 254 sRGB grays, from sRGB, XYZ D65, CIE Lab and BT.2020, through `to()` and `convertRaw`, never give non-finite values; the radial channel is 0 at black and has the same value at white from every source. The saturation models (HSB, HSL, HSI, HCB, HCL, HCY, HSP, HSLuv, HPLuv, OkHSL, OkHSV, listed) give saturation 0 at white. |
+| `WhitePointTests` | The linear variant of every `RgbLike` space, plus ACES 2065-1, ACEScg and DaVinci Wide Gamut (listed: they do not implement `RgbLike`): white maps to the parent's `referenceWhite()` and the inverse matrix is exact. Those spaces and every bounded space built on them (the gamma variants, SMPTE 240M): white is neutral in CIE Lab. BT.601 and SMPTE C share one matrix. |
 | `TransferCurveTests` | Every encoded RGB space: negative and over-range values round-trip exactly and `convertRaw` never returns NaN. |
-| `ValidationTests` | Every registered space: `RESOLVE` gives the same result as `ColorConverter.clip`; `ERROR` throws. Every cylindrical space: `RESOLVE` wraps a hue below 0 or above a full turn, also where the hue channel is declared unbounded. |
+| `ValidationTests` | Every registered space: `RESOLVE` gives the same result as `ColorConverter.clip`; `ERROR` rejects every bounded channel out of range, and an alpha out of [0, 1]. Every cylindrical space: `RESOLVE` wraps a hue below 0 or above a full turn, also where the hue channel is declared unbounded. |
 | `LumaTests` | Luma coefficients sum to 1 for every RGB space; BT.601, SMPTE 240M, HCY and HSP use the documented weights. |
 | `ColorMathTests` | Matrix inverse times matrix is the identity, a singular matrix throws, `matrixOf` reproduces a matrix exactly, and `xyToXyz` gives the D65 white, scales with Y and is black at y = 0. |
-| `DefaultParentTests` | Hue spaces and CMY default to the gamma-encoded RGB parent (HSB/HSL hue, CMY, Lightness reference values). |
-| `BridgeTests` | Hex parsing accepts only `#RRGGBB`/`#RRGGBBAA` (with or without `#`), and hex/AWT output is valid for any alpha; NaN or infinity in any channel or the alpha throws in every validation mode. |
+| `DefaultParentTests` | Every space built on any RGB space (`acceptedParentType()` is `RgbLike`) defaults to a gamma-encoded parent; the documented defaults are BT.601 Gamma for HCY and BT.709 Gamma for the others (HSB/HSL hue, CMY, Lightness reference values). |
+| `BridgeTests` | Hex parsing accepts only `#RRGGBB`/`#RRGGBBAA` (with or without `#`), and hex/AWT output is valid for any alpha; NaN or infinity in any channel of every registered space, or in the alpha, throws in every validation mode. |
 | `ReferenceTests` | Published reference values (Lindbloom, Ottosson, hsluv.org), neutral white and grays, and CIE Lab continuity. |
 
 Unit test classes end in `Tests`. Test programs end in `Test` and are not run by `mvn test`.
@@ -65,7 +65,7 @@ Generates a 4096x4096 atlas PNG for each registered color space. The atlas is a 
 
 **Examples:**
 
-```bash
+```shell
 # All spaces, channel 0 across grid
 mvn exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceAtlasTest
 
@@ -81,7 +81,7 @@ Prints the full parent hierarchy tree of all registered color spaces to the cons
 
 **Arguments:** none.
 
-```bash
+```shell
 mvn exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceTreeTest
 ```
 
@@ -122,7 +122,7 @@ The `volume` argument controls how much of the BT.709 Gamma cube is sampled:
 
 **Examples:**
 
-```bash
+```shell
 # All spaces, step 1, full volume
 mvn exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceGamutExport
 
@@ -152,7 +152,7 @@ Only useful for spaces that have a configurable parent (e.g. HSB, HSL, HCY, CIE 
 
 **Examples:**
 
-```bash
+```shell
 # HCY with all valid parents, channel 0
 mvn exec:java -Dexec.mainClass=colorimetry_test.ParentAtlasTest
 
@@ -176,7 +176,7 @@ Generates a reference color gradient from a color space, then applies each regis
 
 **Examples:**
 
-```bash
+```shell
 # HSL gradient, channel 0, all methods
 mvn exec:java -Dexec.mainClass=colorimetry_test.GrayscaleGradientTest
 
@@ -199,7 +199,7 @@ Applies all registered grayscale methods to each atlas PNG previously generated 
 
 **Examples:**
 
-```bash
+```shell
 # All atlases, all methods
 mvn exec:java -Dexec.mainClass=colorimetry_test.GrayscaleAtlasTest
 
@@ -246,7 +246,7 @@ Samples the source space cube, converts each sample to the target space and back
 
 **Examples:**
 
-```bash
+```shell
 # BT.709 Gamma to all, step 17
 mvn exec:java -Dexec.mainClass=colorimetry_test.RoundTripTest
 
@@ -286,7 +286,7 @@ Before the cases it prints, for the three gamut mapping cases, how many samples 
 
 **Examples:**
 
-```bash
+```shell
 # Every case, defaults
 mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest
 
@@ -316,14 +316,14 @@ The values returned by the cases are summed into an accumulator printed at the e
 
 **One JVM per case.** When every case runs in the same JVM, the call site that invokes the case body sees a different lambda for each case. The JIT then compiles that site for several targets, and later cases can run slower because of their position in the list, not their code. To compare versions, run each case in its own JVM. `scripts/benchmark-per-case.sh` does this: it lists the cases with `--list` and runs one `mvn exec:java` per case, with the `=` filter. It needs bash (on Windows, Git Bash or WSL) and Maven.
 
-```bash
+```shell
 scripts/benchmark-per-case.sh ConversionBenchmarkTest 1000000 5
 scripts/benchmark-per-case.sh ColorOperationBenchmarkTest 1000000 5
 ```
 
 **Comparing with another version.** The benchmarks use only API that exists in v3.0.0, so the same files run against the tag in a worktree. Run both on the same machine, one after the other; numbers from different machines are not comparable.
 
-```bash
+```shell
 REPO="$(pwd)"
 git worktree add ../colorimetry-v3.0.0 v3.0.0
 cp "$REPO"/src/test/java/colorimetry_test/utils/BenchmarkRunner.java "$REPO"/src/test/java/colorimetry_test/utils/BenchmarkSamples.java ../colorimetry-v3.0.0/src/test/java/colorimetry_test/utils/

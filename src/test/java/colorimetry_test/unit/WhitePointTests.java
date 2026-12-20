@@ -1,10 +1,13 @@
 package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
-import colorimetry.ColorValue;
+import colorimetry.engine.ColorConverter;
 import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.cie.CieLab;
+import colorimetry.spaces.rgb.Aces2065;
+import colorimetry.spaces.rgb.AcesCg;
 import colorimetry.spaces.rgb.Bt601;
+import colorimetry.spaces.rgb.DaVinciWideGamut;
 import colorimetry.spaces.rgb.SmpteC;
 import colorimetry.types.RgbLike;
 import colorimetry.types.XyzLike;
@@ -14,7 +17,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -30,26 +35,56 @@ class WhitePointTests {
     private static final double TOL = 1e-12;
 
     /**
-     * Registered RGB spaces (channels Red, Green, Blue) whose parent is an
-     * adapted XYZ space: every linear RGB variant, ACES and DaVinci.
+     * Linear RGB spaces built from primaries and the parent's white: the
+     * linear variant of every registered RgbLike space, plus ACES 2065-1,
+     * ACEScg and DaVinci Wide Gamut. Those three are RGB spaces over XYZ
+     * that do not implement RgbLike; no metadata tells them apart from other
+     * linear children of XYZ (LMS), so they are listed.
+     *
+     * @return linear RGB spaces
+     */
+    private static List<ColorSpace> linearRgb() {
+        List<ColorSpace> spaces = new ArrayList<>();
+
+        for (ColorSpace space : ColorSpaceRegistry.INSTANCE.getEntries()) {
+            if (space instanceof RgbLike && ((RgbLike) space).linear() == space) {
+                spaces.add(space);
+            }
+        }
+
+        spaces.add(Aces2065.INSTANCE);
+        spaces.add(AcesCg.INSTANCE);
+        spaces.add(DaVinciWideGamut.INSTANCE);
+
+        return spaces;
+    }
+
+    /**
+     * Supplies the linear RGB spaces.
      *
      * @return named linear RGB spaces
      */
     static Stream<Named<ColorSpace>> linearRgbSpaces() {
-        return ColorSpaceRegistry.INSTANCE.getEntries().stream()
-            .filter(space -> space.parentSpace() instanceof XyzLike && "Red".equals(space.componentName(0, true)))
-            .map(space -> Named.of(space.displayName(), space));
+        return linearRgb().stream().map(space -> Named.of(space.displayName(), space));
     }
 
     /**
-     * Gamma variants of every registered RgbLike space.
+     * Supplies the linear RGB spaces and every registered bounded space
+     * whose parent is one of them (the encoded variants and SMPTE 240M).
      *
-     * @return named gamma spaces
+     * @return named RGB spaces
      */
-    static Stream<Named<RgbLike>> gammaRgbSpaces() {
-        return ColorSpaceRegistry.INSTANCE.getEntries().stream()
-            .filter(space -> space instanceof RgbLike && ((RgbLike) space).gamma() == space)
-            .map(space -> Named.of(space.displayName(), (RgbLike) space));
+    static Stream<Named<ColorSpace>> rgbSpaces() {
+        List<ColorSpace> linear = linearRgb();
+        List<ColorSpace> spaces = new ArrayList<>(linear);
+
+        for (ColorSpace space : ColorSpaceRegistry.INSTANCE.getEntries()) {
+            if (space.isBounded() && linear.contains(space.parentSpace())) {
+                spaces.add(space);
+            }
+        }
+
+        return spaces.stream().map(space -> Named.of(space.displayName(), space));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -75,9 +110,10 @@ class WhitePointTests {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("gammaRgbSpaces")
-    void whiteIsNeutralInLab(RgbLike space) {
-        double[] lab = ColorValue.of(space, 255, 255, 255).to(CieLab.INSTANCE).get();
+    @MethodSource("rgbSpaces")
+    void whiteIsNeutralInLab(ColorSpace space) {
+        double[] white = space.denormalize(new double[] {1.0, 1.0, 1.0});
+        double[] lab = ColorConverter.convertRaw(space, CieLab.INSTANCE, white);
 
         assertEquals(100.0, lab[0], 1e-9, "L*");
         assertEquals(0.0, lab[1], 1e-9, "a*");

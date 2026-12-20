@@ -24,7 +24,7 @@ Open an issue describing the use case before writing code. For new color spaces,
 
 ## Setup
 
-```bash
+```shell
 git clone https://github.com/PedroFellipeAntunes/Colorimetry-java.git
 cd Colorimetry-java
 mvn compile
@@ -45,7 +45,7 @@ Requires Java 11+.
 9. For spaces where only some channels are bounded, override `isChannelBounded(int i)`.
 10. For spaces with a configurable parent, implement a static `of(parent)` factory and override `acceptedParentType()` returning the appropriate marker interface (`RgbLike.class`, `XyzLike.class`, or `LabLike.class`). RGB spaces that implement `RgbLike` must provide `linear()` and `gamma()` methods returning cached instances, with `INSTANCE` being the linear variant. Put the class in `colorimetry.spaces.rgb`: derive the RGB-to-XYZ matrix from the primaries and the parent's white with `RgbPrimaryMatrix.rgbToXyz(PRIMARIES, parent.referenceWhite())` and its inverse with `ColorMath.invert` (never paste matrix literals), and describe the gamma curve with a `TransferCurve` (both are package-private helpers of that package). `lumaCoefficients()` reads the Y row of the matrix through the linear variant's conversion, so it needs no override unless the standard defines its own constants. Models defined on display values (hue spaces, CMY) take the gamma variant as their default parent.
 11. Register in `ColorSpaceRegistry` static block.
-12. Run `mvn test`. The unit tests pick up the new space automatically and check its round-trip accuracy, parent chain, and name.
+12. Run `mvn test`. The unit tests pick up the new space automatically and check its round-trip accuracy, parent chain, name, non-finite input, validation and hex output, and for cylindrical spaces the hue and radial channels, hue wrapping and the radial channel at black and white. Two lists are written by hand, because no metadata selects them: a hue model whose saturation or chroma is 0 at white goes in `SaturationSingularityTests.saturationModels()`, and an RGB space over XYZ that does not implement `RgbLike` goes in `WhitePointTests.linearRgb()`.
 13. Run `ColorSpaceAtlasTest`, `ColorSpaceTreeTest`, `ColorSpaceGamutExport`, and `RoundTripTest` and check the output visually. See [Testing](docs/TESTING.md) for details on each test and its arguments.
 
 ## Adding a grayscale method
@@ -65,6 +65,7 @@ Requires Java 11+.
 - Branch from `main`.
 - Follow the [code style](docs/CODE_STYLE.md).
 - Run `mvn test`. It must pass.
+- Write tests for a general property once, over the registry, and select spaces by type (`instanceof RgbLike`, `XyzLike`, `LabLike`) and metadata (`isCylindrical()`, `hueChannel()`, `radialChannel()`, `isChannelBounded()`, `parentSpace()`, `acceptedParentType()`), never by display name, channel name or package. Specific tests are for published reference values and documented facts.
 - Run the relevant test programs for what you changed (see [Adding a color space](#adding-a-color-space) or [Adding a grayscale method](#adding-a-grayscale-method)) and check the output before submitting.
 - If the change can affect speed or allocation (conversion code, a space's math, gamut mapping), run the benchmarks before and after the change on the same machine, one case per JVM (see [Reading and comparing benchmark results](docs/TESTING.md#reading-and-comparing-benchmark-results)), and put both results in the PR description. Do not commit benchmark results.
 - Describe what was changed and why in the PR description.

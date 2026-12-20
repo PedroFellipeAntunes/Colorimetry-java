@@ -5,18 +5,22 @@ import colorimetry.ColorValue;
 import colorimetry.ValidationMode;
 import colorimetry.bridge.ColorAwt;
 import colorimetry.bridge.ColorHex;
-import colorimetry.spaces.cie.CieLab;
+import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.hue.Hsb;
 import colorimetry.spaces.rgb.Bt709;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -41,44 +45,52 @@ class BridgeTests {
     }
 
     /**
-     * Builds colors with one non-finite value: each channel of an sRGB and a
-     * CIE Lab color (converted to sRGB by the bridge), and the alpha. Built in
-     * NONE mode, since ERROR rejects them at construction.
+     * Supplies every registered color space.
      *
+     * @return registered spaces as named arguments
+     */
+    static Stream<Named<ColorSpace>> registeredSpaces() {
+        return ColorSpaceRegistry.INSTANCE.getEntries().stream().map(space -> Named.of(space.displayName(), space));
+    }
+
+    /**
+     * Builds colors of a space with one non-finite value: in each channel of
+     * the midpoint, and in the alpha. Built in NONE mode, since ERROR rejects
+     * them at construction.
+     *
+     * @param space color space
      * @param bad non-finite value
      * @return colors carrying the value
      */
-    private static ColorValue[] nonFiniteColors(double bad) {
-        ColorSpace srgb = Bt709.INSTANCE.gamma();
-        ColorValue[] colors = new ColorValue[7];
+    private static List<ColorValue> nonFiniteColors(ColorSpace space, double bad) {
+        List<ColorValue> colors = new ArrayList<>();
 
-        for (int channel = 0; channel < 3; channel++) {
-            double[] rgb = {128, 128, 128};
-            double[] lab = {50, 10, 10};
-            rgb[channel] = bad;
-            lab[channel] = bad;
-            colors[channel] = ColorValue.of(srgb, rgb);
-            colors[3 + channel] = ColorValue.of(CieLab.INSTANCE, lab);
+        for (int channel = 0; channel < space.componentCount(); channel++) {
+            double[] raw = space.getMidPoint();
+            raw[channel] = bad;
+            colors.add(ColorValue.of(space, raw));
         }
 
-        colors[6] = ColorValue.of(srgb, new double[] {128, 128, 128}, bad);
+        colors.add(ColorValue.of(space, space.getMidPoint(), bad));
 
         return colors;
     }
 
     @ParameterizedTest(name = "{0}")
-    @EnumSource(ValidationMode.class)
-    void nonFiniteValuesThrow(ValidationMode mode) {
-        for (double bad : BAD) {
-            ColorValue.setValidationMode(ValidationMode.NONE);
-            ColorValue[] colors = nonFiniteColors(bad);
-            ColorValue.setValidationMode(mode);
+    @MethodSource("registeredSpaces")
+    void nonFiniteValuesThrow(ColorSpace space) {
+        for (ValidationMode mode : ValidationMode.values()) {
+            for (double bad : BAD) {
+                ColorValue.setValidationMode(ValidationMode.NONE);
+                List<ColorValue> colors = nonFiniteColors(space, bad);
+                ColorValue.setValidationMode(mode);
 
-            for (ColorValue color : colors) {
-                String label = color.getSpace().displayName() + " " + Arrays.toString(color.get()) + " alpha " + color.alpha();
+                for (ColorValue color : colors) {
+                    String label = mode + ": " + space.displayName() + " " + Arrays.toString(color.get()) + " alpha " + color.alpha();
 
-                assertThrows(IllegalArgumentException.class, () -> ColorHex.toHex(color), () -> "toHex of " + label);
-                assertThrows(IllegalArgumentException.class, () -> ColorAwt.toAWT(color), () -> "toAWT of " + label);
+                    assertThrows(IllegalArgumentException.class, () -> ColorHex.toHex(color), () -> "toHex of " + label);
+                    assertThrows(IllegalArgumentException.class, () -> ColorAwt.toAWT(color), () -> "toAWT of " + label);
+                }
             }
         }
     }
