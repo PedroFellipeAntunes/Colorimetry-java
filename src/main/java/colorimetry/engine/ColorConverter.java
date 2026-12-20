@@ -368,8 +368,10 @@ public final class ColorConverter {
     /**
      * Constrains raw values to the space's channel bounds.
      * Bounded channels are clamped to [min, max]. For cylindrical spaces,
-     * the hue channel is wrapped instead of clamped. Non-finite values are
-     * left as they are: there is no correct value to resolve them to.
+     * the hue channel is wrapped instead of clamped, also when it is
+     * declared unbounded: a hue is an angle in every space. Non-finite
+     * values are left as they are: there is no correct value to resolve
+     * them to.
      *
      * @param space color space
      * @param raw values in the space's native units
@@ -380,13 +382,15 @@ public final class ColorConverter {
         int hueIdx = space.isCylindrical() ? space.hueChannel() : -1;
 
         for (int i = 0; i < space.componentCount(); i++) {
-            if (space.isChannelBounded(i) && Double.isFinite(result[i])) {
-                if (i == hueIdx) {
-                    // Hue is angular: wrap around instead of clamping
-                    result[i] = ColorSpace.wrap(result[i], space.componentMax(i));
-                } else {
-                    result[i] = ColorSpace.clamp(result[i], space.componentMin(i), space.componentMax(i));
-                }
+            if (!Double.isFinite(result[i])) {
+                continue;
+            }
+
+            if (i == hueIdx) {
+                // Hue is angular: wrap around instead of clamping, bounded or not
+                result[i] = ColorSpace.wrap(result[i], space.componentMax(i));
+            } else if (space.isChannelBounded(i)) {
+                result[i] = ColorSpace.clamp(result[i], space.componentMin(i), space.componentMax(i));
             }
         }
 

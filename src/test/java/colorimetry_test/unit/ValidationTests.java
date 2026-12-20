@@ -73,12 +73,30 @@ class ValidationTests {
         }
     }
 
-    @Test
-    void resolveWrapsHue() {
-        ColorValue.setValidationMode(ValidationMode.RESOLVE);
+    /**
+     * Supplies every registered cylindrical space.
+     *
+     * @return cylindrical spaces as named arguments
+     */
+    static Stream<Named<ColorSpace>> cylindricalSpaces() {
+        return registeredSpaces().filter(named -> named.getPayload().isCylindrical());
+    }
 
-        assertEquals(350.0, ColorValue.of(Hsb.INSTANCE, -10, 50, 50).get(0), 1e-12);
-        assertEquals(10.0, ColorValue.of(Hsb.INSTANCE, 370, 50, 50).get(0), 1e-12);
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("cylindricalSpaces")
+    void resolveWrapsHue(ColorSpace space) {
+        // A hue is an angle whether or not the space declares its channel bounded
+        ColorValue.setValidationMode(ValidationMode.RESOLVE);
+        int hue = space.hueChannel();
+        double turn = space.componentMax(hue);
+
+        // One tenth of a turn below 0 and above a full turn
+        double[] raw = space.getMidPoint();
+        raw[hue] = -0.1 * turn;
+        assertEquals(0.9 * turn, ColorValue.of(space, raw).get(hue), 1e-12 * turn, () -> space.displayName() + " hue below 0");
+
+        raw[hue] = 1.1 * turn;
+        assertEquals(0.1 * turn, ColorValue.of(space, raw).get(hue), 1e-12 * turn, () -> space.displayName() + " hue above a turn");
     }
 
     @Test

@@ -41,7 +41,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `SaturationSingularityTests` | Every cylindrical space: black, white and the 254 sRGB grays, through `to()` and `convertRaw`, never give non-finite values, and the hue models give saturation 0 at black and white. |
 | `WhitePointTests` | Every registered RGB space: white maps to the parent's `referenceWhite()`, the inverse matrix is exact, white is neutral in CIE Lab, and BT.601 and SMPTE C share one matrix. |
 | `TransferCurveTests` | Every encoded RGB space: negative and over-range values round-trip exactly and `convertRaw` never returns NaN. |
-| `ValidationTests` | Every registered space: `RESOLVE` gives the same result as `ColorConverter.clip` (hue wrapped); `ERROR` throws. |
+| `ValidationTests` | Every registered space: `RESOLVE` gives the same result as `ColorConverter.clip`; `ERROR` throws. Every cylindrical space: `RESOLVE` wraps a hue below 0 or above a full turn, also where the hue channel is declared unbounded. |
 | `LumaTests` | Luma coefficients sum to 1 for every RGB space; BT.601, SMPTE 240M, HCY and HSP use the documented weights. |
 | `ColorMathTests` | Matrix inverse times matrix is the identity, a singular matrix throws, `matrixOf` reproduces a matrix exactly, and `xyToXyz` gives the D65 white, scales with Y and is black at y = 0. |
 | `DefaultParentTests` | Hue spaces and CMY default to the gamma-encoded RGB parent (HSB/HSL hue, CMY, Lightness reference values). |
