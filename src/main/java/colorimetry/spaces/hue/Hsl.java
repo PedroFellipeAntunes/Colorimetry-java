@@ -123,7 +123,7 @@ public final class Hsl implements ColorSpace {
      * @param lower minimum channel value (floor)
      * @param upper maximum channel value (plateau)
      * @param hueOffset hue position for this channel in [0, 1], wrapped
-     * @return interpolated channel value in [lower, upper]
+     * @return interpolated channel value in [lower, upper]; NaN for a NaN offset
      */
     private static double interpolateChannel(double lower, double upper, double hueOffset) {
         // Wrap hue offset into [0, 1)
@@ -147,7 +147,12 @@ public final class Hsl implements ColorSpace {
             return lower + (upper - lower) * (2.0 / 3.0 - hueOffset) * 6.0; // falling
         }
 
-        return lower; // floor
+        if (hueOffset <= 1.0) {
+            return lower; // floor
+        }
+
+        // Only NaN (from a NaN or infinite hue) fails every zone test: it reaches the result
+        return Double.NaN;
     }
 
     /**

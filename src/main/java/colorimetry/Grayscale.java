@@ -11,6 +11,11 @@ import colorimetry.engine.ColorConverter;
  * The default {@link #toGray} handles conversion to/from the native space
  * automatically, so implementations never need to manage conversions.
  *
+ * The raw arrays passed to {@link #toGrayNative} and {@link #toGray} may be
+ * a color's internal storage, not a copy (copying would allocate on every
+ * call of a per-pixel loop). Implementations must only read them and return
+ * a new array, never modify the input.
+ *
  * Usage:
  *   ColorValue gray = myColor.toGrayscale(CieLightness.INSTANCE);
  */
@@ -26,9 +31,10 @@ public interface Grayscale {
     /**
      * Core grayscale operation in the native space.
      * Receives and returns values in the native space's raw units.
+     * Must not modify the input array; return a new one.
      *
-     * @param raw values in native space units
-     * @return achromatic values in native space units
+     * @param raw values in native space units (must not be modified)
+     * @return achromatic values in native space units, in a new array
      */
     double[] toGrayNative(double[] raw);
 

@@ -34,14 +34,15 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `RoundTripTests` | Every registered space: BT.709 Gamma cube (step 17) converted to the space and back throws no exceptions and does not get a FAIL result. Same measurement and thresholds as [RoundTripTest](#roundtriptest). |
 | `HierarchyTests` | Every registered space reaches the `Xyz` root without loops, has a registered parent, and has a unique display name. Every `RgbLike` space has consistent, registered `linear()` and `gamma()` variants. |
 | `MetricTests` | Every registered metric: distance from a vector to itself is 0, distances are never negative, and `d(a, b) = d(b, a)`. |
-| `NaNDetectionTests` | A conversion whose result is NaN throws `ArithmeticException`, and the message names the failing step and the conversion chain. |
+| `NaNDetectionTests` | A conversion whose result is NaN from finite input throws `ArithmeticException`, and the message names the failing step and the conversion chain. NaN or infinity in each channel of every registered space, converted to every registered space by `to()` and `convertRaw` in `NONE` and `RESOLVE` mode, never gives a finite result, alpha is kept, and an HSL or HCL NaN hue is not gray; `ERROR` rejects non-finite input in any channel. |
+| `GamutMappingTests` | Colors far outside the gamut map to the nearest in-gamut color (bright XYZ to white, huge Lab a* stays red), and an anchor outside the destination's gamut throws `IllegalStateException` on every call (the cached anchor check never hides it). |
 | `SaturationSingularityTests` | Every cylindrical space: black, white and the 254 sRGB grays, through `to()` and `convertRaw`, never give non-finite values, and the hue models give saturation 0 at black and white. |
 | `WhitePointTests` | Every registered RGB space: white maps to the parent's `referenceWhite()`, the inverse matrix is exact, white is neutral in CIE Lab, and BT.601 and SMPTE C share one matrix. |
 | `TransferCurveTests` | Every encoded RGB space: negative and over-range values round-trip exactly and `convertRaw` never returns NaN. |
 | `ValidationTests` | Every registered space: `RESOLVE` gives the same result as `ColorConverter.clip` (hue wrapped); `ERROR` throws. |
 | `LumaTests` | Luma coefficients sum to 1 for every RGB space; BT.601, SMPTE 240M, HCY and HSP use the documented weights. |
 | `DefaultParentTests` | Hue spaces and CMY default to the gamma-encoded RGB parent (HSB/HSL hue, CMY, Lightness reference values). |
-| `BridgeTests` | Hex parsing accepts only `#RRGGBB`/`#RRGGBBAA` (with or without `#`), and hex/AWT output is valid for any alpha. |
+| `BridgeTests` | Hex parsing accepts only `#RRGGBB`/`#RRGGBBAA` (with or without `#`), and hex/AWT output is valid for any alpha; NaN or infinity in any channel or the alpha throws in every validation mode. |
 | `ReferenceTests` | Published reference values (Lindbloom, Ottosson, hsluv.org), neutral white and grays, and CIE Lab continuity. |
 
 Unit test classes end in `Tests`. Test programs end in `Test` and are not run by `mvn test`.

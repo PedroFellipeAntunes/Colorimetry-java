@@ -9,9 +9,22 @@ import colorimetry.ColorSpace;
  * The conversion direction (toParent or fromParent) is deduced from the
  * parent-child relationship between source and destination. Works for
  * both ascent and descent with the same method.
+ *
+ * Bisection runs from the source's midpoint (the in-gamut anchor) toward
+ * the input until the bracket is narrower than {@link #TOLERANCE} in the
+ * source's normalized units, or {@link #MAX_ITERATIONS} is reached.
+ *
+ * Whether the anchor lies inside the destination's gamut depends only on
+ * the (source, destination) pair. {@link ColorConverter} verifies it the
+ * first time a step of a cached conversion chain is mapped and skips the
+ * check afterwards; a direct call to {@link #map} always verifies.
  */
 public final class GamutMapper {
-    private static final int ITERATIONS = 20;
+    /** Bracket width, in the source's normalized units, at which bisection stops. */
+    static final double TOLERANCE = 1e-6;
+
+    /** Iteration cap; reached only by inputs about 1e13 ranges away from the anchor. */
+    static final int MAX_ITERATIONS = 64;
 
     private GamutMapper() {}
 
@@ -19,28 +32,97 @@ public final class GamutMapper {
      * Maps an out-of-gamut color to the nearest in-gamut color by bisecting
      * in the source space and checking gamut in the destination space.
      *
+     * Non-finite input has no nearest color: it is converted without
+     * mapping, so NaN and infinity propagate instead of becoming the anchor.
+     *
      * @param raw values in the source space that produce out-of-gamut results
      * @param source space where bisection occurs (provides midpoint anchor)
      * @param destination space where gamut is verified
      * @return values in the destination's native units, within channel bounds
+     *         (non-finite if the input is non-finite)
+     * @throws IllegalStateException if the source's midpoint is outside the
+     *         destination's gamut, so no bracket exists
      */
     public static double[] map(double[] raw, ColorSpace source, ColorSpace destination) {
+        return map(raw, source, destination, true);
+    }
+
+    /**
+     * Maps an out-of-gamut color, optionally skipping the anchor check for a
+     * pair the caller has already verified.
+     *
+     * @param raw values in the source space that produce out-of-gamut results
+     * @param source space where bisection occurs (provides midpoint anchor)
+     * @param destination space where gamut is verified
+     * @param verifyAnchor true to check that the anchor is inside the
+     *        destination's gamut (needed once per pair)
+     * @return values in the destination's native units, within channel bounds
+     *         (non-finite if the input is non-finite)
+     * @throws IllegalStateException if verifyAnchor is true and the source's
+     *         midpoint is outside the destination's gamut
+     */
+    static double[] map(double[] raw, ColorSpace source, ColorSpace destination, boolean verifyAnchor) {
         boolean descending = destination.parentSpace() == source;
+
         double[] inside = source.getMidPoint();
+
+        // Checked before anything else, so a call that returns has verified the pair
+        if (verifyAnchor && !ColorConverter.inGamut(destination, step(inside, source, destination, descending))) {
+            throw new IllegalStateException("Gamut mapping anchor (midpoint of " + source.displayName()
+                + ") is outside the gamut of " + destination.displayName());
+        }
+
+        if (!ColorConverter.isFinite(raw)) {
+            return step(raw, source, destination, descending);
+        }
+
         double[] outside = raw.clone();
 
-        for (int i = 0; i < ITERATIONS; i++) {
+        for (int i = 0; i < MAX_ITERATIONS && width(source, inside, outside) > TOLERANCE; i++) {
             double[] mid = midpoint(inside, outside);
-            double[] candidate = descending ? destination.fromParent(mid) : source.toParent(mid);
 
-            if (ColorConverter.inGamut(destination, candidate)) {
+            if (ColorConverter.inGamut(destination, step(mid, source, destination, descending))) {
                 inside = mid;
             } else {
                 outside = mid;
             }
         }
 
-        return descending ? destination.fromParent(inside) : source.toParent(inside);
+        return step(inside, source, destination, descending);
+    }
+
+    /**
+     * Converts source values one step toward the destination.
+     *
+     * @param values values in the source space
+     * @param source source space
+     * @param destination parent or child of the source
+     * @param descending true if the destination is the source's child
+     * @return values in the destination space
+     */
+    private static double[] step(double[] values, ColorSpace source, ColorSpace destination, boolean descending) {
+        return descending ? destination.fromParent(values) : source.toParent(values);
+    }
+
+    /**
+     * Largest per-channel distance between two vectors, in units of each
+     * channel's range.
+     *
+     * @param space space of both vectors
+     * @param a first vector
+     * @param b second vector
+     * @return maximum normalized distance
+     */
+    private static double width(ColorSpace space, double[] a, double[] b) {
+        double max = 0.0;
+
+        for (int i = 0; i < a.length; i++) {
+            double range = space.componentMax(i) - space.componentMin(i);
+
+            max = Math.max(max, Math.abs(a[i] - b[i]) / range);
+        }
+
+        return max;
     }
 
     /**

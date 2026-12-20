@@ -21,9 +21,12 @@ public final class ColorHex {
      * Returns "#RRGGBB" for fully opaque colors, "#RRGGBBAA" when alpha is present.
      * Channels and alpha are clamped to the 8-bit range before formatting.
      * Converts through sRGB regardless of the color's current space.
+     * NaN and infinity have no hex representation: a non-finite channel
+     * (after conversion to sRGB) or alpha throws, in every validation mode.
      *
      * @param color source color in any space
      * @return uppercase hex string with leading '#'
+     * @throws IllegalArgumentException if a channel or alpha is NaN or infinite
      */
     public static String toHex(ColorValue color) {
         int[] rgba = ColorBytes.toRgba(color);

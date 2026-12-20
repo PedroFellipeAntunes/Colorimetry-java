@@ -13,9 +13,12 @@ public final class ColorAwt {
     /**
      * Converts a ColorValue to a java.awt.Color via sRGB.
      * Channels and alpha are clamped to [0, 255] before rounding.
+     * NaN and infinity have no AWT representation: a non-finite channel
+     * (after conversion to sRGB) or alpha throws, in every validation mode.
      *
      * @param color source color in any space
      * @return AWT Color with alpha
+     * @throws IllegalArgumentException if a channel or alpha is NaN or infinite
      */
     public static java.awt.Color toAWT(ColorValue color) {
         int[] rgba = ColorBytes.toRgba(color);

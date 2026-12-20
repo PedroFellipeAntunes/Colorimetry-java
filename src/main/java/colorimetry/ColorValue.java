@@ -93,16 +93,33 @@ public final class ColorValue {
      * @param max range maximum
      * @param label display label for error messages
      * @return validated value
-     * @throws IllegalArgumentException in ERROR mode if outside [min, max]
+     * @throws IllegalArgumentException in ERROR mode if not finite or
+     *         outside [min, max]
      */
     private static double validateBounded(double value, double min, double max, String label) {
         if (validationMode == ValidationMode.NONE) {
             return value;
         }
 
+        checkFinite(value, label);
         checkRange(value, min, max, label);
 
-        return ColorSpace.clamp(value, min, max);
+        // Non-finite values propagate, as in validate()
+        return Double.isFinite(value) ? ColorSpace.clamp(value, min, max) : value;
+    }
+
+    /**
+     * Throws in ERROR mode if a value is not finite (NaN or infinity), in
+     * any channel, bounded or not.
+     *
+     * @param value input value
+     * @param label display label for error messages
+     * @throws IllegalArgumentException in ERROR mode if the value is not finite
+     */
+    private static void checkFinite(double value, String label) {
+        if (validationMode == ValidationMode.ERROR && !Double.isFinite(value)) {
+            throw new IllegalArgumentException(label + ": " + value + " is not a finite number");
+        }
     }
 
     /**
@@ -128,16 +145,17 @@ public final class ColorValue {
 
     /**
      * Validates raw channel values against the space's bounds.
-     * ERROR throws for a bounded channel ({@link ColorSpace#isChannelBounded(int)})
-     * out of range. RESOLVE resolves through
-     * {@link ColorConverter#clip(ColorSpace, double[])}, which clamps linear
-     * channels and wraps the hue channel.
+     * ERROR throws for a non-finite value in any channel and for a bounded
+     * channel ({@link ColorSpace#isChannelBounded(int)}) out of range.
+     * RESOLVE resolves through {@link ColorConverter#clip(ColorSpace, double[])},
+     * which clamps linear channels, wraps the hue channel and leaves
+     * non-finite values as they are (they propagate through conversions).
      *
      * @param space color space descriptor
      * @param values raw channel values
      * @return validated values (a new array unless the mode is NONE)
-     * @throws IllegalArgumentException in ERROR mode if a bounded channel
-     *         is outside its range
+     * @throws IllegalArgumentException in ERROR mode if a value is not
+     *         finite or a bounded channel is outside its range
      */
     private static double[] validate(ColorSpace space, double[] values) {
         if (validationMode == ValidationMode.NONE) {
@@ -145,9 +163,11 @@ public final class ColorValue {
         }
 
         for (int i = 0; i < values.length; i++) {
-            if (space.isChannelBounded(i)) {
-                String label = space.displayName() + " " + space.componentName(i, false);
+            String label = space.displayName() + " " + space.componentName(i, false);
 
+            checkFinite(values[i], label);
+
+            if (space.isChannelBounded(i)) {
                 checkRange(values[i], space.componentMin(i), space.componentMax(i), label);
             }
         }
@@ -342,16 +362,18 @@ public final class ColorValue {
 
     /**
      * Returns the raw value for a single channel, formatted by the space.
+     * Non-finite values are returned as they are.
      *
      * @param i channel index
      * @return raw value in native units
      */
     public double get(int i) {
-        return space.formatRaw(raw[i]);
+        return format(raw[i]);
     }
 
     /**
      * Returns a copy of all raw channel values, formatted by the space.
+     * Non-finite values are returned as they are.
      *
      * @return raw values array
      */
@@ -359,10 +381,21 @@ public final class ColorValue {
         double[] result = new double[raw.length];
 
         for (int i = 0; i < raw.length; i++) {
-            result[i] = space.formatRaw(raw[i]);
+            result[i] = format(raw[i]);
         }
 
         return result;
+    }
+
+    /**
+     * Formats a raw value through the space, leaving NaN and infinity
+     * untouched (rounding would turn NaN into 0, a valid color).
+     *
+     * @param value raw channel value
+     * @return formatted value
+     */
+    private double format(double value) {
+        return Double.isFinite(value) ? space.formatRaw(value) : value;
     }
 
     /**

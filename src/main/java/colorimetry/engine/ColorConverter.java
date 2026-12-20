@@ -3,6 +3,7 @@ package colorimetry.engine;
 import colorimetry.ColorSpace;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -20,10 +21,11 @@ import java.util.Set;
  * Chain resolution is cached per thread. Repeated conversions between the
  * same pair of spaces skip chain building entirely.
  *
- * NaN produced by a conversion step is tolerated while gamut mapping can
- * still recover from it. If NaN reaches the final result, an
- * {@link ArithmeticException} is thrown naming the step that produced it and
- * the full conversion chain.
+ * Non-finite values (NaN, infinity) skip gamut handling and propagate:
+ * non-finite input always gives a result with NaN or infinity, all NaN if
+ * the spaces on the way dropped it. If finite input produces one, an
+ * {@link ArithmeticException} is thrown naming the step that produced it
+ * and the full conversion chain.
  */
 public final class ColorConverter {
     /** Tolerance for the in-gamut check (absolute, per channel). */
@@ -65,6 +67,10 @@ public final class ColorConverter {
         c.spaceB = target;
         c.chainA = buildChain(source);
         c.chainB = buildChain(target);
+        c.anchorUpA = new boolean[c.chainA.size()];
+        c.anchorDownA = new boolean[c.chainA.size()];
+        c.anchorUpB = new boolean[c.chainB.size()];
+        c.anchorDownB = new boolean[c.chainB.size()];
 
         // Find the LCA: first space in chainB that also appears in chainA
         Set<ColorSpace> setA = new HashSet<>(c.chainA);
@@ -88,11 +94,18 @@ public final class ColorConverter {
      * Converts raw values from one color space to another.
      * Checks gamut at every step during both walk-up and walk-down.
      *
+     * A step that produces a non-finite value (NaN or infinity) skips gamut
+     * handling, so the value propagates: no color is invented for it. If the
+     * input was non-finite, the result has NaN or infinity in some channel:
+     * when the spaces on the way dropped it (a channel that does not count at
+     * that point, such as hue at saturation 0), every channel becomes NaN.
+     * If the input was finite, a space produced the value and convert throws.
+     *
      * @param source origin color space
      * @param target destination color space
      * @param raw values in source's native units
      * @return values in target's native units
-     * @throws ArithmeticException if the result contains NaN
+     * @throws ArithmeticException if finite input produces a non-finite result
      */
     public static double[] convert(ColorSpace source, ColorSpace target, double[] raw) {
         if (source == target) {
@@ -106,14 +119,19 @@ public final class ColorConverter {
         List<ColorSpace> srcChain = forward ? c.chainA : c.chainB;
         List<ColorSpace> tgtChain = forward ? c.chainB : c.chainA;
         int lcaIndex = forward ? c.lcaInB : c.lcaInA;
+        boolean[] anchorUp = forward ? c.anchorUpA : c.anchorUpB;
+        boolean[] anchorDown = forward ? c.anchorDownB : c.anchorDownA;
 
         double[] current = raw.clone();
+        boolean finiteInput = isFinite(current);
 
-        // First step that produced NaN, reported only if NaN reaches the result
-        String nanStep = null;
+        // First step that produced a non-finite value, reported only if it reaches the result
+        String badStep = null;
 
         // Walk source up to LCA via toParent(), checking gamut at each step
-        for (ColorSpace cs : srcChain) {
+        for (int i = 0; i < srcChain.size(); i++) {
+            ColorSpace cs = srcChain.get(i);
+
             // Stop when we reach the LCA (shared ancestor of both chains)
             if (cs == tgtChain.get(lcaIndex)) {
                 break;
@@ -123,14 +141,17 @@ public final class ColorConverter {
             double[] childValues = current;
             current = cs.toParent(current);
 
-            if (nanStep == null && hasNaN(current)) {
-                nanStep = cs.displayName() + ".toParent()";
-            }
-
-            if (!inGamut(parent, current)) {
+            if (!isFinite(current)) {
+                // No color is nearest to NaN or infinity: skip gamut handling, let it propagate
+                if (badStep == null) {
+                    badStep = cs.displayName() + ".toParent()";
+                }
+            } else if (!inGamut(parent, current)) {
                 // Large overshoot on a fully bounded space: bisection gamut mapping
                 if (parent.isBounded() && !nearlyInGamut(parent, current)) {
-                    current = GamutMapper.map(childValues, cs, parent);
+                    // Anchor checked only the first time this step is mapped
+                    current = GamutMapper.map(childValues, cs, parent, !anchorUp[i]);
+                    anchorUp[i] = true;
                 } else {
                     // Small overshoot or partially bounded: clamp/wrap
                     current = clip(parent, current);
@@ -144,14 +165,17 @@ public final class ColorConverter {
             double[] parentValues = current;
             current = child.fromParent(parentValues);
 
-            if (nanStep == null && hasNaN(current)) {
-                nanStep = child.displayName() + ".fromParent()";
-            }
-
-            if (!inGamut(child, current)) {
+            if (!isFinite(current)) {
+                // No color is nearest to NaN or infinity: skip gamut handling, let it propagate
+                if (badStep == null) {
+                    badStep = child.displayName() + ".fromParent()";
+                }
+            } else if (!inGamut(child, current)) {
                 // Large overshoot on a fully bounded space: bisection gamut mapping
                 if (child.isBounded() && !nearlyInGamut(child, current)) {
-                    current = GamutMapper.map(parentValues, child.parentSpace(), child);
+                    // Anchor checked only the first time this step is mapped
+                    current = GamutMapper.map(parentValues, child.parentSpace(), child, !anchorDown[i]);
+                    anchorDown[i] = true;
                 } else {
                     // Small overshoot or partially bounded: clamp/wrap
                     current = clip(child, current);
@@ -159,30 +183,56 @@ public final class ColorConverter {
             }
         }
 
-        if (hasNaN(current)) {
-            String step = nanStep != null ? nanStep : "input";
+        if (!finiteInput) {
+            return propagateNonFinite(current);
+        }
 
-            throw new ArithmeticException("NaN in result of " + source.displayName() + " -> " + target.displayName()
-                + " (first produced by " + step + ", chain: " + describeChain(srcChain, tgtChain, lcaIndex) + ")");
+        // Non-finite output from finite input is a defect of a space
+        if (!isFinite(current)) {
+            throw new ArithmeticException("Non-finite value in result of " + source.displayName() + " -> "
+                + target.displayName() + " (first produced by " + badStep + ", chain: "
+                + describeChain(srcChain, tgtChain, lcaIndex) + ")");
         }
 
         return current;
     }
 
     /**
-     * Tests whether any value is NaN.
+     * Result of a conversion whose input was not finite. If a space on the
+     * way dropped the NaN or infinity (a channel that does not count at that
+     * point, such as hue at saturation 0, or a NaN turned into a finite value
+     * by a branch), the result would look like a valid color: every channel
+     * becomes NaN instead. A result that still carries a non-finite value is
+     * returned as it is.
+     *
+     * @param result values computed from non-finite input
+     * @return result unchanged if any value is not finite, otherwise all NaN
+     */
+    private static double[] propagateNonFinite(double[] result) {
+        if (!isFinite(result)) {
+            return result;
+        }
+
+        double[] nan = new double[result.length];
+        Arrays.fill(nan, Double.NaN);
+
+        return nan;
+    }
+
+    /**
+     * Tests whether every value is finite (neither NaN nor infinite).
      *
      * @param values values to test
-     * @return true if at least one value is NaN
+     * @return true if all values are finite
      */
-    private static boolean hasNaN(double[] values) {
+    public static boolean isFinite(double[] values) {
         for (double v : values) {
-            if (Double.isNaN(v)) {
-                return true;
+            if (!Double.isFinite(v)) {
+                return false;
             }
         }
 
-        return false;
+        return true;
     }
 
     /**
@@ -222,7 +272,9 @@ public final class ColorConverter {
     /**
      * Pure mathematical conversion without gamut mapping.
      * Walks up from source to LCA, then down from LCA to target.
-     * Values may fall outside the target's channel bounds.
+     * Values may fall outside the target's channel bounds. Non-finite input
+     * gives a result with NaN or infinity, as in
+     * {@link #convert(ColorSpace, ColorSpace, double[])}.
      *
      * @param source origin color space
      * @param target destination color space
@@ -258,7 +310,7 @@ public final class ColorConverter {
             current = tgtChain.get(i).fromParent(current);
         }
 
-        return current;
+        return isFinite(raw) ? current : propagateNonFinite(current);
     }
 
     /**
@@ -316,7 +368,8 @@ public final class ColorConverter {
     /**
      * Constrains raw values to the space's channel bounds.
      * Bounded channels are clamped to [min, max]. For cylindrical spaces,
-     * the hue channel is wrapped instead of clamped.
+     * the hue channel is wrapped instead of clamped. Non-finite values are
+     * left as they are: there is no correct value to resolve them to.
      *
      * @param space color space
      * @param raw values in the space's native units
@@ -327,7 +380,7 @@ public final class ColorConverter {
         int hueIdx = space.isCylindrical() ? space.hueChannel() : -1;
 
         for (int i = 0; i < space.componentCount(); i++) {
-            if (space.isChannelBounded(i)) {
+            if (space.isChannelBounded(i) && Double.isFinite(result[i])) {
                 if (i == hueIdx) {
                     // Hue is angular: wrap around instead of clamping
                     result[i] = ColorSpace.wrap(result[i], space.componentMax(i));
