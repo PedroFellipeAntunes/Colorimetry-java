@@ -4,26 +4,10 @@ import colorimetry.ColorSpace;
 import colorimetry.ColorValue;
 import colorimetry.ValidationMode;
 import colorimetry.engine.ColorConverter;
-import colorimetry.spaces.cam.Cam02;
-import colorimetry.spaces.cam.Cam16;
-import colorimetry.spaces.cam.Hct;
-import colorimetry.spaces.cam.Zcam;
+import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.cie.CieLab;
-import colorimetry.spaces.cie.CieLuv;
-import colorimetry.spaces.hue.Hcb;
-import colorimetry.spaces.hue.Hcl;
-import colorimetry.spaces.hue.Hcy;
-import colorimetry.spaces.hue.Hpluv;
 import colorimetry.spaces.hue.Hsb;
-import colorimetry.spaces.hue.Hsi;
 import colorimetry.spaces.hue.Hsluv;
-import colorimetry.spaces.hue.Hsp;
-import colorimetry.spaces.hue.Hwb;
-import colorimetry.spaces.hue.OkHsl;
-import colorimetry.spaces.hue.OkHsv;
-import colorimetry.spaces.perceptual.ICtCp;
-import colorimetry.spaces.perceptual.IgPgTg;
-import colorimetry.spaces.perceptual.JzAzBz;
 import colorimetry.spaces.perceptual.Oklab;
 import colorimetry.spaces.perceptual.Oklch;
 import colorimetry.spaces.rgb.Bt2020;
@@ -31,7 +15,6 @@ import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.rgb.Cmyk;
 import colorimetry.spaces.rgb.DisplayP3;
 import colorimetry.spaces.rgb.ProPhotoRgb;
-import colorimetry.spaces.xyz.Xyy;
 import colorimetry_test.utils.BenchmarkLauncher;
 import colorimetry_test.utils.BenchmarkRunner;
 import colorimetry_test.utils.BenchmarkSamples;
@@ -45,8 +28,9 @@ import java.util.function.IntToDoubleFunction;
 
 /**
  * Conversion timing benchmark: ns/op and B/op of common conversions, gamut
- * mapping, chain cache use and the hex bridge. Each case cycles through
- * {@link BenchmarkSamples#COUNT} fixed colors.
+ * mapping, chain cache use, the hex bridge, and every registered space to
+ * and from sRGB. Each case cycles through {@link BenchmarkSamples#COUNT}
+ * fixed colors.
  *
  * Uses only API that exists in v3.0.0, so the same file runs against the
  * tag for a before/after comparison on one machine.
@@ -133,8 +117,6 @@ public final class ConversionBenchmarkTest {
 
         cases.put("CMYK <-> ProPhoto RGB Gamma round trip", i -> ColorConverter.convert(proPhoto, cmyk, ColorConverter.convert(cmyk, proPhoto, cmykRaw[i & MASK]))[0]);
 
-        cases.put("sRGB -> Oklab", i -> srgbColors[i & MASK].to(Oklab.INSTANCE).get(0));
-        cases.put("sRGB -> CIE Lab", i -> srgbColors[i & MASK].to(CieLab.INSTANCE).get(0));
         cases.put("convertRaw sRGB -> Oklab", i -> ColorConverter.convertRaw(srgb, Oklab.INSTANCE, srgbRaw[i & MASK])[0]);
 
         // Gamut mapping: OkLch chroma beyond sRGB, P3 just outside sRGB, BT.2020 green far outside
@@ -166,18 +148,16 @@ public final class ConversionBenchmarkTest {
         cases.put("fromHex (ColorHex.parse)", i -> ColorValue.fromHex(hex[i & MASK]).get(0));
         cases.put("toHex", i -> srgbColors[i & MASK].toHex().charAt(1));
 
-        // Every space with its own conversion math worth timing, both ways: the
-        // hue models, the projections through xyY and CIE Luv, the PQ spaces and
-        // the color appearance models
-        ColorSpace[] spaces = {Hsb.INSTANCE, Hcb.INSTANCE, Hcl.INSTANCE, Hcy.INSTANCE, Hsp.INSTANCE, Hsi.INSTANCE, Hwb.INSTANCE,
-            OkHsl.INSTANCE, OkHsv.INSTANCE, Hsluv.INSTANCE, Hpluv.INSTANCE, Xyy.INSTANCE, CieLuv.INSTANCE,
-            ICtCp.INSTANCE, IgPgTg.INSTANCE, JzAzBz.INSTANCE, Zcam.INSTANCE, Cam16.INSTANCE, Cam02.INSTANCE, Hct.INSTANCE};
+        // Every registered space other than sRGB, both ways, in registry order
+        for (ColorSpace space : ColorSpaceRegistry.INSTANCE.getEntries()) {
+            if (space == srgb) {
+                continue;
+            }
 
-        for (ColorSpace space : spaces) {
             ColorValue[] own = BenchmarkSamples.colors(space);
 
-            cases.put("sRGB -> " + space.displayName(), i -> srgbColors[i & MASK].to(space).get(0));
-            cases.put(space.displayName() + " -> sRGB", i -> own[i & MASK].to(srgb).get(0));
+            putNew(cases, "sRGB -> " + space.displayName(), i -> srgbColors[i & MASK].to(space).get(0));
+            putNew(cases, space.displayName() + " -> sRGB", i -> own[i & MASK].to(srgb).get(0));
         }
 
         // RESOLVE validation of a hue below 0, which is wrapped
@@ -195,6 +175,19 @@ public final class ConversionBenchmarkTest {
         }
 
         return cases;
+    }
+
+    /**
+     * Adds a case whose name is not taken yet, so no case replaces another.
+     *
+     * @param cases cases so far
+     * @param name case name
+     * @param body case body
+     */
+    private static void putNew(Map<String, IntToDoubleFunction> cases, String name, IntToDoubleFunction body) {
+        if (cases.put(name, body) != null) {
+            throw new IllegalStateException("Duplicate benchmark case " + name);
+        }
     }
 
     /**

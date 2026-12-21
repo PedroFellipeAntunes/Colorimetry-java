@@ -272,14 +272,13 @@ Times common conversions: ns/op and B/op for each case, over the 1024 fixed samp
 |------|------------------|
 | diameter round trip | `convert` there and back between the two most distant spaces in the tree (the name shows the pair and the number of steps) |
 | CMYK <-> ProPhoto RGB Gamma round trip | `convert` there and back between a fixed pair |
-| sRGB -> Oklab, sRGB -> CIE Lab | `to()` between common spaces |
 | convertRaw sRGB -> Oklab | `convertRaw`, without gamut handling |
 | OkLch -> sRGB, out of gamut | gamut mapping by bisection |
 | Display P3 -> sRGB, slightly out | transfer curves and the clip (every sample within the 1% clip threshold) |
 | BT.2020 green -> sRGB, strongly out | gamut mapping far from the boundary |
 | same pair repeated, alternating pairs | the chain cache hit on every call, and missed on every call |
 | fromHex (ColorHex.parse), toHex | the hex bridge |
-| sRGB -> X, X -> sRGB | `to()` both ways for the spaces with their own conversion math: the hue models (HSB, HCB, HCL, HCY, HSP, HSI, HwB, OkHSL, OkHSV, HSLuv, HPLuv), the projections xyY and CIE Luv, the PQ spaces (ICtCp, IgPgTg, JzAzBz, ZCAM) and the color appearance models (CAM16, CAM02, HCT) |
+| sRGB -> X, X -> sRGB | `to()` both ways for every registered space other than sRGB, in registry order, so a newly registered space gets its two cases without writing any benchmark code |
 | ColorValue.of HSB, HSLuv, OK LCh, RESOLVE, hue below 0 | `RESOLVE` validation that wraps the hue; the mode is set and restored around each call |
 
 Before the cases it prints, for the three gamut mapping cases, how many samples fall outside sRGB and the largest overshoot.
