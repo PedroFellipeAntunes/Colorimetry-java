@@ -77,30 +77,38 @@ public final class Ryb implements ColorSpace {
      * Trilinear interpolation of the RYB cube corners to produce RGB.
      */
     private static double[] rybToRgb(double r, double y, double b) {
-        double[] result = new double[3];
+        return new double[] {channel(0, r, y, b), channel(1, r, y, b), channel(2, r, y, b)};
+    }
 
-        for (int ch = 0; ch < 3; ch++) {
-            double c000 = CORNERS[0][0][0][ch];
-            double c001 = CORNERS[0][0][1][ch];
-            double c010 = CORNERS[0][1][0][ch];
-            double c011 = CORNERS[0][1][1][ch];
-            double c100 = CORNERS[1][0][0][ch];
-            double c101 = CORNERS[1][0][1][ch];
-            double c110 = CORNERS[1][1][0][ch];
-            double c111 = CORNERS[1][1][1][ch];
+    /**
+     * One RGB channel of the trilinear interpolation of the RYB cube
+     * corners.
+     *
+     * @param ch RGB channel index
+     * @param r red in [0, 1]
+     * @param y yellow in [0, 1]
+     * @param b blue in [0, 1]
+     * @return channel value
+     */
+    private static double channel(int ch, double r, double y, double b) {
+        double c000 = CORNERS[0][0][0][ch];
+        double c001 = CORNERS[0][0][1][ch];
+        double c010 = CORNERS[0][1][0][ch];
+        double c011 = CORNERS[0][1][1][ch];
+        double c100 = CORNERS[1][0][0][ch];
+        double c101 = CORNERS[1][0][1][ch];
+        double c110 = CORNERS[1][1][0][ch];
+        double c111 = CORNERS[1][1][1][ch];
 
-            double c00 = c000 * (1 - r) + c100 * r;
-            double c01 = c001 * (1 - r) + c101 * r;
-            double c10 = c010 * (1 - r) + c110 * r;
-            double c11 = c011 * (1 - r) + c111 * r;
+        double c00 = c000 * (1 - r) + c100 * r;
+        double c01 = c001 * (1 - r) + c101 * r;
+        double c10 = c010 * (1 - r) + c110 * r;
+        double c11 = c011 * (1 - r) + c111 * r;
 
-            double c0 = c00 * (1 - y) + c10 * y;
-            double c1 = c01 * (1 - y) + c11 * y;
+        double c0 = c00 * (1 - y) + c10 * y;
+        double c1 = c01 * (1 - y) + c11 * y;
 
-            result[ch] = c0 * (1 - b) + c1 * b;
-        }
-
-        return result;
+        return c0 * (1 - b) + c1 * b;
     }
 
     /**
@@ -163,29 +171,27 @@ public final class Ryb implements ColorSpace {
         double by = guess[2];
 
         for (int iter = 0; iter < MAX_ITERATIONS; iter++) {
-            double[] rgb = rybToRgb(ry, yy, by);
-            double er = r - rgb[0];
-            double eg = g - rgb[1];
-            double eb = b - rgb[2];
+            double red = channel(0, ry, yy, by);
+            double green = channel(1, ry, yy, by);
+            double blue = channel(2, ry, yy, by);
+            double er = r - red;
+            double eg = g - green;
+            double eb = b - blue;
 
             if (Math.abs(er) < TOLERANCE && Math.abs(eg) < TOLERANCE && Math.abs(eb) < TOLERANCE) {
                 break;
             }
 
             // Numerical Jacobian
-            double[] dr = rybToRgb(ry + JACOBIAN_EPS, yy, by);
-            double[] dy = rybToRgb(ry, yy + JACOBIAN_EPS, by);
-            double[] db = rybToRgb(ry, yy, by + JACOBIAN_EPS);
-
-            double j00 = (dr[0] - rgb[0]) / JACOBIAN_EPS;
-            double j01 = (dy[0] - rgb[0]) / JACOBIAN_EPS;
-            double j02 = (db[0] - rgb[0]) / JACOBIAN_EPS;
-            double j10 = (dr[1] - rgb[1]) / JACOBIAN_EPS;
-            double j11 = (dy[1] - rgb[1]) / JACOBIAN_EPS;
-            double j12 = (db[1] - rgb[1]) / JACOBIAN_EPS;
-            double j20 = (dr[2] - rgb[2]) / JACOBIAN_EPS;
-            double j21 = (dy[2] - rgb[2]) / JACOBIAN_EPS;
-            double j22 = (db[2] - rgb[2]) / JACOBIAN_EPS;
+            double j00 = (channel(0, ry + JACOBIAN_EPS, yy, by) - red) / JACOBIAN_EPS;
+            double j01 = (channel(0, ry, yy + JACOBIAN_EPS, by) - red) / JACOBIAN_EPS;
+            double j02 = (channel(0, ry, yy, by + JACOBIAN_EPS) - red) / JACOBIAN_EPS;
+            double j10 = (channel(1, ry + JACOBIAN_EPS, yy, by) - green) / JACOBIAN_EPS;
+            double j11 = (channel(1, ry, yy + JACOBIAN_EPS, by) - green) / JACOBIAN_EPS;
+            double j12 = (channel(1, ry, yy, by + JACOBIAN_EPS) - green) / JACOBIAN_EPS;
+            double j20 = (channel(2, ry + JACOBIAN_EPS, yy, by) - blue) / JACOBIAN_EPS;
+            double j21 = (channel(2, ry, yy + JACOBIAN_EPS, by) - blue) / JACOBIAN_EPS;
+            double j22 = (channel(2, ry, yy, by + JACOBIAN_EPS) - blue) / JACOBIAN_EPS;
 
             double det = j00 * (j11 * j22 - j12 * j21)
                 - j01 * (j10 * j22 - j12 * j20)
