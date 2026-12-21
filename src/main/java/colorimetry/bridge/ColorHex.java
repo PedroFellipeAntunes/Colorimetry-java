@@ -9,6 +9,8 @@ import colorimetry.spaces.rgb.Bt709;
  * go through the standard ColorValue pipeline.
  */
 public final class ColorHex {
+    private static final char[] DIGITS = "0123456789ABCDEF".toCharArray();
+
     private ColorHex() {}
 
     /**
@@ -25,12 +27,17 @@ public final class ColorHex {
      */
     public static String toHex(ColorValue color) {
         int[] rgba = ColorBytes.toRgba(color);
+        int bytes = rgba[3] < 255 ? 4 : 3;
+        char[] text = new char[1 + 2 * bytes];
+        text[0] = '#';
 
-        if (rgba[3] < 255) {
-            return String.format("#%02X%02X%02X%02X", rgba[0], rgba[1], rgba[2], rgba[3]);
+        // Each byte is in [0, 255]: two uppercase hex digits
+        for (int i = 0; i < bytes; i++) {
+            text[1 + 2 * i] = DIGITS[rgba[i] >> 4];
+            text[2 + 2 * i] = DIGITS[rgba[i] & 0xF];
         }
 
-        return String.format("#%02X%02X%02X", rgba[0], rgba[1], rgba[2]);
+        return new String(text);
     }
 
     /**
