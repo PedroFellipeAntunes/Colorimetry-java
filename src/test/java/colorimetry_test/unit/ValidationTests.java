@@ -120,6 +120,38 @@ class ValidationTests {
         }
     }
 
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("registeredSpaces")
+    void errorMessagesNameChannelAndValue(ColorSpace space) {
+        ColorValue.setValidationMode(ValidationMode.ERROR);
+
+        for (int channel = 0; channel < space.componentCount(); channel++) {
+            String label = space.displayName() + " " + space.componentName(channel, false);
+
+            for (double bad : new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+                double[] raw = space.getMidPoint();
+                raw[channel] = bad;
+                IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> ColorValue.of(space, raw));
+
+                assertEquals(label + ": " + bad + " is not a finite number", e.getMessage());
+            }
+
+            if (space.isChannelBounded(channel)) {
+                double min = space.componentMin(channel);
+                double max = space.componentMax(channel);
+                double[] raw = space.getMidPoint();
+                raw[channel] = max + 1.0;
+                IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> ColorValue.of(space, raw));
+
+                assertEquals(label + ": " + (max + 1.0) + " outside of [" + min + ", " + max + "]", e.getMessage());
+            }
+        }
+
+        IllegalArgumentException alpha = assertThrows(IllegalArgumentException.class, () -> ColorValue.of(space, space.getMidPoint(), 1.5));
+
+        assertEquals("Alpha: 1.5 outside of [0.0, 1.0]", alpha.getMessage());
+    }
+
     @Test
     void errorRejectsAlphaOutOfRange() {
         // Alpha is checked the same way in every space; HSB carries it

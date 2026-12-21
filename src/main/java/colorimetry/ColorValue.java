@@ -97,50 +97,24 @@ public final class ColorValue {
      *         outside [min, max]
      */
     private static double validateBounded(double value, double min, double max, String label) {
-        if (validationMode == ValidationMode.NONE) {
+        ValidationMode mode = validationMode;
+
+        if (mode == ValidationMode.NONE) {
             return value;
         }
 
-        checkFinite(value, label);
-        checkRange(value, min, max, label);
+        if (mode == ValidationMode.ERROR) {
+            if (!Double.isFinite(value)) {
+                throw notFinite(label, value);
+            }
+
+            if (value < min || value > max) {
+                throw outOfRange(label, value, min, max);
+            }
+        }
 
         // Non-finite values propagate, as in validate()
         return Double.isFinite(value) ? ColorSpace.clamp(value, min, max) : value;
-    }
-
-    /**
-     * Throws in ERROR mode if a value is not finite (NaN or infinity), in
-     * any channel, bounded or not.
-     *
-     * @param value input value
-     * @param label display label for error messages
-     * @throws IllegalArgumentException in ERROR mode if the value is not finite
-     */
-    private static void checkFinite(double value, String label) {
-        if (validationMode == ValidationMode.ERROR && !Double.isFinite(value)) {
-            throw new IllegalArgumentException(label + ": " + value + " is not a finite number");
-        }
-    }
-
-    /**
-     * Throws in ERROR mode if a value is outside [min, max].
-     *
-     * @param value input value
-     * @param min range minimum
-     * @param max range maximum
-     * @param label display label for error messages
-     * @throws IllegalArgumentException in ERROR mode if outside [min, max]
-     */
-    private static void checkRange(double value, double min, double max, String label) {
-        if (validationMode != ValidationMode.ERROR) {
-            return;
-        }
-
-        if (value < min || value > max) {
-            throw new IllegalArgumentException(
-                label + ": " + value + " outside of [" + min + ", " + max + "]"
-            );
-        }
     }
 
     /**
@@ -150,6 +124,8 @@ public final class ColorValue {
      * RESOLVE resolves through {@link ColorConverter#clip(ColorSpace, double[])},
      * which clamps linear channels, wraps the hue channel and leaves
      * non-finite values as they are (they propagate through conversions).
+     * The channel label of the error message is built only when a check
+     * fails.
      *
      * @param space color space descriptor
      * @param values raw channel values
@@ -158,21 +134,63 @@ public final class ColorValue {
      *         finite or a bounded channel is outside its range
      */
     private static double[] validate(ColorSpace space, double[] values) {
-        if (validationMode == ValidationMode.NONE) {
+        ValidationMode mode = validationMode;
+
+        if (mode == ValidationMode.NONE) {
             return values;
         }
 
-        for (int i = 0; i < values.length; i++) {
-            String label = space.displayName() + " " + space.componentName(i, false);
+        // Only ERROR checks; RESOLVE goes straight to clip
+        if (mode == ValidationMode.ERROR) {
+            for (int i = 0; i < values.length; i++) {
+                double value = values[i];
 
-            checkFinite(values[i], label);
+                if (!Double.isFinite(value)) {
+                    throw notFinite(channelLabel(space, i), value);
+                }
 
-            if (space.isChannelBounded(i)) {
-                checkRange(values[i], space.componentMin(i), space.componentMax(i), label);
+                if (space.isChannelBounded(i) && (value < space.componentMin(i) || value > space.componentMax(i))) {
+                    throw outOfRange(channelLabel(space, i), value, space.componentMin(i), space.componentMax(i));
+                }
             }
         }
 
         return ColorConverter.clip(space, values);
+    }
+
+    /**
+     * Label of a channel in error messages: space and short channel name.
+     *
+     * @param space color space
+     * @param channel channel index
+     * @return label, for example "HSB H"
+     */
+    private static String channelLabel(ColorSpace space, int channel) {
+        return space.displayName() + " " + space.componentName(channel, false);
+    }
+
+    /**
+     * Error for a value that is not finite (NaN or infinity).
+     *
+     * @param label channel label
+     * @param value rejected value
+     * @return exception to throw
+     */
+    private static IllegalArgumentException notFinite(String label, double value) {
+        return new IllegalArgumentException(label + ": " + value + " is not a finite number");
+    }
+
+    /**
+     * Error for a value outside [min, max].
+     *
+     * @param label channel label
+     * @param value rejected value
+     * @param min range minimum
+     * @param max range maximum
+     * @return exception to throw
+     */
+    private static IllegalArgumentException outOfRange(String label, double value, double min, double max) {
+        return new IllegalArgumentException(label + ": " + value + " outside of [" + min + ", " + max + "]");
     }
 
     // ===== FACTORIES =====
