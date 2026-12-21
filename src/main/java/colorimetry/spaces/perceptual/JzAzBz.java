@@ -1,6 +1,7 @@
 package colorimetry.spaces.perceptual;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.types.LabLike;
 import colorimetry.spaces.xyz.XyzD65;
 
@@ -129,21 +130,6 @@ public final class JzAzBz implements LabLike {
     }
 
     /**
-     * 3x3 matrix-vector multiplication.
-     *
-     * @param m 3x3 matrix
-     * @param v 3-element vector
-     * @return result vector
-     */
-    private static double[] matMul(double[][] m, double[] v) {
-        return new double[] {
-            m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
-            m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
-            m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2]
-        };
-    }
-
-    /**
      * Computes the inverse of a 3x3 matrix via cofactor expansion.
      *
      * @param m 3x3 matrix
@@ -181,7 +167,7 @@ public final class JzAzBz implements LabLike {
         double Iz = (Jz + D0) / (1.0 + D - D * (Jz + D0));
 
         // IzAzBz → PQ-encoded LMS
-        double[] lmsP = matMul(IZAZBZ_TO_LMS_P, new double[] {Iz, az, bz});
+        double[] lmsP = ColorMath.multiply(IZAZBZ_TO_LMS_P, new double[] {Iz, az, bz});
 
         // Undo PQ encoding to recover absolute LMS
         double L = pqDecode(lmsP[0]);
@@ -189,7 +175,7 @@ public final class JzAzBz implements LabLike {
         double S = pqDecode(lmsP[2]);
 
         // LMS → modified XYZ'
-        double[] xyzP = matMul(LMS_TO_XYZ, new double[] {L, M, S});
+        double[] xyzP = ColorMath.multiply(LMS_TO_XYZ, new double[] {L, M, S});
 
         // Undo the XYZ pre-modification to recover D65 XYZ
         double X = (xyzP[0] + (B - 1.0) * xyzP[2]) / B;
@@ -211,7 +197,7 @@ public final class JzAzBz implements LabLike {
         double Yp = G * Y - (G - 1.0) * X;
 
         // Modified XYZ' → LMS
-        double[] lms = matMul(XYZ_TO_LMS, new double[] {Xp, Yp, Z});
+        double[] lms = ColorMath.multiply(XYZ_TO_LMS, new double[] {Xp, Yp, Z});
 
         // Apply PQ encoding to each LMS channel
         double Lp = pqEncode(lms[0]);
@@ -219,7 +205,7 @@ public final class JzAzBz implements LabLike {
         double Sp = pqEncode(lms[2]);
 
         // PQ-encoded LMS → IzAzBz
-        double[] iab = matMul(LMS_P_TO_IZAZBZ, new double[] {Lp, Mp, Sp});
+        double[] iab = ColorMath.multiply(LMS_P_TO_IZAZBZ, new double[] {Lp, Mp, Sp});
 
         // Iz → Jz: perceptual adjustment for lightness
         double Jz = ((1.0 + D) * iab[0]) / (1.0 + D * iab[0]) - D0;

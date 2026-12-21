@@ -1,6 +1,7 @@
 package colorimetry.spaces.cam;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
 
 /**
@@ -136,14 +137,6 @@ public final class Zcam implements ColorSpace {
         return PQ_LMAX * Math.pow(num / den, 1.0 / PQ_M1);
     }
 
-    private static double[] matMul(double[][] m, double[] v) {
-        return new double[] {
-            m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
-            m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
-            m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2]
-        };
-    }
-
     /**
      * Converts absolute XYZ (nits) to IzAzBz.
      * Uses the JzAzBz pipeline without the Jz perceptual adjustment.
@@ -152,23 +145,23 @@ public final class Zcam implements ColorSpace {
         double Xp = B * xyz[0] - (B - 1.0) * xyz[2];
         double Yp = G * xyz[1] - (G - 1.0) * xyz[0];
 
-        double[] lms = matMul(XYZ_TO_LMS, new double[] {Xp, Yp, xyz[2]});
+        double[] lms = ColorMath.multiply(XYZ_TO_LMS, new double[] {Xp, Yp, xyz[2]});
         double[] lmsP = {pqEncode(lms[0]), pqEncode(lms[1]), pqEncode(lms[2])};
 
-        return matMul(LMS_P_TO_IZAZBZ, lmsP);
+        return ColorMath.multiply(LMS_P_TO_IZAZBZ, lmsP);
     }
 
     /**
      * Converts IzAzBz to absolute XYZ (nits).
      */
     private static double[] izAzBzToXyz(double[] iab) {
-        double[] lmsP = matMul(IZAZBZ_TO_LMS_P, iab);
+        double[] lmsP = ColorMath.multiply(IZAZBZ_TO_LMS_P, iab);
 
         double L = pqDecode(lmsP[0]);
         double M = pqDecode(lmsP[1]);
         double S = pqDecode(lmsP[2]);
 
-        double[] xyzP = matMul(LMS_TO_XYZ, new double[] {L, M, S});
+        double[] xyzP = ColorMath.multiply(LMS_TO_XYZ, new double[] {L, M, S});
         double X = (xyzP[0] + (B - 1.0) * xyzP[2]) / B;
         double Y = (xyzP[1] + (G - 1.0) * X) / G;
 

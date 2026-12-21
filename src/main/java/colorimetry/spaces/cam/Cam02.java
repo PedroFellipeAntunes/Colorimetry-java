@@ -1,6 +1,7 @@
 package colorimetry.spaces.cam;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
 
 /**
@@ -89,7 +90,7 @@ public final class Cam02 implements ColorSpace {
 
         // White point in [0, 100] scale
         double[] white = XyzD65.INSTANCE.referenceWhite();
-        double[] rgbW = matMul(MCAT02, new double[] {white[0] * YW, white[1] * YW, white[2] * YW});
+        double[] rgbW = ColorMath.multiply(MCAT02, new double[] {white[0] * YW, white[1] * YW, white[2] * YW});
         D_RGB = new double[] {
             D * YW / rgbW[0] + 1.0 - D,
             D * YW / rgbW[1] + 1.0 - D,
@@ -103,8 +104,8 @@ public final class Cam02 implements ColorSpace {
             rgbW[2] * D_RGB[2]
         };
 
-        double[] xyzCw = matMul(MCAT02_INV, rgbCw);
-        double[] hpeW = matMul(MHPE, xyzCw);
+        double[] xyzCw = ColorMath.multiply(MCAT02_INV, rgbCw);
+        double[] hpeW = ColorMath.multiply(MHPE, xyzCw);
         double[] rgbAw = new double[] {
             adaptResponse(hpeW[0]),
             adaptResponse(hpeW[1]),
@@ -185,21 +186,6 @@ public final class Cam02 implements ColorSpace {
         return Math.signum(t) * 100.0 / FL * Math.pow(27.13 * abs / (400.0 - abs), 1.0 / 0.42);
     }
 
-    /**
-     * 3x3 matrix-vector multiplication.
-     *
-     * @param m 3x3 matrix
-     * @param v 3-element vector
-     * @return result vector
-     */
-    static double[] matMul(double[][] m, double[] v) {
-        return new double[] {
-            m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
-            m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
-            m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2]
-        };
-    }
-
     @Override
     public boolean hasPalette() {
         return true;
@@ -267,8 +253,8 @@ public final class Cam02 implements ColorSpace {
         };
 
         // HPE → XYZ → MCAT02 adapted
-        double[] xyzC = matMul(MHPE_INV, hpe);
-        double[] rgbC = matMul(MCAT02, xyzC);
+        double[] xyzC = ColorMath.multiply(MHPE_INV, hpe);
+        double[] rgbC = ColorMath.multiply(MCAT02, xyzC);
 
         // Undo chromatic adaptation
         double[] rgb = new double[] {
@@ -278,7 +264,7 @@ public final class Cam02 implements ColorSpace {
         };
 
         // MCAT02 inverse → XYZ in [0, 100] scale, divide by 100 for library convention
-        double[] xyz100 = matMul(MCAT02_INV, rgb);
+        double[] xyz100 = ColorMath.multiply(MCAT02_INV, rgb);
 
         return new double[] {xyz100[0] / 100.0, xyz100[1] / 100.0, xyz100[2] / 100.0};
     }
@@ -293,7 +279,7 @@ public final class Cam02 implements ColorSpace {
         };
 
         // XYZ [0,100] → MCAT02 sharpened
-        double[] rgb = matMul(MCAT02, xyz100);
+        double[] rgb = ColorMath.multiply(MCAT02, xyz100);
 
         // Chromatic adaptation
         double[] rgbC = new double[] {
@@ -303,8 +289,8 @@ public final class Cam02 implements ColorSpace {
         };
 
         // MCAT02 adapted → XYZ → HPE for post-adaptation
-        double[] xyzC = matMul(MCAT02_INV, rgbC);
-        double[] hpe = matMul(MHPE, xyzC);
+        double[] xyzC = ColorMath.multiply(MCAT02_INV, rgbC);
+        double[] hpe = ColorMath.multiply(MHPE, xyzC);
 
         // Post-adaptation compression
         double[] rgbA = new double[] {

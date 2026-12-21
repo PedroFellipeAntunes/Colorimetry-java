@@ -1,6 +1,7 @@
 package colorimetry.spaces.perceptual;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 
 /**
  * IgPgTg color space descriptor.
@@ -97,14 +98,6 @@ public final class IgPgTg implements ColorSpace {
         return PQ_LMAX * Math.pow(num / den, 1.0 / PQ_M1);
     }
 
-    private static double[] matMul(double[][] m, double[] v) {
-        return new double[] {
-            m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
-            m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
-            m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2]
-        };
-    }
-
     private static double[][] invert3x3(double[][] m) {
         double a = m[0][0], b = m[0][1], c = m[0][2];
         double d = m[1][0], e = m[1][1], f = m[1][2];
@@ -129,7 +122,7 @@ public final class IgPgTg implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        double[] lmsP = matMul(IGPGTG_TO_LMSP, raw);
+        double[] lmsP = ColorMath.multiply(IGPGTG_TO_LMSP, raw);
 
         return new double[] {
             pqDecode(lmsP[0]) / SDR_WHITE,
@@ -146,7 +139,7 @@ public final class IgPgTg implements ColorSpace {
             pqEncode(parentRaw[2] * SDR_WHITE)
         };
 
-        return matMul(LMSP_TO_IGPGTG, lmsP);
+        return ColorMath.multiply(LMSP_TO_IGPGTG, lmsP);
     }
 
     // ===== COLORSPACE OVERRIDES =====

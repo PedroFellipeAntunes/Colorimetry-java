@@ -1,6 +1,7 @@
 package colorimetry.spaces.cam;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
 
 /**
@@ -79,7 +80,7 @@ public final class Cam16 implements ColorSpace {
 
         // White point in [0, 100] scale
         double[] white = XyzD65.INSTANCE.referenceWhite();
-        double[] rgbW = matMul(M16, new double[] {white[0] * YW, white[1] * YW, white[2] * YW});
+        double[] rgbW = ColorMath.multiply(M16, new double[] {white[0] * YW, white[1] * YW, white[2] * YW});
         D_RGB = new double[] {
             D * YW / rgbW[0] + 1.0 - D,
             D * YW / rgbW[1] + 1.0 - D,
@@ -174,21 +175,6 @@ public final class Cam16 implements ColorSpace {
         return Math.signum(t) * 100.0 / FL * Math.pow(27.13 * abs / (400.0 - abs), 1.0 / 0.42);
     }
 
-    /**
-     * 3x3 matrix-vector multiplication.
-     *
-     * @param m 3x3 matrix
-     * @param v 3-element vector
-     * @return result vector
-     */
-    static double[] matMul(double[][] m, double[] v) {
-        return new double[] {
-            m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
-            m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
-            m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2]
-        };
-    }
-
     @Override
     public boolean hasPalette() {
         return true;
@@ -265,7 +251,7 @@ public final class Cam16 implements ColorSpace {
         };
 
         // M16 inverse → XYZ in [0, 100] scale, divide by 100 for library convention
-        double[] xyz100 = matMul(M16_INV, rgb);
+        double[] xyz100 = ColorMath.multiply(M16_INV, rgb);
 
         return new double[] {xyz100[0] / 100.0, xyz100[1] / 100.0, xyz100[2] / 100.0};
     }
@@ -280,7 +266,7 @@ public final class Cam16 implements ColorSpace {
         };
 
         // XYZ [0,100] → sharpened cone response
-        double[] rgb = matMul(M16, xyz100);
+        double[] rgb = ColorMath.multiply(M16, xyz100);
 
         // Chromatic adaptation
         double[] rgbC = new double[] {

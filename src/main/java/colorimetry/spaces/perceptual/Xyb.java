@@ -1,6 +1,7 @@
 package colorimetry.spaces.perceptual;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
 
 /**
@@ -89,16 +90,6 @@ public final class Xyb implements ColorSpace {
         return 0.001;
     }
 
-    // ===== MATH =====
-
-    private static double[] matMul(double[][] m, double[] v) {
-        return new double[] {
-            m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
-            m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
-            m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2]
-        };
-    }
-
     // ===== PARENT HIERARCHY =====
 
     @Override
@@ -112,7 +103,7 @@ public final class Xyb implements ColorSpace {
         double[] xyb = new double[] {raw[0], raw[1], raw[2] + raw[1]};
 
         // XYB -> LMS' (biased cube root domain)
-        double[] lmsP = matMul(XYB_TO_LMS, xyb);
+        double[] lmsP = ColorMath.multiply(XYB_TO_LMS, xyb);
 
         // Undo cube root and bias
         double[] lms = new double[] {
@@ -121,13 +112,13 @@ public final class Xyb implements ColorSpace {
             Math.pow(lmsP[2] + BIAS_CBRT, 3.0) - BIAS
         };
 
-        return matMul(LMS_TO_XYZ, lms);
+        return ColorMath.multiply(LMS_TO_XYZ, lms);
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
         // XYZ -> LMS
-        double[] lms = matMul(XYZ_TO_LMS, parentRaw);
+        double[] lms = ColorMath.multiply(XYZ_TO_LMS, parentRaw);
 
         // Biased cube root
         double[] lmsP = new double[] {
@@ -137,7 +128,7 @@ public final class Xyb implements ColorSpace {
         };
 
         // Subtract Y from B for achromatic alignment
-        double[] xyb = matMul(LMS_TO_XYB, lmsP);
+        double[] xyb = ColorMath.multiply(LMS_TO_XYB, lmsP);
         xyb[2] -= xyb[1];
 
         return xyb;

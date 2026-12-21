@@ -114,14 +114,6 @@ public final class Ipt implements ColorSpace {
         return Math.pow(v, exponent);
     }
 
-    private static double[] matMul(double[][] m, double[] v) {
-        return new double[] {
-            m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
-            m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
-            m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2]
-        };
-    }
-
     // ===== PARENT HIERARCHY =====
 
     @Override
@@ -131,7 +123,7 @@ public final class Ipt implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        double[] lmsP = matMul(IPT_TO_LMS, raw);
+        double[] lmsP = ColorMath.multiply(IPT_TO_LMS, raw);
 
         return new double[] {
             powerExpand(lmsP[0]),
@@ -148,7 +140,7 @@ public final class Ipt implements ColorSpace {
             powerCompress(parentRaw[2])
         };
 
-        return matMul(LMS_TO_IPT, lmsP);
+        return ColorMath.multiply(LMS_TO_IPT, lmsP);
     }
 
     // ===== COLORSPACE OVERRIDES =====

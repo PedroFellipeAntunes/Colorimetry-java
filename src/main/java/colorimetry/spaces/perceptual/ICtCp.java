@@ -1,6 +1,7 @@
 package colorimetry.spaces.perceptual;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt2020;
 
 /**
@@ -141,21 +142,6 @@ public final class ICtCp implements ColorSpace {
         return PQ_LMAX * Math.pow(num / den, 1.0 / PQ_M1);
     }
 
-    /**
-     * 3x3 matrix-vector multiplication.
-     *
-     * @param m 3x3 matrix
-     * @param v 3-element vector
-     * @return result vector
-     */
-    private static double[] matMul(double[][] m, double[] v) {
-        return new double[] {
-            m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
-            m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
-            m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2]
-        };
-    }
-
     // ===== PARENT HIERARCHY =====
 
     @Override
@@ -166,7 +152,7 @@ public final class ICtCp implements ColorSpace {
     @Override
     public double[] toParent(double[] raw) {
         // ICtCp -> PQ-encoded L'M'S'
-        double[] lmsP = matMul(ICTCP_TO_LMSP, raw);
+        double[] lmsP = ColorMath.multiply(ICTCP_TO_LMSP, raw);
 
         // PQ decode to absolute luminance
         double[] lms = new double[] {
@@ -181,7 +167,7 @@ public final class ICtCp implements ColorSpace {
         lms[2] /= SDR_WHITE;
 
         // LMS -> BT.2020 linear [0,1] -> raw [0,255]
-        double[] rgb = matMul(LMS_TO_RGB, lms);
+        double[] rgb = ColorMath.multiply(LMS_TO_RGB, lms);
 
         return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
     }
@@ -192,7 +178,7 @@ public final class ICtCp implements ColorSpace {
         double[] rgb = {parentRaw[0] / 255.0, parentRaw[1] / 255.0, parentRaw[2] / 255.0};
 
         // BT.2020 linear -> LMS (crosstalk)
-        double[] lms = matMul(RGB_TO_LMS, rgb);
+        double[] lms = ColorMath.multiply(RGB_TO_LMS, rgb);
 
         // Scale to absolute luminance (SDR white = 203 nits per BT.2408)
         lms[0] *= SDR_WHITE;
@@ -207,7 +193,7 @@ public final class ICtCp implements ColorSpace {
         };
 
         // PQ-encoded L'M'S' -> ICtCp
-        return matMul(LMSP_TO_ICTCP, lmsP);
+        return ColorMath.multiply(LMSP_TO_ICTCP, lmsP);
     }
 
     // ===== COLORSPACE OVERRIDES =====

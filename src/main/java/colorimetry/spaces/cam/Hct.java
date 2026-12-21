@@ -1,6 +1,7 @@
 package colorimetry.spaces.cam;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
 
 /**
@@ -114,14 +115,6 @@ public final class Hct implements ColorSpace {
         return Math.signum(t) * 100.0 / FL * Math.pow(27.13 * abs / (400.0 - abs), 1.0 / 0.42);
     }
 
-    private static double[] matMul(double[][] m, double[] v) {
-        return new double[] {
-            m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
-            m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
-            m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2]
-        };
-    }
-
     private static double lstarFromY(double Y) {
         double fy = (Y > LAB_DELTA_SQ * LAB_DELTA) ? Math.cbrt(Y) : (LAB_KAPPA * Y + 16.0) / 116.0;
 
@@ -136,7 +129,7 @@ public final class Hct implements ColorSpace {
 
     private static double[] cam16Forward(double[] xyz) {
         double[] xyz100 = {xyz[0] * 100.0, xyz[1] * 100.0, xyz[2] * 100.0};
-        double[] rgb = matMul(M16, xyz100);
+        double[] rgb = ColorMath.multiply(M16, xyz100);
 
         double[] rgbC = {
             rgb[0] * D_RGB[0],
@@ -217,7 +210,7 @@ public final class Hct implements ColorSpace {
             rgbC[2] / D_RGB[2]
         };
 
-        double[] xyz100 = matMul(M16_INV, rgb);
+        double[] xyz100 = ColorMath.multiply(M16_INV, rgb);
 
         return new double[] {xyz100[0] / 100.0, xyz100[1] / 100.0, xyz100[2] / 100.0};
     }
