@@ -20,6 +20,8 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.Random;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -132,6 +134,80 @@ class BridgeTests {
         String hex = ColorValue.of(Bt709.INSTANCE.gamma(), new double[] {255, 0, 0}, alpha).toHex();
 
         assertTrue(hex.matches(HEX_FORMAT), () -> "Malformed hex for alpha " + alpha + ": " + hex);
+    }
+
+    /**
+     * Byte values for the hex comparison: every value from 0 to 255 in each
+     * position (red, green and blue with alpha opaque and with alpha 128,
+     * and alpha itself), with fixed values elsewhere that hold both digits
+     * and letters, then a fixed-seed random set.
+     *
+     * @return red, green, blue and alpha bytes
+     */
+    private static List<int[]> hexCases() {
+        int[] fixed = {0x1F, 0xA0, 0x7E};
+        List<int[]> cases = new ArrayList<>();
+
+        for (int alpha : new int[] {255, 128}) {
+            for (int position = 0; position < 3; position++) {
+                for (int value = 0; value <= 255; value++) {
+                    int[] rgba = {fixed[0], fixed[1], fixed[2], alpha};
+                    rgba[position] = value;
+                    cases.add(rgba);
+                }
+            }
+        }
+
+        for (int value = 0; value <= 255; value++) {
+            cases.add(new int[] {fixed[0], fixed[1], fixed[2], value});
+        }
+
+        Random random = new Random(20261221L);
+
+        for (int k = 0; k < 4096; k++) {
+            int alpha = random.nextBoolean() ? 255 : random.nextInt(256);
+            cases.add(new int[] {random.nextInt(256), random.nextInt(256), random.nextInt(256), alpha});
+        }
+
+        return cases;
+    }
+
+    /**
+     * toHex gives the same text as String.format with the formats of
+     * v3.0.1, which use the default locale, for every case of
+     * {@link #hexCases()}. Runs with the original default locale and with
+     * defaults whose formatting differs from English (Turkish casing,
+     * Arabic, Thai and Persian digits); every default is restored
+     * afterwards.
+     *
+     * @param tag language tag of the default locale, or "original"
+     */
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"original", "tr-TR", "ar-SA", "th-TH-u-nu-thai", "fa-IR"})
+    void toHexMatchesStringFormat(String tag) {
+        Locale original = Locale.getDefault();
+        Locale originalFormat = Locale.getDefault(Locale.Category.FORMAT);
+        Locale originalDisplay = Locale.getDefault(Locale.Category.DISPLAY);
+        ColorSpace srgb = Bt709.INSTANCE.gamma();
+
+        try {
+            if (!tag.equals("original")) {
+                Locale.setDefault(Locale.forLanguageTag(tag));
+            }
+
+            for (int[] rgba : hexCases()) {
+                String expected = rgba[3] < 255
+                    ? String.format("#%02X%02X%02X%02X", rgba[0], rgba[1], rgba[2], rgba[3])
+                    : String.format("#%02X%02X%02X", rgba[0], rgba[1], rgba[2]);
+                String actual = ColorValue.of(srgb, new double[] {rgba[0], rgba[1], rgba[2]}, rgba[3] / 255.0).toHex();
+
+                assertEquals(expected, actual, () -> "Bytes " + Arrays.toString(rgba) + " under " + tag);
+            }
+        } finally {
+            Locale.setDefault(original);
+            Locale.setDefault(Locale.Category.FORMAT, originalFormat);
+            Locale.setDefault(Locale.Category.DISPLAY, originalDisplay);
+        }
     }
 
     @ParameterizedTest(name = "alpha = {0}")
