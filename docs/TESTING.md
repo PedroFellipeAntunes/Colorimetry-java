@@ -293,7 +293,7 @@ Before the cases it prints, for the three gamut mapping cases, how many samples 
 | 1 | filter | `""` (all) | Runs the cases whose name contains this text (case ignored). `=` followed by a full name runs only that case. |
 | 2 | repetitions | `5` | Timed repetitions per case, after the warmup |
 
-A run whose filter matches no case exits with code 1. `--list` as the only argument prints the case names, one per line. `--per-case [iterations] [repetitions]` runs every case in its own JVM (see [One JVM per case](#reading-and-comparing-benchmark-results)).
+A run whose filter matches no case exits with code 1. `--list` as the only argument prints the case names, one per line. `--per-case [iterations] [repetitions] [filter...]` runs every case in its own JVM (see [One JVM per case](#reading-and-comparing-benchmark-results)); each filter after the repetitions adds the cases it matches, with the same rule as above, the selected cases are listed before the run, and a filter that matches no case exits with code 1 before anything is measured.
 
 **Examples:**
 
@@ -309,6 +309,9 @@ mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchm
 
 # Every case in its own JVM, 1000000 iterations, 5 repetitions
 mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 1000000 5'
+
+# Only the cases with "CAM16" in the name and the case named "toHex", each in its own JVM
+mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 1000000 5 CAM16 =toHex'
 ```
 
 ## ColorOperationBenchmarkTest

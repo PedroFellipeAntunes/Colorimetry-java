@@ -101,19 +101,22 @@ public final class BenchmarkRunner {
     }
 
     /**
-     * Whether a case name passes the filter.
+     * Whether a case name passes a filter: the name contains the filter, or,
+     * for a filter starting with "=", equals the rest. Case is ignored.
      *
+     * @param filter case name filter; empty matches every name
      * @param name case name
      * @return true if the case should run
      */
-    private boolean matches(String name) {
+    static boolean matches(String filter, String name) {
         String lower = name.toLowerCase(Locale.ROOT);
+        String wanted = filter.toLowerCase(Locale.ROOT);
 
-        if (filter.startsWith("=")) {
-            return lower.equals(filter.substring(1));
+        if (wanted.startsWith("=")) {
+            return lower.equals(wanted.substring(1));
         }
 
-        return lower.contains(filter);
+        return lower.contains(wanted);
     }
 
     /**
@@ -125,7 +128,7 @@ public final class BenchmarkRunner {
      * @param body case body, receives the iteration index
      */
     public void run(String name, IntToDoubleFunction body) {
-        if (!matches(name)) {
+        if (!matches(filter, name)) {
             return;
         }
 

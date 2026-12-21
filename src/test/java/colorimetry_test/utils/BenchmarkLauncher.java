@@ -9,8 +9,12 @@ import java.io.InputStreamReader;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -27,8 +31,13 @@ import java.util.Set;
  * Maven's launcher.
  *
  * Options, handled by {@link #handleOptions}:
- *   --list                                    case names, one per line
- *   --per-case [iterations] [repetitions]     every case in its own JVM
+ *   --list: case names, one per line
+ *   --per-case [iterations] [repetitions] [filter...]: every selected case in its own JVM
+ *
+ * Each filter of --per-case adds the cases it matches, with the same rule
+ * as a normal run (the name contains it, or "=" and the exact name); with
+ * no filter every case runs. A filter that matches no case stops the run
+ * with exit code 1 before anything is measured.
  */
 public final class BenchmarkLauncher {
     private BenchmarkLauncher() {}
@@ -61,13 +70,61 @@ public final class BenchmarkLauncher {
         if (args[0].equals("--per-case")) {
             int iterations = args.length > 1 ? Integer.parseInt(args[1]) : defaultIterations;
             int repetitions = args.length > 2 ? Integer.parseInt(args[2]) : defaultRepetitions;
+            List<String> filters = args.length > 3 ? Arrays.asList(args).subList(3, args.length) : new ArrayList<>();
 
-            runPerCase(program, names, iterations, repetitions);
+            List<String> selected;
+
+            try {
+                selected = select(names, filters);
+            } catch (IllegalArgumentException e) {
+                System.err.println(e.getMessage());
+                System.exit(1);
+
+                return true;
+            }
+
+            runPerCase(program, selected, iterations, repetitions);
 
             return true;
         }
 
         return false;
+    }
+
+    /**
+     * Selects the cases that match any of the filters, in run order and
+     * without repetition. With no filter, every case is selected.
+     *
+     * @param names case names in run order
+     * @param filters case name filters, each adding the cases it matches
+     * @return selected case names, in run order
+     * @throws IllegalArgumentException if a filter matches no case, so a
+     *         mistyped filter does not give a shorter run that looks complete
+     */
+    public static List<String> select(Collection<String> names, List<String> filters) {
+        if (filters.isEmpty()) {
+            return new ArrayList<>(names);
+        }
+
+        Set<String> selected = new LinkedHashSet<>();
+        Set<String> used = new HashSet<>();
+
+        for (String name : names) {
+            for (String filter : filters) {
+                if (BenchmarkRunner.matches(filter, name)) {
+                    selected.add(name);
+                    used.add(filter);
+                }
+            }
+        }
+
+        for (String filter : filters) {
+            if (!used.contains(filter)) {
+                throw new IllegalArgumentException("No case matches the filter \"" + filter + "\"");
+            }
+        }
+
+        return new ArrayList<>(selected);
     }
 
     /**
@@ -88,6 +145,13 @@ public final class BenchmarkLauncher {
         System.out.println("=== " + program.getSimpleName() + ", one JVM per case ===");
         System.out.println("Java " + System.getProperty("java.version") + " (" + System.getProperty("java.vm.name") + ")");
         System.out.println("Iterations: " + iterations + " | Repetitions: " + repetitions + " | Cases: " + names.size());
+        System.out.println();
+        System.out.println("Selected cases:");
+
+        for (String name : names) {
+            System.out.println("  " + name);
+        }
+
         System.out.println();
 
         for (String name : names) {
