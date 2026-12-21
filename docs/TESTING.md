@@ -47,8 +47,18 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `DefaultParentTests` | Every space built on any RGB space (`acceptedParentType()` is `RgbLike`) defaults to a gamma-encoded parent; the documented defaults are BT.601 Gamma for HCY and BT.709 Gamma for the others (HSB/HSL hue, CMY, Lightness reference values). |
 | `BridgeTests` | Hex parsing accepts only `#RRGGBB`/`#RRGGBBAA` (with or without `#`), and hex/AWT output is valid for any alpha; NaN or infinity in any channel of every registered space, or in the alpha, throws in every validation mode. |
 | `ReferenceTests` | Published reference values (Lindbloom, Ottosson, hsluv.org), neutral white and grays, and CIE Lab continuity. |
+| `GoldenConversionTests` | Every registered space, and every variant built with a registered parent of its accepted type other than its default one, on fixed samples (black, white, grays, sRGB primaries and secondaries, a grid over each channel's range including values just outside it, interior points, NaN and infinity in each channel): `convert` and `convertRaw` to every other registered space (for a variant, only to and from the registered spaces of its accepted parent type), the space's own `toParent` and `fromParent`, `normalize`, `denormalize` and `formatRaw`, and the public metadata give the same bits as the snapshot in `src/test/resources/golden/`. Exceptions are compared by class and message. |
 
 Unit test classes end in `Tests`. Test programs end in `Test` and are not run by `mvn test`.
+
+The golden snapshot holds one SHA-256 per operation, source and target, over the bits of every result (NaN in canonical form, so 0.0 and -0.0 differ), or over the metadata text. A change that is meant to keep every result identical must leave it passing. A newly registered space, or a change that is meant to alter results, needs a new snapshot, written from the code that is the new reference:
+
+```shell
+mvn test-compile
+mvn exec:java -Dexec.mainClass=colorimetry_test.utils.GoldenConversionSnapshot -Dexec.args="write src/test/resources/golden/conversions-3.0.1.txt"
+```
+
+When the test fails, it names every line that differs. To see the values of one line, run the same command with `-Dexec.args="dump OPERATION SOURCE TARGET"` (names with spaces in single quotes, as in `dump convert 'CIE XYZ D65' HSB`; target `-` for `samples`, `metadata`, `normalize`, `denormalize`, `denormalizeOfNormalize` and `formatRaw`) on both versions and compare the output.
 
 ## ColorSpaceAtlasTest
 
