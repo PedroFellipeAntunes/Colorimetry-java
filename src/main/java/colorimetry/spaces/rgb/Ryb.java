@@ -75,9 +75,14 @@ public final class Ryb implements ColorSpace {
 
     /**
      * Trilinear interpolation of the RYB cube corners to produce RGB.
+     *
+     * @param r red in [0, 1]
+     * @param y yellow in [0, 1]
+     * @param b blue in [0, 1]
+     * @return RGB raw values, in [0, 255]
      */
     private static double[] rybToRgb(double r, double y, double b) {
-        return new double[] {channel(0, r, y, b), channel(1, r, y, b), channel(2, r, y, b)};
+        return new double[] {channel(0, r, y, b) * MAX, channel(1, r, y, b) * MAX, channel(2, r, y, b) * MAX};
     }
 
     /**
@@ -112,63 +117,53 @@ public final class Ryb implements ColorSpace {
     }
 
     /**
-     * Barycentric initial guess for inverse trilinear interpolation.
-     * Weights each RYB cube corner by inverse distance from the target
-     * RGB point to that corner's mapped RGB value.
+     * Inverse distance from an RGB point to the RGB value of one RYB cube
+     * corner: the weight of that corner in the initial guess.
+     *
+     * @param corner RGB value of the corner
+     * @param r red in [0, 1]
+     * @param g green in [0, 1]
+     * @param b blue in [0, 1]
+     * @return 1 / distance, or 1e12 when the point is on the corner
      */
-    private static double[] barycentricGuess(double r, double g, double b) {
-        double[] invDist = new double[8];
-        double sum = 0.0;
-        int idx = 0;
+    private static double inverseDistance(double[] corner, double r, double g, double b) {
+        double dr = corner[0] - r;
+        double dg = corner[1] - g;
+        double db = corner[2] - b;
+        double dist = Math.sqrt(dr * dr + dg * dg + db * db);
 
-        for (int ri = 0; ri <= 1; ri++) {
-            for (int yi = 0; yi <= 1; yi++) {
-                for (int bi = 0; bi <= 1; bi++) {
-                    double[] corner = CORNERS[ri][yi][bi];
-                    double dr = corner[0] - r;
-                    double dg = corner[1] - g;
-                    double db = corner[2] - b;
-                    double dist = Math.sqrt(dr * dr + dg * dg + db * db);
-                    invDist[idx] = (dist < 1e-12) ? 1e12 : 1.0 / dist;
-                    sum += invDist[idx];
-                    idx++;
-                }
-            }
-        }
-
-        double guessR = 0.0;
-        double guessY = 0.0;
-        double guessB = 0.0;
-        idx = 0;
-
-        for (int ri = 0; ri <= 1; ri++) {
-            for (int yi = 0; yi <= 1; yi++) {
-                for (int bi = 0; bi <= 1; bi++) {
-                    double w = invDist[idx] / sum;
-                    guessR += ri * w;
-                    guessY += yi * w;
-                    guessB += bi * w;
-                    idx++;
-                }
-            }
-        }
-
-        return new double[] {
-            ColorSpace.clamp(guessR, 0.0, 1.0),
-            ColorSpace.clamp(guessY, 0.0, 1.0),
-            ColorSpace.clamp(guessB, 0.0, 1.0)
-        };
+        return (dist < 1e-12) ? 1e12 : 1.0 / dist;
     }
 
     /**
      * Inverse mapping from RGB to RYB using Newton-Raphson
      * with barycentric initial guess.
+     *
+     * @param r red in [0, 1]
+     * @param g green in [0, 1]
+     * @param b blue in [0, 1]
+     * @return RYB raw values, in [0, 255] for a color inside the RYB gamut
      */
     private static double[] rgbToRyb(double r, double g, double b) {
-        double[] guess = barycentricGuess(r, g, b);
-        double ry = guess[0];
-        double yy = guess[1];
-        double by = guess[2];
+        // Barycentric initial guess: every corner weighted by its inverse distance
+        double w000 = inverseDistance(CORNERS[0][0][0], r, g, b);
+        double w001 = inverseDistance(CORNERS[0][0][1], r, g, b);
+        double w010 = inverseDistance(CORNERS[0][1][0], r, g, b);
+        double w011 = inverseDistance(CORNERS[0][1][1], r, g, b);
+        double w100 = inverseDistance(CORNERS[1][0][0], r, g, b);
+        double w101 = inverseDistance(CORNERS[1][0][1], r, g, b);
+        double w110 = inverseDistance(CORNERS[1][1][0], r, g, b);
+        double w111 = inverseDistance(CORNERS[1][1][1], r, g, b);
+        double sum = w000 + w001 + w010 + w011 + w100 + w101 + w110 + w111;
+
+        // Coordinate of each axis: the weights of the corners where it is 1
+        double guessR = w100 / sum + w101 / sum + w110 / sum + w111 / sum;
+        double guessY = w010 / sum + w011 / sum + w110 / sum + w111 / sum;
+        double guessB = w001 / sum + w011 / sum + w101 / sum + w111 / sum;
+
+        double ry = ColorSpace.clamp(guessR, 0.0, 1.0);
+        double yy = ColorSpace.clamp(guessY, 0.0, 1.0);
+        double by = ColorSpace.clamp(guessB, 0.0, 1.0);
 
         for (int iter = 0; iter < MAX_ITERATIONS; iter++) {
             double red = channel(0, ry, yy, by);
@@ -211,7 +206,7 @@ public final class Ryb implements ColorSpace {
             by = ColorSpace.clamp(by, -1.0, 2.0);
         }
 
-        return new double[] {ry, yy, by};
+        return new double[] {ry * MAX, yy * MAX, by * MAX};
     }
 
     // ===== PARENT HIERARCHY =====
@@ -223,16 +218,12 @@ public final class Ryb implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        double[] rgb = rybToRgb(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX);
-
-        return new double[] {rgb[0] * MAX, rgb[1] * MAX, rgb[2] * MAX};
+        return rybToRgb(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX);
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        double[] ryb = rgbToRyb(parentRaw[0] / MAX, parentRaw[1] / MAX, parentRaw[2] / MAX);
-
-        return new double[] {ryb[0] * MAX, ryb[1] * MAX, ryb[2] * MAX};
+        return rgbToRyb(parentRaw[0] / MAX, parentRaw[1] / MAX, parentRaw[2] / MAX);
     }
 
     // ===== COLORSPACE OVERRIDES =====
