@@ -1,6 +1,7 @@
 package colorimetry.spaces.xyz;
 
-import colorimetry.ColorSpace;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
 
 /**
  * CIE XYZ absolute color space.
@@ -13,53 +14,14 @@ import colorimetry.ColorSpace;
  * Illuminant-specific children (XyzD65, XyzD50) perform Bradford chromatic
  * adaptation to/from this neutral root.
  */
-public final class Xyz implements ColorSpace {
+public final class Xyz extends AbstractColorSpace {
     public static final Xyz INSTANCE = new Xyz();
 
     /** Illuminant E white point (X = Y = Z = 1), the neutral of the root. */
     static final double[] WHITE = {1.0, 1.0, 1.0};
 
-    private static final String[] NAMES = {"X", "Y", "Z"};
-
-    private Xyz() {}
-
-    @Override
-    public String displayName() {
-        return "CIE XYZ";
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return NAMES[i];
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return 0.0;
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return 1.0;
-    }
-
-    @Override
-    public double[] normalize(double[] raw) {
-        return raw.clone();
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return normalized.clone();
-    }
-
-    @Override
-    public boolean isBounded() {
-        return false;
+    private Xyz() {
+        super("CIE XYZ", null, ChannelLayout.of(new String[] {"X", "Y", "Z"}, new double[] {0.0, 0.0, 0.0}, new double[] {1.0, 1.0, 1.0})
+            .withBounded(false));
     }
 }
