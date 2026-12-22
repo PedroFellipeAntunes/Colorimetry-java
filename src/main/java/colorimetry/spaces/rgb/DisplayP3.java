@@ -1,6 +1,7 @@
 package colorimetry.spaces.rgb;
 
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.types.RgbLike;
 
 /**
  * Display P3 color space descriptor. Provides both the linear-light and
@@ -16,19 +17,19 @@ import colorimetry.spaces.xyz.XyzD65;
  *   ColorValue.of(DisplayP3.INSTANCE, linearValues);
  *   ColorValue.of(DisplayP3.INSTANCE.gamma(), gammaValues);
  */
-public final class DisplayP3 extends DisplayRgbSpace {
+public final class DisplayP3 extends RgbConversionSpace implements RgbLike {
     /** Linear-light variant. Lives in the conversion tree (parent is XYZ D65). */
     public static final DisplayP3 INSTANCE = new DisplayP3();
     private static final DisplayP3 GAMMA = new DisplayP3(INSTANCE);
 
     private DisplayP3() {
-        // Display P3 primaries (xy)
-        super("Display P3", XyzD65.INSTANCE, new double[][] {{0.680, 0.320}, {0.265, 0.690}, {0.150, 0.060}});
+        // Display P3 primaries are the DCI-P3 ones
+        super("Display P3 Linear", XyzD65.INSTANCE, DisplayRgb.linear(DciP3.primaries(), XyzD65.INSTANCE), DisplayRgb.LAYOUT);
     }
 
     private DisplayP3(DisplayP3 linear) {
         // Transfer function, sRGB piecewise curve (IEC 61966-2-1)
-        super(linear, TransferCurve.SRGB);
+        super("Display P3 Gamma", linear, DisplayRgb.encoded(TransferCurve.SRGB), DisplayRgb.LAYOUT);
     }
 
     @Override

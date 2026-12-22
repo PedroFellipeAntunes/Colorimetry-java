@@ -1,6 +1,7 @@
 package colorimetry.spaces.rgb;
 
-import colorimetry.ColorSpace;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
 import colorimetry.types.RgbLike;
 
 /**
@@ -8,23 +9,19 @@ import colorimetry.types.RgbLike;
  *
  * Subtractive complement of RGB: C = 100 - R%, M = 100 - G%, Y = 100 - B%.
  */
-public final class Cmy implements ColorSpace {
+public final class Cmy extends AbstractColorSpace {
     public static final Cmy INSTANCE = new Cmy(Bt709.INSTANCE.gamma());
 
-    private final RgbLike parent;
-    private final String displayName;
+    // Raw value of a full CMY channel
+    private static final double MAX = 100.0;
 
     // Channel maximum of the parent RGB space, the scale of its raw values
     private final double parentMax;
 
-    private static final String[] NAMES = {"Cyan", "Magenta", "Yellow"};
-    private static final double MAX = 100.0;
-
     private Cmy(RgbLike parent) {
-        // Rejects a null parent with IllegalArgumentException
-        this.displayName = ColorSpace.nameWithParent("CMY", parent, Bt709.INSTANCE.gamma());
-        this.parent = parent;
-        this.parentMax = parent.componentMax(0);
+        super("CMY", parent, Bt709.INSTANCE.gamma(), RgbLike.class,
+            ChannelLayout.of(new String[] {"Cyan", "Magenta", "Yellow"}, new double[] {0.0, 0.0, 0.0}, new double[] {MAX, MAX, MAX}));
+        this.parentMax = parentScale();
     }
 
     /**
@@ -40,45 +37,15 @@ public final class Cmy implements ColorSpace {
         return new Cmy(parent);
     }
 
-    @Override
-    public String displayName() {
-        return displayName;
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return 0.0;
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAX;
-    }
-
     // ===== PARENT HIERARCHY =====
-
-    @Override
-    public ColorSpace parentSpace() {
-        return parent;
-    }
 
     @Override
     public double[] toParent(double[] raw) {
         // CMY [0,100] -> RGB [0, parentMax]
         return new double[] {
-            (1.0 - raw[0] / 100.0) * parentMax,
-            (1.0 - raw[1] / 100.0) * parentMax,
-            (1.0 - raw[2] / 100.0) * parentMax
+            (1.0 - raw[0] / MAX) * parentMax,
+            (1.0 - raw[1] / MAX) * parentMax,
+            (1.0 - raw[2] / MAX) * parentMax
         };
     }
 
@@ -86,34 +53,9 @@ public final class Cmy implements ColorSpace {
     public double[] fromParent(double[] parentRaw) {
         // RGB [0, parentMax] -> CMY [0,100]
         return new double[] {
-            (1.0 - parentRaw[0] / parentMax) * 100.0,
-            (1.0 - parentRaw[1] / parentMax) * 100.0,
-            (1.0 - parentRaw[2] / parentMax) * 100.0
+            (1.0 - parentRaw[0] / parentMax) * MAX,
+            (1.0 - parentRaw[1] / parentMax) * MAX,
+            (1.0 - parentRaw[2] / parentMax) * MAX
         };
-    }
-
-    // ===== COLORSPACE OVERRIDES =====
-
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {
-            raw[0] / MAX,
-            raw[1] / MAX,
-            raw[2] / MAX
-        };
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * MAX,
-            normalized[1] * MAX,
-            normalized[2] * MAX
-        };
-    }
-
-    @Override
-    public Class<? extends ColorSpace> acceptedParentType() {
-        return RgbLike.class;
     }
 }

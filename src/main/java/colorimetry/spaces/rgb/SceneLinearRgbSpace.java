@@ -1,7 +1,6 @@
 package colorimetry.spaces.rgb;
 
-import colorimetry.ColorSpace;
-import colorimetry.math.ColorMath;
+import colorimetry.types.ChannelLayout;
 import colorimetry.types.XyzLike;
 
 /**
@@ -10,15 +9,13 @@ import colorimetry.types.XyzLike;
  * upper limit, so the spaces are unbounded. The parent is an adapted XYZ
  * space whose white the primaries are balanced to.
  */
-abstract class SceneLinearRgbSpace implements ColorSpace {
-    private static final String[] NAMES = {"Red", "Green", "Blue"};
+abstract class SceneLinearRgbSpace extends RgbConversionSpace {
     private static final double MAX = 1.0;
-    private static final double MIN = 0.0;
 
-    private final String displayName;
-    private final XyzLike parent;
-    private final double[][] toXyz;
-    private final double[][] fromXyz;
+    // Red, green and blue in [0, 1], unbounded
+    private static final ChannelLayout LAYOUT = rgbLayout(MAX).withBounded(false);
+
+    private final PrimariesConversion primaries;
 
     /**
      * Builds the space from its primaries and the white of its parent.
@@ -28,71 +25,12 @@ abstract class SceneLinearRgbSpace implements ColorSpace {
      * @param primaries xy chromaticities of red, green and blue
      */
     SceneLinearRgbSpace(String displayName, XyzLike white, double[][] primaries) {
-        this.displayName = displayName;
-        this.parent = white;
-        this.toXyz = RgbPrimaryMatrix.rgbToXyz(primaries, white.referenceWhite());
-        this.fromXyz = ColorMath.invert(toXyz);
+        this(displayName, white, new PrimariesConversion(primaries, white, MAX));
     }
 
-    // ===== METADATA =====
-
-    @Override
-    public String displayName() {
-        return displayName;
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return MIN;
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAX;
-    }
-
-    @Override
-    public boolean isBounded() {
-        return false;
-    }
-
-    // ===== PARENT HIERARCHY =====
-
-    @Override
-    public ColorSpace parentSpace() {
-        return parent;
-    }
-
-    @Override
-    public double[] toParent(double[] raw) {
-        return ColorMath.multiply(toXyz, raw);
-    }
-
-    @Override
-    public double[] fromParent(double[] parentRaw) {
-        return ColorMath.multiply(fromXyz, parentRaw);
-    }
-
-    // ===== COLORSPACE OVERRIDES =====
-
-    @Override
-    public double[] normalize(double[] raw) {
-        return raw.clone();
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return normalized.clone();
+    private SceneLinearRgbSpace(String displayName, XyzLike white, PrimariesConversion primaries) {
+        super(displayName, white, primaries, LAYOUT);
+        this.primaries = primaries;
     }
 
     /**
@@ -102,6 +40,6 @@ abstract class SceneLinearRgbSpace implements ColorSpace {
      * @return array of {Wr, Wg, Wb} summing to 1.0
      */
     public double[] lumaCoefficients() {
-        return toXyz[1].clone();
+        return primaries.lumaRow();
     }
 }

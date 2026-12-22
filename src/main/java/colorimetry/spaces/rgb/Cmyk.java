@@ -1,6 +1,7 @@
 package colorimetry.spaces.rgb;
 
-import colorimetry.ColorSpace;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
 
 /**
  * CMYK (Cyan, Magenta, Yellow, Key/Black) color space descriptor.
@@ -8,58 +9,40 @@ import colorimetry.ColorSpace;
  * Extracts the common black component from CMY to save ink.
  * K = min(C, M, Y), then C/M/Y are adjusted relative to K.
  */
-public final class Cmyk implements ColorSpace {
+public final class Cmyk extends AbstractColorSpace {
     public static final Cmyk INSTANCE = new Cmyk();
 
-    private static final String[] NAMES = {"Cyan", "Magenta", "Yellow", "Key"};
-    private static final double[] MAXS = {100.0, 100.0, 100.0, 100.0};
-
-    // Channel maximum of the parent CMY space, the scale of its raw values
+    // Channel maximum of the parent CMY space: the scale of its raw values and of the four CMYK channels
     private final double parentMax;
 
     private Cmyk() {
-        this.parentMax = Cmy.INSTANCE.componentMax(0);
+        super("CMYK", Cmy.INSTANCE, channelsOf(Cmy.INSTANCE));
+        this.parentMax = parentScale();
     }
 
-    @Override
-    public String displayName() {
-        return "CMYK";
-    }
+    /**
+     * The parent's three channels plus the key, every channel on the parent's range.
+     *
+     * @param parent the CMY space
+     * @return a new layout
+     */
+    private static ChannelLayout channelsOf(Cmy parent) {
+        double min = parent.componentMin(0);
+        double max = parent.componentMax(0);
+        String[] names = {parent.componentName(0, true), parent.componentName(1, true), parent.componentName(2, true), "Key"};
 
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return 0.0;
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAXS[i];
+        return ChannelLayout.of(names, new double[] {min, min, min, min}, new double[] {max, max, max, max});
     }
 
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public ColorSpace parentSpace() {
-        return Cmy.INSTANCE;
-    }
-
-    @Override
     public double[] toParent(double[] raw) {
-        // CMYK [0,100] -> CMY [0, parentMax]
-        double c = raw[0] / 100.0;
-        double m = raw[1] / 100.0;
-        double y = raw[2] / 100.0;
-        double k = raw[3] / 100.0;
+        // CMYK [0, parentMax] -> CMY [0, parentMax]
+        double c = raw[0] / parentMax;
+        double m = raw[1] / parentMax;
+        double y = raw[2] / parentMax;
+        double k = raw[3] / parentMax;
 
         return new double[] {
             (c * (1.0 - k) + k) * parentMax,
@@ -70,7 +53,7 @@ public final class Cmyk implements ColorSpace {
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        // CMY [0, parentMax] -> CMYK [0,100]
+        // CMY [0, parentMax] -> CMYK [0, parentMax]
         double c = parentRaw[0] / parentMax;
         double m = parentRaw[1] / parentMax;
         double y = parentRaw[2] / parentMax;
@@ -78,38 +61,16 @@ public final class Cmyk implements ColorSpace {
         double k = Math.min(c, Math.min(m, y));
 
         if (k >= 1.0) {
-            return new double[] {0.0, 0.0, 0.0, 100.0};
+            return new double[] {0.0, 0.0, 0.0, parentMax};
         }
 
         double invK = 1.0 / (1.0 - k);
 
         return new double[] {
-            (c - k) * invK * 100.0,
-            (m - k) * invK * 100.0,
-            (y - k) * invK * 100.0,
-            k * 100.0
-        };
-    }
-
-    // ===== COLORSPACE OVERRIDES =====
-
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {
-            raw[0] / MAXS[0],
-            raw[1] / MAXS[1],
-            raw[2] / MAXS[2],
-            raw[3] / MAXS[3]
-        };
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * MAXS[0],
-            normalized[1] * MAXS[1],
-            normalized[2] * MAXS[2],
-            normalized[3] * MAXS[3]
+            (c - k) * invK * parentMax,
+            (m - k) * invK * parentMax,
+            (y - k) * invK * parentMax,
+            k * parentMax
         };
     }
 }

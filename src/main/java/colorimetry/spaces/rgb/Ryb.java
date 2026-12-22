@@ -1,6 +1,8 @@
 package colorimetry.spaces.rgb;
 
 import colorimetry.ColorSpace;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
 
 /**
  * RYB (Red, Yellow, Blue) color space descriptor.
@@ -16,11 +18,11 @@ import colorimetry.ColorSpace;
  * Corner values approximate Johannes Itten's color wheel for subtractive
  * paint mixing. Parent is the gamma-encoded BT.709 variant (sRGB).
  */
-public final class Ryb implements ColorSpace {
+public final class Ryb extends AbstractColorSpace {
     public static final Ryb INSTANCE = new Ryb();
 
-    private static final String[] NAMES = {"Red", "Yellow", "Blue"};
-    private static final double MAX = 255.0, MIN = 0.0;
+    // Raw value of a full RYB channel
+    private static final double MAX = 255.0;
 
     // Full 8-corner lookup: CORNERS[r][y][b] = {R, G, B}
     // Values from Gossett and Chen (2004), based on Itten's color model.
@@ -39,31 +41,13 @@ public final class Ryb implements ColorSpace {
     private static final double TOLERANCE = 1e-15;
     private static final double JACOBIAN_EPS = 1e-6;
 
-    private Ryb() {}
+    // Channel maximum of the parent RGB space, the scale of its raw values
+    private final double parentMax;
 
-    @Override
-    public String displayName() {
-        return "RYB";
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return MIN;
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAX;
+    private Ryb() {
+        super("RYB", Bt709.INSTANCE.gamma(), ChannelLayout.of(new String[] {"Red", "Yellow", "Blue"}, new double[] {0.0, 0.0, 0.0}, new double[] {MAX, MAX, MAX})
+            .withRounding());
+        this.parentMax = parentScale();
     }
 
     // ===== MATH =====
@@ -74,10 +58,11 @@ public final class Ryb implements ColorSpace {
      * @param r red in [0, 1]
      * @param y yellow in [0, 1]
      * @param b blue in [0, 1]
-     * @return RGB raw values, in [0, 255]
+     * @param scale raw value of a full RGB channel
+     * @return RGB raw values, in [0, scale]
      */
-    private static double[] rybToRgb(double r, double y, double b) {
-        return new double[] {channel(0, r, y, b) * MAX, channel(1, r, y, b) * MAX, channel(2, r, y, b) * MAX};
+    private static double[] rybToRgb(double r, double y, double b, double scale) {
+        return new double[] {channel(0, r, y, b) * scale, channel(1, r, y, b) * scale, channel(2, r, y, b) * scale};
     }
 
     /**
@@ -207,34 +192,12 @@ public final class Ryb implements ColorSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public ColorSpace parentSpace() {
-        return Bt709.INSTANCE.gamma();
-    }
-
-    @Override
     public double[] toParent(double[] raw) {
-        return rybToRgb(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX);
+        return rybToRgb(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX, parentMax);
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        return rgbToRyb(parentRaw[0] / MAX, parentRaw[1] / MAX, parentRaw[2] / MAX);
-    }
-
-    // ===== COLORSPACE OVERRIDES =====
-
-    @Override
-    public double formatRaw(double value) {
-        return Math.round(value);
-    }
-
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {raw[0] / MAX, raw[1] / MAX, raw[2] / MAX};
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {normalized[0] * MAX, normalized[1] * MAX, normalized[2] * MAX};
+        return rgbToRyb(parentRaw[0] / parentMax, parentRaw[1] / parentMax, parentRaw[2] / parentMax);
     }
 }

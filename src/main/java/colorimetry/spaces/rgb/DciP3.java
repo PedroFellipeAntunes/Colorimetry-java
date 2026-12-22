@@ -1,6 +1,7 @@
 package colorimetry.spaces.rgb;
 
 import colorimetry.spaces.xyz.XyzDci;
+import colorimetry.types.RgbLike;
 
 /**
  * DCI-P3 color space descriptor. Provides both the linear-light and
@@ -18,19 +19,27 @@ import colorimetry.spaces.xyz.XyzDci;
  *   ColorValue.of(DciP3.INSTANCE, linearValues);
  *   ColorValue.of(DciP3.INSTANCE.gamma(), gammaValues);
  */
-public final class DciP3 extends DisplayRgbSpace {
+public final class DciP3 extends RgbConversionSpace implements RgbLike {
     /** Linear-light variant. Lives in the conversion tree (parent is XYZ DCI). */
     public static final DciP3 INSTANCE = new DciP3();
     private static final DciP3 GAMMA = new DciP3(INSTANCE);
 
     private DciP3() {
-        // DCI-P3 primaries (xy)
-        super("DCI-P3", XyzDci.INSTANCE, new double[][] {{0.680, 0.320}, {0.265, 0.690}, {0.150, 0.060}});
+        super("DCI-P3 Linear", XyzDci.INSTANCE, DisplayRgb.linear(primaries(), XyzDci.INSTANCE), DisplayRgb.LAYOUT);
     }
 
     private DciP3(DciP3 linear) {
         // Transfer function, DCI-P3: pure power, gamma 2.6
-        super(linear, TransferCurve.power(1.0 / 2.6));
+        super("DCI-P3 Gamma", linear, DisplayRgb.encoded(TransferCurve.power(1.0 / 2.6)), DisplayRgb.LAYOUT);
+    }
+
+    /**
+     * Returns the DCI-P3 primaries, also used by Display P3.
+     *
+     * @return xy chromaticities of red, green and blue, in a new array
+     */
+    static double[][] primaries() {
+        return new double[][] {{0.680, 0.320}, {0.265, 0.690}, {0.150, 0.060}};
     }
 
     @Override

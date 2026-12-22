@@ -1,6 +1,7 @@
 package colorimetry.spaces.rgb;
 
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.types.RgbLike;
 
 /**
  * BT.601 RGB color space descriptor. Provides both the linear-light and
@@ -15,19 +16,19 @@ import colorimetry.spaces.xyz.XyzD65;
  *   ColorValue.of(Bt601.INSTANCE, linearValues);
  *   ColorValue.of(Bt601.INSTANCE.gamma(), gammaValues);
  */
-public final class Bt601 extends DisplayRgbSpace {
+public final class Bt601 extends RgbConversionSpace implements RgbLike {
     /** Linear-light variant. Lives in the conversion tree (parent is XYZ D65). */
     public static final Bt601 INSTANCE = new Bt601();
     private static final Bt601 GAMMA = new Bt601(INSTANCE);
 
     private Bt601() {
-        // BT.601 (525-line) primaries (xy)
-        super("BT.601", XyzD65.INSTANCE, new double[][] {{0.630, 0.340}, {0.310, 0.595}, {0.155, 0.070}});
+        // BT.601 (525-line) primaries are the SMPTE C ones
+        super("BT.601 Linear", XyzD65.INSTANCE, DisplayRgb.linear(SmpteC.primaries(), XyzD65.INSTANCE), DisplayRgb.LAYOUT);
     }
 
     private Bt601(Bt601 linear) {
         // Transfer function, sRGB piecewise curve (IEC 61966-2-1)
-        super(linear, TransferCurve.SRGB);
+        super("BT.601 Gamma", linear, DisplayRgb.encoded(TransferCurve.SRGB), DisplayRgb.LAYOUT);
     }
 
     @Override
