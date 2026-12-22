@@ -1,6 +1,7 @@
 package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
+import colorimetry.engine.ColorConverter;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.cie.CieLchuv;
 import colorimetry.spaces.cie.CieLuv;
@@ -25,7 +26,7 @@ public final class Hsluv implements ColorSpace {
     private static final double[] MAXS = {360.0, 100.0, 100.0};
 
     // XYZ D65 to linear sRGB [0, 1], read from the public conversion of BT.709 Linear
-    private static final double[][] M_INV = ColorMath.invert(ColorMath.matrixOf(v -> Bt709.INSTANCE.toParent(Bt709.INSTANCE.denormalize(v))));
+    private static final double[][] M_INV = ColorMath.invert(ColorConverter.linearMatrix(Bt709.INSTANCE));
 
     private Hsluv() {}
 

@@ -1,5 +1,6 @@
 package colorimetry.spaces.perceptual;
 
+import colorimetry.engine.ColorConverter;
 import colorimetry.math.ColorMath;
 import colorimetry.types.LabLike;
 import colorimetry.spaces.rgb.Bt709;
@@ -138,9 +139,7 @@ public final class Oklab extends OpponentSpace implements LabLike {
      * @return 3x3 matrix, rows X, Y, Z; columns R, G, B
      */
     private static double[][] linearSrgbToXyz() {
-        Bt709 linear = Bt709.INSTANCE;
-
-        return ColorMath.matrixOf(v -> linear.toParent(linear.denormalize(v)));
+        return ColorConverter.linearMatrix(Bt709.INSTANCE);
     }
 
     /**

@@ -1,6 +1,7 @@
 package colorimetry.engine;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -311,6 +312,28 @@ public final class ColorConverter {
         }
 
         return isFinite(raw) ? current : propagateNonFinite(current);
+    }
+
+    /**
+     * Matrix of a space's conversion to its parent, from normalized values:
+     * column j is toParent(denormalize(e_j)) for the unit vector e_j, so
+     * toParent(denormalize(v)) = M * v for every normalized v.
+     *
+     * Valid only for a space whose conversion to its parent is linear, such
+     * as linear RGB, scene-linear RGB, the adapted XYZ spaces and LMS (HPE).
+     * Linearity is not checked: for any other space the result is not its
+     * conversion.
+     *
+     * @param space space whose conversion to its parent is linear
+     * @return 3x3 matrix, rows in the parent's channels, columns in the space's
+     * @throws IllegalArgumentException if space is null or has no parent
+     */
+    public static double[][] linearMatrix(ColorSpace space) {
+        if (space == null || space.parentSpace() == null) {
+            throw new IllegalArgumentException("A linear matrix needs a space with a parent");
+        }
+
+        return ColorMath.matrixOf(v -> space.toParent(space.denormalize(v)));
     }
 
     /**

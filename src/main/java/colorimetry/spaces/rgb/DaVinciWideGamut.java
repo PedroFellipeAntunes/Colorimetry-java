@@ -1,7 +1,5 @@
 package colorimetry.spaces.rgb;
 
-import colorimetry.ColorSpace;
-import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
 
 /**
@@ -18,86 +16,16 @@ import colorimetry.spaces.xyz.XyzD65;
  *
  * Natively linear, scene-referred, no standardized gamma curve.
  */
-public final class DaVinciWideGamut implements ColorSpace {
+public final class DaVinciWideGamut extends SceneLinearRgbSpace {
     public static final DaVinciWideGamut INSTANCE = new DaVinciWideGamut();
 
-    private static final String[] NAMES = {"Red", "Green", "Blue"};
-    private static final double MAX = 1.0, MIN = 0.0;
-
-    // DaVinci Wide Gamut primaries (xy) and white of the parent; matrices derived at load
-    private static final double[][] PRIMARIES = {{0.8000, 0.3130}, {0.1682, 0.9877}, {0.0790, -0.1155}};
-    private static final double[][] TO_XYZ = RgbPrimaryMatrix.rgbToXyz(PRIMARIES, XyzD65.INSTANCE.referenceWhite());
-    private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
-
-    private DaVinciWideGamut() {}
-
-    // ===== METADATA =====
-
-    @Override
-    public String displayName() {
-        return "DaVinci Wide Gamut";
+    private DaVinciWideGamut() {
+        // DaVinci Wide Gamut primaries (xy)
+        super("DaVinci Wide Gamut", XyzD65.INSTANCE, new double[][] {{0.8000, 0.3130}, {0.1682, 0.9877}, {0.0790, -0.1155}});
     }
 
     @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return MIN;
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAX;
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return MIN;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
-    }
-
-    // ===== PARENT HIERARCHY =====
-
-    @Override
-    public ColorSpace parentSpace() {
-        return XyzD65.INSTANCE;
-    }
-
-    @Override
-    public double[] toParent(double[] raw) {
-        return ColorMath.multiply(TO_XYZ, raw);
-    }
-
-    @Override
-    public double[] fromParent(double[] parentRaw) {
-        return ColorMath.multiply(FROM_XYZ, parentRaw);
-    }
-
-    // ===== COLORSPACE OVERRIDES =====
-
-    @Override
-    public double[] normalize(double[] raw) {
-        return raw.clone();
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return normalized.clone();
-    }
-
-    /**
-     * Returns the luma coefficients for DaVinci Wide Gamut.
-     *
-     * @return array of {Wr, Wg, Wb} summing to 1.0
-     */
-    public double[] lumaCoefficients() {
-        return TO_XYZ[1].clone();
+    public double componentStep(int i) {
+        return 1.0;
     }
 }

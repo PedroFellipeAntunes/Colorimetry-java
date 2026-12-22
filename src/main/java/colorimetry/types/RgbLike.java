@@ -1,7 +1,7 @@
 package colorimetry.types;
 
 import colorimetry.ColorSpace;
-import colorimetry.math.ColorMath;
+import colorimetry.engine.ColorConverter;
 
 /**
  * Interface for RGB color spaces that exist in both linear-light and
@@ -30,9 +30,7 @@ public interface RgbLike extends ColorSpace {
      * @return array of {Wr, Wg, Wb} summing to 1.0
      */
     default double[] lumaCoefficients() {
-        RgbLike linear = linear();
-
-        return ColorMath.matrixOf(v -> linear.toParent(linear.denormalize(v)))[1];
+        return ColorConverter.linearMatrix(linear())[1];
     }
 
     /**

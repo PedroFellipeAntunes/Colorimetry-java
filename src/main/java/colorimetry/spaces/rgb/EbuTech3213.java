@@ -1,8 +1,5 @@
 package colorimetry.spaces.rgb;
 
-import colorimetry.ColorSpace;
-import colorimetry.math.ColorMath;
-import colorimetry.types.RgbLike;
 import colorimetry.spaces.xyz.XyzD65;
 
 /**
@@ -19,30 +16,19 @@ import colorimetry.spaces.xyz.XyzD65;
  *   ColorValue.of(EbuTech3213.INSTANCE, linearValues);
  *   ColorValue.of(EbuTech3213.INSTANCE.gamma(), gammaValues);
  */
-public final class EbuTech3213 implements RgbLike {
+public final class EbuTech3213 extends DisplayRgbSpace {
     /** Linear-light variant. Lives in the conversion tree (parent is XYZ D65). */
-    public static final EbuTech3213 INSTANCE = new EbuTech3213(true);
-    private static final EbuTech3213 GAMMA = new EbuTech3213(false);
+    public static final EbuTech3213 INSTANCE = new EbuTech3213();
+    private static final EbuTech3213 GAMMA = new EbuTech3213(INSTANCE);
 
-    private final boolean linear;
+    private EbuTech3213() {
+        // EBU Tech 3213 primaries (xy)
+        super("EBU Tech 3213", XyzD65.INSTANCE, new double[][] {{0.640, 0.330}, {0.290, 0.600}, {0.150, 0.060}});
+    }
 
-    private static final String[] NAMES = {"Red", "Green", "Blue"};
-    private static final double MAX = 255.0, MIN = 0.0;
-
-    // EBU Tech 3213 primaries (xy) and white of the parent; matrices derived at load
-    private static final double[][] PRIMARIES = {{0.640, 0.330}, {0.290, 0.600}, {0.150, 0.060}};
-    private static final double[][] TO_XYZ = RgbPrimaryMatrix.rgbToXyz(PRIMARIES, XyzD65.INSTANCE.referenceWhite());
-    private static final double[][] FROM_XYZ = ColorMath.invert(TO_XYZ);
-
-    // Same matrices with the [0, MAX] channel scale folded in, for the conversion path
-    private static final double[][] RAW_TO_XYZ = ColorMath.scale(TO_XYZ, 1.0 / MAX);
-    private static final double[][] XYZ_TO_RAW = ColorMath.scale(FROM_XYZ, MAX);
-
-    // Transfer function, EBU Tech 3213: pure power, gamma 2.8
-    private static final TransferCurve CURVE = TransferCurve.power(1.0 / 2.8);
-
-    private EbuTech3213(boolean linear) {
-        this.linear = linear;
+    private EbuTech3213(EbuTech3213 linear) {
+        // Transfer function, EBU Tech 3213: pure power, gamma 2.8
+        super(linear, TransferCurve.power(1.0 / 2.8));
     }
 
     @Override
@@ -54,85 +40,4 @@ public final class EbuTech3213 implements RgbLike {
     public EbuTech3213 gamma() {
         return GAMMA;
     }
-
-    // ===== METADATA =====
-
-    @Override
-    public String displayName() {
-        String name = "EBU Tech 3213";
-
-        return linear ? name + " Linear" : name + " Gamma";
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return MIN;
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAX;
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return MIN;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
-    }
-
-    // ===== PARENT HIERARCHY =====
-
-    @Override
-    public ColorSpace parentSpace() {
-        return linear ? XyzD65.INSTANCE : INSTANCE;
-    }
-
-    @Override
-    public double[] toParent(double[] raw) {
-        if (linear) {
-            return ColorMath.multiply(RAW_TO_XYZ, raw);
-        }
-
-        return CURVE.decode(raw, MAX);
-    }
-
-    @Override
-    public double[] fromParent(double[] parentRaw) {
-        if (linear) {
-            return ColorMath.multiply(XYZ_TO_RAW, parentRaw);
-        }
-
-        return CURVE.encode(parentRaw, MAX);
-    }
-
-    // ===== COLORSPACE OVERRIDES =====
-
-    @Override
-    public double formatRaw(double value) {
-        return Math.round(value);
-    }
-
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {raw[0] / MAX, raw[1] / MAX, raw[2] / MAX};
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * MAX,
-            normalized[1] * MAX,
-            normalized[2] * MAX
-        };
-    }
-
 }
