@@ -16,6 +16,9 @@ public final class Hsl implements ColorSpace {
 
     private final RgbLike parent;
 
+    // Channel maximum of the parent RGB space, the scale of its raw values
+    private final double parentMax;
+
     // ===== METADATA =====
 
     private static final String[] NAMES = {"Hue", "Saturation", "Lightness"};
@@ -24,6 +27,7 @@ public final class Hsl implements ColorSpace {
 
     private Hsl(RgbLike parent) {
         this.parent = parent;
+        this.parentMax = parent.componentMax(0);
     }
 
     /**
@@ -149,16 +153,16 @@ public final class Hsl implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        // HSL → RGB [0,1] → Rgb raw [0,255]
+        // HSL → RGB [0,1] → Rgb raw [0, parentMax]
         double[] rgb = hslToRgb(raw[0], raw[1], raw[2]);
 
-        return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
+        return new double[] {rgb[0] * parentMax, rgb[1] * parentMax, rgb[2] * parentMax};
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        // Rgb raw [0,255] → RGB [0,1] → HSL
-        return rgbToHsl(parentRaw[0] / 255.0, parentRaw[1] / 255.0, parentRaw[2] / 255.0);
+        // Rgb raw [0, parentMax] → RGB [0,1] → HSL
+        return rgbToHsl(parentRaw[0] / parentMax, parentRaw[1] / parentMax, parentRaw[2] / parentMax);
     }
 
     // ===== COLORSPACE OVERRIDES =====

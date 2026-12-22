@@ -13,11 +13,15 @@ public final class Cmy implements ColorSpace {
 
     private final RgbLike parent;
 
+    // Channel maximum of the parent RGB space, the scale of its raw values
+    private final double parentMax;
+
     private static final String[] NAMES = {"Cyan", "Magenta", "Yellow"};
     private static final double MAX = 100.0;
 
     private Cmy(RgbLike parent) {
         this.parent = parent;
+        this.parentMax = parent.componentMax(0);
     }
 
     /**
@@ -75,21 +79,21 @@ public final class Cmy implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        // CMY [0,100] -> RGB [0,255]
+        // CMY [0,100] -> RGB [0, parentMax]
         return new double[] {
-            (1.0 - raw[0] / 100.0) * 255.0,
-            (1.0 - raw[1] / 100.0) * 255.0,
-            (1.0 - raw[2] / 100.0) * 255.0
+            (1.0 - raw[0] / 100.0) * parentMax,
+            (1.0 - raw[1] / 100.0) * parentMax,
+            (1.0 - raw[2] / 100.0) * parentMax
         };
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        // RGB [0,255] -> CMY [0,100]
+        // RGB [0, parentMax] -> CMY [0,100]
         return new double[] {
-            (1.0 - parentRaw[0] / 255.0) * 100.0,
-            (1.0 - parentRaw[1] / 255.0) * 100.0,
-            (1.0 - parentRaw[2] / 255.0) * 100.0
+            (1.0 - parentRaw[0] / parentMax) * 100.0,
+            (1.0 - parentRaw[1] / parentMax) * 100.0,
+            (1.0 - parentRaw[2] / parentMax) * 100.0
         };
     }
 

@@ -61,7 +61,12 @@ public final class ICtCp implements ColorSpace {
         {1.0,  0.5600313357, -0.3206271749}
     };
 
-    private ICtCp() {}
+    // Channel maximum of the parent RGB space, the scale of its raw values
+    private final double parentMax;
+
+    private ICtCp() {
+        this.parentMax = parentSpace().componentMax(0);
+    }
 
     @Override
     public String displayName() {
@@ -133,16 +138,16 @@ public final class ICtCp implements ColorSpace {
         lms[1] /= SDR_WHITE;
         lms[2] /= SDR_WHITE;
 
-        // LMS -> BT.2020 linear [0,1] -> raw [0,255]
+        // LMS -> BT.2020 linear [0,1] -> raw [0, parentMax]
         double[] rgb = ColorMath.multiply(LMS_TO_RGB, lms);
 
-        return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
+        return new double[] {rgb[0] * parentMax, rgb[1] * parentMax, rgb[2] * parentMax};
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        // BT.2020 linear raw [0,255] -> [0,1]
-        double[] rgb = {parentRaw[0] / 255.0, parentRaw[1] / 255.0, parentRaw[2] / 255.0};
+        // BT.2020 linear raw [0, parentMax] -> [0,1]
+        double[] rgb = {parentRaw[0] / parentMax, parentRaw[1] / parentMax, parentRaw[2] / parentMax};
 
         // BT.2020 linear -> LMS (crosstalk)
         double[] lms = ColorMath.multiply(RGB_TO_LMS, rgb);

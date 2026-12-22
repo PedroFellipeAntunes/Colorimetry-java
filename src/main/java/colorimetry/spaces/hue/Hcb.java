@@ -16,6 +16,9 @@ public final class Hcb implements ColorSpace {
 
     private final RgbLike parent;
 
+    // Channel maximum of the parent RGB space, the scale of its raw values
+    private final double parentMax;
+
     // ===== METADATA =====
 
     private static final String[] NAMES = {"Hue", "Chroma", "Brightness"};
@@ -24,6 +27,7 @@ public final class Hcb implements ColorSpace {
 
     private Hcb(RgbLike parent) {
         this.parent = parent;
+        this.parentMax = parent.componentMax(0);
     }
 
     /**
@@ -137,16 +141,16 @@ public final class Hcb implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        // HCB → RGB [0,1] → Rgb raw [0,255]
+        // HCB → RGB [0,1] → Rgb raw [0, parentMax]
         double[] rgb = hcbToRgb(raw[0], raw[1], raw[2]);
 
-        return new double[] {rgb[0] * 255.0, rgb[1] * 255.0, rgb[2] * 255.0};
+        return new double[] {rgb[0] * parentMax, rgb[1] * parentMax, rgb[2] * parentMax};
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        // Rgb raw [0,255] → RGB [0,1] → HCB
-        return rgbToHcb(parentRaw[0] / 255.0, parentRaw[1] / 255.0, parentRaw[2] / 255.0);
+        // Rgb raw [0, parentMax] → RGB [0,1] → HCB
+        return rgbToHcb(parentRaw[0] / parentMax, parentRaw[1] / parentMax, parentRaw[2] / parentMax);
     }
 
     // ===== COLORSPACE OVERRIDES =====
