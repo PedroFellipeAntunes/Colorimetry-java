@@ -310,8 +310,11 @@ public interface ColorSpace {
      * Converts raw values in this space to raw values in the parent space.
      * Only meaningful when parentSpace() != null.
      *
+     * The method must not modify the input array, must not keep a reference
+     * to it after returning, and must return a new array.
+     *
      * @param raw values in this space's native units
-     * @return values in the parent space's native units
+     * @return values in the parent space's native units, in a new array
      */
     default double[] toParent(double[] raw) {
         throw new UnsupportedOperationException(displayName() + " is a root space and has no parent conversion");
@@ -321,8 +324,11 @@ public interface ColorSpace {
      * Converts raw values from the parent space to raw values in this space.
      * Only meaningful when parentSpace() != null.
      *
+     * The method must not modify the input array, must not keep a reference
+     * to it after returning, and must return a new array.
+     *
      * @param parentRaw values in the parent space's native units
-     * @return values in this space's native units
+     * @return values in this space's native units, in a new array
      */
     default double[] fromParent(double[] parentRaw) {
         throw new UnsupportedOperationException(displayName() + " is a root space and has no parent conversion");

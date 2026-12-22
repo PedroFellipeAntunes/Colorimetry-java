@@ -82,14 +82,28 @@ public final class GamutMapper {
         double[] outside = raw.clone();
         int iterations = iterations(width(source, inside, outside));
 
+        if (iterations == 0) {
+            return step(inside, source, destination, descending);
+        }
+
+        // One array holds the bisection point: it takes the place of the bound
+        // it replaces, and that bound's array holds the next point
+        double[] mid = new double[inside.length];
+
         for (int i = 0; i < iterations; i++) {
-            double[] mid = midpoint(inside, outside);
+            midpoint(inside, outside, mid);
+
+            double[] replaced;
 
             if (ColorConverter.inGamut(destination, step(mid, source, destination, descending))) {
+                replaced = inside;
                 inside = mid;
             } else {
+                replaced = outside;
                 outside = mid;
             }
+
+            mid = replaced;
         }
 
         return step(inside, source, destination, descending);
@@ -159,15 +173,12 @@ public final class GamutMapper {
      *
      * @param a first vector
      * @param b second vector
-     * @return element-wise average
+     * @param result array that receives the element-wise average; neither a
+     *        nor b
      */
-    private static double[] midpoint(double[] a, double[] b) {
-        double[] result = new double[a.length];
-
+    private static void midpoint(double[] a, double[] b, double[] result) {
         for (int i = 0; i < a.length; i++) {
             result[i] = (a[i] + b[i]) / 2.0;
         }
-
-        return result;
     }
 }

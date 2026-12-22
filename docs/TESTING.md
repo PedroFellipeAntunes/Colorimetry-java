@@ -46,6 +46,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `ColorMathTests` | Matrix inverse times matrix is the identity, a singular matrix throws, `matrixOf` reproduces a matrix exactly, and `xyToXyz` gives the D65 white, scales with Y and is black at y = 0. |
 | `DefaultParentTests` | Every space built on any RGB space (`acceptedParentType()` is `RgbLike`) defaults to a gamma-encoded parent; the documented defaults are BT.601 Gamma for HCY and BT.709 Gamma for the others (HSB/HSL hue, CMY, Lightness reference values). |
 | `BridgeTests` | Hex parsing accepts only `#RRGGBB`/`#RRGGBBAA` (with or without `#`), and hex/AWT output is valid for any alpha; toHex gives the same text as `String.format` with the v3.0.1 formats for every byte value in each position and a fixed-seed random set, under the original default locale and under tr-TR, ar-SA, th-TH (Thai digits) and fa-IR; NaN or infinity in any channel of every registered space, or in the alpha, throws in every validation mode. |
+| `ParentConversionContractTests` | `toParent` and `fromParent` of every space the golden snapshot covers, on the midpoint, a fixed-seed set of values up to 50% of each channel's range outside it, and NaN, infinity, -infinity, -0.0 and 0.0 in each channel: the input is unchanged bit for bit, the result is not the input and does not change when the input is overwritten, the same array overwritten with new values converts like a new array, and no later call changes an earlier result (the contract the gamut mapper relies on). Each check fails on a space that breaks its rule. |
 | `ReferenceTests` | Published reference values (Lindbloom, Ottosson, hsluv.org), neutral white and grays, and CIE Lab continuity. |
 | `GoldenConversionTests` | Every registered space, and every variant built with a registered parent of its accepted type other than its default one, on fixed samples (black, white, grays, sRGB primaries and secondaries, a grid over each channel's range including values just outside it, interior points, NaN and infinity in each channel): `convert` and `convertRaw` to every other registered space (for a variant, only to and from the registered spaces of its accepted parent type), the space's own `toParent` and `fromParent`, `normalize`, `denormalize` and `formatRaw`, and the public metadata give the same bits as the snapshot in `src/test/resources/golden/`. Exceptions are compared by class and message. |
 
@@ -411,3 +412,11 @@ Unregistered fake color space whose `fromParent()` always produces NaN. Used by 
 ### OffsetSpace
 
 Unregistered fake bounded color space whose values are XYZ D65 shifted by 10, so the gamut mapping anchor (the midpoint of XYZ D65) lies outside its gamut. Used by `GamutMappingTests`.
+
+### ParentConversionContract
+
+The checks of `ParentConversionContractTests` on one space: the inputs of each direction and one message per breach, starting with the name of the check.
+
+### ContractBreakingSpace
+
+Unregistered fake color space whose `toParent` and `fromParent` copy the values but break one rule of their contract, chosen by `ContractViolation`: they write into the input, return it, write every result into one array, or keep the last input and return the last result again for the same array. Used by `ParentConversionContractTests`.
