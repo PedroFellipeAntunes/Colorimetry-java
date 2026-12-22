@@ -10,18 +10,11 @@ import colorimetry.spaces.rgb.Bt601;
  * Source: K. Shapran, "HCY Color Space", 2009.
  *         BT.601 luma coefficients (Wr=0.299, Wg=0.587, Wb=0.114).
  */
-public final class Hcy implements ColorSpace {
+public final class Hcy extends RgbHueModelSpace {
     public static final Hcy INSTANCE = new Hcy(Bt601.INSTANCE.gamma());
-
-    private final RgbLike parent;
-
-    // Channel maximum of the parent RGB space, the scale of its raw values
-    private final double parentMax;
 
     // ===== METADATA =====
 
-    private static final String[] NAMES = {"Hue", "Chroma", "Luma"};
-    private static final double[] MAXS = {360.0, 100.0, 100.0};
     private static final double[] DEFAULTS = {0.0, 100.0, 50.0};
 
     // Luma coefficients from parent RGB space
@@ -30,8 +23,7 @@ public final class Hcy implements ColorSpace {
     private final double wb;
 
     private Hcy(RgbLike parent) {
-        this.parent = parent;
-        this.parentMax = parent.componentMax(0);
+        super("HCY", Bt601.INSTANCE.gamma(), parent, new String[] {"Hue", "Chroma", "Luma"});
         double[] luma = parent.lumaCoefficients();
         this.wr = luma[0];
         this.wg = luma[1];
@@ -45,53 +37,15 @@ public final class Hcy implements ColorSpace {
      *
      * @param parent the RGB space this HCY derives from
      * @return a new HCY descriptor parented to the given RGB
+     * @throws IllegalArgumentException if parent is null
      */
     public static Hcy of(RgbLike parent) {
         return new Hcy(parent);
     }
 
     @Override
-    public String displayName() {
-        if (parent == Bt601.INSTANCE.gamma()) {
-            return "HCY";
-        }
-
-        return "HCY (" + parent.displayName() + ")";
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return 0.0;
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAXS[i];
-    }
-
-    @Override
     public double componentDefault(int i) {
         return DEFAULTS[i];
-    }
-
-    @Override
-    public boolean hasPalette() {
-        return true;
-    }
-
-    @Override
-    public int[] paletteChannels() {
-        return new int[] {0, 2};
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
     }
 
     // ===== MATH =====
@@ -194,61 +148,19 @@ public final class Hcy implements ColorSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public ColorSpace parentSpace() {
-        return parent;
-    }
-
-    @Override
     public double[] toParent(double[] raw) {
         // HCY → RGB [0,1] → Rgb raw [0, parentMax]
         double[] rgb = hcyToRgb(raw[0], raw[1], raw[2]);
 
-        return new double[] {rgb[0] * parentMax, rgb[1] * parentMax, rgb[2] * parentMax};
+        return toParentRange(rgb);
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
         // Rgb raw [0, parentMax] → RGB [0,1] → HCY
-        return rgbToHcy(parentRaw[0] / parentMax, parentRaw[1] / parentMax, parentRaw[2] / parentMax);
+        return rgbToHcy(unitOf(parentRaw[0]), unitOf(parentRaw[1]), unitOf(parentRaw[2]));
     }
 
     // ===== COLORSPACE OVERRIDES =====
 
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {
-            ColorSpace.wrap(raw[0], MAXS[0]) / MAXS[0],
-            ColorSpace.clamp(raw[1] / MAXS[1], 0.0, 1.0),
-            ColorSpace.clamp(raw[2] / MAXS[2], 0.0, 1.0)
-        };
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * MAXS[0],
-            normalized[1] * MAXS[1],
-            normalized[2] * MAXS[2]
-        };
-    }
-
-    @Override
-    public boolean isCylindrical() {
-        return true;
-    }
-
-    @Override
-    public int hueChannel() {
-        return 0;
-    }
-
-    @Override
-    public int radialChannel() {
-        return 1;
-    }
-
-    @Override
-    public Class<? extends ColorSpace> acceptedParentType() {
-        return RgbLike.class;
-    }
 }

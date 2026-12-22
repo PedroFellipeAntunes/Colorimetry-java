@@ -15,37 +15,11 @@ import colorimetry.spaces.perceptual.Oklab;
  * Perceptual HSL based on Oklab. Saturation is normalized via a piecewise
  * spline through C_0, C_mid and C_max so the full sRGB gamut maps to S in [0,1].
  */
-public final class OkHsl implements ColorSpace {
+public final class OkHsl extends HueModelSpace {
     public static final OkHsl INSTANCE = new OkHsl();
 
-    private static final String[] NAMES = {"Hue", "Saturation", "Lightness"};
-    private static final double[] MAXS = {360.0, 1.0, 1.0};
-
-    private OkHsl() {}
-
-    @Override
-    public String displayName() {
-        return "Ok HSL";
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return 0.0;
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAXS[i];
+    private OkHsl() {
+        super("Ok HSL", Oklab.INSTANCE, Oklab.INSTANCE, new String[] {"Hue", "Saturation", "Lightness"}, new double[] {360.0, 1.0, 1.0});
     }
 
     @Override
@@ -105,11 +79,6 @@ public final class OkHsl implements ColorSpace {
     }
 
     // ===== PARENT HIERARCHY =====
-
-    @Override
-    public ColorSpace parentSpace() {
-        return Oklab.INSTANCE;
-    }
 
     @Override
     public double[] toParent(double[] raw) {
@@ -202,46 +171,4 @@ public final class OkHsl implements ColorSpace {
 
     // ===== COLORSPACE OVERRIDES =====
 
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {
-            ColorSpace.wrap(raw[0], MAXS[0]) / MAXS[0],
-            ColorSpace.clamp(raw[1] / MAXS[1], 0.0, 1.0),
-            ColorSpace.clamp(raw[2] / MAXS[2], 0.0, 1.0)
-        };
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * MAXS[0],
-            normalized[1] * MAXS[1],
-            normalized[2] * MAXS[2]
-        };
-    }
-
-    @Override
-    public boolean hasPalette() {
-        return true;
-    }
-
-    @Override
-    public int[] paletteChannels() {
-        return new int[] {0, 2};
-    }
-
-    @Override
-    public boolean isCylindrical() {
-        return true;
-    }
-
-    @Override
-    public int hueChannel() {
-        return 0;
-    }
-
-    @Override
-    public int radialChannel() {
-        return 1;
-    }
 }

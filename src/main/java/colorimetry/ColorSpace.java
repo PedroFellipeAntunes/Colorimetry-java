@@ -189,6 +189,29 @@ public interface ColorSpace {
     }
 
     /**
+     * Display name of a space built on a parent: the name alone when the
+     * parent is the space's default parent, otherwise the name followed by
+     * the parent's display name in parentheses, e.g. "HSB (Display P3 Gamma)".
+     *
+     * @param name name of the space
+     * @param parent parent the space is built on
+     * @param defaultParent the space's default parent
+     * @return "name" or "name (parent)"
+     * @throws IllegalArgumentException if an argument is null
+     */
+    static String nameWithParent(String name, ColorSpace parent, ColorSpace defaultParent) {
+        if (name == null || parent == null || defaultParent == null) {
+            throw new IllegalArgumentException("Name, parent and default parent must not be null");
+        }
+
+        if (parent == defaultParent) {
+            return name;
+        }
+
+        return name + " (" + parent.displayName() + ")";
+    }
+
+    /**
      * Minimum raw value for channel i.
      *
      * @param i channel index
