@@ -13,70 +13,21 @@ import colorimetry.math.ColorMath;
  * for improved perceptual uniformity. Stores J' (compressed lightness),
  * a' and b' (Cartesian from compressed colorfulness and hue).
  */
-public final class Cam02Ucs implements ColorSpace {
+public final class Cam02Ucs extends CamUcsSpace {
     public static final Cam02Ucs INSTANCE = new Cam02Ucs();
 
     // ===== METADATA =====
-
-    private static final String[] NAMES = {"Lightness", "Green-Red", "Blue-Yellow"};
-    private static final double[] MINS = {0.0, -100.0, -100.0};
-    private static final double[] MAXS = {100.0, 100.0, 100.0};
-    private static final double[] DEFAULTS = {50.0, 0.0, 0.0};
 
     // UCS compression constants (same form as CAM16-UCS)
     private static final double KL = 1.0;
     private static final double C1 = 0.007;
     private static final double C2 = 0.0228;
 
-    private Cam02Ucs() {}
-
-    @Override
-    public String displayName() {
-        return "CAM02 UCS";
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return MINS[i];
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAXS[i];
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
-    }
-
-    @Override
-    public double componentStep(int i) {
-        return 0.1;
-    }
-
-    @Override
-    public boolean isChannelBounded(int i) {
-        // J' [0, 100] is bounded; a' and b' are not
-        return i == 0;
+    private Cam02Ucs() {
+        super("CAM02 UCS", Cam02.INSTANCE);
     }
 
     // ===== PARENT HIERARCHY =====
-
-    @Override
-    public ColorSpace parentSpace() {
-        return Cam02.INSTANCE;
-    }
 
     @Override
     public double[] toParent(double[] raw) {
@@ -117,21 +68,4 @@ public final class Cam02Ucs implements ColorSpace {
 
     // ===== COLORSPACE OVERRIDES =====
 
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {
-            raw[0] / 100.0,
-            (raw[1] - MINS[1]) / (MAXS[1] - MINS[1]),
-            (raw[2] - MINS[2]) / (MAXS[2] - MINS[2])
-        };
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * 100.0,
-            normalized[1] * (MAXS[1] - MINS[1]) + MINS[1],
-            normalized[2] * (MAXS[2] - MINS[2]) + MINS[2]
-        };
-    }
 }

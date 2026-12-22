@@ -20,15 +20,10 @@ import colorimetry.spaces.xyz.XyzD65;
  * CIECAM02 uses MCAT02 for chromatic adaptation and then converts to
  * Hunt-Pointer-Estévez (HPE) space for post-adaptation compression.
  */
-public final class Cam02 implements ColorSpace {
+public final class Cam02 extends CamPolarSpace {
     public static final Cam02 INSTANCE = new Cam02();
 
     // ===== METADATA =====
-
-    private static final String[] NAMES = {"Lightness", "Chroma", "Hue"};
-    private static final double[] MINS = {0.0, 0.0, 0.0};
-    private static final double[] MAXS = {100.0, 120.0, 360.0};
-    private static final double[] DEFAULTS = {50.0, 0.0, 0.0};
 
     // MCAT02 forward matrix (XYZ → sharpened RGB)
     private static final double[][] MCAT02 = {
@@ -115,47 +110,8 @@ public final class Cam02 implements ColorSpace {
         A_W = (2.0 * rgbAw[0] + rgbAw[1] + rgbAw[2] / 20.0 - 0.305) * NBB;
     }
 
-    private Cam02() {}
-
-    @Override
-    public String displayName() {
-        return "CAM02";
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return MINS[i];
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAXS[i];
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
-    }
-
-    @Override
-    public double componentStep(int i) {
-        return i == 2 ? 1.0 : 0.1;
-    }
-
-    @Override
-    public boolean isChannelBounded(int i) {
-        // J [0, 100] and h [0, 360) are bounded; C is not
-        return i == 0 || i == 2;
+    private Cam02() {
+        super("CAM02", XyzD65.INSTANCE, new String[] {"Lightness", "Chroma", "Hue"}, new String[] {"L", "C", "H"}, new double[] {100.0, 120.0, 360.0});
     }
 
     // ===== MATH =====
@@ -186,22 +142,7 @@ public final class Cam02 implements ColorSpace {
         return Math.signum(t) * 100.0 / FL * Math.pow(27.13 * abs / (400.0 - abs), 1.0 / 0.42);
     }
 
-    @Override
-    public boolean hasPalette() {
-        return true;
-    }
-
-    @Override
-    public int[] paletteChannels() {
-        return new int[] {2, 0};
-    }
-
     // ===== PARENT HIERARCHY =====
-
-    @Override
-    public ColorSpace parentSpace() {
-        return XyzD65.INSTANCE;
-    }
 
     @Override
     public double[] toParent(double[] raw) {
@@ -318,26 +259,6 @@ public final class Cam02 implements ColorSpace {
         return new double[] {J, chroma, hDeg};
     }
 
-    // ===== COLORSPACE OVERRIDES =====
-
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {
-            raw[0] / MAXS[0],
-            raw[1] / MAXS[1],
-            ColorSpace.wrap(raw[2], MAXS[2]) / MAXS[2]
-        };
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * MAXS[0],
-            normalized[1] * MAXS[1],
-            normalized[2] * MAXS[2]
-        };
-    }
-
     // ===== ACCESSORS FOR CHILD SPACES =====
 
     /**
@@ -349,18 +270,4 @@ public final class Cam02 implements ColorSpace {
         return FL;
     }
 
-    @Override
-    public boolean isCylindrical() {
-        return true;
-    }
-
-    @Override
-    public int hueChannel() {
-        return 2;
-    }
-
-    @Override
-    public int radialChannel() {
-        return 1;
-    }
 }

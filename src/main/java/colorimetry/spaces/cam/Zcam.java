@@ -17,13 +17,8 @@ import colorimetry.spaces.xyz.XyzD65;
  *
  * Channels: Jz (lightness 0-100), Mz (colorfulness), hz (hue 0-360).
  */
-public final class Zcam implements ColorSpace {
+public final class Zcam extends CamPolarSpace {
     public static final Zcam INSTANCE = new Zcam();
-
-    private static final String[] NAMES = {"Lightness", "Colorfulness", "Hue"};
-    private static final double[] MINS = {0.0, 0.0, 0.0};
-    private static final double[] MAXS = {100.0, 65.0, 360.0};
-    private static final double[] DEFAULTS = {50.0, 0.0, 0.0};
 
     // SDR reference white luminance (BT.2408)
     private static final double SDR_WHITE = 203.0;
@@ -74,46 +69,8 @@ public final class Zcam implements ColorSpace {
         { 1.0000000000, -0.0960192420, -0.8118918961}
     };
 
-    private Zcam() {}
-
-    @Override
-    public String displayName() {
-        return "ZCAM";
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return MINS[i];
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAXS[i];
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
-    }
-
-    @Override
-    public double componentStep(int i) {
-        return i == 2 ? 1.0 : 0.1;
-    }
-
-    @Override
-    public boolean isChannelBounded(int i) {
-        return i == 0 || i == 2;
+    private Zcam() {
+        super("ZCAM", XyzD65.INSTANCE, new String[] {"Lightness", "Colorfulness", "Hue"}, new String[] {"L", "C", "H"}, new double[] {100.0, 65.0, 360.0});
     }
 
     // ===== MATH =====
@@ -154,11 +111,6 @@ public final class Zcam implements ColorSpace {
     }
 
     // ===== PARENT HIERARCHY =====
-
-    @Override
-    public ColorSpace parentSpace() {
-        return XyzD65.INSTANCE;
-    }
 
     @Override
     public double[] toParent(double[] raw) {
@@ -217,46 +169,4 @@ public final class Zcam implements ColorSpace {
 
     // ===== COLORSPACE OVERRIDES =====
 
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {
-            raw[0] / MAXS[0],
-            raw[1] / MAXS[1],
-            ColorSpace.wrap(raw[2], MAXS[2]) / MAXS[2]
-        };
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * MAXS[0],
-            normalized[1] * MAXS[1],
-            normalized[2] * MAXS[2]
-        };
-    }
-
-    @Override
-    public boolean hasPalette() {
-        return true;
-    }
-
-    @Override
-    public int[] paletteChannels() {
-        return new int[] {2, 0};
-    }
-
-    @Override
-    public boolean isCylindrical() {
-        return true;
-    }
-
-    @Override
-    public int hueChannel() {
-        return 2;
-    }
-
-    @Override
-    public int radialChannel() {
-        return 1;
-    }
 }
