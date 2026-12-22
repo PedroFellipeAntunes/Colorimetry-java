@@ -1,0 +1,316 @@
+package colorimetry_test.unit;
+
+import colorimetry.ColorSpace;
+import colorimetry.spaces.cam.Cam16;
+import colorimetry.spaces.cam.Cam16Ucs;
+import colorimetry.spaces.cam.Hct;
+import colorimetry.spaces.cie.CieLab;
+import colorimetry.spaces.cie.CieLch;
+import colorimetry.spaces.cie.CieLchuv;
+import colorimetry.spaces.hue.Hpluv;
+import colorimetry.spaces.hue.Hsl;
+import colorimetry.spaces.hue.Hsluv;
+import colorimetry.spaces.hue.OkHsl;
+import colorimetry.spaces.hue.OkHsv;
+import colorimetry.spaces.perceptual.ICtCp;
+import colorimetry.spaces.perceptual.IgPgTg;
+import colorimetry.spaces.perceptual.JzAzBz;
+import colorimetry.spaces.perceptual.LmsHpe;
+import colorimetry.spaces.perceptual.Msh;
+import colorimetry.spaces.perceptual.Oklab;
+import colorimetry.spaces.perceptual.Xyb;
+import colorimetry.spaces.rgb.AcesCg;
+import colorimetry.spaces.rgb.Bt709;
+import colorimetry.spaces.rgb.Cmy;
+import colorimetry.spaces.rgb.Cmyk;
+import colorimetry.spaces.rgb.Ryb;
+import colorimetry.spaces.rgb.Smpte240m;
+import colorimetry.spaces.xyz.Xyy;
+import colorimetry.spaces.xyz.Xyz;
+import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
+import colorimetry.types.LabLike;
+import colorimetry.types.RgbLike;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.Arrays;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.Named;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * AbstractColorSpace from data alone: metadata from the layout, the generic
+ * normalize and denormalize rule reproducing every scaling the spaces use
+ * today bit for bit, bounds declared or inherited, the parent scale, both
+ * naming constructors and their validation, and that every public method is
+ * final.
+ */
+class AbstractColorSpaceTests {
+    private static final double[] SPECIAL = {
+        Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, 0.0, -0.0, Double.MIN_VALUE, -Double.MIN_VALUE,
+        1.0, -1.0, 0.5, 1e-300, -1e-300, 1e300, -1e300, 255.0, 127.5, 360.0, -360.0, 720.5, 100.0, 50.0, 0.01, -0.3, 0.999999
+    };
+
+    private static ChannelLayout lch() {
+        return ChannelLayout.of(new String[] {"Lightness", "Chroma", "Hue"}, new double[] {0.0, 0.0, 0.0}, new double[] {100.0, 150.0, 360.0})
+            .withHue(2, 1);
+    }
+
+    // ===== METADATA =====
+
+    @Test
+    void metadataComesFromTheLayout() {
+        SampleLayoutSpace space = SampleLayoutSpace.fixed("Sample", CieLab.INSTANCE, lch().withShortNames("L", "C", "h").withBoundedChannels(0, 2));
+
+        assertEquals("Sample", space.displayName());
+        assertEquals(3, space.componentCount());
+        assertEquals("Chroma", space.componentName(1, true));
+        assertEquals("h", space.componentName(2, false));
+        assertEquals(0.0, space.componentMin(1));
+        assertEquals(150.0, space.componentMax(1));
+        assertTrue(space.isCylindrical());
+        assertEquals(2, space.hueChannel());
+        assertEquals(1, space.radialChannel());
+        assertSame(CieLab.INSTANCE, space.parentSpace());
+        assertNull(space.acceptedParentType());
+        assertEquals(12.4, space.formatRaw(12.4));
+        assertArrayEquals(new String[] {"Lightness", "Chroma", "Hue"}, space.componentNames(true));
+    }
+
+    @Test
+    void roundingLayoutsFormatAsTheRgbSpacesDo() {
+        SampleLayoutSpace space = SampleLayoutSpace.fixed("Sample", Bt709.INSTANCE, lch().withRounding());
+
+        for (double v : SPECIAL) {
+            if (Double.isFinite(v)) {
+                assertEquals(Bt709.INSTANCE.formatRaw(v), space.formatRaw(v));
+            }
+        }
+    }
+
+    @Test
+    void nonCylindricalSpacesRejectHueQueriesWithTheInterfaceMessage() {
+        ChannelLayout flat = ChannelLayout.of(new String[] {"A", "B"}, new double[] {0.0, 0.0}, new double[] {1.0, 1.0});
+        SampleLayoutSpace space = SampleLayoutSpace.fixed("Flat", XyzD65.INSTANCE, flat);
+
+        assertFalse(space.isCylindrical());
+        UnsupportedOperationException e = assertThrows(UnsupportedOperationException.class, space::hueChannel);
+        assertEquals("Flat is not cylindrical", e.getMessage());
+        assertThrows(UnsupportedOperationException.class, space::radialChannel);
+    }
+
+    @Test
+    void layoutIsAvailableToSubclasses() {
+        ChannelLayout layout = lch();
+
+        assertEquals(layout, SampleLayoutSpace.fixed("Sample", CieLab.INSTANCE, layout).layoutOfSpace());
+    }
+
+    // ===== NORMALIZATION =====
+
+    static Stream<Named<Object[]>> scaledSpaces() {
+        int[] none = {};
+        int[] hueModel = {1, 2};
+
+        return Stream.of(
+            new Object[] {Bt709.INSTANCE, none}, new Object[] {Bt709.INSTANCE.gamma(), none}, new Object[] {Smpte240m.INSTANCE, none},
+            new Object[] {Ryb.INSTANCE, none}, new Object[] {Cmy.INSTANCE, none}, new Object[] {Cmyk.INSTANCE, none},
+            new Object[] {AcesCg.INSTANCE, none}, new Object[] {Xyz.INSTANCE, none}, new Object[] {XyzD65.INSTANCE, none},
+            new Object[] {Xyy.INSTANCE, none}, new Object[] {LmsHpe.INSTANCE, none}, new Object[] {Xyb.INSTANCE, none},
+            new Object[] {CieLab.INSTANCE, none}, new Object[] {Oklab.INSTANCE, none}, new Object[] {ICtCp.INSTANCE, none},
+            new Object[] {IgPgTg.INSTANCE, none}, new Object[] {JzAzBz.INSTANCE, none}, new Object[] {Cam16Ucs.INSTANCE, none},
+            new Object[] {CieLch.INSTANCE, none}, new Object[] {CieLchuv.INSTANCE, none}, new Object[] {Cam16.INSTANCE, none},
+            new Object[] {Msh.INSTANCE, none}, new Object[] {Hct.INSTANCE, none},
+            new Object[] {Hsl.INSTANCE, hueModel}, new Object[] {Hsluv.INSTANCE, hueModel}, new Object[] {Hpluv.INSTANCE, hueModel},
+            new Object[] {OkHsl.INSTANCE, hueModel}, new Object[] {OkHsv.INSTANCE, hueModel})
+            .map(args -> Named.of(((ColorSpace) args[0]).displayName(), args));
+    }
+
+    // Same names, ranges, hue and clamped channels as the given space, on the base
+    private static SampleLayoutSpace mirrorOf(ColorSpace space, int[] clamped) {
+        int n = space.componentCount();
+        String[] names = new String[n];
+        double[] mins = new double[n];
+        double[] maxs = new double[n];
+
+        for (int i = 0; i < n; i++) {
+            names[i] = space.componentName(i, true);
+            mins[i] = space.componentMin(i);
+            maxs[i] = space.componentMax(i);
+        }
+
+        ChannelLayout layout = ChannelLayout.of(names, mins, maxs).withClamped(clamped).withBounded(space.isBounded());
+
+        if (space.isCylindrical()) {
+            layout = layout.withHue(space.hueChannel(), space.radialChannel());
+        }
+
+        return SampleLayoutSpace.fixed("Mirror of " + space.displayName(), null, layout);
+    }
+
+    @ParameterizedTest
+    @MethodSource("scaledSpaces")
+    void normalizeAndDenormalizeMatchTodaysSpacesBitForBit(Object[] args) {
+        ColorSpace space = (ColorSpace) args[0];
+        SampleLayoutSpace mirror = mirrorOf(space, (int[]) args[1]);
+        int n = space.componentCount();
+
+        for (double a : SPECIAL) {
+            for (double b : SPECIAL) {
+                double[] v = new double[n];
+
+                for (int i = 0; i < n; i++) {
+                    v[i] = i % 2 == 0 ? a : b;
+                }
+
+                assertBits(space.normalize(v), mirror.normalize(v), "normalize " + Arrays.toString(v));
+                assertBits(space.denormalize(v), mirror.denormalize(v), "denormalize " + Arrays.toString(v));
+            }
+        }
+    }
+
+    private static void assertBits(double[] expected, double[] actual, String what) {
+        assertEquals(expected.length, actual.length, what);
+
+        for (int i = 0; i < expected.length; i++) {
+            assertEquals(Double.doubleToLongBits(expected[i]), Double.doubleToLongBits(actual[i]), what + " channel " + i);
+        }
+    }
+
+    @Test
+    void denormalizeKeepsNegativeZeroWhereTheChannelStartsAtZero() {
+        ChannelLayout layout = ChannelLayout.of(new String[] {"Hue", "Zero", "Signed"}, new double[] {0.0, 0.0, -1.0}, new double[] {360.0, 2.0, 1.0})
+            .withHue(0, 1);
+        double[] raw = SampleLayoutSpace.fixed("Sample", XyzD65.INSTANCE, layout).denormalize(new double[] {-0.0, -0.0, -0.0});
+
+        assertEquals(Double.doubleToLongBits(-0.0), Double.doubleToLongBits(raw[0]));
+        assertEquals(Double.doubleToLongBits(-0.0), Double.doubleToLongBits(raw[1]));
+
+        // A channel with another minimum goes through the range and the minimum
+        assertEquals(-1.0, raw[2]);
+    }
+
+    @Test
+    void clampedChannelsStayInsideTheUnitInterval() {
+        ChannelLayout layout = ChannelLayout.of(new String[] {"A", "B"}, new double[] {-1.0, 0.0}, new double[] {1.0, 4.0}).withClamped(0, 1);
+        SampleLayoutSpace space = SampleLayoutSpace.fixed("Sample", XyzD65.INSTANCE, layout);
+
+        assertArrayEquals(new double[] {1.0, 0.0}, space.normalize(new double[] {5.0, -3.0}));
+        assertArrayEquals(new double[] {0.0, 1.0}, space.normalize(new double[] {-5.0, 30.0}));
+
+        // denormalize does not clamp, as the hue models do not
+        assertArrayEquals(new double[] {3.0, 8.0}, space.denormalize(new double[] {2.0, 2.0}));
+    }
+
+    @Test
+    void anyChannelCountIsScaled() {
+        ChannelLayout layout = ChannelLayout.of(new String[] {"A", "B", "C", "D", "E"}, new double[] {0.0, -2.0, 0.0, 0.0, 10.0},
+            new double[] {100.0, 2.0, 1.0, 4.0, 20.0});
+        SampleLayoutSpace space = SampleLayoutSpace.fixed("Five", XyzD65.INSTANCE, layout);
+        double[] raw = {50.0, 1.0, 0.25, 4.0, 15.0};
+
+        assertArrayEquals(new double[] {0.5, 0.75, 0.25, 1.0, 0.5}, space.normalize(raw));
+        assertArrayEquals(raw, space.denormalize(space.normalize(raw)));
+    }
+
+    // ===== BOUNDS =====
+
+    @Test
+    void declaredBoundsWin() {
+        SampleLayoutSpace space = SampleLayoutSpace.fixed("Sample", Bt709.INSTANCE.gamma(), lch().withBounded(false).withBoundedChannels(0, 2));
+
+        assertFalse(space.isBounded());
+        assertTrue(space.isChannelBounded(0));
+        assertFalse(space.isChannelBounded(1));
+        assertTrue(space.isChannelBounded(2));
+    }
+
+    @Test
+    void undeclaredBoundsFollowTheParentAsTheInterfaceDefaultsDo() {
+        SampleLayoutSpace overRgb = SampleLayoutSpace.fixed("Over RGB", Bt709.INSTANCE.gamma(), lch());
+        SampleLayoutSpace overXyz = SampleLayoutSpace.fixed("Over XYZ", XyzD65.INSTANCE, lch());
+
+        assertTrue(overRgb.isBounded());
+        assertTrue(overRgb.isChannelBounded(1));
+        assertFalse(overXyz.isBounded());
+        assertFalse(overXyz.isChannelBounded(0));
+
+        // Declared space bound, inherited channel bounds: channels follow the space
+        SampleLayoutSpace declared = SampleLayoutSpace.fixed("Declared", XyzD65.INSTANCE, lch().withBounded(true));
+
+        assertTrue(declared.isChannelBounded(1));
+    }
+
+    // ===== PARENT =====
+
+    @Test
+    void parentScaleIsTheParentsChannelMaximum() {
+        assertEquals(255.0, SampleLayoutSpace.fixed("A", Bt709.INSTANCE.gamma(), lch()).scaleOfParent());
+        assertEquals(100.0, SampleLayoutSpace.fixed("B", Cmy.INSTANCE, lch()).scaleOfParent());
+        assertEquals(1.0, SampleLayoutSpace.fixed("C", AcesCg.INSTANCE, lch()).scaleOfParent());
+    }
+
+    @Test
+    void aRootDeclaresItsBoundAndHasNoParentScale() {
+        assertThrows(IllegalArgumentException.class, () -> SampleLayoutSpace.fixed("Root", null, lch()));
+
+        SampleLayoutSpace root = SampleLayoutSpace.fixed("Root", null, lch().withBounded(false));
+
+        assertNull(root.parentSpace());
+        assertFalse(root.isBounded());
+        assertThrows(IllegalStateException.class, root::scaleOfParent);
+    }
+
+    // ===== CONSTRUCTORS =====
+
+    @Test
+    void fixedNameConstructorValidates() {
+        assertThrows(IllegalArgumentException.class, () -> SampleLayoutSpace.fixed(null, CieLab.INSTANCE, lch()));
+        assertThrows(IllegalArgumentException.class, () -> SampleLayoutSpace.fixed("Sample", CieLab.INSTANCE, null));
+    }
+
+    @Test
+    void parentedConstructorNamesAfterTheParent() {
+        SampleLayoutSpace standard = SampleLayoutSpace.parented("Sample", CieLab.INSTANCE, CieLab.INSTANCE, LabLike.class, lch());
+        SampleLayoutSpace other = SampleLayoutSpace.parented("Sample", Oklab.INSTANCE, CieLab.INSTANCE, LabLike.class, lch());
+
+        assertEquals("Sample", standard.displayName());
+        assertEquals("Sample (OK Lab)", other.displayName());
+        assertEquals(LabLike.class, other.acceptedParentType());
+    }
+
+    @Test
+    void parentedConstructorValidates() {
+        ChannelLayout layout = lch();
+
+        assertThrows(IllegalArgumentException.class, () -> SampleLayoutSpace.parented("Sample", null, CieLab.INSTANCE, LabLike.class, layout));
+        assertThrows(IllegalArgumentException.class, () -> SampleLayoutSpace.parented(null, CieLab.INSTANCE, CieLab.INSTANCE, LabLike.class, layout));
+        assertThrows(IllegalArgumentException.class, () -> SampleLayoutSpace.parented("Sample", CieLab.INSTANCE, null, LabLike.class, layout));
+        assertThrows(IllegalArgumentException.class, () -> SampleLayoutSpace.parented("Sample", CieLab.INSTANCE, CieLab.INSTANCE, null, layout));
+        assertThrows(IllegalArgumentException.class, () -> SampleLayoutSpace.parented("Sample", CieLab.INSTANCE, CieLab.INSTANCE, RgbLike.class, layout));
+        assertThrows(IllegalArgumentException.class, () -> SampleLayoutSpace.parented("Sample", CieLab.INSTANCE, CieLab.INSTANCE, LabLike.class, null));
+    }
+
+    // ===== API SHAPE =====
+
+    @Test
+    void everyPublicMethodIsFinal() {
+        for (Method m : AbstractColorSpace.class.getDeclaredMethods()) {
+            if (Modifier.isPublic(m.getModifiers())) {
+                assertTrue(Modifier.isFinal(m.getModifiers()), m.getName() + " is final");
+            }
+        }
+    }
+}

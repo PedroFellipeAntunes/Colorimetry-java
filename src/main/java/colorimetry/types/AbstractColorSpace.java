@@ -1,0 +1,303 @@
+package colorimetry.types;
+
+import colorimetry.ColorSpace;
+
+/**
+ * Skeletal implementation of {@link ColorSpace}: the display name, the
+ * parent and every channel property come from data given at construction,
+ * so a subclass writes only its conversion to and from the parent.
+ *
+ * Extending this class: a subclass passes a name, a parent and a
+ * {@link ChannelLayout} to one of the constructors, and implements
+ * {@link #toParent(double[])} and {@link #fromParent(double[])}.
+ * {@code toParent} receives raw values in this space's ranges and returns
+ * raw values in the parent's ranges; {@code fromParent} is its inverse. Both
+ * return new arrays and do not keep their argument. {@link #parentScale()}
+ * gives the parent's channel maximum for conversions that scale to the
+ * parent's raw range.
+ *
+ * Every method that answers from the name, the parent or the layout (names,
+ * ranges, bounds, hue channel, formatting, normalization) is final, so a
+ * space's metadata is exactly what it passed to the constructor.
+ *
+ * The parent is fixed at construction and must be fully constructed when it
+ * is passed. Its metadata must not change afterwards: when the layout does
+ * not declare its bounds, this class reads the parent's
+ * {@link ColorSpace#isBounded()} once, in the constructor, and the parent's
+ * {@link ColorSpace#componentMax(int)} for {@link #parentScale()} likewise.
+ */
+public abstract class AbstractColorSpace implements ColorSpace {
+    private final String displayName;
+    private final ColorSpace parent;
+    private final Class<? extends ColorSpace> acceptedParentType;
+    private final ChannelLayout layout;
+
+    // Parent's channel maximum read at construction; NaN for a root
+    private final double parentScale;
+
+    // Channel properties resolved once from the layout and, for bounds, the parent
+    private final double[] mins;
+    private final double[] maxs;
+    private final double[] ranges;
+    private final boolean[] hue;
+    private final boolean[] zeroMin;
+    private final boolean[] clamped;
+    private final boolean bounded;
+    private final boolean[] channelBounded;
+
+    /**
+     * Creates a space with a fixed display name.
+     *
+     * @param displayName display name of the space
+     * @param parent parent space, or null for a root, whose layout must then
+     *        declare {@link ChannelLayout#withBounded(boolean)}
+     * @param layout the channels of the space
+     * @throws IllegalArgumentException if the name or layout is null, or a
+     *         root's layout does not declare its bound
+     */
+    protected AbstractColorSpace(String displayName, ColorSpace parent, ChannelLayout layout) {
+        this(requireName(displayName), parent, null, layout);
+    }
+
+    /**
+     * Creates a space whose display name is
+     * {@link ColorSpace#nameWithParent(String, ColorSpace, ColorSpace)}: the
+     * name alone with the default parent, the parent's name in parentheses
+     * with any other.
+     *
+     * @param name name of the space
+     * @param parent parent space
+     * @param defaultParent parent for which the name stands alone
+     * @param acceptedParentType type every parent of this space has
+     * @param layout the channels of the space
+     * @throws IllegalArgumentException if an argument is null, or the parent
+     *         is not an instance of the accepted type
+     */
+    protected AbstractColorSpace(String name, ColorSpace parent, ColorSpace defaultParent,
+            Class<? extends ColorSpace> acceptedParentType, ChannelLayout layout) {
+        this(ColorSpace.nameWithParent(name, parent, defaultParent), parent, requireAccepted(acceptedParentType, parent), layout);
+    }
+
+    private AbstractColorSpace(String displayName, ColorSpace parent, Class<? extends ColorSpace> acceptedParentType,
+            ChannelLayout layout) {
+        if (layout == null) {
+            throw new IllegalArgumentException("Layout must not be null");
+        }
+
+        if (parent == null && !layout.declaresBounded()) {
+            throw new IllegalArgumentException("A root space must declare whether it is bounded");
+        }
+
+        int count = layout.count();
+
+        this.displayName = displayName;
+        this.parent = parent;
+        this.acceptedParentType = acceptedParentType;
+        this.layout = layout;
+        this.parentScale = parent == null ? Double.NaN : parent.componentMax(0);
+        this.mins = new double[count];
+        this.maxs = new double[count];
+        this.ranges = new double[count];
+        this.hue = new boolean[count];
+        this.zeroMin = new boolean[count];
+        this.clamped = new boolean[count];
+        this.channelBounded = new boolean[count];
+        this.bounded = layout.declaresBounded() ? layout.isBounded() : parent.isBounded();
+
+        for (int i = 0; i < count; i++) {
+            mins[i] = layout.min(i);
+            maxs[i] = layout.max(i);
+            ranges[i] = maxs[i] - mins[i];
+            hue[i] = layout.isCylindrical() && layout.hueChannel() == i;
+            zeroMin[i] = mins[i] == 0.0;
+            clamped[i] = layout.isClamped(i);
+            channelBounded[i] = layout.declaresChannelBounds() ? layout.isChannelBounded(i) : bounded;
+        }
+    }
+
+    // ===== METADATA =====
+
+    @Override
+    public final String displayName() {
+        return displayName;
+    }
+
+    @Override
+    public final int componentCount() {
+        return maxs.length;
+    }
+
+    @Override
+    public final String componentName(int i, boolean full) {
+        return full ? layout.name(i) : layout.shortName(i);
+    }
+
+    @Override
+    public final double componentMin(int i) {
+        return mins[i];
+    }
+
+    @Override
+    public final double componentMax(int i) {
+        return maxs[i];
+    }
+
+    @Override
+    public final boolean isChannelBounded(int i) {
+        return channelBounded[i];
+    }
+
+    @Override
+    public final boolean isBounded() {
+        return bounded;
+    }
+
+    @Override
+    public final boolean isCylindrical() {
+        return layout.isCylindrical();
+    }
+
+    @Override
+    public final int hueChannel() {
+        requireCylindrical();
+
+        return layout.hueChannel();
+    }
+
+    @Override
+    public final int radialChannel() {
+        requireCylindrical();
+
+        return layout.radialChannel();
+    }
+
+    @Override
+    public final double formatRaw(double value) {
+        return layout.rounds() ? Math.round(value) : value;
+    }
+
+    // ===== PARENT HIERARCHY =====
+
+    @Override
+    public final ColorSpace parentSpace() {
+        return parent;
+    }
+
+    @Override
+    public final Class<? extends ColorSpace> acceptedParentType() {
+        return acceptedParentType;
+    }
+
+    // ===== NORMALIZATION =====
+
+    /**
+     * Maps raw values to [0, 1] per channel: the hue channel wraps into
+     * [0, max) and is divided by max; a channel starting at 0 is divided by
+     * its maximum; any other channel is offset by its minimum and divided by
+     * its range; clamped channels are then limited to [0, 1].
+     *
+     * @param raw raw values, one per channel
+     * @return new array of normalized values
+     */
+    @Override
+    public final double[] normalize(double[] raw) {
+        double[] result = new double[maxs.length];
+
+        for (int i = 0; i < result.length; i++) {
+            result[i] = normalizeChannel(i, raw[i]);
+        }
+
+        return result;
+    }
+
+    /**
+     * Inverse of {@link #normalize(double[])} without the clamp: the hue
+     * channel and channels starting at 0 are multiplied by their maximum
+     * (so -0.0 stays -0.0), any other channel by its range plus its minimum.
+     *
+     * @param normalized normalized values, one per channel
+     * @return new array of raw values
+     */
+    @Override
+    public final double[] denormalize(double[] normalized) {
+        double[] result = new double[maxs.length];
+
+        for (int i = 0; i < result.length; i++) {
+            result[i] = denormalizeChannel(i, normalized[i]);
+        }
+
+        return result;
+    }
+
+    // ===== SUBCLASS HELPERS =====
+
+    /**
+     * Returns the channels of this space.
+     *
+     * @return the channels of this space
+     */
+    protected final ChannelLayout layout() {
+        return layout;
+    }
+
+    /**
+     * The parent's maximum on channel 0, read at construction: the scale of
+     * the parent's raw values for conversions that map to its range.
+     *
+     * @return the parent's channel maximum
+     * @throws IllegalStateException if this space is a root
+     */
+    protected final double parentScale() {
+        if (parent == null) {
+            throw new IllegalStateException(displayName + " is a root space and has no parent scale");
+        }
+
+        return parentScale;
+    }
+
+    // ===== INTERNALS =====
+
+    private double normalizeChannel(int i, double x) {
+        if (hue[i]) {
+            return ColorSpace.wrap(x, maxs[i]) / maxs[i];
+        }
+
+        double v = zeroMin[i] ? x / maxs[i] : (x - mins[i]) / ranges[i];
+
+        return clamped[i] ? ColorSpace.clamp(v, 0.0, 1.0) : v;
+    }
+
+    private double denormalizeChannel(int i, double n) {
+        if (hue[i] || zeroMin[i]) {
+            return n * maxs[i];
+        }
+
+        return n * ranges[i] + mins[i];
+    }
+
+    private void requireCylindrical() {
+        if (!layout.isCylindrical()) {
+            throw new UnsupportedOperationException(displayName + " is not cylindrical");
+        }
+    }
+
+    private static String requireName(String displayName) {
+        if (displayName == null) {
+            throw new IllegalArgumentException("Display name must not be null");
+        }
+
+        return displayName;
+    }
+
+    private static Class<? extends ColorSpace> requireAccepted(Class<? extends ColorSpace> acceptedParentType, ColorSpace parent) {
+        if (acceptedParentType == null) {
+            throw new IllegalArgumentException("Accepted parent type must not be null");
+        }
+
+        if (parent != null && !acceptedParentType.isInstance(parent)) {
+            throw new IllegalArgumentException("Parent must be a " + acceptedParentType.getSimpleName());
+        }
+
+        return acceptedParentType;
+    }
+}
