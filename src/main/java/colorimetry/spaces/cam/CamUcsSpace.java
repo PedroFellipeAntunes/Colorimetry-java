@@ -52,27 +52,27 @@ abstract class CamUcsSpace implements ColorSpace {
     // ===== METADATA =====
 
     @Override
-    public final String displayName() {
+    public String displayName() {
         return displayName;
     }
 
     @Override
-    public final int componentCount() {
+    public int componentCount() {
         return NAMES.length;
     }
 
     @Override
-    public final String componentName(int i, boolean full) {
+    public String componentName(int i, boolean full) {
         return full ? NAMES[i] : SHORT_NAMES[i];
     }
 
     @Override
-    public final double componentMin(int i) {
+    public double componentMin(int i) {
         return MINS[i];
     }
 
     @Override
-    public final double componentMax(int i) {
+    public double componentMax(int i) {
         return MAXS[i];
     }
 
@@ -87,7 +87,7 @@ abstract class CamUcsSpace implements ColorSpace {
     }
 
     @Override
-    public final boolean isChannelBounded(int i) {
+    public boolean isChannelBounded(int i) {
         // J' [0, 100] is bounded; a' and b' are not
         return i == 0;
     }
@@ -95,12 +95,12 @@ abstract class CamUcsSpace implements ColorSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public final ColorSpace parentSpace() {
+    public ColorSpace parentSpace() {
         return parent;
     }
 
     @Override
-    public final double[] toParent(double[] raw) {
+    public double[] toParent(double[] raw) {
         double jPrime = raw[0];
         double aPrime = raw[1];
         double bPrime = raw[2];
@@ -122,7 +122,7 @@ abstract class CamUcsSpace implements ColorSpace {
     }
 
     @Override
-    public final double[] fromParent(double[] parentRaw) {
+    public double[] fromParent(double[] parentRaw) {
         double J = parentRaw[0];
         double chroma = parentRaw[1];
         double hDeg = parentRaw[2];
@@ -143,7 +143,7 @@ abstract class CamUcsSpace implements ColorSpace {
     // ===== COLORSPACE OVERRIDES =====
 
     @Override
-    public final double[] normalize(double[] raw) {
+    public double[] normalize(double[] raw) {
         return new double[] {
             raw[0] / MAXS[0],
             (raw[1] - MINS[1]) / (MAXS[1] - MINS[1]),
@@ -152,7 +152,7 @@ abstract class CamUcsSpace implements ColorSpace {
     }
 
     @Override
-    public final double[] denormalize(double[] normalized) {
+    public double[] denormalize(double[] normalized) {
         return new double[] {
             normalized[0] * MAXS[0],
             normalized[1] * (MAXS[1] - MINS[1]) + MINS[1],

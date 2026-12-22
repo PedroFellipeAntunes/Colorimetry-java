@@ -55,27 +55,27 @@ abstract class OpponentSpace implements ColorSpace {
     // ===== METADATA =====
 
     @Override
-    public final String displayName() {
+    public String displayName() {
         return displayName;
     }
 
     @Override
-    public final int componentCount() {
+    public int componentCount() {
         return CHANNELS;
     }
 
     @Override
-    public final String componentName(int i, boolean full) {
+    public String componentName(int i, boolean full) {
         return full ? names[i] : shortNames[i];
     }
 
     @Override
-    public final double componentMin(int i) {
+    public double componentMin(int i) {
         return mins[i];
     }
 
     @Override
-    public final double componentMax(int i) {
+    public double componentMax(int i) {
         return maxs[i];
     }
 
@@ -85,12 +85,12 @@ abstract class OpponentSpace implements ColorSpace {
     }
 
     @Override
-    public final boolean isBounded() {
+    public boolean isBounded() {
         return false;
     }
 
     @Override
-    public final boolean isChannelBounded(int i) {
+    public boolean isChannelBounded(int i) {
         // Intensity or lightness [0, max] is physically bounded; the opponent channels are not
         return i == 0;
     }
@@ -98,14 +98,14 @@ abstract class OpponentSpace implements ColorSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public final ColorSpace parentSpace() {
+    public ColorSpace parentSpace() {
         return parent;
     }
 
     // ===== COLORSPACE OVERRIDES =====
 
     @Override
-    public final double[] normalize(double[] raw) {
+    public double[] normalize(double[] raw) {
         return new double[] {
             raw[0] / maxs[0],
             (raw[1] - mins[1]) / (maxs[1] - mins[1]),
@@ -114,7 +114,7 @@ abstract class OpponentSpace implements ColorSpace {
     }
 
     @Override
-    public final double[] denormalize(double[] normalized) {
+    public double[] denormalize(double[] normalized) {
         return new double[] {
             normalized[0] * maxs[0],
             normalized[1] * (maxs[1] - mins[1]) + mins[1],

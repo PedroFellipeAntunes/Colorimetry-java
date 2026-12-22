@@ -46,27 +46,27 @@ abstract class HueModelSpace implements ColorSpace {
     // ===== METADATA =====
 
     @Override
-    public final String displayName() {
+    public String displayName() {
         return displayName;
     }
 
     @Override
-    public final int componentCount() {
+    public int componentCount() {
         return CHANNELS;
     }
 
     @Override
-    public final String componentName(int i, boolean full) {
+    public String componentName(int i, boolean full) {
         return full ? names[i] : ColorSpace.shortOf(names[i]);
     }
 
     @Override
-    public final double componentMin(int i) {
+    public double componentMin(int i) {
         return 0.0;
     }
 
     @Override
-    public final double componentMax(int i) {
+    public double componentMax(int i) {
         return maxs[i];
     }
 
@@ -81,31 +81,31 @@ abstract class HueModelSpace implements ColorSpace {
     }
 
     @Override
-    public final boolean isCylindrical() {
+    public boolean isCylindrical() {
         return true;
     }
 
     @Override
-    public final int hueChannel() {
+    public int hueChannel() {
         return 0;
     }
 
     @Override
-    public final int radialChannel() {
+    public int radialChannel() {
         return 1;
     }
 
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public final ColorSpace parentSpace() {
+    public ColorSpace parentSpace() {
         return parent;
     }
 
     // ===== COLORSPACE OVERRIDES =====
 
     @Override
-    public final double[] normalize(double[] raw) {
+    public double[] normalize(double[] raw) {
         return new double[] {
             ColorSpace.wrap(raw[0], maxs[0]) / maxs[0],
             ColorSpace.clamp(raw[1] / maxs[1], 0.0, 1.0),
@@ -114,7 +114,7 @@ abstract class HueModelSpace implements ColorSpace {
     }
 
     @Override
-    public final double[] denormalize(double[] normalized) {
+    public double[] denormalize(double[] normalized) {
         return new double[] {
             normalized[0] * maxs[0],
             normalized[1] * maxs[1],

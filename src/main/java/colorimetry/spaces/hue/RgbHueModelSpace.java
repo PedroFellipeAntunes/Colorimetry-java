@@ -28,7 +28,7 @@ abstract class RgbHueModelSpace extends HueModelSpace {
     }
 
     @Override
-    public final Class<? extends ColorSpace> acceptedParentType() {
+    public Class<? extends ColorSpace> acceptedParentType() {
         return RgbLike.class;
     }
 

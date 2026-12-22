@@ -55,27 +55,27 @@ abstract class CamPolarSpace implements ColorSpace {
     // ===== METADATA =====
 
     @Override
-    public final String displayName() {
+    public String displayName() {
         return displayName;
     }
 
     @Override
-    public final int componentCount() {
+    public int componentCount() {
         return CHANNELS;
     }
 
     @Override
-    public final String componentName(int i, boolean full) {
+    public String componentName(int i, boolean full) {
         return full ? names[i] : shortNames[i];
     }
 
     @Override
-    public final double componentMin(int i) {
+    public double componentMin(int i) {
         return 0.0;
     }
 
     @Override
-    public final double componentMax(int i) {
+    public double componentMax(int i) {
         return maxs[i];
     }
 
@@ -100,22 +100,22 @@ abstract class CamPolarSpace implements ColorSpace {
     }
 
     @Override
-    public final boolean isCylindrical() {
+    public boolean isCylindrical() {
         return true;
     }
 
     @Override
-    public final int hueChannel() {
+    public int hueChannel() {
         return HUE;
     }
 
     @Override
-    public final int radialChannel() {
+    public int radialChannel() {
         return RADIAL;
     }
 
     @Override
-    public final boolean isChannelBounded(int i) {
+    public boolean isChannelBounded(int i) {
         // Lightness [0, max] and hue [0, 360) are bounded; the radial correlate is not
         return i == LIGHTNESS || i == HUE;
     }
@@ -123,14 +123,14 @@ abstract class CamPolarSpace implements ColorSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public final ColorSpace parentSpace() {
+    public ColorSpace parentSpace() {
         return parent;
     }
 
     // ===== COLORSPACE OVERRIDES =====
 
     @Override
-    public final double[] normalize(double[] raw) {
+    public double[] normalize(double[] raw) {
         return new double[] {
             raw[0] / maxs[0],
             raw[1] / maxs[1],
@@ -139,7 +139,7 @@ abstract class CamPolarSpace implements ColorSpace {
     }
 
     @Override
-    public final double[] denormalize(double[] normalized) {
+    public double[] denormalize(double[] normalized) {
         return new double[] {
             normalized[0] * maxs[0],
             normalized[1] * maxs[1],
