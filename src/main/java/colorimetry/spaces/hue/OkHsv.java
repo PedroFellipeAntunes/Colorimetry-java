@@ -74,8 +74,8 @@ public final class OkHsv implements ColorSpace {
         double a_ = Math.cos(Math.toRadians(H));
         double b_ = Math.sin(Math.toRadians(H));
 
-        double[] cusp = OkHsl.findCusp(a_, b_);
-        double[] stMax = OkHsl.toST(cusp);
+        double[] cusp = OkGamutGeometry.findCusp(a_, b_);
+        double[] stMax = OkGamutGeometry.toST(cusp);
         double sMax = stMax[0];
         double tMax = stMax[1];
         double s0 = 0.5;
@@ -89,16 +89,15 @@ public final class OkHsv implements ColorSpace {
         double C = V * cv;
 
         // Toe compensation
-        double lvt = OkHsl.toeInv(lv);
+        double lvt = OkGamutGeometry.toeInv(lv);
         double cvt = cv * lvt / lv;
 
-        double lNew = OkHsl.toeInv(L);
+        double lNew = OkGamutGeometry.toeInv(L);
         C = C * lNew / L;
         L = lNew;
 
         // Gamut curvature scaling
-        double[] rgbScale = OkHsl.oklabToLinearSrgb(lvt, a_ * cvt, b_ * cvt);
-        double scaleL = Math.cbrt(1.0 / Math.max(Math.max(rgbScale[0], rgbScale[1]), Math.max(rgbScale[2], 0.0)));
+        double scaleL = curvatureScale(lvt, cvt, a_, b_);
 
         L = L * scaleL;
         C = C * scaleL;
@@ -123,8 +122,8 @@ public final class OkHsv implements ColorSpace {
         double a_ = (C == 0.0) ? 1.0 : a / C;
         double b_ = (C == 0.0) ? 0.0 : b / C;
 
-        double[] cusp = OkHsl.findCusp(a_, b_);
-        double[] stMax = OkHsl.toST(cusp);
+        double[] cusp = OkGamutGeometry.findCusp(a_, b_);
+        double[] stMax = OkGamutGeometry.toST(cusp);
         double sMax = stMax[0];
         double tMax = stMax[1];
         double s0 = 0.5;
@@ -135,23 +134,38 @@ public final class OkHsv implements ColorSpace {
         double lv = t * L;
         double cv = t * C;
 
-        double lvt = OkHsl.toeInv(lv);
+        double lvt = OkGamutGeometry.toeInv(lv);
         double cvt = (lv == 0.0) ? 0.0 : cv * lvt / lv;
 
         // Undo gamut curvature scaling
-        double[] rgbScale = OkHsl.oklabToLinearSrgb(lvt, a_ * cvt, b_ * cvt);
-        double scaleL = Math.cbrt(1.0 / Math.max(Math.max(rgbScale[0], rgbScale[1]), Math.max(rgbScale[2], 0.0)));
+        double scaleL = curvatureScale(lvt, cvt, a_, b_);
 
         L = L / scaleL;
 
         // Undo toe
-        L = OkHsl.toe(L);
+        L = OkGamutGeometry.toe(L);
 
         // Recover V and S
         double V = (lv == 0.0) ? 0.0 : L / lv;
         double S = (cv == 0.0) ? 0.0 : (s0 + tMax) * cv / ((tMax * s0) + tMax * k * cv);
 
         return new double[] {H, S, V};
+    }
+
+    /**
+     * Scale that takes the triangle approximation of the gamut to its curved
+     * boundary, from the toe-compensated point at value 1.
+     *
+     * @param lvt toe-compensated lightness at value 1
+     * @param cvt toe-compensated chroma at value 1
+     * @param a_ normalized hue direction a
+     * @param b_ normalized hue direction b
+     * @return lightness and chroma scale
+     */
+    private static double curvatureScale(double lvt, double cvt, double a_, double b_) {
+        double[] rgbScale = OkGamutGeometry.oklabToLinearSrgb(lvt, a_ * cvt, b_ * cvt);
+
+        return Math.cbrt(1.0 / Math.max(Math.max(rgbScale[0], rgbScale[1]), Math.max(rgbScale[2], 0.0)));
     }
 
     // ===== COLORSPACE OVERRIDES =====
