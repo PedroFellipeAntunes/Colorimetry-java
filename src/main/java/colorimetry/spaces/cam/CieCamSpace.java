@@ -324,12 +324,12 @@ abstract class CieCamSpace extends CamPolarSpace {
     // ===== ACCESSORS FOR CHILD SPACES =====
 
     /**
-     * Returns the luminance adaptation factor FL, used by the UCS spaces to
-     * compute colorfulness M from chroma C.
+     * Returns the luminance adaptation factor FL of this model's viewing
+     * conditions, used by its UCS to compute colorfulness M from chroma C.
      *
      * @return FL for the fixed viewing conditions
      */
-    static double fl() {
+    final double luminanceAdaptationFactor() {
         return FL;
     }
 }
