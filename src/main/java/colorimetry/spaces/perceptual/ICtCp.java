@@ -2,6 +2,8 @@ package colorimetry.spaces.perceptual;
 
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt2020;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
 
 /**
  * ICtCp color space descriptor.
@@ -16,13 +18,13 @@ import colorimetry.spaces.rgb.Bt2020;
  * SDR white (Y=1 in the library's XYZ scale) is mapped to 203 cd/m² per
  * ITU-R BT.2408 before PQ encoding.
  */
-public final class ICtCp extends OpponentSpace {
+public final class ICtCp extends AbstractColorSpace {
     public static final ICtCp INSTANCE = new ICtCp();
 
     // ===== METADATA =====
 
     // PQ (ST 2084) exponent m2
-    private static final double PQ_M2 = 2523.0 / 4096.0 * 128.0;
+    static final double PQ_M2 = 2523.0 / 4096.0 * 128.0;
 
     // SDR reference white luminance (BT.2408)
     private static final double SDR_WHITE = 203.0;
@@ -59,8 +61,8 @@ public final class ICtCp extends OpponentSpace {
     private final double parentMax;
 
     private ICtCp() {
-        super("ICtCp", Bt2020.INSTANCE, new String[] {"Intensity", "Tritan", "Protan"}, new String[] {"I", "T", "P"}, new double[] {0.0, -0.5, -0.5}, new double[] {1.0, 0.5, 0.5});
-        this.parentMax = parentSpace().componentMax(0);
+        super("ICtCp", Bt2020.INSTANCE, ChannelLayout.of(new String[] {"Intensity", "Tritan", "Protan"}, new double[] {0.0, -0.5, -0.5}, new double[] {1.0, 0.5, 0.5}).withBoundedChannels(0).withBounded(false));
+        this.parentMax = parentScale();
     }
 
     // ===== PARENT HIERARCHY =====

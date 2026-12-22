@@ -1,8 +1,9 @@
 package colorimetry.spaces.perceptual;
 
-import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
 
 /**
  * LMS color space using the Hunt-Pointer-Estevez (HPE) matrix.
@@ -14,11 +15,8 @@ import colorimetry.spaces.xyz.XyzD65;
  * Models the response of the three cone types in the human retina:
  * L (long, red), M (medium, green), S (short, blue).
  */
-public final class LmsHpe implements ColorSpace {
+public final class LmsHpe extends AbstractColorSpace {
     public static final LmsHpe INSTANCE = new LmsHpe();
-
-    private static final String[] NAMES = {"Long", "Medium", "Short"};
-    private static final double[] MAXS = {1.0, 1.0, 1.0};
 
     // XYZ D65 -> LMS (Hunt-Pointer-Estevez)
     private static final double[][] XYZ_TO_LMS = {
@@ -34,39 +32,11 @@ public final class LmsHpe implements ColorSpace {
         { 0.0000000000,  0.0000000000,  1.0890873448}
     };
 
-    private LmsHpe() {}
-
-    @Override
-    public String displayName() {
-        return "LMS (HPE)";
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return 0.0;
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAXS[i];
+    private LmsHpe() {
+        super("LMS (HPE)", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Long", "Medium", "Short"}, new double[] {0.0, 0.0, 0.0}, new double[] {1.0, 1.0, 1.0}));
     }
 
     // ===== PARENT HIERARCHY =====
-
-    @Override
-    public ColorSpace parentSpace() {
-        return XyzD65.INSTANCE;
-    }
 
     @Override
     public double[] toParent(double[] raw) {
@@ -76,25 +46,5 @@ public final class LmsHpe implements ColorSpace {
     @Override
     public double[] fromParent(double[] parentRaw) {
         return ColorMath.multiply(XYZ_TO_LMS, parentRaw);
-    }
-
-    // ===== COLORSPACE OVERRIDES =====
-
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {
-            raw[0] / MAXS[0],
-            raw[1] / MAXS[1],
-            raw[2] / MAXS[2]
-        };
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * MAXS[0],
-            normalized[1] * MAXS[1],
-            normalized[2] * MAXS[2]
-        };
     }
 }

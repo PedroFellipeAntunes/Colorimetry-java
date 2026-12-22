@@ -1,8 +1,10 @@
 package colorimetry.spaces.cie;
 
+import colorimetry.spaces.xyz.XyzD50;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
 import colorimetry.types.LabLike;
 import colorimetry.types.XyzLike;
-import colorimetry.spaces.xyz.XyzD50;
 
 /**
  * CIE L*a*b* (1976) color space descriptor.
@@ -10,7 +12,7 @@ import colorimetry.spaces.xyz.XyzD50;
  * Source: CIE Publication 15:2004, "Colorimetry".
  *         Originally defined in CIE 1976 (L*, a*, b*) recommendation.
  */
-public final class CieLab extends CieUniformSpace implements LabLike {
+public final class CieLab extends AbstractColorSpace implements LabLike {
     public static final CieLab INSTANCE = new CieLab(XyzD50.INSTANCE);
 
     // ===== METADATA =====
@@ -21,7 +23,7 @@ public final class CieLab extends CieUniformSpace implements LabLike {
     private final double Zn;
 
     private CieLab(XyzLike parent) {
-        super("CIE Lab", XyzD50.INSTANCE, parent, new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new String[] {"L", "A", "B"}, new double[] {0.0, -128.0, -128.0}, new double[] {100.0, 127.0, 127.0});
+        super("CIE Lab", parent, XyzD50.INSTANCE, XyzLike.class, channels());
         double[] w = parent.referenceWhite();
         this.Xn = w[0];
         this.Yn = w[1];
@@ -38,6 +40,12 @@ public final class CieLab extends CieUniformSpace implements LabLike {
      */
     public static CieLab of(XyzLike parent) {
         return new CieLab(parent);
+    }
+
+    private static ChannelLayout channels() {
+        return ChannelLayout.of(new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new double[] {0.0, -128.0, -128.0}, new double[] {100.0, 127.0, 127.0})
+            .withShortNames("L", "A", "B")
+            .withBoundedChannels(0);
     }
 
     // ===== MATH =====

@@ -2,6 +2,8 @@ package colorimetry.spaces.cam;
 
 import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
 
 /**
  * The uniform color spaces built on an appearance model (CAM02 UCS, CAM16
@@ -19,17 +21,15 @@ import colorimetry.math.ColorMath;
  * Scaling maps J' by its maximum and each opponent channel from [min, max]
  * to [0, 1].
  */
-abstract class CamUcsSpace implements ColorSpace {
-    private static final String[] NAMES = {"Lightness", "Green-Red", "Blue-Yellow"};
-    private static final String[] SHORT_NAMES = {"L", "GR", "BY"};
-    private static final double[] MINS = {0.0, -100.0, -100.0};
-    private static final double[] MAXS = {100.0, 100.0, 100.0};
+abstract class CamUcsSpace extends AbstractColorSpace {
+    // J' in [0, 100], bounded; a' and b' in [-100, 100], unbounded
+    private static final ChannelLayout LAYOUT = ChannelLayout.of(new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new double[] {0.0, -100.0, -100.0}, new double[] {100.0, 100.0, 100.0})
+        .withBoundedChannels(0);
 
     // UCS compression constants
     private static final double C1 = 0.007;
     private static final double C2 = 0.0228;
 
-    private final String displayName;
     private final CieCamSpace parent;
 
     /**
@@ -40,53 +40,11 @@ abstract class CamUcsSpace implements ColorSpace {
      * @throws IllegalArgumentException if an argument is null
      */
     CamUcsSpace(String displayName, CieCamSpace parent) {
-        if (displayName == null || parent == null) {
-            throw new IllegalArgumentException("UCS arguments must not be null");
-        }
-
-        this.displayName = displayName;
+        super(displayName, parent, LAYOUT);
         this.parent = parent;
     }
 
-    // ===== METADATA =====
-
-    @Override
-    public String displayName() {
-        return displayName;
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : SHORT_NAMES[i];
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return MINS[i];
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAXS[i];
-    }
-
-    @Override
-    public boolean isChannelBounded(int i) {
-        // J' [0, 100] is bounded; a' and b' are not
-        return i == 0;
-    }
-
     // ===== PARENT HIERARCHY =====
-
-    @Override
-    public ColorSpace parentSpace() {
-        return parent;
-    }
 
     @Override
     public double[] toParent(double[] raw) {
@@ -127,25 +85,5 @@ abstract class CamUcsSpace implements ColorSpace {
 
         // M', h → Cartesian a', b'
         return ColorMath.toCartesian(jPrime, mPrime, ColorSpace.wrap(hDeg, 360.0));
-    }
-
-    // ===== COLORSPACE OVERRIDES =====
-
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {
-            raw[0] / MAXS[0],
-            (raw[1] - MINS[1]) / (MAXS[1] - MINS[1]),
-            (raw[2] - MINS[2]) / (MAXS[2] - MINS[2])
-        };
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * MAXS[0],
-            normalized[1] * (MAXS[1] - MINS[1]) + MINS[1],
-            normalized[2] * (MAXS[2] - MINS[2]) + MINS[2]
-        };
     }
 }

@@ -1,7 +1,9 @@
 package colorimetry.spaces.cie;
 
-import colorimetry.types.XyzLike;
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
+import colorimetry.types.XyzLike;
 
 /**
  * CIE L*u*v* (CIELUV) color space descriptor.
@@ -14,7 +16,7 @@ import colorimetry.spaces.xyz.XyzD65;
  * CIELUV projects XYZ through u'v' chromaticity coordinates. This makes additive
  * color mixing linear in the u'v' plane.
  */
-public final class CieLuv extends CieUniformSpace {
+public final class CieLuv extends AbstractColorSpace {
     public static final CieLuv INSTANCE = new CieLuv(XyzD65.INSTANCE);
 
     // White point u'v' chromaticity (derived from parent)
@@ -23,7 +25,7 @@ public final class CieLuv extends CieUniformSpace {
     private final double VN;
 
     private CieLuv(XyzLike parent) {
-        super("CIE Luv", XyzD65.INSTANCE, parent, new String[] {"L*", "u*", "v*"}, new String[] {"L", "", ""}, new double[] {0.0, -200.0, -200.0}, new double[] {100.0, 200.0, 200.0});
+        super("CIE Luv", parent, XyzD65.INSTANCE, XyzLike.class, channels());
         double[] w = parent.referenceWhite();
         this.Yn = w[1];
         double denom = w[0] + 15.0 * w[1] + 3.0 * w[2];
@@ -41,6 +43,11 @@ public final class CieLuv extends CieUniformSpace {
      */
     public static CieLuv of(XyzLike parent) {
         return new CieLuv(parent);
+    }
+
+    private static ChannelLayout channels() {
+        return ChannelLayout.of(new String[] {"L*", "u*", "v*"}, new double[] {0.0, -200.0, -200.0}, new double[] {100.0, 200.0, 200.0})
+            .withBoundedChannels(0);
     }
 
     // ===== MATH =====

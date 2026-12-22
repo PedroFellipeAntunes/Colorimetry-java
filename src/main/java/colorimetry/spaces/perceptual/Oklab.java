@@ -2,9 +2,11 @@ package colorimetry.spaces.perceptual;
 
 import colorimetry.engine.ColorConverter;
 import colorimetry.math.ColorMath;
-import colorimetry.types.LabLike;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
+import colorimetry.types.LabLike;
 
 /**
  * OKLAB perceptual color space descriptor.
@@ -17,7 +19,7 @@ import colorimetry.spaces.xyz.XyzD65;
  * Color 4 does, so sRGB white maps exactly to (1, 0, 0) and OkHSL/OkHSV see
  * the same sRGB gamut as the conversion pipeline.
  */
-public final class Oklab extends OpponentSpace implements LabLike {
+public final class Oklab extends AbstractColorSpace implements LabLike {
     public static final Oklab INSTANCE = new Oklab();
 
     // ===== METADATA =====
@@ -48,7 +50,7 @@ public final class Oklab extends OpponentSpace implements LabLike {
     private static final double[][] LMS_TO_XYZ = ColorMath.invert(XYZ_TO_LMS);
 
     private Oklab() {
-        super("OK Lab", XyzD65.INSTANCE, new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new String[] {"L", "GR", "BY"}, new double[] {0.0, -A_MAX, -B_MAX}, new double[] {1.0, A_MAX, B_MAX});
+        super("OK Lab", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new double[] {0.0, -A_MAX, -B_MAX}, new double[] {1.0, A_MAX, B_MAX}).withBoundedChannels(0).withBounded(false));
     }
 
     // ===== MATH =====

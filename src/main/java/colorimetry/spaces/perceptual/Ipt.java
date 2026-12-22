@@ -1,6 +1,8 @@
 package colorimetry.spaces.perceptual;
 
 import colorimetry.math.ColorMath;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
 
 /**
  * IPT color space descriptor.
@@ -12,7 +14,7 @@ import colorimetry.math.ColorMath;
  * Applies power 0.43 compression to LMS, then an opponent transform.
  * I is intensity (lightness), P is protan (red-green), T is tritan (yellow-blue).
  */
-public final class Ipt extends OpponentSpace {
+public final class Ipt extends AbstractColorSpace {
     public static final Ipt INSTANCE = new Ipt();
 
     private static final double GAMMA = 0.43;
@@ -33,7 +35,7 @@ public final class Ipt extends OpponentSpace {
     };
 
     private Ipt() {
-        super("IPT", LmsHpe.INSTANCE, new String[] {"Intensity", "Protan", "Tritan"}, new String[] {"I", "P", "T"}, new double[] {0.0, -1.0, -1.0}, new double[] {1.0, 1.0, 1.0});
+        super("IPT", LmsHpe.INSTANCE, ChannelLayout.of(new String[] {"Intensity", "Protan", "Tritan"}, new double[] {0.0, -1.0, -1.0}, new double[] {1.0, 1.0, 1.0}).withBoundedChannels(0).withBounded(false));
     }
 
     // ===== MATH =====

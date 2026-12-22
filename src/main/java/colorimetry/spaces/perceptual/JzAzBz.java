@@ -1,8 +1,10 @@
 package colorimetry.spaces.perceptual;
 
 import colorimetry.math.ColorMath;
-import colorimetry.types.LabLike;
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
+import colorimetry.types.LabLike;
 
 /**
  * JzAzBz color space descriptor.
@@ -18,7 +20,7 @@ import colorimetry.spaces.xyz.XyzD65;
  * SDR white (Y=1 in the library's XYZ scale) is mapped to 203 cd/m² per
  * ITU-R BT.2408 before PQ encoding.
  */
-public final class JzAzBz extends OpponentSpace implements LabLike {
+public final class JzAzBz extends AbstractColorSpace implements LabLike {
     public static final JzAzBz INSTANCE = new JzAzBz();
 
     // JzAzBz-specific constants
@@ -52,7 +54,7 @@ public final class JzAzBz extends OpponentSpace implements LabLike {
     private static final double[][] IZAZBZ_TO_LMS_P = PerceptualCofactorInverse.invert(LMS_P_TO_IZAZBZ);
 
     private JzAzBz() {
-        super("JzAzBz", XyzD65.INSTANCE, new String[] {"Jz", "az", "bz"}, new String[] {"J", "", ""}, new double[] {0.0, -0.15, -0.20}, new double[] {0.25, 0.15, 0.15});
+        super("JzAzBz", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Jz", "az", "bz"}, new double[] {0.0, -0.15, -0.20}, new double[] {0.25, 0.15, 0.15}).withBoundedChannels(0).withBounded(false));
     }
 
     // ===== PARENT HIERARCHY =====

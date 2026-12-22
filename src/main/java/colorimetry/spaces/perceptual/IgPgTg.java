@@ -1,6 +1,8 @@
 package colorimetry.spaces.perceptual;
 
 import colorimetry.math.ColorMath;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
 
 /**
  * IgPgTg color space descriptor.
@@ -11,13 +13,13 @@ import colorimetry.math.ColorMath;
  *
  * SDR white (Y=1) is mapped to 100 cd/m^2 before PQ encoding.
  */
-public final class IgPgTg extends OpponentSpace {
+public final class IgPgTg extends AbstractColorSpace {
     public static final IgPgTg INSTANCE = new IgPgTg();
 
     private static final double SDR_WHITE = 100.0;
 
-    // PQ (ST 2084) exponent m2
-    private static final double PQ_M2 = 2523.0 / 4096.0 * 128.0;
+    // PQ (ST 2084) exponent m2, shared with ICtCp
+    private static final double PQ_M2 = ICtCp.PQ_M2;
 
     // PQ-encoded LMS' -> IgPgTg: the BT.2100 opponent matrix of ICtCp
     private static final double[][] LMSP_TO_IGPGTG = ICtCp.LMSP_TO_ICTCP;
@@ -26,7 +28,7 @@ public final class IgPgTg extends OpponentSpace {
     private static final double[][] IGPGTG_TO_LMSP = PerceptualCofactorInverse.invert(LMSP_TO_IGPGTG);
 
     private IgPgTg() {
-        super("IgPgTg", LmsHpe.INSTANCE, new String[] {"Ig", "Pg", "Tg"}, new String[] {"Ig", "Pg", "Tg"}, new double[] {0.0, -1.0, -1.0}, new double[] {1.0, 1.0, 1.0});
+        super("IgPgTg", LmsHpe.INSTANCE, ChannelLayout.of(new String[] {"Ig", "Pg", "Tg"}, new double[] {0.0, -1.0, -1.0}, new double[] {1.0, 1.0, 1.0}).withShortNames("Ig", "Pg", "Tg").withBoundedChannels(0).withBounded(false));
     }
 
     // ===== PARENT HIERARCHY =====
