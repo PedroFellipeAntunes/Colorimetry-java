@@ -1,6 +1,7 @@
 package colorimetry.spaces.perceptual;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
 
 /**
@@ -79,20 +80,12 @@ public final class LmsHpe implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        return new double[] {
-            LMS_TO_XYZ[0][0] * raw[0] + LMS_TO_XYZ[0][1] * raw[1] + LMS_TO_XYZ[0][2] * raw[2],
-            LMS_TO_XYZ[1][0] * raw[0] + LMS_TO_XYZ[1][1] * raw[1] + LMS_TO_XYZ[1][2] * raw[2],
-            LMS_TO_XYZ[2][0] * raw[0] + LMS_TO_XYZ[2][1] * raw[1] + LMS_TO_XYZ[2][2] * raw[2]
-        };
+        return ColorMath.multiply(LMS_TO_XYZ, raw);
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        return new double[] {
-            XYZ_TO_LMS[0][0] * parentRaw[0] + XYZ_TO_LMS[0][1] * parentRaw[1] + XYZ_TO_LMS[0][2] * parentRaw[2],
-            XYZ_TO_LMS[1][0] * parentRaw[0] + XYZ_TO_LMS[1][1] * parentRaw[1] + XYZ_TO_LMS[1][2] * parentRaw[2],
-            XYZ_TO_LMS[2][0] * parentRaw[0] + XYZ_TO_LMS[2][1] * parentRaw[1] + XYZ_TO_LMS[2][2] * parentRaw[2]
-        };
+        return ColorMath.multiply(XYZ_TO_LMS, parentRaw);
     }
 
     // ===== COLORSPACE OVERRIDES =====

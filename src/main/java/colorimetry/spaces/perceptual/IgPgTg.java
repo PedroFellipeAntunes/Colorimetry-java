@@ -25,15 +25,11 @@ public final class IgPgTg implements ColorSpace {
     // PQ (ST 2084) exponent m2
     private static final double PQ_M2 = 2523.0 / 4096.0 * 128.0;
 
-    // PQ-encoded LMS' -> IgPgTg (BT.2100 opponent matrix)
-    private static final double[][] LMSP_TO_IGPGTG = {
-        {2048.0 / 4096.0,  2048.0 / 4096.0,     0.0 / 4096.0},
-        {6610.0 / 4096.0, -13613.0 / 4096.0,  7003.0 / 4096.0},
-        {17933.0 / 4096.0, -17390.0 / 4096.0, -543.0 / 4096.0}
-    };
+    // PQ-encoded LMS' -> IgPgTg: the BT.2100 opponent matrix of ICtCp
+    private static final double[][] LMSP_TO_IGPGTG = ICtCp.LMSP_TO_ICTCP;
 
     // IgPgTg -> PQ-encoded LMS'
-    private static final double[][] IGPGTG_TO_LMSP = invert3x3(LMSP_TO_IGPGTG);
+    private static final double[][] IGPGTG_TO_LMSP = PerceptualCofactorInverse.invert(LMSP_TO_IGPGTG);
 
     private IgPgTg() {}
 
@@ -75,23 +71,6 @@ public final class IgPgTg implements ColorSpace {
     @Override
     public boolean isChannelBounded(int i) {
         return i == 0;
-    }
-
-    // ===== MATH =====
-
-    private static double[][] invert3x3(double[][] m) {
-        double a = m[0][0], b = m[0][1], c = m[0][2];
-        double d = m[1][0], e = m[1][1], f = m[1][2];
-        double g = m[2][0], h = m[2][1], k = m[2][2];
-
-        double det = a * (e * k - f * h) - b * (d * k - f * g) + c * (d * h - e * g);
-        double inv = 1.0 / det;
-
-        return new double[][] {
-            {(e * k - f * h) * inv, (c * h - b * k) * inv, (b * f - c * e) * inv},
-            {(f * g - d * k) * inv, (a * k - c * g) * inv, (c * d - a * f) * inv},
-            {(d * h - e * g) * inv, (b * g - a * h) * inv, (a * e - b * d) * inv}
-        };
     }
 
     // ===== PARENT HIERARCHY =====

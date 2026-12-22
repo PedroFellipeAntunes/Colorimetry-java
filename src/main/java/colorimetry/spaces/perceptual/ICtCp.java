@@ -47,8 +47,8 @@ public final class ICtCp implements ColorSpace {
         {-0.0259498997, -0.0989137147,  1.1248636144}
     };
 
-    // PQ-encoded L'M'S' -> ICtCp matrix
-    private static final double[][] LMSP_TO_ICTCP = {
+    // PQ-encoded L'M'S' -> ICtCp matrix (BT.2100 opponent matrix, also used by IgPgTg)
+    static final double[][] LMSP_TO_ICTCP = {
         {2048.0 / 4096.0,   2048.0 / 4096.0,     0.0 / 4096.0},
         {6610.0 / 4096.0, -13613.0 / 4096.0,  7003.0 / 4096.0},
         {17933.0 / 4096.0, -17390.0 / 4096.0,  -543.0 / 4096.0}

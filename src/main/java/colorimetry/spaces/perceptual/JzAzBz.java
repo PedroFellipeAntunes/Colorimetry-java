@@ -54,8 +54,8 @@ public final class JzAzBz implements LabLike {
     };
 
     // Precomputed inverse matrices
-    private static final double[][] LMS_TO_XYZ = invert3x3(XYZ_TO_LMS);
-    private static final double[][] IZAZBZ_TO_LMS_P = invert3x3(LMS_P_TO_IZAZBZ);
+    private static final double[][] LMS_TO_XYZ = PerceptualCofactorInverse.invert(XYZ_TO_LMS);
+    private static final double[][] IZAZBZ_TO_LMS_P = PerceptualCofactorInverse.invert(LMS_P_TO_IZAZBZ);
 
     private JzAzBz() {}
 
@@ -92,29 +92,6 @@ public final class JzAzBz implements LabLike {
     @Override
     public double componentStep(int i) {
         return 0.001;
-    }
-
-    // ===== MATH =====
-
-    /**
-     * Computes the inverse of a 3x3 matrix via cofactor expansion.
-     *
-     * @param m 3x3 matrix
-     * @return inverted 3x3 matrix
-     */
-    private static double[][] invert3x3(double[][] m) {
-        double a = m[0][0], b = m[0][1], c = m[0][2];
-        double d = m[1][0], e = m[1][1], f = m[1][2];
-        double g = m[2][0], h = m[2][1], k = m[2][2];
-
-        double det = a * (e * k - f * h) - b * (d * k - f * g) + c * (d * h - e * g);
-        double inv = 1.0 / det;
-
-        return new double[][] {
-            {(e * k - f * h) * inv, (c * h - b * k) * inv, (b * f - c * e) * inv},
-            {(f * g - d * k) * inv, (a * k - c * g) * inv, (c * d - a * f) * inv},
-            {(d * h - e * g) * inv, (b * g - a * h) * inv, (a * e - b * d) * inv}
-        };
     }
 
     // ===== PARENT HIERARCHY =====
