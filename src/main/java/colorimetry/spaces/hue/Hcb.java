@@ -123,18 +123,7 @@ public final class Hcb implements ColorSpace {
         double min = Math.min(red, Math.min(green, blue));
         // Raw chroma instead of relative saturation (the key difference from HSB)
         double chroma = max - min;
-        double hue;
-
-        // Hue extraction identical to HSB
-        if (chroma == 0.0) {
-            hue = 0.0;
-        } else if (max == red) {
-            hue = ((green - blue) / chroma + (green < blue ? 6.0 : 0.0)) / 6.0;
-        } else if (max == green) {
-            hue = ((blue - red) / chroma + 2.0) / 6.0;
-        } else {
-            hue = ((red - green) / chroma + 4.0) / 6.0;
-        }
+        double hue = Hexcone.hue(red, green, blue, max, min);
 
         return new double[] {hue * 360.0, chroma * 100.0, max * 100.0};
     }

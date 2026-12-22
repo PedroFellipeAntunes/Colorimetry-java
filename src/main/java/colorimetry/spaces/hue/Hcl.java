@@ -103,51 +103,8 @@ public final class Hcl implements ColorSpace {
 
         double upper = ColorSpace.clamp(l + c / 2.0, 0.0, 1.0);
         double lower = ColorSpace.clamp(l - c / 2.0, 0.0, 1.0);
-        double h = ColorSpace.wrap(hue, 360.0) / 360.0;
 
-        return new double[] {
-            interpolateChannel(lower, upper, h + 1.0 / 3.0),
-            interpolateChannel(lower, upper, h),
-            interpolateChannel(lower, upper, h - 1.0 / 3.0)
-        };
-    }
-
-    /**
-     * Piecewise linear interpolation for one RGB channel given its hue offset.
-     * The hue circle is split into 4 zones: rising, plateau, falling, floor.
-     *
-     * @param lower minimum channel value (floor)
-     * @param upper maximum channel value (plateau)
-     * @param hueOffset hue position for this channel in [0, 1], wrapped
-     * @return interpolated channel value in [lower, upper]; NaN for a NaN offset
-     */
-    private static double interpolateChannel(double lower, double upper, double hueOffset) {
-        if (hueOffset < 0.0) {
-            hueOffset += 1.0;
-        }
-
-        if (hueOffset > 1.0) {
-            hueOffset -= 1.0;
-        }
-
-        if (hueOffset < 1.0 / 6.0) {
-            return lower + (upper - lower) * 6.0 * hueOffset;
-        }
-
-        if (hueOffset < 0.5) {
-            return upper;
-        }
-
-        if (hueOffset < 2.0 / 3.0) {
-            return lower + (upper - lower) * (2.0 / 3.0 - hueOffset) * 6.0;
-        }
-
-        if (hueOffset <= 1.0) {
-            return lower;
-        }
-
-        // Only NaN (from a NaN or infinite hue) fails every zone test: it reaches the result
-        return Double.NaN;
+        return Hexcone.rgbBetween(hue, lower, upper);
     }
 
     /**
@@ -165,17 +122,7 @@ public final class Hcl implements ColorSpace {
         double min = Math.min(red, Math.min(green, blue));
         double chroma = max - min;
         double lightness = (max + min) / 2.0;
-        double hue;
-
-        if (chroma == 0.0) {
-            hue = 0.0;
-        } else if (max == red) {
-            hue = ((green - blue) / chroma + (green < blue ? 6.0 : 0.0)) / 6.0;
-        } else if (max == green) {
-            hue = ((blue - red) / chroma + 2.0) / 6.0;
-        } else {
-            hue = ((red - green) / chroma + 4.0) / 6.0;
-        }
+        double hue = Hexcone.hue(red, green, blue, max, min);
 
         return new double[] {hue * 360.0, chroma * 100.0, lightness * 100.0};
     }

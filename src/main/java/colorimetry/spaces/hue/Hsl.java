@@ -101,57 +101,12 @@ public final class Hsl implements ColorSpace {
             return new double[] {l, l, l};
         }
 
-        double h = ColorSpace.wrap(hue, 360.0) / 360.0;
         // upper/lower define the channel value range; formula changes at L=0.5
         // because saturation stretches symmetrically around the lightness midpoint
         double upper = l < 0.5 ? l * (1.0 + s) : l + s - l * s;
         double lower = 2.0 * l - upper;
 
-        // Each channel is offset by 1/3 of the hue circle (120°)
-        return new double[] {
-            interpolateChannel(lower, upper, h + 1.0 / 3.0),
-            interpolateChannel(lower, upper, h),
-            interpolateChannel(lower, upper, h - 1.0 / 3.0)
-        };
-    }
-
-    /**
-     * Piecewise linear interpolation for one RGB channel given its hue offset.
-     * The hue circle is split into 4 zones: rising, plateau, falling, floor.
-     *
-     * @param lower minimum channel value (floor)
-     * @param upper maximum channel value (plateau)
-     * @param hueOffset hue position for this channel in [0, 1], wrapped
-     * @return interpolated channel value in [lower, upper]; NaN for a NaN offset
-     */
-    private static double interpolateChannel(double lower, double upper, double hueOffset) {
-        // Wrap hue offset into [0, 1)
-        if (hueOffset < 0.0) {
-            hueOffset += 1.0;
-        }
-
-        if (hueOffset > 1.0) {
-            hueOffset -= 1.0;
-        }
-
-        if (hueOffset < 1.0 / 6.0) {
-            return lower + (upper - lower) * 6.0 * hueOffset; // rising
-        }
-
-        if (hueOffset < 0.5) {
-            return upper; // plateau
-        }
-
-        if (hueOffset < 2.0 / 3.0) {
-            return lower + (upper - lower) * (2.0 / 3.0 - hueOffset) * 6.0; // falling
-        }
-
-        if (hueOffset <= 1.0) {
-            return lower; // floor
-        }
-
-        // Only NaN (from a NaN or infinite hue) fails every zone test: it reaches the result
-        return Double.NaN;
+        return Hexcone.rgbBetween(hue, lower, upper);
     }
 
     /**
@@ -179,14 +134,7 @@ public final class Hsl implements ColorSpace {
             // Chroma over the chroma capacity at this lightness (1 - |2L - 1|), 0 at black and white
             saturation = SaturationSingularity.relativeChroma(delta, 1.0 - Math.abs(2.0 * lightness - 1.0));
 
-            // Hue: dominant channel determines the 60° sector offset
-            if (max == red) {
-                hue = ((green - blue) / delta + (green < blue ? 6.0 : 0.0)) / 6.0;
-            } else if (max == green) {
-                hue = ((blue - red) / delta + 2.0) / 6.0;
-            } else {
-                hue = ((red - green) / delta + 4.0) / 6.0;
-            }
+            hue = Hexcone.hue(red, green, blue, max, min);
         }
 
         return new double[] {hue * 360.0, saturation * 100.0, lightness * 100.0};

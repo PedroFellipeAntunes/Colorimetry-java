@@ -119,18 +119,7 @@ public final class Hsb implements ColorSpace {
         // Brightness = max channel, saturation = chroma relative to brightness
         double brightness = max;
         double saturation = SaturationSingularity.relativeChroma(delta, max);
-        double hue;
-
-        // Hue: which channel is dominant determines the 60° sector offset
-        if (delta == 0.0) {
-            hue = 0.0;
-        } else if (max == red) {
-            hue = ((green - blue) / delta + (green < blue ? 6.0 : 0.0)) / 6.0;
-        } else if (max == green) {
-            hue = ((blue - red) / delta + 2.0) / 6.0;
-        } else {
-            hue = ((red - green) / delta + 4.0) / 6.0;
-        }
+        double hue = Hexcone.hue(red, green, blue, max, min);
 
         return new double[] {hue * 360.0, saturation * 100.0, brightness * 100.0};
     }

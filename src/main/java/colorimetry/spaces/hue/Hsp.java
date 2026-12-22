@@ -226,18 +226,7 @@ public final class Hsp implements ColorSpace {
         // Perceived brightness: weighted RMS instead of simple max
         double perceived = Math.sqrt(WR * red * red + WG * green * green + WB * blue * blue);
 
-        // Hue extraction identical to HSB
-        double hue;
-
-        if (delta == 0.0) {
-            hue = 0.0;
-        } else if (max == red) {
-            hue = ((green - blue) / delta + (green < blue ? 6.0 : 0.0)) / 6.0;
-        } else if (max == green) {
-            hue = ((blue - red) / delta + 2.0) / 6.0;
-        } else {
-            hue = ((red - green) / delta + 4.0) / 6.0;
-        }
+        double hue = Hexcone.hue(red, green, blue, max, min);
 
         return new double[] {hue * 360.0, saturation * 100.0, perceived * 100.0};
     }

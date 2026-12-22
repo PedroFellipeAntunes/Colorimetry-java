@@ -182,17 +182,7 @@ public final class Hcy implements ColorSpace {
         double chroma = max - min;
         // Luma = BT.601 weighted sum (not max like HSB, not midpoint like HSL)
         double luma = wr * red + wg * green + wb * blue;
-        double hue;
-
-        if (chroma == 0.0) {
-            hue = 0.0;
-        } else if (max == red) {
-            hue = ((green - blue) / chroma + (green < blue ? 6.0 : 0.0)) / 6.0;
-        } else if (max == green) {
-            hue = ((blue - red) / chroma + 2.0) / 6.0;
-        } else {
-            hue = ((red - green) / chroma + 4.0) / 6.0;
-        }
+        double hue = Hexcone.hue(red, green, blue, max, min);
 
         return new double[] {hue * 360.0, chroma * 100.0, luma * 100.0};
     }

@@ -130,20 +130,7 @@ public final class Hwb implements ColorSpace {
     private static double[] rgbToHwb(double red, double green, double blue) {
         double max = Math.max(red, Math.max(green, blue));
         double min = Math.min(red, Math.min(green, blue));
-        double delta = max - min;
-
-        // Hue extraction identical to HSB
-        double hue;
-
-        if (delta == 0.0) {
-            hue = 0.0;
-        } else if (max == red) {
-            hue = ((green - blue) / delta + (green < blue ? 6.0 : 0.0)) / 6.0;
-        } else if (max == green) {
-            hue = ((blue - red) / delta + 2.0) / 6.0;
-        } else {
-            hue = ((red - green) / delta + 4.0) / 6.0;
-        }
+        double hue = Hexcone.hue(red, green, blue, max, min);
 
         // Whiteness = min channel, blackness = 1 - max channel
         return new double[] {hue * 360.0, min * 100.0, (1.0 - max) * 100.0};
