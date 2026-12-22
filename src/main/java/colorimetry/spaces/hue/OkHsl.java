@@ -369,12 +369,8 @@ public final class OkHsl implements ColorSpace {
         double a = parentRaw[1];
         double b = parentRaw[2];
 
-        double C = Math.sqrt(a * a + b * b);
-        double H = Math.toDegrees(Math.atan2(b, a));
-
-        if (H < 0.0) {
-            H += 360.0;
-        }
+        double C = ColorMath.chroma(a, b);
+        double H = ColorMath.hueDegrees(a, b);
 
         // Black and white: chroma capacity vanishes, saturation is 0
         if (SaturationSingularity.isLightnessExtreme(L)) {

@@ -4,10 +4,10 @@ import java.util.function.UnaryOperator;
 
 /**
  * Generic numeric helpers shared by color space implementations: clamping,
- * 3x3 matrix arithmetic, the xy chromaticity to XYZ conversion and the PQ
- * curve. Helpers that belong to one family of spaces live next to it (RGB
- * primaries, Bradford adaptation, CIE lightness constants, saturation
- * singularities).
+ * 3x3 matrix arithmetic, the xy chromaticity to XYZ conversion, polar
+ * coordinates and the PQ curve. Helpers that belong to one family of spaces
+ * live next to it (RGB primaries, Bradford adaptation, CIE lightness
+ * constants, saturation singularities).
  */
 public final class ColorMath {
     // PQ (SMPTE ST 2084) constants; m2 is the caller's
@@ -186,6 +186,65 @@ public final class ColorMath {
         }
 
         return new double[] {x * luminance / y, luminance, (1.0 - x - y) * luminance / y};
+    }
+
+    // ===== POLAR =====
+
+    /**
+     * Chroma of a point in a Lab-like plane: its distance from the neutral
+     * axis.
+     *
+     * @param a first opponent coordinate
+     * @param b second opponent coordinate
+     * @return sqrt(a^2 + b^2)
+     */
+    public static double chroma(double a, double b) {
+        return Math.sqrt(a * a + b * b);
+    }
+
+    /**
+     * Hue angle of a point in a Lab-like plane, in degrees.
+     *
+     * @param a first opponent coordinate
+     * @param b second opponent coordinate
+     * @return atan2(b, a) in degrees, in [0, 360] (360 when a tiny negative
+     *         angle rounds up; -0.0 when b is -0.0 and a is positive); NaN
+     *         if a or b is NaN
+     */
+    public static double hueDegrees(double a, double b) {
+        return hueDegreesOfRadians(Math.atan2(b, a));
+    }
+
+    /**
+     * Converts an angle from atan2, in radians, to a hue in degrees.
+     *
+     * @param radians angle in [-pi, pi]
+     * @return the angle in degrees, plus 360 if it is negative (-0.0 is
+     *         not negative and stays -0.0)
+     */
+    public static double hueDegreesOfRadians(double radians) {
+        double degrees = Math.toDegrees(radians);
+
+        if (degrees < 0.0) {
+            degrees += 360.0;
+        }
+
+        return degrees;
+    }
+
+    /**
+     * Converts polar coordinates to a Lab-like vector. The hue is used as
+     * given: the caller wraps it if needed.
+     *
+     * @param l lightness, copied to the result
+     * @param c chroma
+     * @param hueDegrees hue angle in degrees
+     * @return {l, c * cos(h), c * sin(h)}
+     */
+    public static double[] toCartesian(double l, double c, double hueDegrees) {
+        double hRad = Math.toRadians(hueDegrees);
+
+        return new double[] {l, c * Math.cos(hRad), c * Math.sin(hRad)};
     }
 
     // ===== PQ =====

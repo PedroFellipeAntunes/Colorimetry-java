@@ -1,6 +1,7 @@
 package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.perceptual.Oklab;
 
 /**
@@ -111,12 +112,8 @@ public final class OkHsv implements ColorSpace {
         double a = parentRaw[1];
         double b = parentRaw[2];
 
-        double C = Math.sqrt(a * a + b * b);
-        double H = Math.toDegrees(Math.atan2(b, a));
-
-        if (H < 0.0) {
-            H += 360.0;
-        }
+        double C = ColorMath.chroma(a, b);
+        double H = ColorMath.hueDegrees(a, b);
 
         // Black: chroma capacity vanishes, saturation is 0 (white is not singular in OkHSV)
         if (SaturationSingularity.isBlack(L, SaturationSingularity.LIGHTNESS_EPSILON)) {

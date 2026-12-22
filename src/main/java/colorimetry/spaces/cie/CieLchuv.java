@@ -1,6 +1,7 @@
 package colorimetry.spaces.cie;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 
 /**
  * CIE LCH(uv) color space descriptor. Polar (cylindrical) form of CIE L*u*v*.
@@ -83,26 +84,17 @@ public final class CieLchuv implements ColorSpace {
     @Override
     public double[] toParent(double[] raw) {
         // LCh → Luv: polar to cartesian
-        double hRad = Math.toRadians(ColorSpace.wrap(raw[2], 360.0));
-
-        return new double[] {
-            raw[0],
-            raw[1] * Math.cos(hRad),
-            raw[1] * Math.sin(hRad)
-        };
+        return ColorMath.toCartesian(raw[0], raw[1], ColorSpace.wrap(raw[2], 360.0));
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
         // Luv → LCh: cartesian to polar
-        double C = Math.sqrt(parentRaw[1] * parentRaw[1] + parentRaw[2] * parentRaw[2]);
-        double H = Math.toDegrees(Math.atan2(parentRaw[2], parentRaw[1]));
-
-        if (H < 0.0) {
-            H += 360.0;
-        }
-
-        return new double[] {parentRaw[0], C, H};
+        return new double[] {
+            parentRaw[0],
+            ColorMath.chroma(parentRaw[1], parentRaw[2]),
+            ColorMath.hueDegrees(parentRaw[1], parentRaw[2])
+        };
     }
 
     // ===== COLORSPACE OVERRIDES =====

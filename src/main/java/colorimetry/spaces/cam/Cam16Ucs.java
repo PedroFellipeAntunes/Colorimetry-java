@@ -1,6 +1,7 @@
 package colorimetry.spaces.cam;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 
 /**
  * CAM16-UCS (Uniform Color Space) descriptor.
@@ -86,12 +87,8 @@ public final class Cam16Ucs implements ColorSpace {
         double J = jPrime / (1.0 + 100.0 * C1 - C1 * jPrime);
 
         // Recover M' and h from Cartesian a', b'
-        double mPrime = Math.sqrt(aPrime * aPrime + bPrime * bPrime);
-        double hDeg = Math.toDegrees(Math.atan2(bPrime, aPrime));
-
-        if (hDeg < 0.0) {
-            hDeg += 360.0;
-        }
+        double mPrime = ColorMath.chroma(aPrime, bPrime);
+        double hDeg = ColorMath.hueDegrees(aPrime, bPrime);
 
         // M' → M: invert compressive colorfulness
         double M = mPrime / (1.0 + 100.0 * C2 - C2 * mPrime);
@@ -118,9 +115,7 @@ public final class Cam16Ucs implements ColorSpace {
         double mPrime = (1.0 + 100.0 * C2) * M / (1.0 + C2 * M);
 
         // M', h → Cartesian a', b'
-        double hRad = Math.toRadians(ColorSpace.wrap(hDeg, 360.0));
-
-        return new double[] {jPrime, mPrime * Math.cos(hRad), mPrime * Math.sin(hRad)};
+        return ColorMath.toCartesian(jPrime, mPrime, ColorSpace.wrap(hDeg, 360.0));
     }
 
     // ===== COLORSPACE OVERRIDES =====

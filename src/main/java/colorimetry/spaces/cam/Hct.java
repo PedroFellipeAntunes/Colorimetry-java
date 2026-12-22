@@ -147,17 +147,13 @@ public final class Hct implements ColorSpace {
         double b = (rgbA[0] + rgbA[1] - 2.0 * rgbA[2]) / 9.0;
 
         double hRad = Math.atan2(b, a);
-        double hDeg = Math.toDegrees(hRad);
-
-        if (hDeg < 0.0) {
-            hDeg += 360.0;
-        }
+        double hDeg = ColorMath.hueDegreesOfRadians(hRad);
 
         double et = 0.25 * (Math.cos(hRad + 2.0) + 3.8);
         double A = (2.0 * rgbA[0] + rgbA[1] + rgbA[2] / 20.0 - 0.305) * NBB;
         double J = 100.0 * Math.pow(A / A_W, C_SUR * Z);
 
-        double t = 50000.0 / 13.0 * NC * NCB * et * Math.sqrt(a * a + b * b) / (rgbA[0] + rgbA[1] + 21.0 * rgbA[2] / 20.0);
+        double t = 50000.0 / 13.0 * NC * NCB * et * ColorMath.chroma(a, b) / (rgbA[0] + rgbA[1] + 21.0 * rgbA[2] / 20.0);
         double n073 = Math.pow(1.64 - Math.pow(0.29, N), 0.73);
         double C = Math.pow(t, 0.9) * Math.sqrt(J / 100.0) * n073;
 

@@ -1,6 +1,7 @@
 package colorimetry.spaces.perceptual;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.types.LabLike;
 import colorimetry.spaces.cie.CieLab;
 
@@ -119,11 +120,7 @@ public final class Msh implements ColorSpace {
 
         double M = Math.sqrt(L * L + a * a + b * b);
         double s = (M == 0.0) ? 0.0 : Math.toDegrees(Math.acos(ColorSpace.clamp(L / M, -1.0, 1.0)));
-        double h = Math.toDegrees(Math.atan2(b, a));
-
-        if (h < 0.0) {
-            h += 360.0;
-        }
+        double h = ColorMath.hueDegrees(a, b);
 
         return new double[] {M, s, h};
     }

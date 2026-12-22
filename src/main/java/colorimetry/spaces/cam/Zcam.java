@@ -178,12 +178,8 @@ public final class Zcam implements ColorSpace {
         double ez = 1.015 + Math.cos(Math.toRadians(89.038 + hz));
         double t = Math.pow((Mz * Math.pow(IZ_W, 0.78) * Math.pow(FB, 0.1)) / (100.0 * Math.pow(ez, 0.068) * Math.pow(FL, 0.2)), MZ_INV_EXP);
 
-        double hrad = Math.toRadians(hz);
-        double az = t * Math.cos(hrad);
-        double bz = t * Math.sin(hrad);
-
         // IzAzBz -> absolute XYZ -> library XYZ
-        double[] xyzAbs = izAzBzToXyz(new double[] {Iz, az, bz});
+        double[] xyzAbs = izAzBzToXyz(ColorMath.toCartesian(Iz, t, hz));
 
         return new double[] {
             xyzAbs[0] / SDR_WHITE,
@@ -206,11 +202,7 @@ public final class Zcam implements ColorSpace {
         double bz = iab[2];
 
         // Hue angle
-        double hz = Math.toDegrees(Math.atan2(bz, az));
-
-        if (hz < 0.0) {
-            hz += 360.0;
-        }
+        double hz = ColorMath.hueDegrees(az, bz);
 
         // Brightness and lightness
         double Qz = 2700.0 * Math.pow(Iz, QZ_P) * QZ_M;

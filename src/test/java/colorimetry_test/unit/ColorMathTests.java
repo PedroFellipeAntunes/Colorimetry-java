@@ -11,7 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Generic matrix and chromaticity helpers of ColorMath: inversion,
- * the matrix of a linear map, xy to XYZ, the PQ curve, and clamping.
+ * the matrix of a linear map, xy to XYZ, polar coordinates, the PQ curve,
+ * and clamping.
  */
 class ColorMathTests {
     // m2 of SMPTE ST 2084 and the re-optimized m2 of JzAzBz and ZCAM
@@ -137,6 +138,66 @@ class ColorMathTests {
         assertEquals(Double.POSITIVE_INFINITY, ColorMath.clamp(Double.POSITIVE_INFINITY, 0.0, 1.0));
         assertEquals(Double.NEGATIVE_INFINITY, ColorMath.clamp(Double.NEGATIVE_INFINITY, 0.0, 1.0));
         assertEquals(Double.NEGATIVE_INFINITY, ColorMath.clamp(Double.NEGATIVE_INFINITY, 0.0, Double.POSITIVE_INFINITY));
+    }
+
+    @Test
+    void chromaOfFixedPoints() {
+        assertBits(5.0, ColorMath.chroma(3.0, 4.0));
+        assertBits(0.0, ColorMath.chroma(0.0, -0.0));
+        assertBits(Double.POSITIVE_INFINITY, ColorMath.chroma(Double.POSITIVE_INFINITY, 1.0));
+        assertBits(Double.POSITIVE_INFINITY, ColorMath.chroma(Double.NEGATIVE_INFINITY, 0.0));
+        assertTrue(Double.isNaN(ColorMath.chroma(Double.NaN, 1.0)));
+        // sqrt of the sum, not hypot: infinity with NaN is NaN
+        assertTrue(Double.isNaN(ColorMath.chroma(Double.POSITIVE_INFINITY, Double.NaN)));
+    }
+
+    @Test
+    void hueDegreesOfFixedPoints() {
+        assertBits(0.0, ColorMath.hueDegrees(1.0, 0.0));
+        assertBits(45.0, ColorMath.hueDegrees(1.0, 1.0));
+        assertBits(90.0, ColorMath.hueDegrees(0.0, 1.0));
+        assertBits(180.0, ColorMath.hueDegrees(-1.0, 0.0));
+        assertBits(270.0, ColorMath.hueDegrees(0.0, -1.0));
+        assertBits(45.0, ColorMath.hueDegrees(Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY));
+        assertTrue(Double.isNaN(ColorMath.hueDegrees(Double.NaN, 1.0)));
+
+        // Sign boundary: -0.0 is not negative, a tiny negative angle rounds up to 360
+        assertBits(-0.0, ColorMath.hueDegrees(1.0, -0.0));
+        assertBits(360.0, ColorMath.hueDegrees(1.0, -1e-300));
+        assertBits(180.0, ColorMath.hueDegrees(-1.0, -0.0));
+        assertBits(180.0, ColorMath.hueDegrees(-1.0, 0.0));
+    }
+
+    @Test
+    void hueDegreesOfRadiansOfFixedAngles() {
+        assertBits(0.0, ColorMath.hueDegreesOfRadians(0.0));
+        assertBits(-0.0, ColorMath.hueDegreesOfRadians(-0.0));
+        assertBits(270.0, ColorMath.hueDegreesOfRadians(-Math.PI / 2.0));
+        assertBits(180.0, ColorMath.hueDegreesOfRadians(Math.PI));
+        assertBits(180.0, ColorMath.hueDegreesOfRadians(-Math.PI));
+        assertBits(360.0, ColorMath.hueDegreesOfRadians(-1e-300));
+        assertTrue(Double.isNaN(ColorMath.hueDegreesOfRadians(Double.NaN)));
+
+        // hueDegrees is hueDegreesOfRadians of atan2
+        assertBits(ColorMath.hueDegreesOfRadians(Math.atan2(-2.0, 3.0)), ColorMath.hueDegrees(3.0, -2.0));
+    }
+
+    @Test
+    void toCartesianOfFixedPoints() {
+        assertArrayEquals(new double[] {50.0, 10.0, 0.0}, ColorMath.toCartesian(50.0, 10.0, 0.0), 0.0);
+        assertArrayEquals(new double[] {50.0, 0.0, 10.0}, ColorMath.toCartesian(50.0, 10.0, 90.0), 1e-14);
+        assertArrayEquals(new double[] {50.0, -10.0, 0.0}, ColorMath.toCartesian(50.0, 10.0, 180.0), 1e-14);
+
+        // The hue is used as given, not wrapped: 360 gives sin(2 pi), not sin(0)
+        double[] full = ColorMath.toCartesian(0.0, 1.0, 360.0);
+        assertBits(Math.sin(Math.toRadians(360.0)), full[2]);
+
+        // Lightness is copied bit for bit; NaN chroma or infinite hue give NaN
+        assertBits(-0.0, ColorMath.toCartesian(-0.0, 0.0, 0.0)[0]);
+        double[] nanChroma = ColorMath.toCartesian(1.0, Double.NaN, 30.0);
+        assertTrue(Double.isNaN(nanChroma[1]) && Double.isNaN(nanChroma[2]));
+        double[] infiniteHue = ColorMath.toCartesian(1.0, 2.0, Double.POSITIVE_INFINITY);
+        assertTrue(Double.isNaN(infiniteHue[1]) && Double.isNaN(infiniteHue[2]));
     }
 
     /**
