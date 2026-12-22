@@ -12,6 +12,7 @@ public final class Cmy implements ColorSpace {
     public static final Cmy INSTANCE = new Cmy(Bt709.INSTANCE.gamma());
 
     private final RgbLike parent;
+    private final String displayName;
 
     // Channel maximum of the parent RGB space, the scale of its raw values
     private final double parentMax;
@@ -20,6 +21,8 @@ public final class Cmy implements ColorSpace {
     private static final double MAX = 100.0;
 
     private Cmy(RgbLike parent) {
+        // Rejects a null parent with IllegalArgumentException
+        this.displayName = ColorSpace.nameWithParent("CMY", parent, Bt709.INSTANCE.gamma());
         this.parent = parent;
         this.parentMax = parent.componentMax(0);
     }
@@ -31,6 +34,7 @@ public final class Cmy implements ColorSpace {
      *
      * @param parent the RGB space this CMY derives from
      * @return a new CMY descriptor parented to the given RGB
+     * @throws IllegalArgumentException if parent is null
      */
     public static Cmy of(RgbLike parent) {
         return new Cmy(parent);
@@ -38,11 +42,7 @@ public final class Cmy implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == Bt709.INSTANCE.gamma()) {
-            return "CMY";
-        }
-
-        return "CMY (" + parent.displayName() + ")";
+        return displayName;
     }
 
     @Override

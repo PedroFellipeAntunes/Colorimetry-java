@@ -14,7 +14,12 @@ public final class Cmyk implements ColorSpace {
     private static final String[] NAMES = {"Cyan", "Magenta", "Yellow", "Key"};
     private static final double[] MAXS = {100.0, 100.0, 100.0, 100.0};
 
-    private Cmyk() {}
+    // Channel maximum of the parent CMY space, the scale of its raw values
+    private final double parentMax;
+
+    private Cmyk() {
+        this.parentMax = Cmy.INSTANCE.componentMax(0);
+    }
 
     @Override
     public String displayName() {
@@ -55,25 +60,25 @@ public final class Cmyk implements ColorSpace {
 
     @Override
     public double[] toParent(double[] raw) {
-        // CMYK [0,100] -> CMY [0,100]
+        // CMYK [0,100] -> CMY [0, parentMax]
         double c = raw[0] / 100.0;
         double m = raw[1] / 100.0;
         double y = raw[2] / 100.0;
         double k = raw[3] / 100.0;
 
         return new double[] {
-            (c * (1.0 - k) + k) * 100.0,
-            (m * (1.0 - k) + k) * 100.0,
-            (y * (1.0 - k) + k) * 100.0
+            (c * (1.0 - k) + k) * parentMax,
+            (m * (1.0 - k) + k) * parentMax,
+            (y * (1.0 - k) + k) * parentMax
         };
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        // CMY [0,100] -> CMYK [0,100]
-        double c = parentRaw[0] / 100.0;
-        double m = parentRaw[1] / 100.0;
-        double y = parentRaw[2] / 100.0;
+        // CMY [0, parentMax] -> CMYK [0,100]
+        double c = parentRaw[0] / parentMax;
+        double m = parentRaw[1] / parentMax;
+        double y = parentRaw[2] / parentMax;
 
         double k = Math.min(c, Math.min(m, y));
 
