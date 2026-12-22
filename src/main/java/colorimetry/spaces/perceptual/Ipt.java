@@ -15,8 +15,6 @@ import colorimetry.math.ColorMath;
 public final class Ipt extends OpponentSpace {
     public static final Ipt INSTANCE = new Ipt();
 
-    private static final double[] DEFAULTS = {0.5, 0.0, 0.0};
-
     private static final double GAMMA = 0.43;
     private static final double INV_GAMMA = 1.0 / 0.43;
 
@@ -36,11 +34,6 @@ public final class Ipt extends OpponentSpace {
 
     private Ipt() {
         super("IPT", LmsHpe.INSTANCE, new String[] {"Intensity", "Protan", "Tritan"}, new String[] {"I", "P", "T"}, new double[] {0.0, -1.0, -1.0}, new double[] {1.0, 1.0, 1.0});
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
     }
 
     // ===== MATH =====
@@ -97,5 +90,4 @@ public final class Ipt extends OpponentSpace {
     }
 
     // ===== COLORSPACE OVERRIDES =====
-
 }

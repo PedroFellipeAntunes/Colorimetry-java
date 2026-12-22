@@ -24,7 +24,6 @@ public final class Msh implements ColorSpace {
     private static final String[] NAMES = {"Magnitude", "Saturation", "Hue"};
     private static final double[] MINS = {0.0, 0.0, 0.0};
     private static final double[] MAXS = {180.0, 180.0, 360.0};
-    private static final double[] DEFAULTS = {50.0, 0.0, 0.0};
 
     private Msh(LabLike parent) {
         // Rejects a null parent with IllegalArgumentException
@@ -69,27 +68,8 @@ public final class Msh implements ColorSpace {
     }
 
     @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
-    }
-
-    @Override
-    public double componentStep(int i) {
-        return i == 2 ? 1.0 : 0.1;
-    }
-    @Override
     public boolean isChannelBounded(int i) {
         return i == 2;
-    }
-
-    @Override
-    public boolean hasPalette() {
-        return true;
-    }
-
-    @Override
-    public int[] paletteChannels() {
-        return new int[] {2, 0};
     }
 
     // ===== PARENT HIERARCHY =====

@@ -17,7 +17,6 @@ abstract class CamPolarSpace implements ColorSpace {
     private static final int LIGHTNESS = 0;
     private static final int RADIAL = 1;
     private static final int HUE = 2;
-    private static final double[] DEFAULTS = {50.0, 0.0, 0.0};
 
     private final String displayName;
     private final ColorSpace parent;
@@ -77,26 +76,6 @@ abstract class CamPolarSpace implements ColorSpace {
     @Override
     public double componentMax(int i) {
         return maxs[i];
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
-    }
-
-    @Override
-    public double componentStep(int i) {
-        return i == HUE ? 1.0 : 0.1;
-    }
-
-    @Override
-    public boolean hasPalette() {
-        return true;
-    }
-
-    @Override
-    public int[] paletteChannels() {
-        return new int[] {HUE, LIGHTNESS};
     }
 
     @Override

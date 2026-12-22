@@ -24,7 +24,6 @@ abstract class CamUcsSpace implements ColorSpace {
     private static final String[] SHORT_NAMES = {"L", "GR", "BY"};
     private static final double[] MINS = {0.0, -100.0, -100.0};
     private static final double[] MAXS = {100.0, 100.0, 100.0};
-    private static final double[] DEFAULTS = {50.0, 0.0, 0.0};
 
     // UCS compression constants
     private static final double C1 = 0.007;
@@ -74,16 +73,6 @@ abstract class CamUcsSpace implements ColorSpace {
     @Override
     public double componentMax(int i) {
         return MAXS[i];
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
-    }
-
-    @Override
-    public double componentStep(int i) {
-        return 0.1;
     }
 
     @Override

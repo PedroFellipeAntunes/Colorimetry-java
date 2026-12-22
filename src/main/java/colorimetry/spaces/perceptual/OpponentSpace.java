@@ -14,7 +14,6 @@ import colorimetry.ColorSpace;
  */
 abstract class OpponentSpace implements ColorSpace {
     private static final int CHANNELS = 3;
-    private static final double STEP = 0.001;
 
     private final String displayName;
     private final ColorSpace parent;
@@ -77,11 +76,6 @@ abstract class OpponentSpace implements ColorSpace {
     @Override
     public double componentMax(int i) {
         return maxs[i];
-    }
-
-    @Override
-    public double componentStep(int i) {
-        return STEP;
     }
 
     @Override

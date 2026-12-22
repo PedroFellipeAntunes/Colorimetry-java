@@ -15,7 +15,6 @@ import colorimetry.types.XyzLike;
  */
 abstract class CieUniformSpace implements ColorSpace {
     private static final int CHANNELS = 3;
-    private static final double[] DEFAULTS = {50.0, 0.0, 0.0};
 
     private final String displayName;
     private final XyzLike parent;
@@ -79,11 +78,6 @@ abstract class CieUniformSpace implements ColorSpace {
     @Override
     public double componentMax(int i) {
         return maxs[i];
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
     }
 
     @Override

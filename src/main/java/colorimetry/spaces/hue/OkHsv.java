@@ -23,11 +23,6 @@ public final class OkHsv extends HueModelSpace {
         super("Ok HSV", Oklab.INSTANCE, Oklab.INSTANCE, new String[] {"Hue", "Saturation", "Value"}, new double[] {360.0, 1.0, 1.0});
     }
 
-    @Override
-    public double componentDefault(int i) {
-        return (i == 0) ? 0.0 : 1.0;
-    }
-
     // ===== PARENT HIERARCHY =====
 
     @Override
@@ -138,5 +133,4 @@ public final class OkHsv extends HueModelSpace {
     }
 
     // ===== COLORSPACE OVERRIDES =====
-
 }

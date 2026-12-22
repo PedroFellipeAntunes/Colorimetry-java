@@ -16,8 +16,6 @@ public final class Hcb extends RgbHueModelSpace {
 
     // ===== METADATA =====
 
-    private static final double[] DEFAULTS = {0.0, 100.0, 100.0};
-
     private Hcb(RgbLike parent) {
         super("HCB", Bt709.INSTANCE.gamma(), parent, new String[] {"Hue", "Chroma", "Brightness"});
     }
@@ -33,11 +31,6 @@ public final class Hcb extends RgbHueModelSpace {
      */
     public static Hcb of(RgbLike parent) {
         return new Hcb(parent);
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
     }
 
     // ===== MATH =====
@@ -103,5 +96,4 @@ public final class Hcb extends RgbHueModelSpace {
     }
 
     // ===== COLORSPACE OVERRIDES =====
-
 }

@@ -75,20 +75,6 @@ public final class Xyy implements ColorSpace {
         return MAXS[i];
     }
 
-    @Override
-    public double componentDefault(int i) {
-        if (i == 2) {
-            return 0.5;
-        }
-
-        return whiteXy()[i];
-    }
-
-    @Override
-    public double componentStep(int i) {
-        return 0.001;
-    }
-
     // ===== PARENT HIERARCHY =====
 
     @Override

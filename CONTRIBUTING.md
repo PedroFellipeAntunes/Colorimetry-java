@@ -36,7 +36,7 @@ Requires Java 11+.
 
 1. Create a class in the appropriate subpackage under `colorimetry/spaces/` (e.g. `spaces/hue/`, `spaces/perceptual/`, `spaces/cam/`). Implement `ColorSpace`.
 2. Add a `public static final INSTANCE` singleton as the first field.
-3. Implement metadata: `displayName`, `componentCount`, `componentName`, `componentMin`, `componentMax`, `componentDefault`, `componentStep`.
+3. Implement metadata: `displayName`, `componentCount`, `componentName`, `componentMin`, `componentMax`.
 4. Declare `parentSpace()` - pick the closest existing space in the hierarchy.
 5. Implement `toParent()` and `fromParent()` with the conversion math.
 6. Implement `normalize()` and `denormalize()` for the 0-1 range mapping.

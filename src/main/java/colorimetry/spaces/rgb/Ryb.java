@@ -66,11 +66,6 @@ public final class Ryb implements ColorSpace {
         return MAX;
     }
 
-    @Override
-    public double componentDefault(int i) {
-        return MIN;
-    }
-
     // ===== MATH =====
 
     /**

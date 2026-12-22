@@ -14,8 +14,6 @@ import colorimetry.math.ColorMath;
 public final class IgPgTg extends OpponentSpace {
     public static final IgPgTg INSTANCE = new IgPgTg();
 
-    private static final double[] DEFAULTS = {0.5, 0.0, 0.0};
-
     private static final double SDR_WHITE = 100.0;
 
     // PQ (ST 2084) exponent m2
@@ -29,11 +27,6 @@ public final class IgPgTg extends OpponentSpace {
 
     private IgPgTg() {
         super("IgPgTg", LmsHpe.INSTANCE, new String[] {"Ig", "Pg", "Tg"}, new String[] {"Ig", "Pg", "Tg"}, new double[] {0.0, -1.0, -1.0}, new double[] {1.0, 1.0, 1.0});
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
     }
 
     // ===== PARENT HIERARCHY =====
@@ -61,5 +54,4 @@ public final class IgPgTg extends OpponentSpace {
     }
 
     // ===== COLORSPACE OVERRIDES =====
-
 }

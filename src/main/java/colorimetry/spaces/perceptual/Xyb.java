@@ -20,7 +20,6 @@ public final class Xyb implements ColorSpace {
     private static final String[] NAMES = {"X", "Y", "B"};
     private static final double[] MINS = {-0.04, 0.0, -0.4};
     private static final double[] MAXS = {0.04, 0.85, 0.4};
-    private static final double[] DEFAULTS = {0.0, 0.4, 0.0};
 
     private static final double BIAS = 0.00379307;
     private static final double BIAS_CBRT = Math.cbrt(BIAS);
@@ -78,16 +77,6 @@ public final class Xyb implements ColorSpace {
     @Override
     public double componentMax(int i) {
         return MAXS[i];
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
-    }
-
-    @Override
-    public double componentStep(int i) {
-        return 0.001;
     }
 
     // ===== PARENT HIERARCHY =====
@@ -153,5 +142,4 @@ public final class Xyb implements ColorSpace {
             normalized[2] * (MAXS[2] - MINS[2]) + MINS[2]
         };
     }
-
 }

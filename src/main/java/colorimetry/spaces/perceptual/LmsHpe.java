@@ -61,16 +61,6 @@ public final class LmsHpe implements ColorSpace {
         return MAXS[i];
     }
 
-    @Override
-    public double componentDefault(int i) {
-        return 0.0;
-    }
-
-    @Override
-    public double componentStep(int i) {
-        return 0.001;
-    }
-
     // ===== PARENT HIERARCHY =====
 
     @Override
@@ -107,5 +97,4 @@ public final class LmsHpe implements ColorSpace {
             normalized[2] * MAXS[2]
         };
     }
-
 }

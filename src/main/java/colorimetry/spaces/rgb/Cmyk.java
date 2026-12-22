@@ -46,11 +46,6 @@ public final class Cmyk implements ColorSpace {
         return MAXS[i];
     }
 
-    @Override
-    public double componentDefault(int i) {
-        return 0.0;
-    }
-
     // ===== PARENT HIERARCHY =====
 
     @Override

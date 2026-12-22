@@ -278,8 +278,6 @@ public final class GoldenConversionSnapshot {
             entry(text, "componentName(" + i + ", false)", () -> space.componentName(channel, false), readable);
             entry(text, "componentMin(" + i + ")", () -> space.componentMin(channel), readable);
             entry(text, "componentMax(" + i + ")", () -> space.componentMax(channel), readable);
-            entry(text, "componentDefault(" + i + ")", () -> space.componentDefault(channel), readable);
-            entry(text, "componentStep(" + i + ")", () -> space.componentStep(channel), readable);
             entry(text, "isChannelBounded(" + i + ")", () -> space.isChannelBounded(channel), readable);
         }
 
@@ -292,8 +290,6 @@ public final class GoldenConversionSnapshot {
         entry(text, "radialChannel", space::radialChannel, readable);
         entry(text, "acceptedParentType", space::acceptedParentType, readable);
         entry(text, "parentSpace", space::parentSpace, readable);
-        entry(text, "hasPalette", space::hasPalette, readable);
-        entry(text, "paletteChannels", space::paletteChannels, readable);
 
         if (space instanceof RgbLike) {
             RgbLike rgb = (RgbLike) space;

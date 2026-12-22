@@ -14,8 +14,6 @@ public final class Hsb extends RgbHueModelSpace {
 
     // ===== METADATA =====
 
-    private static final double[] DEFAULTS = {0.0, 100.0, 100.0};
-
     private Hsb(RgbLike parent) {
         super("HSB", Bt709.INSTANCE.gamma(), parent, new String[] {"Hue", "Saturation", "Brightness"});
     }
@@ -31,11 +29,6 @@ public final class Hsb extends RgbHueModelSpace {
      */
     public static Hsb of(RgbLike parent) {
         return new Hsb(parent);
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
     }
 
     // ===== MATH =====
@@ -98,5 +91,4 @@ public final class Hsb extends RgbHueModelSpace {
     }
 
     // ===== COLORSPACE OVERRIDES =====
-
 }

@@ -15,8 +15,6 @@ public final class Hcy extends RgbHueModelSpace {
 
     // ===== METADATA =====
 
-    private static final double[] DEFAULTS = {0.0, 100.0, 50.0};
-
     // Luma coefficients from parent RGB space
     private final double wr;
     private final double wg;
@@ -41,11 +39,6 @@ public final class Hcy extends RgbHueModelSpace {
      */
     public static Hcy of(RgbLike parent) {
         return new Hcy(parent);
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
     }
 
     // ===== MATH =====
@@ -162,5 +155,4 @@ public final class Hcy extends RgbHueModelSpace {
     }
 
     // ===== COLORSPACE OVERRIDES =====
-
 }

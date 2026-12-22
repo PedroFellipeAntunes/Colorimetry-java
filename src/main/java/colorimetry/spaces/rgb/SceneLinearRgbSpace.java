@@ -62,16 +62,6 @@ abstract class SceneLinearRgbSpace implements ColorSpace {
     }
 
     @Override
-    public double componentDefault(int i) {
-        return MIN;
-    }
-
-    @Override
-    public double componentStep(int i) {
-        return 0.001;
-    }
-
-    @Override
     public boolean isBounded() {
         return false;
     }

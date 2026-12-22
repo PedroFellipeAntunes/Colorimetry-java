@@ -90,7 +90,7 @@ mvn exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceAtlasTest -Dexec.args=
 
 ## ColorSpaceTreeTest
 
-Prints the full parent hierarchy tree of all registered color spaces to the console. Each space shows metadata flags: `bounded`, `cylindrical`, `palette`. Also prints totals at the end.
+Prints the full parent hierarchy tree of all registered color spaces to the console. Each space shows metadata flags: `bounded`, `cylindrical`. Also prints totals at the end.
 
 **Output:** console only (no files).
 
@@ -109,10 +109,10 @@ CIE XYZ
 │   ├── xyY
 │   ├── BT.709 Linear  [bounded]
 │   │   ├── BT.709 Gamma  [bounded]
-│   │   ├── HSB  [bounded, cylindrical, palette]
+│   │   ├── HSB  [bounded, cylindrical]
 ...
 Total: 63 spaces (+1 root)
-  Bounded: 30 | Cylindrical: 21 | Palette: 21
+  Bounded: 30 | Cylindrical: 21
 ```
 
 ## ColorSpaceGamutExport
@@ -177,7 +177,7 @@ mvn exec:java -Dexec.mainClass=colorimetry_test.ParentAtlasTest -Dexec.args="HSB
 
 ## GrayscaleGradientTest
 
-Generates a reference color gradient from a color space, then applies each registered grayscale method and saves a separate image for each. The gradient varies one channel across X while keeping the others at their default values.
+Generates a reference color gradient from a color space, then applies each registered grayscale method and saves a separate image for each. The gradient varies one channel across X while the second varies across Y and the third stays at its maximum.
 
 **Output:** `color_tests/grayscale/gradient/reference_{spaceName}.png` and `color_tests/grayscale/gradient/gray_{methodName}.png`
 

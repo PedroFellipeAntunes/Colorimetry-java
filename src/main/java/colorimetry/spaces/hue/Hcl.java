@@ -15,8 +15,6 @@ public final class Hcl extends RgbHueModelSpace {
 
     // ===== METADATA =====
 
-    private static final double[] DEFAULTS = {0.0, 100.0, 50.0};
-
     private Hcl(RgbLike parent) {
         super("HCL", Bt709.INSTANCE.gamma(), parent, new String[] {"Hue", "Chroma", "Lightness"});
     }
@@ -32,11 +30,6 @@ public final class Hcl extends RgbHueModelSpace {
      */
     public static Hcl of(RgbLike parent) {
         return new Hcl(parent);
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
     }
 
     // ===== MATH =====
@@ -102,5 +95,4 @@ public final class Hcl extends RgbHueModelSpace {
     }
 
     // ===== COLORSPACE OVERRIDES =====
-
 }

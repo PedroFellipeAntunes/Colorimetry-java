@@ -21,8 +21,6 @@ public final class ICtCp extends OpponentSpace {
 
     // ===== METADATA =====
 
-    private static final double[] DEFAULTS = {0.5, 0.0, 0.0};
-
     // PQ (ST 2084) exponent m2
     private static final double PQ_M2 = 2523.0 / 4096.0 * 128.0;
 
@@ -63,11 +61,6 @@ public final class ICtCp extends OpponentSpace {
     private ICtCp() {
         super("ICtCp", Bt2020.INSTANCE, new String[] {"Intensity", "Tritan", "Protan"}, new String[] {"I", "T", "P"}, new double[] {0.0, -0.5, -0.5}, new double[] {1.0, 0.5, 0.5});
         this.parentMax = parentSpace().componentMax(0);
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
     }
 
     // ===== PARENT HIERARCHY =====
@@ -120,5 +113,4 @@ public final class ICtCp extends OpponentSpace {
     }
 
     // ===== COLORSPACE OVERRIDES =====
-
 }

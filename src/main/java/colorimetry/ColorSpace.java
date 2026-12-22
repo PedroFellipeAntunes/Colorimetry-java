@@ -227,26 +227,6 @@ public interface ColorSpace {
      */
     double componentMax(int i);
 
-    /**
-     * Initial raw value for channel i. Defaults to the midpoint of the range.
-     *
-     * @param i channel index
-     * @return default raw value
-     */
-    default double componentDefault(int i) {
-        return (componentMin(i) + componentMax(i)) / 2.0;
-    }
-
-    /**
-     * Minimum increment for UI controls (spinners, sliders) on channel i.
-     *
-     * @param i channel index
-     * @return step size in raw units
-     */
-    default double componentStep(int i) {
-        return 1.0;
-    }
-
     // ===== CYLINDRICAL METADATA =====
 
     /**
@@ -346,25 +326,5 @@ public interface ColorSpace {
      */
     default double[] fromParent(double[] parentRaw) {
         throw new UnsupportedOperationException(displayName() + " is a root space and has no parent conversion");
-    }
-
-    // ===== PALETTE =====
-
-    /**
-     * Whether this space supports 2D palette display (e.g. hue × lightness).
-     *
-     * @return true if {@link #paletteChannels()} is meaningful
-     */
-    default boolean hasPalette() {
-        return false;
-    }
-
-    /**
-     * Channel indices used as axes for the 2D palette.
-     *
-     * @return {xAxis, yAxis}, e.g. {0, 2} means Hue × Brightness
-     */
-    default int[] paletteChannels() {
-        return new int[] {0, 0};
     }
 }

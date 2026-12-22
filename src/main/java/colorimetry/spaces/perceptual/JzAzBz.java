@@ -21,8 +21,6 @@ import colorimetry.spaces.xyz.XyzD65;
 public final class JzAzBz extends OpponentSpace implements LabLike {
     public static final JzAzBz INSTANCE = new JzAzBz();
 
-    private static final double[] DEFAULTS = {0.11, 0.0, 0.0};
-
     // JzAzBz-specific constants
     private static final double B = 1.15;
     private static final double G = 0.66;
@@ -55,11 +53,6 @@ public final class JzAzBz extends OpponentSpace implements LabLike {
 
     private JzAzBz() {
         super("JzAzBz", XyzD65.INSTANCE, new String[] {"Jz", "az", "bz"}, new String[] {"J", "", ""}, new double[] {0.0, -0.15, -0.20}, new double[] {0.25, 0.15, 0.15});
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
     }
 
     // ===== PARENT HIERARCHY =====
@@ -121,5 +114,4 @@ public final class JzAzBz extends OpponentSpace implements LabLike {
     }
 
     // ===== COLORSPACE OVERRIDES =====
-
 }

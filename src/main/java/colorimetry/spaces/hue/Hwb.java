@@ -14,8 +14,6 @@ public final class Hwb extends RgbHueModelSpace {
 
     // ===== METADATA =====
 
-    private static final double[] DEFAULTS = {0.0, 0.0, 0.0};
-
     private Hwb(RgbLike parent) {
         super("HwB", Bt709.INSTANCE.gamma(), parent, new String[] {"Hue", "Whiteness", "Blackness"});
     }
@@ -31,11 +29,6 @@ public final class Hwb extends RgbHueModelSpace {
      */
     public static Hwb of(RgbLike parent) {
         return new Hwb(parent);
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
     }
 
     // ===== MATH =====
@@ -110,5 +103,4 @@ public final class Hwb extends RgbHueModelSpace {
     }
 
     // ===== COLORSPACE OVERRIDES =====
-
 }

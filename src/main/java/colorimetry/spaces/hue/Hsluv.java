@@ -55,19 +55,6 @@ public final class Hsluv implements ColorSpace {
         return MAXS[i];
     }
 
-    @Override
-    public double componentDefault(int i) {
-        if (i == 1) {
-            return 100.0;
-        }
-
-        if (i == 2) {
-            return 50.0;
-        }
-
-        return 0.0;
-    }
-
     // ===== MATH =====
 
     /**
@@ -187,16 +174,6 @@ public final class Hsluv implements ColorSpace {
             normalized[1] * MAXS[1],
             normalized[2] * MAXS[2]
         };
-    }
-
-    @Override
-    public boolean hasPalette() {
-        return true;
-    }
-
-    @Override
-    public int[] paletteChannels() {
-        return new int[] {0, 2};
     }
 
     @Override

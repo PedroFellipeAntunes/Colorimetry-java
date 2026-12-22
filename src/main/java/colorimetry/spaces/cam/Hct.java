@@ -23,7 +23,6 @@ public final class Hct implements ColorSpace {
     private static final String[] NAMES = {"Hue", "Chroma", "Tone"};
     private static final double[] MINS = {0.0, 0.0, 0.0};
     private static final double[] MAXS = {360.0, 120.0, 100.0};
-    private static final double[] DEFAULTS = {0.0, 50.0, 50.0};
 
     // CAM16 viewing conditions (precomputed for La=64, Yb=20, average surround)
     private static final double[][] M16 = {
@@ -78,16 +77,6 @@ public final class Hct implements ColorSpace {
     @Override
     public double componentMax(int i) {
         return MAXS[i];
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
-    }
-
-    @Override
-    public double componentStep(int i) {
-        return i == 0 ? 1.0 : 0.1;
     }
 
     @Override
@@ -267,16 +256,6 @@ public final class Hct implements ColorSpace {
             normalized[1] * MAXS[1],
             normalized[2] * MAXS[2]
         };
-    }
-
-    @Override
-    public boolean hasPalette() {
-        return true;
-    }
-
-    @Override
-    public int[] paletteChannels() {
-        return new int[] {0, 2};
     }
 
     @Override

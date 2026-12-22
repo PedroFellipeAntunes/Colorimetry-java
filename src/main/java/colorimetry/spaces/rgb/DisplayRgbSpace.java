@@ -89,11 +89,6 @@ abstract class DisplayRgbSpace implements RgbLike {
     }
 
     @Override
-    public double componentDefault(int i) {
-        return MIN;
-    }
-
-    @Override
     public String componentName(int i, boolean full) {
         return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
     }

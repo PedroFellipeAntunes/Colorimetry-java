@@ -40,11 +40,6 @@ public final class CieLab extends CieUniformSpace implements LabLike {
         return new CieLab(parent);
     }
 
-    @Override
-    public double componentStep(int i) {
-        return 0.1;
-    }
-
     // ===== MATH =====
 
     /**
@@ -152,5 +147,4 @@ public final class CieLab extends CieUniformSpace implements LabLike {
     }
 
     // ===== COLORSPACE OVERRIDES =====
-
 }

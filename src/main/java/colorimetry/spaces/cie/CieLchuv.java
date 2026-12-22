@@ -19,7 +19,6 @@ public final class CieLchuv implements ColorSpace {
     private static final double C_MAX = 180.0;
 
     private static final double[] MAXS = {100.0, C_MAX, 360.0};
-    private static final double[] DEFAULTS = {50.0, 0.0, 0.0};
 
     private CieLchuv() {}
 
@@ -49,29 +48,9 @@ public final class CieLchuv implements ColorSpace {
     }
 
     @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
-    }
-
-    @Override
-    public double componentStep(int i) {
-        return 1.0;
-    }
-
-    @Override
     public boolean isChannelBounded(int i) {
         // L* [0, 100] and H [0, 360) are bounded; C is not
         return i == 0 || i == 2;
-    }
-
-    @Override
-    public boolean hasPalette() {
-        return true;
-    }
-
-    @Override
-    public int[] paletteChannels() {
-        return new int[] {2, 0};
     }
 
     // ===== PARENT HIERARCHY =====

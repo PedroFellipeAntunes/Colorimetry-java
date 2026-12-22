@@ -60,16 +60,6 @@ public final class XyzD60 implements XyzLike {
         return NEUTRAL[i];
     }
 
-    @Override
-    public double componentDefault(int i) {
-        return 0.0;
-    }
-
-    @Override
-    public double componentStep(int i) {
-        return 0.001;
-    }
-
     // ===== PARENT HIERARCHY =====
 
     @Override

@@ -137,16 +137,16 @@ CIE XYZ
 │   │       ├── CMY  [bounded]
 │   │       │   └── CMYK  [bounded]
 │   │       ├── RYB  [bounded]
-│   │       ├── HSB  [bounded, cylindrical, palette]
-│   │       ├── HSL  [bounded, cylindrical, palette]
-│   │       ├── HSI  [bounded, cylindrical, palette]
-│   │       ├── HCB  [bounded, cylindrical, palette]
-│   │       ├── HCL  [bounded, cylindrical, palette]
-│   │       ├── HwB  [bounded, cylindrical, palette]
-│   │       └── HSP  [bounded, cylindrical, palette]
+│   │       ├── HSB  [bounded, cylindrical]
+│   │       ├── HSL  [bounded, cylindrical]
+│   │       ├── HSI  [bounded, cylindrical]
+│   │       ├── HCB  [bounded, cylindrical]
+│   │       ├── HCL  [bounded, cylindrical]
+│   │       ├── HwB  [bounded, cylindrical]
+│   │       └── HSP  [bounded, cylindrical]
 │   ├── BT.601 Linear  [bounded]
 │   │   └── BT.601 Gamma  [bounded]
-│   │       └── HCY  [bounded, cylindrical, palette]
+│   │       └── HCY  [bounded, cylindrical]
 │   ├── BT.2020 Linear  [bounded]
 │   │   ├── BT.2020 Gamma  [bounded]
 │   │   └── ICtCp
@@ -161,31 +161,31 @@ CIE XYZ
 │   │   └── SMPTE 240M  [bounded]
 │   ├── DaVinci Wide Gamut
 │   ├── CIE Luv
-│   │   └── CIE LCHuv  [cylindrical, palette]
-│   │       ├── HSLuv  [cylindrical, palette]
-│   │       └── HPLuv  [cylindrical, palette]
+│   │   └── CIE LCHuv  [cylindrical]
+│   │       ├── HSLuv  [cylindrical]
+│   │       └── HPLuv  [cylindrical]
 │   ├── LMS (HPE)
 │   │   ├── IPT
 │   │   └── IgPgTg
 │   ├── OK Lab
-│   │   ├── Ok HSL  [cylindrical, palette]
-│   │   ├── Ok HSV  [cylindrical, palette]
-│   │   └── OK LCh  [cylindrical, palette]
+│   │   ├── Ok HSL  [cylindrical]
+│   │   ├── Ok HSV  [cylindrical]
+│   │   └── OK LCh  [cylindrical]
 │   ├── JzAzBz
-│   │   └── JzCzHz  [cylindrical, palette]
+│   │   └── JzCzHz  [cylindrical]
 │   ├── XYB
-│   ├── CAM16  [cylindrical, palette]
+│   ├── CAM16  [cylindrical]
 │   │   └── CAM16 UCS
-│   ├── CAM02  [cylindrical, palette]
+│   ├── CAM02  [cylindrical]
 │   │   └── CAM02 UCS
-│   ├── HCT  [cylindrical, palette]
-│   └── ZCAM  [cylindrical, palette]
+│   ├── HCT  [cylindrical]
+│   └── ZCAM  [cylindrical]
 ├── CIE XYZ D50
 │   ├── ProPhoto RGB Linear  [bounded]
 │   │   └── ProPhoto RGB Gamma  [bounded]
 │   └── CIE Lab
-│       ├── CIE LCh  [cylindrical, palette]
-│       └── MSH  [cylindrical, palette]
+│       ├── CIE LCh  [cylindrical]
+│       └── MSH  [cylindrical]
 ├── CIE XYZ D60
 │   ├── ACES 2065-1
 │   └── ACEScg

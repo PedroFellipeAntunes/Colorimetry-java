@@ -22,19 +22,6 @@ public final class OkHsl extends HueModelSpace {
         super("Ok HSL", Oklab.INSTANCE, Oklab.INSTANCE, new String[] {"Hue", "Saturation", "Lightness"}, new double[] {360.0, 1.0, 1.0});
     }
 
-    @Override
-    public double componentDefault(int i) {
-        if (i == 1) {
-            return 1.0;
-        }
-
-        if (i == 2) {
-            return 0.5;
-        }
-
-        return 0.0;
-    }
-
     /** Polynomial approximation of ST_mid for a given hue direction. */
     private static double[] getStMid(double a, double b) {
         double S = 0.11516993 + 1.0 / (
@@ -170,5 +157,4 @@ public final class OkHsl extends HueModelSpace {
     }
 
     // ===== COLORSPACE OVERRIDES =====
-
 }

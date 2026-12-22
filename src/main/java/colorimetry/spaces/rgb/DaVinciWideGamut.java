@@ -23,9 +23,4 @@ public final class DaVinciWideGamut extends SceneLinearRgbSpace {
         // DaVinci Wide Gamut primaries (xy)
         super("DaVinci Wide Gamut", XyzD65.INSTANCE, new double[][] {{0.8000, 0.3130}, {0.1682, 0.9877}, {0.0790, -0.1155}});
     }
-
-    @Override
-    public double componentStep(int i) {
-        return 1.0;
-    }
 }

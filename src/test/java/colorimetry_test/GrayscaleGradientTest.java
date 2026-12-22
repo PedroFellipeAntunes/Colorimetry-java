@@ -75,7 +75,7 @@ public final class GrayscaleGradientTest {
             }
         }
 
-        double fixedValue = gradientSpace.componentDefault(fixedCh);
+        double fixedValue = gradientSpace.componentMax(fixedCh);
         double xMin = gradientSpace.componentMin(xCh);
         double xMax = gradientSpace.componentMax(xCh);
         double yMin = gradientSpace.componentMin(yCh);

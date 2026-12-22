@@ -15,8 +15,6 @@ public final class Hsi extends RgbHueModelSpace {
 
     // ===== METADATA =====
 
-    private static final double[] DEFAULTS = {0.0, 100.0, 100.0};
-
     private Hsi(RgbLike parent) {
         super("HSI", Bt709.INSTANCE.gamma(), parent, new String[] {"Hue", "Saturation", "Intensity"});
     }
@@ -32,11 +30,6 @@ public final class Hsi extends RgbHueModelSpace {
      */
     public static Hsi of(RgbLike parent) {
         return new Hsi(parent);
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
     }
 
     // ===== MATH =====
@@ -161,5 +154,4 @@ public final class Hsi extends RgbHueModelSpace {
     }
 
     // ===== COLORSPACE OVERRIDES =====
-
 }

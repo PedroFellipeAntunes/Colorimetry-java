@@ -12,7 +12,7 @@ import java.util.Map;
 
 /**
  * Prints the parent hierarchy tree of all registered color spaces
- * with metadata flags for each space: bounded, cylindrical, palette.
+ * with metadata flags for each space: bounded and cylindrical.
  *
  * Usage:
  *   mvn exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceTreeTest
@@ -37,11 +37,10 @@ public final class ColorSpaceTreeTest {
         List<ColorSpace> all = ColorSpaceRegistry.INSTANCE.getEntries();
         long bounded = all.stream().filter(ColorSpace::isBounded).count();
         long cylindrical = all.stream().filter(ColorSpace::isCylindrical).count();
-        long palette = all.stream().filter(ColorSpace::hasPalette).count();
 
         System.out.println();
         System.out.println("Total: " + (all.size() + 1) + " spaces (+" + 1 + " root)");
-        System.out.println("  Bounded: " + bounded + " | Cylindrical: " + cylindrical + " | Palette: " + palette);
+        System.out.println("  Bounded: " + bounded + " | Cylindrical: " + cylindrical);
     }
 
     /**
@@ -60,10 +59,6 @@ public final class ColorSpaceTreeTest {
 
         if (space.isCylindrical()) {
             flags.add("cylindrical");
-        }
-
-        if (space.hasPalette()) {
-            flags.add("palette");
         }
 
         if (!flags.isEmpty()) {

@@ -19,8 +19,6 @@ public final class Hsp extends RgbHueModelSpace {
 
     // ===== METADATA =====
 
-    private static final double[] DEFAULTS = {0.0, 100.0, 100.0};
-
     // Finley's brightness weights, fixed by the model
     private static final double WR = 0.299;
     private static final double WG = 0.587;
@@ -41,11 +39,6 @@ public final class Hsp extends RgbHueModelSpace {
      */
     public static Hsp of(RgbLike parent) {
         return new Hsp(parent);
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
     }
 
     // ===== MATH =====
@@ -206,5 +199,4 @@ public final class Hsp extends RgbHueModelSpace {
     }
 
     // ===== COLORSPACE OVERRIDES =====
-
 }

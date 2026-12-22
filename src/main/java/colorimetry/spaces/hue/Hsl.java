@@ -15,8 +15,6 @@ public final class Hsl extends RgbHueModelSpace {
 
     // ===== METADATA =====
 
-    private static final double[] DEFAULTS = {0.0, 100.0, 50.0};
-
     private Hsl(RgbLike parent) {
         super("HSL", Bt709.INSTANCE.gamma(), parent, new String[] {"Hue", "Saturation", "Lightness"});
     }
@@ -32,11 +30,6 @@ public final class Hsl extends RgbHueModelSpace {
      */
     public static Hsl of(RgbLike parent) {
         return new Hsl(parent);
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
     }
 
     // ===== MATH =====
@@ -114,5 +107,4 @@ public final class Hsl extends RgbHueModelSpace {
     }
 
     // ===== COLORSPACE OVERRIDES =====
-
 }

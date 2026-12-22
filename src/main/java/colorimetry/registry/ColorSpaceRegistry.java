@@ -101,13 +101,4 @@ public final class ColorSpaceRegistry {
     }
 
     private ColorSpaceRegistry() {}
-
-    /**
-     * Returns the first registered color space that supports 2D palette display.
-     *
-     * @return a palette-capable color space, or null if none is registered
-     */
-    public static ColorSpace getPaletteSpace() {
-        return INSTANCE.getEntries().stream().filter(ColorSpace::hasPalette).findFirst().orElse(null);
-    }
 }

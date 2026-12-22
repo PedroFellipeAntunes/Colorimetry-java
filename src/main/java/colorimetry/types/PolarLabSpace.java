@@ -81,16 +81,6 @@ public abstract class PolarLabSpace implements ColorSpace {
     }
 
     @Override
-    public boolean hasPalette() {
-        return true;
-    }
-
-    @Override
-    public int[] paletteChannels() {
-        return new int[] {2, 0};
-    }
-
-    @Override
     public final boolean isCylindrical() {
         return true;
     }

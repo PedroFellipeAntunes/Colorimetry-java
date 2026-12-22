@@ -71,16 +71,6 @@ abstract class HueModelSpace implements ColorSpace {
     }
 
     @Override
-    public boolean hasPalette() {
-        return true;
-    }
-
-    @Override
-    public int[] paletteChannels() {
-        return new int[] {0, 2};
-    }
-
-    @Override
     public boolean isCylindrical() {
         return true;
     }

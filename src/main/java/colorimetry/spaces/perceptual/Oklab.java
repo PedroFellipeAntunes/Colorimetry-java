@@ -26,8 +26,6 @@ public final class Oklab extends OpponentSpace implements LabLike {
     static final double A_MAX = 0.2762;
     static final double B_MAX = 0.3118;
 
-    private static final double[] DEFAULTS = {0.5, 0.0, 0.0};
-
     // Ottosson (2020): linear sRGB to LMS, the normative definition
     private static final double[][] SRGB_TO_LMS = {
         {0.4122214708, 0.5363325363, 0.0514459929},
@@ -51,11 +49,6 @@ public final class Oklab extends OpponentSpace implements LabLike {
 
     private Oklab() {
         super("OK Lab", XyzD65.INSTANCE, new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new String[] {"L", "GR", "BY"}, new double[] {0.0, -A_MAX, -B_MAX}, new double[] {1.0, A_MAX, B_MAX});
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
     }
 
     // ===== MATH =====
@@ -165,5 +158,4 @@ public final class Oklab extends OpponentSpace implements LabLike {
     }
 
     // ===== COLORSPACE OVERRIDES =====
-
 }
