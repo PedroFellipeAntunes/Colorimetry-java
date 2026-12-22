@@ -1,6 +1,5 @@
 package colorimetry.spaces.cie;
 
-import colorimetry.ColorSpace;
 import colorimetry.types.XyzLike;
 import colorimetry.spaces.xyz.XyzD65;
 
@@ -15,15 +14,8 @@ import colorimetry.spaces.xyz.XyzD65;
  * CIELUV projects XYZ through u'v' chromaticity coordinates. This makes additive
  * color mixing linear in the u'v' plane.
  */
-public final class CieLuv implements ColorSpace {
+public final class CieLuv extends CieUniformSpace {
     public static final CieLuv INSTANCE = new CieLuv(XyzD65.INSTANCE);
-
-    private final XyzLike parent;
-
-    private static final String[] NAMES = {"L*", "u*", "v*"};
-    private static final double[] MINS = {0.0, -200.0, -200.0};
-    private static final double[] MAXS = {100.0, 200.0, 200.0};
-    private static final double[] DEFAULTS = {50.0, 0.0, 0.0};
 
     // White point u'v' chromaticity (derived from parent)
     private final double Yn;
@@ -31,7 +23,7 @@ public final class CieLuv implements ColorSpace {
     private final double VN;
 
     private CieLuv(XyzLike parent) {
-        this.parent = parent;
+        super("CIE Luv", XyzD65.INSTANCE, parent, new String[] {"L*", "u*", "v*"}, new String[] {"L", "", ""}, new double[] {0.0, -200.0, -200.0}, new double[] {100.0, 200.0, 200.0});
         double[] w = parent.referenceWhite();
         this.Yn = w[1];
         double denom = w[0] + 15.0 * w[1] + 3.0 * w[2];
@@ -45,48 +37,10 @@ public final class CieLuv implements ColorSpace {
      *
      * @param parent the adapted XYZ space this Luv derives from
      * @return a new CIE Luv descriptor parented to the given XYZ
+     * @throws IllegalArgumentException if parent is null
      */
     public static CieLuv of(XyzLike parent) {
         return new CieLuv(parent);
-    }
-
-    @Override
-    public String displayName() {
-        if (parent == XyzD65.INSTANCE) {
-            return "CIE Luv";
-        }
-
-        return "CIE Luv (" + parent.displayName() + ")";
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return MINS[i];
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAXS[i];
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
-    }
-
-    @Override
-    public double componentStep(int i) {
-        return 1.0;
     }
 
     // ===== MATH =====
@@ -124,17 +78,7 @@ public final class CieLuv implements ColorSpace {
         return L / CieLightnessConstants.KAPPA;
     }
 
-    @Override
-    public Class<? extends ColorSpace> acceptedParentType() {
-        return XyzLike.class;
-    }
-
     // ===== PARENT HIERARCHY =====
-
-    @Override
-    public ColorSpace parentSpace() {
-        return parent;
-    }
 
     @Override
     public double[] toParent(double[] raw) {
@@ -192,27 +136,4 @@ public final class CieLuv implements ColorSpace {
 
     // ===== COLORSPACE OVERRIDES =====
 
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {
-            raw[0] / MAXS[0],
-            (raw[1] - MINS[1]) / (MAXS[1] - MINS[1]),
-            (raw[2] - MINS[2]) / (MAXS[2] - MINS[2])
-        };
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * MAXS[0],
-            normalized[1] * (MAXS[1] - MINS[1]) + MINS[1],
-            normalized[2] * (MAXS[2] - MINS[2]) + MINS[2]
-        };
-    }
-
-    @Override
-    public boolean isChannelBounded(int i) {
-        // L* [0, 100] is physically bounded; u* and v* are not
-        return i == 0;
-    }
 }

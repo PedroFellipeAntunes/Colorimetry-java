@@ -1,6 +1,5 @@
 package colorimetry.spaces.cie;
 
-import colorimetry.ColorSpace;
 import colorimetry.types.LabLike;
 import colorimetry.types.XyzLike;
 import colorimetry.spaces.xyz.XyzD50;
@@ -11,18 +10,10 @@ import colorimetry.spaces.xyz.XyzD50;
  * Source: CIE Publication 15:2004, "Colorimetry".
  *         Originally defined in CIE 1976 (L*, a*, b*) recommendation.
  */
-public final class CieLab implements LabLike {
+public final class CieLab extends CieUniformSpace implements LabLike {
     public static final CieLab INSTANCE = new CieLab(XyzD50.INSTANCE);
 
-    private final XyzLike parent;
-
     // ===== METADATA =====
-
-    private static final String[] NAMES = {"Lightness", "Green-Red", "Blue-Yellow"};
-    private static final String[] SHORTS = {"L", "A", "B"};
-    private static final double[] MINS = {0.0, -128.0, -128.0};
-    private static final double[] MAXS = {100.0, 127.0, 127.0};
-    private static final double[] DEFAULTS = {50.0, 0.0, 0.0};
 
     // Reference white point tristimulus values (from parent)
     private final double Xn;
@@ -30,7 +21,7 @@ public final class CieLab implements LabLike {
     private final double Zn;
 
     private CieLab(XyzLike parent) {
-        this.parent = parent;
+        super("CIE Lab", XyzD50.INSTANCE, parent, new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new String[] {"L", "A", "B"}, new double[] {0.0, -128.0, -128.0}, new double[] {100.0, 127.0, 127.0});
         double[] w = parent.referenceWhite();
         this.Xn = w[0];
         this.Yn = w[1];
@@ -43,54 +34,15 @@ public final class CieLab implements LabLike {
      *
      * @param parent the adapted XYZ space this Lab derives from
      * @return a new CIE Lab descriptor parented to the given XYZ
+     * @throws IllegalArgumentException if parent is null
      */
     public static CieLab of(XyzLike parent) {
         return new CieLab(parent);
     }
 
     @Override
-    public String displayName() {
-        if (parent == XyzD50.INSTANCE) {
-            return "CIE Lab";
-        }
-
-        return "CIE Lab (" + parent.displayName() + ")";
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return MINS[i];
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAXS[i];
-    }
-
-    @Override
-    public double componentDefault(int i) {
-        return DEFAULTS[i];
-    }
-
-    @Override
     public double componentStep(int i) {
         return 0.1;
-    }
-
-    @Override
-    public boolean isChannelBounded(int i) {
-        // L* [0, 100] is physically bounded; a* and b* are not
-        return i == 0;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : SHORTS[i];
     }
 
     // ===== MATH =====
@@ -168,17 +120,7 @@ public final class CieLab implements LabLike {
         return (116.0 * value - 16.0) / CieLightnessConstants.KAPPA;
     }
 
-    @Override
-    public Class<? extends ColorSpace> acceptedParentType() {
-        return XyzLike.class;
-    }
-
     // ===== PARENT HIERARCHY =====
-
-    @Override
-    public ColorSpace parentSpace() {
-        return parent;
-    }
 
     @Override
     public double[] toParent(double[] raw) {
@@ -211,21 +153,4 @@ public final class CieLab implements LabLike {
 
     // ===== COLORSPACE OVERRIDES =====
 
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {
-            raw[0] / MAXS[0],
-            (raw[1] - MINS[1]) / (MAXS[1] - MINS[1]),
-            (raw[2] - MINS[2]) / (MAXS[2] - MINS[2])
-        };
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * MAXS[0],
-            normalized[1] * (MAXS[1] - MINS[1]) + MINS[1],
-            normalized[2] * (MAXS[2] - MINS[2]) + MINS[2]
-        };
-    }
 }
