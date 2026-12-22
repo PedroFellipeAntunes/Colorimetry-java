@@ -96,6 +96,48 @@ public final class CieLab implements LabLike {
     // ===== MATH =====
 
     /**
+     * CIE lightness L* of a relative luminance: L* = 116 f(Y/Yn) - 16, with
+     * the cube root above 216/24389 and the linear segment below it.
+     *
+     * @param relativeY luminance relative to the white, Y/Yn (1 at the white)
+     * @return L* in [0, 100] for relativeY in [0, 1]; NaN for NaN
+     */
+    public static double lightnessOf(double relativeY) {
+        return lightnessOfF(labForward(relativeY));
+    }
+
+    /**
+     * Relative luminance of a CIE lightness L*, the inverse of
+     * {@link #lightnessOf(double)}.
+     *
+     * @param lightness L*, 100 at the white
+     * @return Y/Yn, 1 at the white; NaN for NaN
+     */
+    public static double relativeYOf(double lightness) {
+        return labInverse(fOfLightness(lightness));
+    }
+
+    /**
+     * L* from f(Y/Yn): the one place the L* formula is written.
+     *
+     * @param fy f(Y/Yn)
+     * @return L*
+     */
+    private static double lightnessOfF(double fy) {
+        return 116.0 * fy - 16.0;
+    }
+
+    /**
+     * f(Y/Yn) from L*, the inverse of {@link #lightnessOfF(double)}.
+     *
+     * @param lightness L*
+     * @return f(Y/Yn)
+     */
+    private static double fOfLightness(double lightness) {
+        return (lightness + 16.0) / 116.0;
+    }
+
+    /**
      * CIE f(t) forward function. Piecewise: cube root above epsilon (216/24389),
      * linear segment below (slope kappa/116) to avoid infinite slope near zero.
      * Exact constants from CIE 15:2004 keep the two parts continuous.
@@ -141,7 +183,7 @@ public final class CieLab implements LabLike {
     @Override
     public double[] toParent(double[] raw) {
         // Recover f(x), f(y), f(z) from L*, a*, b*
-        double fy = (raw[0] + 16.0) / 116.0;
+        double fy = fOfLightness(raw[0]);
         double fx = raw[1] / 500.0 + fy;
         double fz = fy - raw[2] / 200.0;
 
@@ -161,7 +203,7 @@ public final class CieLab implements LabLike {
         double fz = labForward(parentRaw[2] / Zn);
 
         return new double[] {
-            116.0 * fy - 16.0,
+            lightnessOfF(fy),
             500.0 * (fx - fy),
             200.0 * (fy - fz)
         };

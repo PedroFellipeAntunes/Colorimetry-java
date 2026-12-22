@@ -2,6 +2,7 @@ package colorimetry.spaces.cam;
 
 import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
+import colorimetry.spaces.cie.CieLab;
 import colorimetry.spaces.xyz.XyzD65;
 
 /**
@@ -51,11 +52,6 @@ public final class Hct implements ColorSpace {
         0.985219808282477,
         0.928713331845570
     };
-
-    // CIE Lab constants
-    private static final double LAB_DELTA = 6.0 / 29.0;
-    private static final double LAB_DELTA_SQ = LAB_DELTA * LAB_DELTA;
-    private static final double LAB_KAPPA = 903.2962962962963;
 
     private Hct() {}
 
@@ -113,18 +109,6 @@ public final class Hct implements ColorSpace {
         double abs = ColorSpace.clamp(Math.abs(t), 0.0, 399.999);
 
         return Math.signum(t) * 100.0 / FL * Math.pow(27.13 * abs / (400.0 - abs), 1.0 / 0.42);
-    }
-
-    private static double lstarFromY(double Y) {
-        double fy = (Y > LAB_DELTA_SQ * LAB_DELTA) ? Math.cbrt(Y) : (LAB_KAPPA * Y + 16.0) / 116.0;
-
-        return 116.0 * fy - 16.0;
-    }
-
-    private static double yFromLstar(double L) {
-        double fy = (L + 16.0) / 116.0;
-
-        return (fy > LAB_DELTA) ? fy * fy * fy : (116.0 * fy - 16.0) / LAB_KAPPA;
     }
 
     private static double[] cam16Forward(double[] xyz) {
@@ -224,7 +208,7 @@ public final class Hct implements ColorSpace {
         double C = raw[1];
         double T = raw[2];
 
-        double Y = yFromLstar(T);
+        double Y = CieLab.relativeYOf(T);
 
         // The search below brackets J in [0, 100]: a target luminance that is
         // NaN or infinite has no solution there and would end at a bound
@@ -260,7 +244,7 @@ public final class Hct implements ColorSpace {
     @Override
     public double[] fromParent(double[] parentRaw) {
         double[] jch = cam16Forward(parentRaw);
-        double T = lstarFromY(parentRaw[1]);
+        double T = CieLab.lightnessOf(parentRaw[1]);
 
         return new double[] {jch[2], jch[1], T};
     }
