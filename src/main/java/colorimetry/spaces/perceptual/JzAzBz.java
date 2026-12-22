@@ -1,6 +1,5 @@
 package colorimetry.spaces.perceptual;
 
-import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 import colorimetry.types.LabLike;
 import colorimetry.spaces.xyz.XyzD65;
@@ -19,12 +18,9 @@ import colorimetry.spaces.xyz.XyzD65;
  * SDR white (Y=1 in the library's XYZ scale) is mapped to 203 cd/m² per
  * ITU-R BT.2408 before PQ encoding.
  */
-public final class JzAzBz implements LabLike {
+public final class JzAzBz extends OpponentSpace implements LabLike {
     public static final JzAzBz INSTANCE = new JzAzBz();
 
-    private static final String[] NAMES = {"Jz", "az", "bz"};
-    private static final double[] MINS = {0.0, -0.15, -0.20};
-    private static final double[] MAXS = {0.25, 0.15, 0.15};
     private static final double[] DEFAULTS = {0.11, 0.0, 0.0};
 
     // JzAzBz-specific constants
@@ -57,31 +53,8 @@ public final class JzAzBz implements LabLike {
     private static final double[][] LMS_TO_XYZ = PerceptualCofactorInverse.invert(XYZ_TO_LMS);
     private static final double[][] IZAZBZ_TO_LMS_P = PerceptualCofactorInverse.invert(LMS_P_TO_IZAZBZ);
 
-    private JzAzBz() {}
-
-    @Override
-    public String displayName() {
-        return "JzAzBz";
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return MINS[i];
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAXS[i];
+    private JzAzBz() {
+        super("JzAzBz", XyzD65.INSTANCE, new String[] {"Jz", "az", "bz"}, new String[] {"J", "", ""}, new double[] {0.0, -0.15, -0.20}, new double[] {0.25, 0.15, 0.15});
     }
 
     @Override
@@ -89,17 +62,7 @@ public final class JzAzBz implements LabLike {
         return DEFAULTS[i];
     }
 
-    @Override
-    public double componentStep(int i) {
-        return 0.001;
-    }
-
     // ===== PARENT HIERARCHY =====
-
-    @Override
-    public ColorSpace parentSpace() {
-        return XyzD65.INSTANCE;
-    }
 
     @Override
     public double[] toParent(double[] raw) {
@@ -158,27 +121,5 @@ public final class JzAzBz implements LabLike {
     }
 
     // ===== COLORSPACE OVERRIDES =====
-
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {
-            raw[0] / MAXS[0],
-            (raw[1] - MINS[1]) / (MAXS[1] - MINS[1]),
-            (raw[2] - MINS[2]) / (MAXS[2] - MINS[2])
-        };
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * MAXS[0],
-            normalized[1] * (MAXS[1] - MINS[1]) + MINS[1],
-            normalized[2] * (MAXS[2] - MINS[2]) + MINS[2]
-        };
-    }
-    @Override
-    public boolean isChannelBounded(int i) {
-        return i == 0;
-    }
 
 }

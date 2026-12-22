@@ -1,6 +1,5 @@
 package colorimetry.spaces.perceptual;
 
-import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 
 /**
@@ -12,12 +11,9 @@ import colorimetry.math.ColorMath;
  *
  * SDR white (Y=1) is mapped to 100 cd/m^2 before PQ encoding.
  */
-public final class IgPgTg implements ColorSpace {
+public final class IgPgTg extends OpponentSpace {
     public static final IgPgTg INSTANCE = new IgPgTg();
 
-    private static final String[] NAMES = {"Ig", "Pg", "Tg"};
-    private static final double[] MINS = {0.0, -1.0, -1.0};
-    private static final double[] MAXS = {1.0, 1.0, 1.0};
     private static final double[] DEFAULTS = {0.5, 0.0, 0.0};
 
     private static final double SDR_WHITE = 100.0;
@@ -31,31 +27,8 @@ public final class IgPgTg implements ColorSpace {
     // IgPgTg -> PQ-encoded LMS'
     private static final double[][] IGPGTG_TO_LMSP = PerceptualCofactorInverse.invert(LMSP_TO_IGPGTG);
 
-    private IgPgTg() {}
-
-    @Override
-    public String displayName() {
-        return "IgPgTg";
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return NAMES[i];
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return MINS[i];
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAXS[i];
+    private IgPgTg() {
+        super("IgPgTg", LmsHpe.INSTANCE, new String[] {"Ig", "Pg", "Tg"}, new String[] {"Ig", "Pg", "Tg"}, new double[] {0.0, -1.0, -1.0}, new double[] {1.0, 1.0, 1.0});
     }
 
     @Override
@@ -63,22 +36,7 @@ public final class IgPgTg implements ColorSpace {
         return DEFAULTS[i];
     }
 
-    @Override
-    public double componentStep(int i) {
-        return 0.001;
-    }
-
-    @Override
-    public boolean isChannelBounded(int i) {
-        return i == 0;
-    }
-
     // ===== PARENT HIERARCHY =====
-
-    @Override
-    public ColorSpace parentSpace() {
-        return LmsHpe.INSTANCE;
-    }
 
     @Override
     public double[] toParent(double[] raw) {
@@ -104,21 +62,4 @@ public final class IgPgTg implements ColorSpace {
 
     // ===== COLORSPACE OVERRIDES =====
 
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {
-            raw[0] / MAXS[0],
-            (raw[1] - MINS[1]) / (MAXS[1] - MINS[1]),
-            (raw[2] - MINS[2]) / (MAXS[2] - MINS[2])
-        };
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * MAXS[0],
-            normalized[1] * (MAXS[1] - MINS[1]) + MINS[1],
-            normalized[2] * (MAXS[2] - MINS[2]) + MINS[2]
-        };
-    }
 }

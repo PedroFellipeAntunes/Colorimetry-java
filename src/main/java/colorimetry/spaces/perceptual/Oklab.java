@@ -1,6 +1,5 @@
 package colorimetry.spaces.perceptual;
 
-import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 import colorimetry.types.LabLike;
 import colorimetry.spaces.rgb.Bt709;
@@ -17,7 +16,7 @@ import colorimetry.spaces.xyz.XyzD65;
  * Color 4 does, so sRGB white maps exactly to (1, 0, 0) and OkHSL/OkHSV see
  * the same sRGB gamut as the conversion pipeline.
  */
-public final class Oklab implements LabLike {
+public final class Oklab extends OpponentSpace implements LabLike {
     public static final Oklab INSTANCE = new Oklab();
 
     // ===== METADATA =====
@@ -26,9 +25,6 @@ public final class Oklab implements LabLike {
     static final double A_MAX = 0.2762;
     static final double B_MAX = 0.3118;
 
-    private static final String[] NAMES = {"Lightness", "Green-Red", "Blue-Yellow"};
-    private static final double[] MINS = {0.0, -A_MAX, -B_MAX};
-    private static final double[] MAXS = {1.0, A_MAX, B_MAX};
     private static final double[] DEFAULTS = {0.5, 0.0, 0.0};
 
     // Ottosson (2020): linear sRGB to LMS, the normative definition
@@ -52,46 +48,13 @@ public final class Oklab implements LabLike {
     private static final double[][] XYZ_TO_LMS = ColorMath.multiply(SRGB_TO_LMS, ColorMath.invert(linearSrgbToXyz()));
     private static final double[][] LMS_TO_XYZ = ColorMath.invert(XYZ_TO_LMS);
 
-    private Oklab() {}
-
-    @Override
-    public String displayName() {
-        return "OK Lab";
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return MINS[i];
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAXS[i];
+    private Oklab() {
+        super("OK Lab", XyzD65.INSTANCE, new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new String[] {"L", "GR", "BY"}, new double[] {0.0, -A_MAX, -B_MAX}, new double[] {1.0, A_MAX, B_MAX});
     }
 
     @Override
     public double componentDefault(int i) {
         return DEFAULTS[i];
-    }
-
-    @Override
-    public double componentStep(int i) {
-        return 0.001;
-    }
-    @Override
-    public boolean isChannelBounded(int i) {
-        // L [0, 1] is physically bounded; a and b are not
-        return i == 0;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
     }
 
     // ===== MATH =====
@@ -193,11 +156,6 @@ public final class Oklab implements LabLike {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public ColorSpace parentSpace() {
-        return XyzD65.INSTANCE;
-    }
-
-    @Override
     public double[] toParent(double[] raw) {
         return rawOklabToXyz(raw[0], raw[1], raw[2]);
     }
@@ -208,23 +166,5 @@ public final class Oklab implements LabLike {
     }
 
     // ===== COLORSPACE OVERRIDES =====
-
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {
-            raw[0] / MAXS[0],
-            (raw[1] - MINS[1]) / (MAXS[1] - MINS[1]),
-            (raw[2] - MINS[2]) / (MAXS[2] - MINS[2])
-        };
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * MAXS[0],
-            normalized[1] * (MAXS[1] - MINS[1]) + MINS[1],
-            normalized[2] * (MAXS[2] - MINS[2]) + MINS[2]
-        };
-    }
 
 }

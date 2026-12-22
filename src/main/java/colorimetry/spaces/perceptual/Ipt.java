@@ -1,6 +1,5 @@
 package colorimetry.spaces.perceptual;
 
-import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 
 /**
@@ -13,12 +12,9 @@ import colorimetry.math.ColorMath;
  * Applies power 0.43 compression to LMS, then an opponent transform.
  * I is intensity (lightness), P is protan (red-green), T is tritan (yellow-blue).
  */
-public final class Ipt implements ColorSpace {
+public final class Ipt extends OpponentSpace {
     public static final Ipt INSTANCE = new Ipt();
 
-    private static final String[] NAMES = {"Intensity", "Protan", "Tritan"};
-    private static final double[] MINS = {0.0, -1.0, -1.0};
-    private static final double[] MAXS = {1.0, 1.0, 1.0};
     private static final double[] DEFAULTS = {0.5, 0.0, 0.0};
 
     private static final double GAMMA = 0.43;
@@ -38,51 +34,13 @@ public final class Ipt implements ColorSpace {
         { 1.0000000000,  0.0326151099, -0.6768871831}
     };
 
-    private Ipt() {}
-
-    @Override
-    public String displayName() {
-        return "IPT";
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return MINS[i];
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAXS[i];
+    private Ipt() {
+        super("IPT", LmsHpe.INSTANCE, new String[] {"Intensity", "Protan", "Tritan"}, new String[] {"I", "P", "T"}, new double[] {0.0, -1.0, -1.0}, new double[] {1.0, 1.0, 1.0});
     }
 
     @Override
     public double componentDefault(int i) {
         return DEFAULTS[i];
-    }
-
-    @Override
-    public double componentStep(int i) {
-        return 0.001;
-    }
-
-    @Override
-    public boolean isBounded() {
-        return false;
-    }
-
-    @Override
-    public boolean isChannelBounded(int i) {
-        return i == 0;
     }
 
     // ===== MATH =====
@@ -117,11 +75,6 @@ public final class Ipt implements ColorSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public ColorSpace parentSpace() {
-        return LmsHpe.INSTANCE;
-    }
-
-    @Override
     public double[] toParent(double[] raw) {
         double[] lmsP = ColorMath.multiply(IPT_TO_LMS, raw);
 
@@ -145,21 +98,4 @@ public final class Ipt implements ColorSpace {
 
     // ===== COLORSPACE OVERRIDES =====
 
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {
-            raw[0] / MAXS[0],
-            (raw[1] - MINS[1]) / (MAXS[1] - MINS[1]),
-            (raw[2] - MINS[2]) / (MAXS[2] - MINS[2])
-        };
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * MAXS[0],
-            normalized[1] * (MAXS[1] - MINS[1]) + MINS[1],
-            normalized[2] * (MAXS[2] - MINS[2]) + MINS[2]
-        };
-    }
 }

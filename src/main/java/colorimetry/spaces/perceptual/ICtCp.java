@@ -1,6 +1,5 @@
 package colorimetry.spaces.perceptual;
 
-import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt2020;
 
@@ -17,14 +16,11 @@ import colorimetry.spaces.rgb.Bt2020;
  * SDR white (Y=1 in the library's XYZ scale) is mapped to 203 cd/m² per
  * ITU-R BT.2408 before PQ encoding.
  */
-public final class ICtCp implements ColorSpace {
+public final class ICtCp extends OpponentSpace {
     public static final ICtCp INSTANCE = new ICtCp();
 
     // ===== METADATA =====
 
-    private static final String[] NAMES = {"Intensity", "Tritan", "Protan"};
-    private static final double[] MINS = {0.0, -0.5, -0.5};
-    private static final double[] MAXS = {1.0, 0.5, 0.5};
     private static final double[] DEFAULTS = {0.5, 0.0, 0.0};
 
     // PQ (ST 2084) exponent m2
@@ -65,32 +61,8 @@ public final class ICtCp implements ColorSpace {
     private final double parentMax;
 
     private ICtCp() {
+        super("ICtCp", Bt2020.INSTANCE, new String[] {"Intensity", "Tritan", "Protan"}, new String[] {"I", "T", "P"}, new double[] {0.0, -0.5, -0.5}, new double[] {1.0, 0.5, 0.5});
         this.parentMax = parentSpace().componentMax(0);
-    }
-
-    @Override
-    public String displayName() {
-        return "ICtCp";
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return MINS[i];
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAXS[i];
     }
 
     @Override
@@ -98,28 +70,7 @@ public final class ICtCp implements ColorSpace {
         return DEFAULTS[i];
     }
 
-    @Override
-    public double componentStep(int i) {
-        return 0.001;
-    }
-
-    @Override
-    public boolean isBounded() {
-        return false;
-    }
-
-    @Override
-    public boolean isChannelBounded(int i) {
-        // I [0, 1] is physically bounded; Ct and Cp are not
-        return i == 0;
-    }
-
     // ===== PARENT HIERARCHY =====
-
-    @Override
-    public ColorSpace parentSpace() {
-        return Bt2020.INSTANCE;
-    }
 
     @Override
     public double[] toParent(double[] raw) {
@@ -170,21 +121,4 @@ public final class ICtCp implements ColorSpace {
 
     // ===== COLORSPACE OVERRIDES =====
 
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {
-            raw[0] / MAXS[0],
-            (raw[1] - MINS[1]) / (MAXS[1] - MINS[1]),
-            (raw[2] - MINS[2]) / (MAXS[2] - MINS[2])
-        };
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * MAXS[0],
-            normalized[1] * (MAXS[1] - MINS[1]) + MINS[1],
-            normalized[2] * (MAXS[2] - MINS[2]) + MINS[2]
-        };
-    }
 }

@@ -19,6 +19,7 @@ public final class Msh implements ColorSpace {
     public static final Msh INSTANCE = new Msh(CieLab.INSTANCE);
 
     private final LabLike parent;
+    private final String displayName;
 
     private static final String[] NAMES = {"Magnitude", "Saturation", "Hue"};
     private static final double[] MINS = {0.0, 0.0, 0.0};
@@ -26,6 +27,8 @@ public final class Msh implements ColorSpace {
     private static final double[] DEFAULTS = {50.0, 0.0, 0.0};
 
     private Msh(LabLike parent) {
+        // Rejects a null parent with IllegalArgumentException
+        this.displayName = ColorSpace.nameWithParent("MSH", parent, CieLab.INSTANCE);
         this.parent = parent;
     }
 
@@ -34,6 +37,7 @@ public final class Msh implements ColorSpace {
      *
      * @param parent the Lab space this MSH derives from
      * @return a new MSH descriptor parented to the given Lab
+     * @throws IllegalArgumentException if parent is null
      */
     public static Msh of(LabLike parent) {
         return new Msh(parent);
@@ -41,11 +45,7 @@ public final class Msh implements ColorSpace {
 
     @Override
     public String displayName() {
-        if (parent == CieLab.INSTANCE) {
-            return "MSH";
-        }
-
-        return "MSH (" + parent.displayName() + ")";
+        return displayName;
     }
 
     @Override
