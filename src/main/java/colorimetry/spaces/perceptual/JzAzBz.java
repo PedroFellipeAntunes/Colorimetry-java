@@ -36,13 +36,8 @@ public final class JzAzBz implements LabLike {
     // SDR reference white luminance (BT.2408)
     private static final double SDR_WHITE = 203.0;
 
-    // PQ (ST 2084) constants, m2 re-optimized for JzAzBz
-    private static final double PQ_M1 = 2610.0 / 16384.0;
+    // PQ (ST 2084) exponent m2, re-optimized for JzAzBz
     private static final double PQ_M2 = 1.7 * 2523.0 / 32.0;
-    private static final double PQ_C1 = 3424.0 / 4096.0;
-    private static final double PQ_C2 = 2413.0 / 128.0;
-    private static final double PQ_C3 = 2392.0 / 128.0;
-    private static final double PQ_LMAX = 10000.0;
 
     // XYZ' → LMS matrix
     private static final double[][] XYZ_TO_LMS = {
@@ -102,34 +97,6 @@ public final class JzAzBz implements LabLike {
     // ===== MATH =====
 
     /**
-     * PQ inverse EOTF (ST 2084): compresses absolute luminance to [0,1] signal.
-     * Uses JzAzBz's re-optimized m2 exponent.
-     *
-     * @param x absolute luminance value
-     * @return PQ-encoded signal in [0, 1]
-     */
-    private static double pqEncode(double x) {
-        double xp = Math.pow(ColorSpace.clamp(x, 0.0, Double.POSITIVE_INFINITY) / PQ_LMAX, PQ_M1);
-
-        return Math.pow((PQ_C1 + PQ_C2 * xp) / (1.0 + PQ_C3 * xp), PQ_M2);
-    }
-
-    /**
-     * PQ EOTF (ST 2084): recovers absolute luminance from [0,1] signal.
-     * Uses JzAzBz's re-optimized m2 exponent.
-     *
-     * @param x PQ-encoded signal
-     * @return absolute luminance value
-     */
-    private static double pqDecode(double x) {
-        double xp = Math.pow(ColorSpace.clamp(x, 0.0, Double.POSITIVE_INFINITY), 1.0 / PQ_M2);
-        double num = ColorSpace.clamp(xp - PQ_C1, 0.0, Double.POSITIVE_INFINITY);
-        double den = PQ_C2 - PQ_C3 * xp;
-
-        return PQ_LMAX * Math.pow(num / den, 1.0 / PQ_M1);
-    }
-
-    /**
      * Computes the inverse of a 3x3 matrix via cofactor expansion.
      *
      * @param m 3x3 matrix
@@ -170,9 +137,9 @@ public final class JzAzBz implements LabLike {
         double[] lmsP = ColorMath.multiply(IZAZBZ_TO_LMS_P, new double[] {Iz, az, bz});
 
         // Undo PQ encoding to recover absolute LMS
-        double L = pqDecode(lmsP[0]);
-        double M = pqDecode(lmsP[1]);
-        double S = pqDecode(lmsP[2]);
+        double L = ColorMath.pqDecode(lmsP[0], PQ_M2);
+        double M = ColorMath.pqDecode(lmsP[1], PQ_M2);
+        double S = ColorMath.pqDecode(lmsP[2], PQ_M2);
 
         // LMS → modified XYZ'
         double[] xyzP = ColorMath.multiply(LMS_TO_XYZ, new double[] {L, M, S});
@@ -200,9 +167,9 @@ public final class JzAzBz implements LabLike {
         double[] lms = ColorMath.multiply(XYZ_TO_LMS, new double[] {Xp, Yp, Z});
 
         // Apply PQ encoding to each LMS channel
-        double Lp = pqEncode(lms[0]);
-        double Mp = pqEncode(lms[1]);
-        double Sp = pqEncode(lms[2]);
+        double Lp = ColorMath.pqEncode(lms[0], PQ_M2);
+        double Mp = ColorMath.pqEncode(lms[1], PQ_M2);
+        double Sp = ColorMath.pqEncode(lms[2], PQ_M2);
 
         // PQ-encoded LMS → IzAzBz
         double[] iab = ColorMath.multiply(LMS_P_TO_IZAZBZ, new double[] {Lp, Mp, Sp});

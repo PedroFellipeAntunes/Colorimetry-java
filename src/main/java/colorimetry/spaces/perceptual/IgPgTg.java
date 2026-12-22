@@ -22,13 +22,8 @@ public final class IgPgTg implements ColorSpace {
 
     private static final double SDR_WHITE = 100.0;
 
-    // PQ (ST 2084) constants
-    private static final double PQ_M1 = 2610.0 / 16384.0;
+    // PQ (ST 2084) exponent m2
     private static final double PQ_M2 = 2523.0 / 4096.0 * 128.0;
-    private static final double PQ_C1 = 3424.0 / 4096.0;
-    private static final double PQ_C2 = 2413.0 / 128.0;
-    private static final double PQ_C3 = 2392.0 / 128.0;
-    private static final double PQ_LMAX = 10000.0;
 
     // PQ-encoded LMS' -> IgPgTg (BT.2100 opponent matrix)
     private static final double[][] LMSP_TO_IGPGTG = {
@@ -84,20 +79,6 @@ public final class IgPgTg implements ColorSpace {
 
     // ===== MATH =====
 
-    private static double pqEncode(double x) {
-        double xp = Math.pow(ColorSpace.clamp(x, 0.0, Double.POSITIVE_INFINITY) / PQ_LMAX, PQ_M1);
-
-        return Math.pow((PQ_C1 + PQ_C2 * xp) / (1.0 + PQ_C3 * xp), PQ_M2);
-    }
-
-    private static double pqDecode(double x) {
-        double xp = Math.pow(ColorSpace.clamp(x, 0.0, Double.POSITIVE_INFINITY), 1.0 / PQ_M2);
-        double num = ColorSpace.clamp(xp - PQ_C1, 0.0, Double.POSITIVE_INFINITY);
-        double den = PQ_C2 - PQ_C3 * xp;
-
-        return PQ_LMAX * Math.pow(num / den, 1.0 / PQ_M1);
-    }
-
     private static double[][] invert3x3(double[][] m) {
         double a = m[0][0], b = m[0][1], c = m[0][2];
         double d = m[1][0], e = m[1][1], f = m[1][2];
@@ -125,18 +106,18 @@ public final class IgPgTg implements ColorSpace {
         double[] lmsP = ColorMath.multiply(IGPGTG_TO_LMSP, raw);
 
         return new double[] {
-            pqDecode(lmsP[0]) / SDR_WHITE,
-            pqDecode(lmsP[1]) / SDR_WHITE,
-            pqDecode(lmsP[2]) / SDR_WHITE
+            ColorMath.pqDecode(lmsP[0], PQ_M2) / SDR_WHITE,
+            ColorMath.pqDecode(lmsP[1], PQ_M2) / SDR_WHITE,
+            ColorMath.pqDecode(lmsP[2], PQ_M2) / SDR_WHITE
         };
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
         double[] lmsP = new double[] {
-            pqEncode(parentRaw[0] * SDR_WHITE),
-            pqEncode(parentRaw[1] * SDR_WHITE),
-            pqEncode(parentRaw[2] * SDR_WHITE)
+            ColorMath.pqEncode(parentRaw[0] * SDR_WHITE, PQ_M2),
+            ColorMath.pqEncode(parentRaw[1] * SDR_WHITE, PQ_M2),
+            ColorMath.pqEncode(parentRaw[2] * SDR_WHITE, PQ_M2)
         };
 
         return ColorMath.multiply(LMSP_TO_IGPGTG, lmsP);

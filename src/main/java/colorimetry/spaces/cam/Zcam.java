@@ -36,13 +36,8 @@ public final class Zcam implements ColorSpace {
     private static final double IZ_W = 0.393484180722099;
     private static final double QZ_W = 237.991738487258885;
 
-    // PQ constants (JzAzBz re-optimized m2)
-    private static final double PQ_M1 = 2610.0 / 16384.0;
+    // PQ exponent m2 (re-optimized for JzAzBz)
     private static final double PQ_M2 = 1.7 * 2523.0 / 32.0;
-    private static final double PQ_C1 = 3424.0 / 4096.0;
-    private static final double PQ_C2 = 2413.0 / 128.0;
-    private static final double PQ_C3 = 2392.0 / 128.0;
-    private static final double PQ_LMAX = 10000.0;
 
     // JzAzBz XYZ modification constants
     private static final double B = 1.15;
@@ -123,20 +118,6 @@ public final class Zcam implements ColorSpace {
 
     // ===== MATH =====
 
-    private static double pqEncode(double x) {
-        double xp = Math.pow(ColorSpace.clamp(x, 0.0, Double.POSITIVE_INFINITY) / PQ_LMAX, PQ_M1);
-
-        return Math.pow((PQ_C1 + PQ_C2 * xp) / (1.0 + PQ_C3 * xp), PQ_M2);
-    }
-
-    private static double pqDecode(double x) {
-        double xp = Math.pow(ColorSpace.clamp(x, 0.0, Double.POSITIVE_INFINITY), 1.0 / PQ_M2);
-        double num = ColorSpace.clamp(xp - PQ_C1, 0.0, Double.POSITIVE_INFINITY);
-        double den = PQ_C2 - PQ_C3 * xp;
-
-        return PQ_LMAX * Math.pow(num / den, 1.0 / PQ_M1);
-    }
-
     /**
      * Converts absolute XYZ (nits) to IzAzBz.
      * Uses the JzAzBz pipeline without the Jz perceptual adjustment.
@@ -146,7 +127,11 @@ public final class Zcam implements ColorSpace {
         double Yp = G * xyz[1] - (G - 1.0) * xyz[0];
 
         double[] lms = ColorMath.multiply(XYZ_TO_LMS, new double[] {Xp, Yp, xyz[2]});
-        double[] lmsP = {pqEncode(lms[0]), pqEncode(lms[1]), pqEncode(lms[2])};
+        double[] lmsP = {
+            ColorMath.pqEncode(lms[0], PQ_M2),
+            ColorMath.pqEncode(lms[1], PQ_M2),
+            ColorMath.pqEncode(lms[2], PQ_M2)
+        };
 
         return ColorMath.multiply(LMS_P_TO_IZAZBZ, lmsP);
     }
@@ -157,9 +142,9 @@ public final class Zcam implements ColorSpace {
     private static double[] izAzBzToXyz(double[] iab) {
         double[] lmsP = ColorMath.multiply(IZAZBZ_TO_LMS_P, iab);
 
-        double L = pqDecode(lmsP[0]);
-        double M = pqDecode(lmsP[1]);
-        double S = pqDecode(lmsP[2]);
+        double L = ColorMath.pqDecode(lmsP[0], PQ_M2);
+        double M = ColorMath.pqDecode(lmsP[1], PQ_M2);
+        double S = ColorMath.pqDecode(lmsP[2], PQ_M2);
 
         double[] xyzP = ColorMath.multiply(LMS_TO_XYZ, new double[] {L, M, S});
         double X = (xyzP[0] + (B - 1.0) * xyzP[2]) / B;

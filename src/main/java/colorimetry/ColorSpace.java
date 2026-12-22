@@ -1,5 +1,7 @@
 package colorimetry;
 
+import colorimetry.math.ColorMath;
+
 /**
  * Descriptor for a color space. Each color space is one class in color/spaces/
  * that implements this interface.
@@ -40,18 +42,7 @@ public interface ColorSpace {
      *         finite
      */
     static double clamp(double value, double min, double max) {
-        // Strictly inside the range: returned as is, with no further checks
-        if (value > min && value < max) {
-            return value;
-        }
-
-        // At or beyond a bound, or NaN: NaN and infinity pass through
-        if (!Double.isFinite(value)) {
-            return value;
-        }
-
-        // Math.min and Math.max also order signed zeros (-0.0 at min 0.0 gives 0.0)
-        return Math.max(min, Math.min(max, value));
+        return ColorMath.clamp(value, min, max);
     }
 
     /**

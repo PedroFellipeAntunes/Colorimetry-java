@@ -3,13 +3,50 @@ package colorimetry.math;
 import java.util.function.UnaryOperator;
 
 /**
- * Generic numeric helpers shared by color space implementations: 3x3
- * matrix arithmetic and the xy chromaticity to XYZ conversion. Helpers
- * that belong to one family of spaces live next to it (RGB primaries,
- * Bradford adaptation, CIE lightness constants, saturation singularities).
+ * Generic numeric helpers shared by color space implementations: clamping,
+ * 3x3 matrix arithmetic, the xy chromaticity to XYZ conversion and the PQ
+ * curve. Helpers that belong to one family of spaces live next to it (RGB
+ * primaries, Bradford adaptation, CIE lightness constants, saturation
+ * singularities).
  */
 public final class ColorMath {
+    // PQ (SMPTE ST 2084) constants; m2 is the caller's
+    private static final double PQ_M1 = 2610.0 / 16384.0;
+    private static final double PQ_INVERSE_M1 = 1.0 / PQ_M1;
+    private static final double PQ_C1 = 3424.0 / 4096.0;
+    private static final double PQ_C2 = 2413.0 / 128.0;
+    private static final double PQ_C3 = 2392.0 / 128.0;
+    private static final double PQ_LMAX = 10000.0;
+
     private ColorMath() {
+    }
+
+    // ===== SCALAR =====
+
+    /**
+     * Clamps a finite value to the given range. Non-finite values (NaN,
+     * infinity) are returned unchanged: they have no nearest value in the
+     * range, so they propagate instead of becoming a bound.
+     *
+     * @param value input value
+     * @param min range minimum
+     * @param max range maximum
+     * @return clamped value in [min, max], or the value itself if it is not
+     *         finite
+     */
+    public static double clamp(double value, double min, double max) {
+        // Strictly inside the range: returned as is, with no further checks
+        if (value > min && value < max) {
+            return value;
+        }
+
+        // At or beyond a bound, or NaN: NaN and infinity pass through
+        if (!Double.isFinite(value)) {
+            return value;
+        }
+
+        // Math.min and Math.max also order signed zeros (-0.0 at min 0.0 gives 0.0)
+        return Math.max(min, Math.min(max, value));
     }
 
     // ===== MATRIX =====
@@ -149,5 +186,42 @@ public final class ColorMath {
         }
 
         return new double[] {x * luminance / y, luminance, (1.0 - x - y) * luminance / y};
+    }
+
+    // ===== PQ =====
+
+    /**
+     * PQ inverse EOTF (SMPTE ST 2084): compresses absolute luminance to a
+     * signal in [0, 1]. ST 2084 uses m2 = 2523 / 4096 * 128; JzAzBz and ZCAM
+     * use a re-optimized m2 = 1.7 * 2523 / 32.
+     *
+     * @param luminance absolute luminance in cd/m^2; negative values count
+     *        as 0
+     * @param m2 exponent m2 of the curve
+     * @return PQ-encoded signal, 1 at 10000 cd/m^2; NaN if the luminance is
+     *         NaN or infinite
+     */
+    public static double pqEncode(double luminance, double m2) {
+        double xp = Math.pow(clamp(luminance, 0.0, Double.POSITIVE_INFINITY) / PQ_LMAX, PQ_M1);
+
+        return Math.pow((PQ_C1 + PQ_C2 * xp) / (1.0 + PQ_C3 * xp), m2);
+    }
+
+    /**
+     * PQ EOTF (SMPTE ST 2084): recovers absolute luminance from a PQ signal.
+     * The inverse of {@link #pqEncode} with the same m2.
+     *
+     * @param signal PQ-encoded signal; negative values count as 0
+     * @param m2 exponent m2 of the curve
+     * @return absolute luminance in cd/m^2, 10000 at a signal of 1; NaN if
+     *         the signal is NaN or infinite, or too large for the curve to
+     *         invert
+     */
+    public static double pqDecode(double signal, double m2) {
+        double xp = Math.pow(clamp(signal, 0.0, Double.POSITIVE_INFINITY), 1.0 / m2);
+        double num = clamp(xp - PQ_C1, 0.0, Double.POSITIVE_INFINITY);
+        double den = PQ_C2 - PQ_C3 * xp;
+
+        return PQ_LMAX * Math.pow(num / den, PQ_INVERSE_M1);
     }
 }

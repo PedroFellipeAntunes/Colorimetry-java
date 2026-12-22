@@ -27,13 +27,8 @@ public final class ICtCp implements ColorSpace {
     private static final double[] MAXS = {1.0, 0.5, 0.5};
     private static final double[] DEFAULTS = {0.5, 0.0, 0.0};
 
-    // PQ (ST 2084) constants
-    private static final double PQ_M1 = 2610.0 / 16384.0;
+    // PQ (ST 2084) exponent m2
     private static final double PQ_M2 = 2523.0 / 4096.0 * 128.0;
-    private static final double PQ_C1 = 3424.0 / 4096.0;
-    private static final double PQ_C2 = 2413.0 / 128.0;
-    private static final double PQ_C3 = 2392.0 / 128.0;
-    private static final double PQ_LMAX = 10000.0;
 
     // SDR reference white luminance (BT.2408)
     private static final double SDR_WHITE = 203.0;
@@ -114,34 +109,6 @@ public final class ICtCp implements ColorSpace {
         return i == 0;
     }
 
-    // ===== MATH =====
-
-    /**
-     * PQ inverse EOTF (ST 2084): compresses absolute luminance to [0,1] signal.
-     *
-     * @param x absolute luminance value
-     * @return PQ-encoded signal in [0, 1]
-     */
-    private static double pqEncode(double x) {
-        double xp = Math.pow(ColorSpace.clamp(x, 0.0, Double.POSITIVE_INFINITY) / PQ_LMAX, PQ_M1);
-
-        return Math.pow((PQ_C1 + PQ_C2 * xp) / (1.0 + PQ_C3 * xp), PQ_M2);
-    }
-
-    /**
-     * PQ EOTF (ST 2084): recovers absolute luminance from [0,1] signal.
-     *
-     * @param x PQ-encoded signal
-     * @return absolute luminance value
-     */
-    private static double pqDecode(double x) {
-        double xp = Math.pow(ColorSpace.clamp(x, 0.0, Double.POSITIVE_INFINITY), 1.0 / PQ_M2);
-        double num = ColorSpace.clamp(xp - PQ_C1, 0.0, Double.POSITIVE_INFINITY);
-        double den = PQ_C2 - PQ_C3 * xp;
-
-        return PQ_LMAX * Math.pow(num / den, 1.0 / PQ_M1);
-    }
-
     // ===== PARENT HIERARCHY =====
 
     @Override
@@ -156,9 +123,9 @@ public final class ICtCp implements ColorSpace {
 
         // PQ decode to absolute luminance
         double[] lms = new double[] {
-            pqDecode(lmsP[0]),
-            pqDecode(lmsP[1]),
-            pqDecode(lmsP[2])
+            ColorMath.pqDecode(lmsP[0], PQ_M2),
+            ColorMath.pqDecode(lmsP[1], PQ_M2),
+            ColorMath.pqDecode(lmsP[2], PQ_M2)
         };
 
         // Remove SDR scaling
@@ -187,9 +154,9 @@ public final class ICtCp implements ColorSpace {
 
         // PQ encode each LMS channel
         double[] lmsP = new double[] {
-            pqEncode(lms[0]),
-            pqEncode(lms[1]),
-            pqEncode(lms[2])
+            ColorMath.pqEncode(lms[0], PQ_M2),
+            ColorMath.pqEncode(lms[1], PQ_M2),
+            ColorMath.pqEncode(lms[2], PQ_M2)
         };
 
         // PQ-encoded L'M'S' -> ICtCp
