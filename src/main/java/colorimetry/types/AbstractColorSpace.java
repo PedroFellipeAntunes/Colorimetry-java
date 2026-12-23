@@ -270,6 +270,14 @@ public abstract class AbstractColorSpace implements ColorSpace {
      * values a model gives grays (CAM16 white chroma 1.71, ZCAM white
      * colorfulness 0.379) are far above the tolerance and stay. A space with
      * a hue and no radial channel (HwB) only has its hue wrapped.
+     * <p>
+     * The rule also applies at every intermediate step of a conversion
+     * chain: a radial value below the tolerance in an intermediate
+     * cylindrical space becomes 0 even when the destination would have kept
+     * it. HSB (180, 1e-7, 50) to HSLuv goes through CIE LCHuv, whose chroma
+     * is below 1.8e-7 there, so the HSLuv saturation is 0 rather than
+     * 1.75e-7, and the HSB round trip through HSLuv loses it. The rule lives
+     * here so that a direct call to this method applies it too.
      *
      * @param parentRaw values in the parent space's native units
      * @return values in this space's native units, in a new array
