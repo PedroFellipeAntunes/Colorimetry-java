@@ -1,7 +1,6 @@
 package colorimetry.spaces.hue;
 
 import colorimetry.spaces.rgb.Bt709;
-import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.RgbLike;
 
 /**
@@ -10,13 +9,13 @@ import colorimetry.types.RgbLike;
  *
  * Source: A. R. Smith, "Color Gamut Transform Pairs", SIGGRAPH 1978.
  */
-public final class Hsb extends AbstractColorSpace {
+public final class Hsb extends RgbHueModel {
     public static final Hsb INSTANCE = new Hsb(Bt709.INSTANCE.gamma());
 
     // ===== METADATA =====
 
     private Hsb(RgbLike parent) {
-        super("HSB", parent, Bt709.INSTANCE.gamma(), RgbLike.class, HueModelLayout.ofRgb(new String[] {"Hue", "Saturation", "Brightness"}));
+        super("HSB", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Saturation", "Brightness"});
     }
 
     /**
@@ -42,7 +41,8 @@ public final class Hsb extends AbstractColorSpace {
      * @param brightness brightness percentage [0, 100]
      * @return RGB in [0, 1]
      */
-    private static double[] hsbToRgb(double hue, double saturation, double brightness) {
+    @Override
+    double[] toUnitRgb(double hue, double saturation, double brightness) {
         double s = saturation / 100.0;
         double v = brightness / 100.0;
 
@@ -62,7 +62,8 @@ public final class Hsb extends AbstractColorSpace {
      * @param blue blue channel in [0, 1]
      * @return HSB as [hue 0-360, saturation 0-100, brightness 0-100]
      */
-    private static double[] rgbToHsb(double red, double green, double blue) {
+    @Override
+    double[] fromUnitRgb(double red, double green, double blue) {
         double max = Math.max(red, Math.max(green, blue));
         double min = Math.min(red, Math.min(green, blue));
         double delta = max - min;
@@ -73,24 +74,6 @@ public final class Hsb extends AbstractColorSpace {
         double hue = Hexcone.hue(red, green, blue, max, min);
 
         return new double[] {hue * 360.0, saturation * 100.0, brightness * 100.0};
-    }
-
-    // ===== PARENT HIERARCHY =====
-
-    @Override
-    public double[] toParent(double[] raw) {
-        // HSB → RGB [0,1] → Rgb raw [0, parentMax]
-        double[] rgb = hsbToRgb(raw[0], raw[1], raw[2]);
-
-        return RgbUnitRange.toRaw(rgb, parentScale());
-    }
-
-    @Override
-    public double[] fromParent(double[] parentRaw) {
-        // Rgb raw [0, parentMax] → RGB [0,1] → HSB
-        double max = parentScale();
-
-        return rgbToHsb(parentRaw[0] / max, parentRaw[1] / max, parentRaw[2] / max);
     }
 
     // ===== COLORSPACE OVERRIDES =====

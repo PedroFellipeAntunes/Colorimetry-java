@@ -2,7 +2,6 @@ package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
 import colorimetry.spaces.rgb.Bt601;
-import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.RgbLike;
 
 /**
@@ -11,7 +10,7 @@ import colorimetry.types.RgbLike;
  * Source: K. Shapran, "HCY Color Space", 2009.
  *         BT.601 luma coefficients (Wr=0.299, Wg=0.587, Wb=0.114).
  */
-public final class Hcy extends AbstractColorSpace {
+public final class Hcy extends RgbHueModel {
     public static final Hcy INSTANCE = new Hcy(Bt601.INSTANCE.gamma());
 
     // ===== METADATA =====
@@ -22,7 +21,7 @@ public final class Hcy extends AbstractColorSpace {
     private final double wb;
 
     private Hcy(RgbLike parent) {
-        super("HCY", parent, Bt601.INSTANCE.gamma(), RgbLike.class, HueModelLayout.ofRgb(new String[] {"Hue", "Chroma", "Luma"}));
+        super("HCY", parent, Bt601.INSTANCE.gamma(), new String[] {"Hue", "Chroma", "Luma"});
         double[] luma = parent.lumaCoefficients();
         this.wr = luma[0];
         this.wg = luma[1];
@@ -54,7 +53,8 @@ public final class Hcy extends AbstractColorSpace {
      * @param luma luma percentage [0, 100]
      * @return RGB in [0, 1]
      */
-    private double[] hcyToRgb(double hue, double chroma, double luma) {
+    @Override
+    double[] toUnitRgb(double hue, double chroma, double luma) {
         double c = chroma / 100.0;
         double y = luma / 100.0;
         double h = ColorSpace.wrap(hue, 360.0) / 360.0;
@@ -63,59 +63,16 @@ public final class Hcy extends AbstractColorSpace {
         // Secondary = the non-dominant chromatic channel within the sector
         double secondary = c * (1.0 - Math.abs(segment % 2.0 - 1.0));
 
-        double red;
-        double green;
-        double blue;
-
         // Build pure-chroma RGB (no lightness yet): dominant = c, secondary = x, third = 0
-        int sector = (int) segment;
-
-        switch (sector % 6) {
-            case 0: {
-                red = c;
-                green = secondary;
-                blue = 0;
-                break;
-            }
-            case 1: {
-                red = secondary;
-                green = c;
-                blue = 0;
-                break;
-            }
-            case 2: {
-                red = 0;
-                green = c;
-                blue = secondary;
-                break;
-            }
-            case 3: {
-                red = 0;
-                green = secondary;
-                blue = c;
-                break;
-            }
-            case 4: {
-                red = secondary;
-                green = 0;
-                blue = c;
-                break;
-            }
-            default: {
-                red = c;
-                green = 0;
-                blue = secondary;
-                break;
-            }
-        }
+        double[] rgb = Hexcone.placeInSector((int) segment, c, secondary, 0.0);
 
         // Shift all channels so weighted luma equals target Y
-        double offset = y - (wr * red + wg * green + wb * blue);
+        double offset = y - (wr * rgb[0] + wg * rgb[1] + wb * rgb[2]);
 
         return new double[] {
-            ColorSpace.clamp(red + offset, 0.0, 1.0),
-            ColorSpace.clamp(green + offset, 0.0, 1.0),
-            ColorSpace.clamp(blue + offset, 0.0, 1.0)
+            ColorSpace.clamp(rgb[0] + offset, 0.0, 1.0),
+            ColorSpace.clamp(rgb[1] + offset, 0.0, 1.0),
+            ColorSpace.clamp(rgb[2] + offset, 0.0, 1.0)
         };
     }
 
@@ -128,7 +85,8 @@ public final class Hcy extends AbstractColorSpace {
      * @param blue blue channel in [0, 1]
      * @return HCY as [hue 0-360, chroma 0-100, luma 0-100]
      */
-    private double[] rgbToHcy(double red, double green, double blue) {
+    @Override
+    double[] fromUnitRgb(double red, double green, double blue) {
         double max = Math.max(red, Math.max(green, blue));
         double min = Math.min(red, Math.min(green, blue));
         double chroma = max - min;
@@ -137,24 +95,6 @@ public final class Hcy extends AbstractColorSpace {
         double hue = Hexcone.hue(red, green, blue, max, min);
 
         return new double[] {hue * 360.0, chroma * 100.0, luma * 100.0};
-    }
-
-    // ===== PARENT HIERARCHY =====
-
-    @Override
-    public double[] toParent(double[] raw) {
-        // HCY → RGB [0,1] → Rgb raw [0, parentMax]
-        double[] rgb = hcyToRgb(raw[0], raw[1], raw[2]);
-
-        return RgbUnitRange.toRaw(rgb, parentScale());
-    }
-
-    @Override
-    public double[] fromParent(double[] parentRaw) {
-        // Rgb raw [0, parentMax] → RGB [0,1] → HCY
-        double max = parentScale();
-
-        return rgbToHcy(parentRaw[0] / max, parentRaw[1] / max, parentRaw[2] / max);
     }
 
     // ===== COLORSPACE OVERRIDES =====

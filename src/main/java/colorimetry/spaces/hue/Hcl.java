@@ -2,7 +2,6 @@ package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
 import colorimetry.spaces.rgb.Bt709;
-import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.RgbLike;
 
 /**
@@ -11,13 +10,13 @@ import colorimetry.types.RgbLike;
  * Source: Derived from HSL (Joblove and Greenberg, SIGGRAPH 1978) by exposing
  *         the raw chroma instead of the relative saturation.
  */
-public final class Hcl extends AbstractColorSpace {
+public final class Hcl extends RgbHueModel {
     public static final Hcl INSTANCE = new Hcl(Bt709.INSTANCE.gamma());
 
     // ===== METADATA =====
 
     private Hcl(RgbLike parent) {
-        super("HCL", parent, Bt709.INSTANCE.gamma(), RgbLike.class, HueModelLayout.ofRgb(new String[] {"Hue", "Chroma", "Lightness"}));
+        super("HCL", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Chroma", "Lightness"});
     }
 
     /**
@@ -45,7 +44,8 @@ public final class Hcl extends AbstractColorSpace {
      * @param lightness lightness percentage [0, 100]
      * @return RGB in [0, 1]
      */
-    private static double[] hclToRgb(double hue, double chroma, double lightness) {
+    @Override
+    double[] toUnitRgb(double hue, double chroma, double lightness) {
         double c = chroma / 100.0;
         double l = lightness / 100.0;
 
@@ -69,7 +69,8 @@ public final class Hcl extends AbstractColorSpace {
      * @param blue blue channel in [0, 1]
      * @return HCL as [hue 0-360, chroma 0-100, lightness 0-100]
      */
-    private static double[] rgbToHcl(double red, double green, double blue) {
+    @Override
+    double[] fromUnitRgb(double red, double green, double blue) {
         double max = Math.max(red, Math.max(green, blue));
         double min = Math.min(red, Math.min(green, blue));
         double chroma = max - min;
@@ -77,24 +78,6 @@ public final class Hcl extends AbstractColorSpace {
         double hue = Hexcone.hue(red, green, blue, max, min);
 
         return new double[] {hue * 360.0, chroma * 100.0, lightness * 100.0};
-    }
-
-    // ===== PARENT HIERARCHY =====
-
-    @Override
-    public double[] toParent(double[] raw) {
-        // HCL → RGB [0,1] → raw [0, parentMax]
-        double[] rgb = hclToRgb(raw[0], raw[1], raw[2]);
-
-        return RgbUnitRange.toRaw(rgb, parentScale());
-    }
-
-    @Override
-    public double[] fromParent(double[] parentRaw) {
-        // RGB raw [0, parentMax] → [0,1] → HCL
-        double max = parentScale();
-
-        return rgbToHcl(parentRaw[0] / max, parentRaw[1] / max, parentRaw[2] / max);
     }
 
     // ===== COLORSPACE OVERRIDES =====

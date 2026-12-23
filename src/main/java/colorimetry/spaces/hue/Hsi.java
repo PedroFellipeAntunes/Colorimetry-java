@@ -2,7 +2,6 @@ package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
 import colorimetry.spaces.rgb.Bt709;
-import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.RgbLike;
 
 /**
@@ -11,13 +10,13 @@ import colorimetry.types.RgbLike;
  * Source: R. Gonzalez and R. Woods, "Digital Image Processing",
  *         Addison-Wesley, 1992.
  */
-public final class Hsi extends AbstractColorSpace {
+public final class Hsi extends RgbHueModel {
     public static final Hsi INSTANCE = new Hsi(Bt709.INSTANCE.gamma());
 
     // ===== METADATA =====
 
     private Hsi(RgbLike parent) {
-        super("HSI", parent, Bt709.INSTANCE.gamma(), RgbLike.class, HueModelLayout.ofRgb(new String[] {"Hue", "Saturation", "Intensity"}));
+        super("HSI", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Saturation", "Intensity"});
     }
 
     /**
@@ -51,7 +50,8 @@ public final class Hsi extends AbstractColorSpace {
      * @param intensity intensity percentage [0, 100]
      * @return RGB in [0, 1]
      */
-    private static double[] hsiToRgb(double hue, double saturation, double intensity) {
+    @Override
+    double[] toUnitRgb(double hue, double saturation, double intensity) {
         double s = saturation / 100.0;
         double i = intensity / 100.0;
 
@@ -108,7 +108,8 @@ public final class Hsi extends AbstractColorSpace {
      * @param blue blue channel in [0, 1]
      * @return HSI as [hue 0-360, saturation 0-100, intensity 0-100]
      */
-    private static double[] rgbToHsi(double red, double green, double blue) {
+    @Override
+    double[] fromUnitRgb(double red, double green, double blue) {
         // Intensity = arithmetic mean of the three channels
         double intensity = (red + green + blue) / 3.0;
 
@@ -136,24 +137,6 @@ public final class Hsi extends AbstractColorSpace {
         }
 
         return new double[] {hue * 360.0, saturation * 100.0, intensity * 100.0};
-    }
-
-    // ===== PARENT HIERARCHY =====
-
-    @Override
-    public double[] toParent(double[] raw) {
-        // HSI → RGB [0,1] → Rgb raw [0, parentMax]
-        double[] rgb = hsiToRgb(raw[0], raw[1], raw[2]);
-
-        return RgbUnitRange.toRaw(rgb, parentScale());
-    }
-
-    @Override
-    public double[] fromParent(double[] parentRaw) {
-        // Rgb raw [0, parentMax] → RGB [0,1] → HSI
-        double max = parentScale();
-
-        return rgbToHsi(parentRaw[0] / max, parentRaw[1] / max, parentRaw[2] / max);
     }
 
     // ===== COLORSPACE OVERRIDES =====

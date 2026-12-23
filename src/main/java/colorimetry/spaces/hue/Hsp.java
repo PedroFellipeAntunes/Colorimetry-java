@@ -2,7 +2,6 @@ package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
 import colorimetry.spaces.rgb.Bt709;
-import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.RgbLike;
 
 /**
@@ -15,7 +14,7 @@ import colorimetry.types.RgbLike;
  * are part of the model and do not depend on the parent. The parent only
  * decides which RGB values the formula reads: BT.709 Gamma (sRGB) by default.
  */
-public final class Hsp extends AbstractColorSpace {
+public final class Hsp extends RgbHueModel {
     public static final Hsp INSTANCE = new Hsp(Bt709.INSTANCE.gamma());
 
     // ===== METADATA =====
@@ -25,8 +24,11 @@ public final class Hsp extends AbstractColorSpace {
     private static final double WG = 0.587;
     private static final double WB = 0.114;
 
+    // The same weights indexed by RGB channel
+    private static final double[] WEIGHTS = {WR, WG, WB};
+
     private Hsp(RgbLike parent) {
-        super("HSP", parent, Bt709.INSTANCE.gamma(), RgbLike.class, HueModelLayout.ofRgb(new String[] {"Hue", "Saturation", "Perceived Brightness"}));
+        super("HSP", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Saturation", "Perceived Brightness"});
     }
 
     /**
@@ -81,7 +83,8 @@ public final class Hsp extends AbstractColorSpace {
      * @param perceived perceived brightness percentage [0, 100]
      * @return RGB in [0, 1]
      */
-    private double[] hspToRgb(double hue, double saturation, double perceived) {
+    @Override
+    double[] toUnitRgb(double hue, double saturation, double perceived) {
         double s = saturation / 100.0;
         double p = perceived / 100.0;
 
@@ -99,62 +102,27 @@ public final class Hsp extends AbstractColorSpace {
         int sector = (int) segment;
         double fraction = segment - sector;
 
-        double red;
-        double green;
-        double blue;
-
         // Each sector rotates which channel is max/mid/min and which luma weights apply.
         // solveMaxChannel finds the max value that satisfies P² = Σ(wi * ci²).
         // mid = max*(1-s*(1-t)), min = max*(1-s) where t is the hue fraction.
-        switch (sector % 6) {
-            case 0: {
-                double max = solveMaxChannel(p, s, fraction, WR, WG, WB);
-                red = max;
-                green = max * (1.0 - s * (1.0 - fraction));
-                blue = max * (1.0 - s);
-                break;
-            }
-            case 1: {
-                double max = solveMaxChannel(p, s, 1.0 - fraction, WG, WR, WB);
-                green = max;
-                red = max * (1.0 - s * fraction);
-                blue = max * (1.0 - s);
-                break;
-            }
-            case 2: {
-                double max = solveMaxChannel(p, s, fraction, WG, WB, WR);
-                green = max;
-                blue = max * (1.0 - s * (1.0 - fraction));
-                red = max * (1.0 - s);
-                break;
-            }
-            case 3: {
-                double max = solveMaxChannel(p, s, 1.0 - fraction, WB, WG, WR);
-                blue = max;
-                green = max * (1.0 - s * fraction);
-                red = max * (1.0 - s);
-                break;
-            }
-            case 4: {
-                double max = solveMaxChannel(p, s, fraction, WB, WR, WG);
-                blue = max;
-                red = max * (1.0 - s * (1.0 - fraction));
-                green = max * (1.0 - s);
-                break;
-            }
-            default: {
-                double max = solveMaxChannel(p, s, 1.0 - fraction, WR, WB, WG);
-                red = max;
-                blue = max * (1.0 - s * fraction);
-                green = max * (1.0 - s);
-                break;
-            }
+        double[] weights = Hexcone.readInSector(sector, WEIGHTS);
+        double max;
+        double mid;
+
+        if (sector % 2 == 0) {
+            max = solveMaxChannel(p, s, fraction, weights[0], weights[1], weights[2]);
+            mid = max * (1.0 - s * (1.0 - fraction));
+        } else {
+            max = solveMaxChannel(p, s, 1.0 - fraction, weights[0], weights[1], weights[2]);
+            mid = max * (1.0 - s * fraction);
         }
 
+        double[] rgb = Hexcone.placeInSector(sector, max, mid, max * (1.0 - s));
+
         return new double[] {
-            ColorSpace.clamp(red, 0.0, 1.0),
-            ColorSpace.clamp(green, 0.0, 1.0),
-            ColorSpace.clamp(blue, 0.0, 1.0)
+            ColorSpace.clamp(rgb[0], 0.0, 1.0),
+            ColorSpace.clamp(rgb[1], 0.0, 1.0),
+            ColorSpace.clamp(rgb[2], 0.0, 1.0)
         };
     }
 
@@ -168,7 +136,8 @@ public final class Hsp extends AbstractColorSpace {
      * @param blue blue channel in [0, 1]
      * @return HSP as [hue 0-360, saturation 0-100, perceived 0-100]
      */
-    private double[] rgbToHsp(double red, double green, double blue) {
+    @Override
+    double[] fromUnitRgb(double red, double green, double blue) {
         double max = Math.max(red, Math.max(green, blue));
         double min = Math.min(red, Math.min(green, blue));
         double delta = max - min;
@@ -181,24 +150,6 @@ public final class Hsp extends AbstractColorSpace {
         double hue = Hexcone.hue(red, green, blue, max, min);
 
         return new double[] {hue * 360.0, saturation * 100.0, perceived * 100.0};
-    }
-
-    // ===== PARENT HIERARCHY =====
-
-    @Override
-    public double[] toParent(double[] raw) {
-        // HSP → RGB [0,1] → Rgb raw [0, parentMax]
-        double[] rgb = hspToRgb(raw[0], raw[1], raw[2]);
-
-        return RgbUnitRange.toRaw(rgb, parentScale());
-    }
-
-    @Override
-    public double[] fromParent(double[] parentRaw) {
-        // Rgb raw [0, parentMax] → RGB [0,1] → HSP
-        double max = parentScale();
-
-        return rgbToHsp(parentRaw[0] / max, parentRaw[1] / max, parentRaw[2] / max);
     }
 
     // ===== COLORSPACE OVERRIDES =====

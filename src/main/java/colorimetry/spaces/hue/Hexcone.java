@@ -11,7 +11,52 @@ import colorimetry.ColorSpace;
  * HSL and HCL: a hue and the smallest and largest channel give RGB.
  */
 final class Hexcone {
+    // Per 60 degree sector: the RGB index of the largest, middle and smallest channel
+    private static final int[][] SECTOR_CHANNELS = {
+        {0, 1, 2},
+        {1, 0, 2},
+        {1, 2, 0},
+        {2, 1, 0},
+        {2, 0, 1},
+        {0, 2, 1}
+    };
+
     private Hexcone() {
+    }
+
+    /**
+     * Places the largest, middle and smallest channel of a 60 degree sector
+     * at their RGB positions. Sector 0 starts at red and rises to yellow;
+     * the middle channel rises in even sectors and falls in odd ones.
+     *
+     * @param sector sector index; taken modulo 6
+     * @param largest value of the largest channel
+     * @param middle value of the middle channel
+     * @param smallest value of the smallest channel
+     * @return RGB
+     */
+    static double[] placeInSector(int sector, double largest, double middle, double smallest) {
+        int[] channels = SECTOR_CHANNELS[sector % 6];
+        double[] rgb = new double[3];
+        rgb[channels[0]] = largest;
+        rgb[channels[1]] = middle;
+        rgb[channels[2]] = smallest;
+
+        return rgb;
+    }
+
+    /**
+     * The inverse of {@link #placeInSector}: reads from an RGB triple the
+     * values at the largest, middle and smallest channel of a sector.
+     *
+     * @param sector sector index; taken modulo 6
+     * @param rgb values per RGB channel
+     * @return the values at the largest, middle and smallest channel
+     */
+    static double[] readInSector(int sector, double[] rgb) {
+        int[] channels = SECTOR_CHANNELS[sector % 6];
+
+        return new double[] {rgb[channels[0]], rgb[channels[1]], rgb[channels[2]]};
     }
 
     /**
@@ -35,20 +80,17 @@ final class Hexcone {
         // Split into 6 sectors of 60 degrees each
         int sector = (int) (h * 6.0);
         double fraction = h * 6.0 - sector;
-        // low = minimum channel, rising/falling = channels transitioning across the sector
+        // low = minimum channel; the middle channel rises in even sectors, falls in odd ones
         double low = value * (1.0 - saturation);
-        double falling = value * (1.0 - fraction * saturation);
-        double rising = value * (1.0 - (1.0 - fraction) * saturation);
+        double middle;
 
-        // Each sector rotates which channel is max, rising, or low
-        switch (sector % 6) {
-            case 0: return new double[] {value, rising, low};
-            case 1: return new double[] {falling, value, low};
-            case 2: return new double[] {low, value, rising};
-            case 3: return new double[] {low, falling, value};
-            case 4: return new double[] {rising, low, value};
-            default: return new double[] {value, low, falling};
+        if (sector % 2 == 0) {
+            middle = value * (1.0 - (1.0 - fraction) * saturation);
+        } else {
+            middle = value * (1.0 - fraction * saturation);
         }
+
+        return placeInSector(sector, value, middle, low);
     }
 
     /**
