@@ -34,24 +34,15 @@ public final class Correlation implements DistanceMetric {
         meanA /= a.length;
         meanB /= b.length;
 
-        double dot = 0.0;
-        double normA = 0.0;
-        double normB = 0.0;
+        double[] centeredA = new double[a.length];
+        double[] centeredB = new double[b.length];
 
         for (int i = 0; i < a.length; i++) {
-            double da = a[i] - meanA;
-            double db = b[i] - meanB;
-            dot += da * db;
-            normA += da * da;
-            normB += db * db;
+            centeredA[i] = a[i] - meanA;
+            centeredB[i] = b[i] - meanB;
         }
 
-        double denom = Math.sqrt(normA) * Math.sqrt(normB);
-
-        if (denom == 0.0) {
-            return 0.0;
-        }
-
-        return Math.max(0.0, 1.0 - dot / denom);
+        // Pearson correlation distance is the cosine distance of the centered vectors
+        return Cosine.INSTANCE.compute(centeredA, centeredB);
     }
 }
