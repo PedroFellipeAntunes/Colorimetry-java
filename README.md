@@ -199,70 +199,78 @@ CIE XYZ
 Many spaces accept different parents via a static `of()` factory. This lets you attach the same model to different RGB primaries, XYZ illuminants, or Lab definitions:
 
 ```java
+import colorimetry.spaces.cie.CieLch;
 import colorimetry.spaces.hue.Hsb;
+import colorimetry.spaces.perceptual.Oklab;
 import colorimetry.spaces.rgb.Bt2020;
 
 // HSB using BT.2020 primaries instead of the default BT.709
 ColorSpace hsb2020 = Hsb.of(Bt2020.INSTANCE.gamma());
 ColorValue color = ColorValue.of(hsb2020, 120, 80, 90);
+
+// The CIE LCh polar form computed from OK Lab instead of CIE Lab
+ColorSpace lchOfOklab = CieLch.of(Oklab.INSTANCE);
 ```
 
-The accepted parent type is enforced at compile time via marker interfaces (`RgbLike`, `XyzLike`, `LabLike`).
+The accepted parent type is enforced at compile time via marker interfaces:
+
+| Parent type | Implemented by | Factories |
+|-------------|----------------|-----------|
+| `RgbLike` | the linear and gamma variants of BT.709, BT.601, BT.2020, Display P3, DCI-P3, Adobe RGB, EBU Tech 3213, SMPTE C and ProPhoto RGB | `Hsb`, `Hsl`, `Hsi`, `Hcb`, `Hcl`, `Hcy`, `Hsp`, `Hwb`, `Cmy` |
+| `XyzLike` | the adapted XYZ spaces (CIE XYZ D65, D50, D60 and DCI) | `CieLab`, `CieLuv`, `Xyy` |
+| `LabLike` | CIE Lab, CIE Luv, OK Lab, JzAzBz | `CieLch`, `CieLchuv`, `Oklch`, `JzCzHz`, `Msh` |
+
+A space built on its default parent has the plain display name; on any other parent the parent's name follows in parentheses, as `ColorSpace.nameWithParent` gives it: `Hsb.of(Bt2020.INSTANCE.gamma())` is "HSB (BT.2020 Gamma)". Every factory throws `IllegalArgumentException` for a null parent.
 
 ### Creating a color space
 
-Implement `ColorSpace`, declare a parent, and register it:
+Extend `AbstractColorSpace`, describe the channels with a `ChannelLayout`, write the conversion to and from the parent, and register the space:
 
 ```java
-public final class MySpace implements ColorSpace {
+import colorimetry.ColorSpace;
+import colorimetry.registry.ColorSpaceRegistry;
+import colorimetry.spaces.rgb.Bt709;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
+
+public final class MySpace extends AbstractColorSpace {
     public static final MySpace INSTANCE = new MySpace();
 
-    // ===== METADATA =====
-    // displayName, componentCount, componentName, min, max, default, step, ...
-
-    // ===== MATH =====
-    // Pure conversion functions
-
-    // ===== PARENT HIERARCHY =====
-
-    @Override
-    public ColorSpace parentSpace() {
-        return Bt709.INSTANCE;
+    private MySpace() {
+        super("My Space", Bt709.INSTANCE.gamma(),
+            ChannelLayout.of(new String[] {"Hue", "Chroma", "Value"}, new double[] {0, 0, 0}, new double[] {360, 100, 100})
+                .withHue(0, 1)
+                .withBounded(true));
     }
 
     @Override
     public double[] toParent(double[] raw) {
-        // Convert this space's raw values to parent's raw values
+        // Convert this space's raw values to the parent's raw values
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        // Convert parent's raw values to this space's raw values
-    }
-
-    // ===== COLORSPACE OVERRIDES =====
-
-    @Override
-    public double[] normalize(double[] raw) {
-        // Map raw values to [0, 1] (user convenience)
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        // Map [0, 1] back to raw values
+        // Convert the parent's raw values to this space's raw values
     }
 }
 
 ColorSpaceRegistry.INSTANCE.register(MySpace.INSTANCE);
 ```
 
-Override `isBounded()` only when the space's bounded status differs from its parent's. `isBounded()` is inherited naturally through `parentSpace()`, so most child spaces never need to override it.
+Everything else comes from the name, the parent and the layout, and those methods are final: channel names and ranges, bounds, the hue and radial channels, `normalize` and `denormalize`, `formatRaw`, and the bound checks `isWithinBounds` and `clipToBounds` that gamut handling and `RESOLVE` use. `toParent` and `fromParent` return new arrays and never modify their argument.
 
-For cylindrical spaces, override `isCylindrical()` (return `true`), `hueChannel()`, and `radialChannel()`.
+The `ChannelLayout` methods each return a new layout:
 
-For spaces where only some channels are bounded, override `isChannelBounded(int i)`.
+- `withHue(hue, radial)` makes the space cylindrical; the hue channel is in degrees, starts at 0 and wraps.
+- `withBounded(true)` gives the space a finite gamut to map into; without it the space is bounded when its parent is.
+- `withBoundedChannels(...)` bounds only some channels (CAM16 bounds J and h but not C); without it every channel follows the space.
+- `withClamped(...)` keeps channels inside [0, 1] when normalized, `withRounding()` shows raw values rounded, and `withShortNames(...)` replaces the short names derived from the full ones.
 
-For spaces with a configurable parent, implement an `of(parent)` factory, `acceptedParentType()`, and have `INSTANCE` use a sensible default parent. The accepted parent type should be one of the marker interfaces: `RgbLike`, `XyzLike`, or `LabLike`.
+For a configurable parent, use the constructor that also takes the default parent and the accepted parent type: it names the space with `ColorSpace.nameWithParent`, rejects a null parent or one of the wrong type with `IllegalArgumentException`, and leaves the `of(parent)` factory a one-liner. `parentScale()` gives the parent's channel maximum, for conversions that read the parent's raw range.
+
+A polar form of a Lab-like space (lightness, chroma, hue) extends `PolarLabSpace`, which fixes the conversion and the channel layout; the subclass gives only its name, parent, default parent, channel names and chroma maximum, as `CieLch`, `CieLchuv`, `Oklch` and `JzCzHz` do.
+
+Implementing `ColorSpace` directly also works: the metadata methods are then written by hand, and the interface's defaults cover the rest (bounds inherited from the parent, `isWithinBounds`, `clipToBounds`, the midpoint).
 
 ## Grayscale
 

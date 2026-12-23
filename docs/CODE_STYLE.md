@@ -75,7 +75,7 @@ Always leave a blank line before a section header.
 
 - Every class gets a Javadoc header describing its purpose. For color spaces, include the reference paper or specification as a `Source:` line.
 - Core classes (`ColorSpace`, `ColorValue`, engine classes) have full Javadoc on all public methods with `@param`, `@return`, and `@throws`.
-- Color spaces: Javadoc on math methods and factories. Trivial metadata overrides (`componentMin`, `componentMax`, etc.) inherited from `ColorSpace` don't need Javadoc.
+- Color spaces: Javadoc on math methods and factories. Spaces that extend `AbstractColorSpace` write no metadata methods; in a space that implements `ColorSpace` directly, trivial metadata overrides (`componentMin`, `componentMax`, etc.) don't need Javadoc.
 - Inline comments on complex logic explaining what it does and why, placed on the line above the code.
 
 ```java

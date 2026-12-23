@@ -52,6 +52,10 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `ParentScaleTests` | HSB, HSL, HSI, HCB, HCL, HCY, HSP, HwB and CMY read their parent's raw values in the parent's own range: on a [0, 1] RGB parent and on BT.709 Linear ([0, 255]) the same black, grays, white and chromatic color give the same result, and convert back to the parent's values. |
 | `ReflectiveAccessTests` | For every registered space and every parent variant, every public instance method that `getClass().getMethods()` reports can be invoked by reflection, as scripting languages and bean tools call it; a public method inherited from a package-private superclass is only invocable when the compiler adds a public bridge to the concrete class. |
 | `ReferenceTests` | Published reference values (Lindbloom, Ottosson, hsluv.org), neutral white and grays, and CIE Lab continuity. |
+| `AbstractColorSpaceTests` | `AbstractColorSpace` built from data alone, through a minimal subclass (`SampleLayoutSpace`): metadata comes from the layout, the generic `normalize` and `denormalize` reproduce every scaling the spaces use bit for bit (including -0.0 where a channel starts at 0, and clamped channels staying in [0, 1]), declared bounds win and undeclared ones follow the parent as the interface defaults do, `parentScale()` is the parent's channel maximum, a root declares its bound, both constructors name the space and reject invalid arguments, and every public method is final. |
+| `ChannelLayoutTests` | `ChannelLayout` as a value: what `of()` derives (short names), what each `with` method changes and which arguments it rejects, that input arrays are copied and a layout never changes, and equality by content. |
+| `PolarLabSpaceTests` | `PolarLabSpace`, through a minimal subclass (`SamplePolarSpace`): null arguments, a channel name count other than 3 and a non-finite chroma maximum are rejected, the layout comes from the parent's lightness range and the chroma maximum, the display name stands alone only with the default parent; the `of(LabLike)` factories of CIE LCh, CIE LCHuv, OK LCh and JzCzHz give the instances on the default parent and accept any `LabLike` parent, CIE Luv included. |
+| `OfNullParentTests` | Every parent factory rejects a null parent with `IllegalArgumentException`. A parent factory is a public static method of a registered space's class that takes the space's accepted parent type and returns that class; all are found by reflection, with no exception list. |
 | `GoldenConversionTests` | Every registered space, and every variant built with a registered parent of its accepted type other than its default one, on fixed samples (black, white, grays, sRGB primaries and secondaries, a grid over each channel's range including values just outside it, interior points, NaN and infinity in each channel): `convert` and `convertRaw` to every other registered space (for a variant, only to and from the registered spaces of its accepted parent type), the space's own `toParent` and `fromParent`, `normalize`, `denormalize` and `formatRaw`, and the public metadata give the same bits as the snapshot in `src/test/resources/golden/`, or as the 3.1.0 entry that replaces or adds the line. Exceptions are compared by class and message. |
 
 Unit test classes end in `Tests`. Test programs end in `Test` and are not run by `mvn test`.
@@ -397,7 +401,7 @@ Computes color distances between sample pairs using all registered distance metr
 
 ### CubeSampler
 
-Encapsulates RGB cube sampling for `GamutExport` and `RoundTripTest`. Converts flat indices to RGB values or normalized [0,1] values.
+Encapsulates RGB cube sampling for `ColorSpaceGamutExport` and `RoundTripTest`. Converts flat indices to RGB values or normalized [0,1] values.
 
 ### TreeUtil
 
@@ -417,7 +421,11 @@ Thread-safe error accumulator with deduplication and capped output.
 
 ### RoundTrip
 
-Round-trip measurement shared by `RoundTripTest` and `RoundTripTests`. `run()` returns max/mean error, clip and exception counts, and `tag()` categorizes the result as PASS, CLIP, WARN or FAIL. Holds the thresholds, so both use the same criteria.
+Round-trip measurement shared by `RoundTripTest` and `RoundTripTests`. `run()` returns a `RoundTripResult` with max/mean error, clip and exception counts, whose `tag()` categorizes it as a `RoundTripTag`: PASS, CLIP, WARN or FAIL. Holds the thresholds, so both use the same criteria.
+
+### TestSpaces
+
+The color spaces of the parameterized unit tests, each named by its display name: the registered spaces or the golden snapshot spaces (registered spaces and parent variants), filtered by type or by public metadata (cylindrical, has a parent, linear or encoded RGB, built on any RGB space), or given space instances where no public metadata expresses the selection. No space is selected by name.
 
 ### BenchmarkRunner
 

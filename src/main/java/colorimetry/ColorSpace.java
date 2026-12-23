@@ -3,8 +3,10 @@ package colorimetry;
 import colorimetry.math.ColorMath;
 
 /**
- * Descriptor for a color space. Each color space is one class in color/spaces/
- * that implements this interface.
+ * Descriptor for a color space. Each color space is one class in
+ * colorimetry.spaces; most extend {@link colorimetry.types.AbstractColorSpace},
+ * which answers every metadata method from a
+ * {@link colorimetry.types.ChannelLayout} given at construction.
  *
  * Parent hierarchy:
  *   All spaces descend from Xyz (the root). Each child declares parentSpace(),
@@ -26,6 +28,12 @@ import colorimetry.math.ColorMath;
  *   isCylindrical     -- whether this space uses polar coordinates (hue + radius).
  *   hueChannel        -- index of the angular channel (0–360°). Throws if not cylindrical.
  *   radialChannel     -- index of the radial channel (chroma/saturation). Throws if not cylindrical.
+ *
+ * Bounds:
+ *   isBounded         -- whether the space has a finite gamut that conversions map into.
+ *   isChannelBounded  -- whether channel i is limited to its range.
+ *   isWithinBounds    -- whether raw values are inside the bounded channels, with a tolerance.
+ *   clipToBounds      -- raw values clamped to the bounded channels, hue wrapped.
  */
 public interface ColorSpace {
     // ===== UTILITIES =====

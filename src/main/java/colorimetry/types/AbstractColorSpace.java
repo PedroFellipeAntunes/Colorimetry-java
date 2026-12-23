@@ -17,8 +17,10 @@ import colorimetry.ColorSpace;
  * parent's raw range.
  *
  * Every method that answers from the name, the parent or the layout (names,
- * ranges, bounds, hue channel, formatting, normalization) is final, so a
- * space's metadata is exactly what it passed to the constructor.
+ * ranges, bounds, hue channel, formatting, normalization, and the bound
+ * checks {@link #isWithinBounds(double[], double, double)} and
+ * {@link #clipToBounds(double[])}) is final, so a space's metadata is
+ * exactly what it passed to the constructor.
  *
  * The parent is fixed at construction and must be fully constructed when it
  * is passed. Its metadata must not change afterwards: when the layout does
