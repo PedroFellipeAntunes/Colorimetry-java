@@ -89,7 +89,7 @@ public final class CieLuv extends AbstractColorSpace implements LabLike {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public double[] toParent(double[] raw) {
+    protected double[] convertToParent(double[] raw) {
         double L = raw[0];
         double u = raw[1];
         double v = raw[2];

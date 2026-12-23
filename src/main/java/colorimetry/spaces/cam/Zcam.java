@@ -190,7 +190,7 @@ public final class Zcam extends AbstractColorSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public double[] toParent(double[] raw) {
+    protected double[] convertToParent(double[] raw) {
         double jz = raw[0];
         double mz = raw[1];
         double hz = ColorMath.wrap(raw[2], 360.0);

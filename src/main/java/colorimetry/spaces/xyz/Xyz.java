@@ -26,6 +26,11 @@ public final class Xyz extends AbstractColorSpace {
     }
 
     @Override
+    protected double[] convertToParent(double[] raw) {
+        throw new UnsupportedOperationException(displayName() + " is a root space and has no parent conversion");
+    }
+
+    @Override
     protected double[] convertFromParent(double[] parentRaw) {
         throw new UnsupportedOperationException(displayName() + " is a root space and has no parent conversion");
     }

@@ -58,7 +58,7 @@ public final class Cam16 extends CieCamSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public double[] toParent(double[] raw) {
+    protected double[] convertToParent(double[] raw) {
         // Black
         if (raw[0] == 0.0) {
             return new double[] {0.0, 0.0, 0.0};

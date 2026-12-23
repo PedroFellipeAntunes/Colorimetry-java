@@ -52,7 +52,7 @@ public abstract class PolarLabSpace extends AbstractColorSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public final double[] toParent(double[] raw) {
+    protected final double[] convertToParent(double[] raw) {
         return ColorMath.toCartesian(raw[0], raw[1], ColorMath.wrap(raw[2], FULL_TURN));
     }
 

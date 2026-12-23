@@ -55,7 +55,7 @@ abstract class RgbHueModel extends AbstractColorSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public double[] toParent(double[] raw) {
+    protected double[] convertToParent(double[] raw) {
         // Model -> RGB [0,1] -> parent raw [0, parentMax]
         double[] rgb = toUnitRgb(raw[0], raw[1], raw[2]);
         double max = parentScale();

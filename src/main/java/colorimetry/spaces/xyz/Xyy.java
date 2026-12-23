@@ -48,7 +48,7 @@ public final class Xyy extends AbstractColorSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public double[] toParent(double[] raw) {
+    protected double[] convertToParent(double[] raw) {
         // Recover X and Z from chromaticity and luminance (black when y = 0)
         return ColorMath.xyToXyz(raw[0], raw[1], raw[2]);
     }

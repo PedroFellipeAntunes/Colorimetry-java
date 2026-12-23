@@ -151,7 +151,7 @@ public final class Hct extends AbstractColorSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public double[] toParent(double[] raw) {
+    protected double[] convertToParent(double[] raw) {
         double hue = raw[0];
         double chroma = raw[1];
         double y = CieLab.relativeYOf(raw[2]);

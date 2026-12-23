@@ -49,7 +49,7 @@ public final class Msh extends AbstractColorSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public double[] toParent(double[] raw) {
+    protected double[] convertToParent(double[] raw) {
         double M = raw[0];
         double s = Math.toRadians(raw[1]);
         double h = Math.toRadians(ColorMath.wrap(raw[2], 360.0));

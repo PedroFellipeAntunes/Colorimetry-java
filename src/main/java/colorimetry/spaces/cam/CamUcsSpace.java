@@ -46,7 +46,7 @@ abstract class CamUcsSpace extends AbstractColorSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public double[] toParent(double[] raw) {
+    protected double[] convertToParent(double[] raw) {
         double jPrime = raw[0];
         double aPrime = raw[1];
         double bPrime = raw[2];

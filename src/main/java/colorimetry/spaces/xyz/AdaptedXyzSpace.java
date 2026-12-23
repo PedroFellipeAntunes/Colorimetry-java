@@ -44,7 +44,7 @@ abstract class AdaptedXyzSpace extends AbstractColorSpace implements XyzLike {
     }
 
     @Override
-    public double[] toParent(double[] raw) {
+    protected double[] convertToParent(double[] raw) {
         // Bradford adapted white -> Illuminant E (absolute root)
         return ColorMath.multiply(toE, raw);
     }

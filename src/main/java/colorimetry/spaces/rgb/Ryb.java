@@ -192,7 +192,7 @@ public final class Ryb extends AbstractColorSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public double[] toParent(double[] raw) {
+    protected double[] convertToParent(double[] raw) {
         return rybToRgb(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX, parentMax);
     }
 

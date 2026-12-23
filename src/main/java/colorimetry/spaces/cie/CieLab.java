@@ -126,7 +126,7 @@ public final class CieLab extends AbstractColorSpace implements LabLike {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public double[] toParent(double[] raw) {
+    protected double[] convertToParent(double[] raw) {
         // Recover f(x), f(y), f(z) from L*, a*, b*
         double fy = fOfLightness(raw[0]);
         double fx = raw[1] / 500.0 + fy;

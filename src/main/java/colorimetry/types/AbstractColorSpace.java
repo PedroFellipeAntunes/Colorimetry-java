@@ -10,10 +10,11 @@ import colorimetry.math.ColorMath;
  *
  * Extending this class: a subclass passes a name, a parent and a
  * {@link ChannelLayout} to one of the constructors, and implements
- * {@link #toParent(double[])} and {@link #convertFromParent(double[])}.
- * {@code toParent} receives raw values in this space's ranges and returns
- * raw values in the parent's ranges; {@code convertFromParent} is its
- * inverse, which the final {@link #fromParent(double[])} calls. Both return
+ * {@link #convertToParent(double[])} and {@link #convertFromParent(double[])}.
+ * {@code convertToParent} receives raw values in this space's ranges and
+ * returns raw values in the parent's ranges; {@code convertFromParent} is
+ * its inverse. The final {@link #toParent(double[])} and
+ * {@link #fromParent(double[])} call them. Both return
  * new arrays and do not keep their argument. {@link #parentScale()}
  * gives the parent's channel maximum for conversions that scale to the
  * parent's raw range.
@@ -318,8 +319,33 @@ public abstract class AbstractColorSpace implements ColorSpace {
     }
 
     /**
+     * Converts raw values in this space to raw values in the parent space
+     * through {@link #convertToParent(double[])}.
+     *
+     * @param raw values in this space's native units
+     * @return values in the parent space's native units, in a new array
+     */
+    @Override
+    public final double[] toParent(double[] raw) {
+        return convertToParent(raw);
+    }
+
+    /**
+     * Converts raw values in this space to raw values in the parent space.
+     * Called only by {@link #toParent(double[])}.
+     *
+     * The method must not modify the input array, must not keep a reference
+     * to it after returning, and must return a new array. A root space, which
+     * has no parent, throws UnsupportedOperationException.
+     *
+     * @param raw values in this space's native units
+     * @return values in the parent space's native units, in a new array
+     */
+    protected abstract double[] convertToParent(double[] raw);
+
+    /**
      * Converts raw values from the parent space to raw values in this space:
-     * the inverse of {@link #toParent(double[])}. Called only by
+     * the inverse of {@link #convertToParent(double[])}. Called only by
      * {@link #fromParent(double[])}.
      *
      * The method must not modify the input array, must not keep a reference

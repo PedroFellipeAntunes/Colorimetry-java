@@ -117,7 +117,7 @@ abstract class LmsOpponentSpace extends AbstractColorSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public double[] toParent(double[] raw) {
+    protected double[] convertToParent(double[] raw) {
         return parentOf(expand(compressedOf(raw)));
     }
 

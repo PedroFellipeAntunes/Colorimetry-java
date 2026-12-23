@@ -68,7 +68,7 @@ public final class OkHsl extends AbstractColorSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public double[] toParent(double[] raw) {
+    protected double[] convertToParent(double[] raw) {
         double H = raw[0];
         double S = raw[1];
         double l = raw[2];

@@ -34,7 +34,7 @@ abstract class RgbConversionSpace extends AbstractColorSpace {
     }
 
     @Override
-    public double[] toParent(double[] raw) {
+    protected double[] convertToParent(double[] raw) {
         return conversion.toParent(raw);
     }
 
