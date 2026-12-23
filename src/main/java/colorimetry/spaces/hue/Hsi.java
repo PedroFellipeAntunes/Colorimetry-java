@@ -122,7 +122,7 @@ public final class Hsi extends RgbHueModel {
 
         // Saturation = 1 - (darkest channel / intensity), 0 at black
         double min = Math.min(red, Math.min(green, blue));
-        double saturation = SaturationSingularity.relativeChroma(intensity - min, intensity);
+        double saturation = relativeChroma(intensity - min, intensity);
 
         // Hue: angle of the opponent vector (R - (G + B) / 2, sqrt(3) / 2 (G - B))
         double x = 0.5 * ((red - green) + (red - blue));

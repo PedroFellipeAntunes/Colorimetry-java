@@ -70,7 +70,7 @@ public final class Hsb extends RgbHueModel {
 
         // Brightness = max channel, saturation = chroma relative to brightness
         double brightness = max;
-        double saturation = SaturationSingularity.relativeChroma(delta, max);
+        double saturation = relativeChroma(delta, max);
         double hue = Hexcone.hue(red, green, blue, max, min);
 
         return new double[] {hue * 360.0, saturation * 100.0, brightness * 100.0};

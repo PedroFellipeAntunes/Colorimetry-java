@@ -398,6 +398,73 @@ public abstract class AbstractColorSpace implements ColorSpace {
         return parentScale;
     }
 
+    // ===== SATURATION SINGULARITIES =====
+    // Convention of the saturation models (radial = chroma / capacity): at
+    // black and white the largest chroma the model allows vanishes, the
+    // ratio is 0/0, and saturation is defined as 0.
+
+    /**
+     * Tolerance on normalized lightness (value, intensity): within this of
+     * 0 or 1 a color counts as black or white, where saturation is 0/0.
+     */
+    protected static final double LIGHTNESS_EPSILON = 1e-9;
+
+    /**
+     * Chroma over the largest chroma the model allows at the color's
+     * lightness (capacity, normalized so 1 is the widest). At black and white
+     * the capacity vanishes and the ratio is 0/0, made arbitrary (even
+     * infinite or negative) by rounding noise: the result is 0 where the
+     * capacity is at most {@link #LIGHTNESS_EPSILON}. A NaN chroma or
+     * capacity reaches the result.
+     *
+     * @param chroma chroma of the color, same units as capacity
+     * @param capacity maximum chroma at the color's lightness, in [0, 1]
+     * @return chroma / capacity, or 0 at the black and white singularities
+     */
+    protected static final double relativeChroma(double chroma, double capacity) {
+        if (capacity <= LIGHTNESS_EPSILON) {
+            return 0.0;
+        }
+
+        return chroma / capacity;
+    }
+
+    /**
+     * Whether a normalized lightness is at black or white, where saturation
+     * is defined as 0.
+     *
+     * @param lightness lightness normalized to [0, 1]
+     * @return true within {@link #LIGHTNESS_EPSILON} of 0 or 1 (or beyond);
+     *         false for NaN and infinity, which go through the regular formula
+     */
+    protected static final boolean isLightnessExtreme(double lightness) {
+        return isBlack(lightness, LIGHTNESS_EPSILON) || isWhite(lightness, 1.0 - LIGHTNESS_EPSILON);
+    }
+
+    /**
+     * Whether a finite lightness is at or below the black threshold. NaN and
+     * infinity are not black: no shortcut may turn them into a color.
+     *
+     * @param lightness lightness in the caller's units
+     * @param threshold largest lightness that counts as black
+     * @return true if lightness is finite and at most threshold
+     */
+    protected static final boolean isBlack(double lightness, double threshold) {
+        return Double.isFinite(lightness) && lightness <= threshold;
+    }
+
+    /**
+     * Whether a finite lightness is at or above the white threshold. NaN and
+     * infinity are not white: no shortcut may turn them into a color.
+     *
+     * @param lightness lightness in the caller's units
+     * @param threshold smallest lightness that counts as white
+     * @return true if lightness is finite and at least threshold
+     */
+    protected static final boolean isWhite(double lightness, double threshold) {
+        return Double.isFinite(lightness) && lightness >= threshold;
+    }
+
     // ===== INTERNALS =====
 
     private double normalizeChannel(int i, double x) {

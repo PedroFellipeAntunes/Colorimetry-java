@@ -32,7 +32,7 @@ public final class OkHsv extends AbstractColorSpace {
         double S = raw[1];
         double V = raw[2];
 
-        if (SaturationSingularity.isBlack(V, 0.0)) {
+        if (isBlack(V, 0.0)) {
             return new double[] {0.0, 0.0, 0.0};
         }
 
@@ -80,7 +80,7 @@ public final class OkHsv extends AbstractColorSpace {
         double H = ColorMath.hueDegrees(a, b);
 
         // Black: chroma capacity vanishes, saturation is 0 (white is not singular in OkHSV)
-        if (SaturationSingularity.isBlack(L, SaturationSingularity.LIGHTNESS_EPSILON)) {
+        if (isBlack(L, LIGHTNESS_EPSILON)) {
             return new double[] {H, 0.0, 0.0};
         }
 

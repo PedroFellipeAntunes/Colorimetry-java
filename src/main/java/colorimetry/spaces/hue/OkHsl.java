@@ -73,11 +73,11 @@ public final class OkHsl extends AbstractColorSpace {
         double S = raw[1];
         double l = raw[2];
 
-        if (SaturationSingularity.isBlack(l, 0.0)) {
+        if (isBlack(l, 0.0)) {
             return new double[] {0.0, 0.0, 0.0};
         }
 
-        if (SaturationSingularity.isWhite(l, 1.0)) {
+        if (isWhite(l, 1.0)) {
             return new double[] {1.0, 0.0, 0.0};
         }
 
@@ -121,7 +121,7 @@ public final class OkHsl extends AbstractColorSpace {
         double H = ColorMath.hueDegrees(a, b);
 
         // Black and white: chroma capacity vanishes, saturation is 0
-        if (SaturationSingularity.isLightnessExtreme(L)) {
+        if (isLightnessExtreme(L)) {
             return new double[] {H, 0.0, OkGamutGeometry.toe(ColorMath.clamp(L, 0.0, 1.0))};
         }
 

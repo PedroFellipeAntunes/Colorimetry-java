@@ -76,7 +76,7 @@ abstract class LuvChromaBoundSpace extends AbstractColorSpace {
         double L = raw[2];
 
         // Black and white: no chroma available
-        if (SaturationSingularity.isLightnessExtreme(L / 100.0)) {
+        if (isLightnessExtreme(L / 100.0)) {
             return new double[] {L < 50.0 ? 0.0 : 100.0, 0.0, H};
         }
 
@@ -93,7 +93,7 @@ abstract class LuvChromaBoundSpace extends AbstractColorSpace {
         double H = parentRaw[2];
 
         // Black and white: chroma capacity vanishes, saturation is 0
-        if (SaturationSingularity.isLightnessExtreme(L / 100.0)) {
+        if (isLightnessExtreme(L / 100.0)) {
             return new double[] {H, 0.0, L < 50.0 ? 0.0 : 100.0};
         }
 
