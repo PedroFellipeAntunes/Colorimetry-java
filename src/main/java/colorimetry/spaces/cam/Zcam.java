@@ -213,7 +213,7 @@ public final class Zcam extends AbstractColorSpace {
     }
 
     @Override
-    public double[] fromParent(double[] parentRaw) {
+    protected double[] convertFromParent(double[] parentRaw) {
         double[] xyz = adaptToD65(new double[] {parentRaw[0] * lw, parentRaw[1] * lw, parentRaw[2] * lw}, true);
 
         double[] iab = izAzBzOf(xyz);

@@ -40,7 +40,7 @@ public final class LmsHpe extends AbstractColorSpace {
     }
 
     @Override
-    public double[] fromParent(double[] parentRaw) {
+    protected double[] convertFromParent(double[] parentRaw) {
         return ColorMath.multiply(XYZ_TO_LMS, parentRaw);
     }
 }

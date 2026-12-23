@@ -89,7 +89,7 @@ public final class Cam02 extends CieCamSpace {
     }
 
     @Override
-    public double[] fromParent(double[] parentRaw) {
+    protected double[] convertFromParent(double[] parentRaw) {
         // XYZ [0,100] → MCAT02 sharpened → adapted
         double[] rgb = ColorMath.multiply(MCAT02, toModelScale(parentRaw));
         double[] rgbC = adapt(rgb);

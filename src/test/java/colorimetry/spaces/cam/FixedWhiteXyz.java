@@ -32,7 +32,7 @@ final class FixedWhiteXyz extends AbstractColorSpace implements XyzLike {
     }
 
     @Override
-    public double[] fromParent(double[] parentRaw) {
+    protected double[] convertFromParent(double[] parentRaw) {
         return parentRaw.clone();
     }
 }

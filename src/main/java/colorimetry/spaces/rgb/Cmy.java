@@ -50,7 +50,7 @@ public final class Cmy extends AbstractColorSpace {
     }
 
     @Override
-    public double[] fromParent(double[] parentRaw) {
+    protected double[] convertFromParent(double[] parentRaw) {
         // RGB [0, parentMax] -> CMY [0,100]
         return new double[] {
             (1.0 - parentRaw[0] / parentMax) * MAX,

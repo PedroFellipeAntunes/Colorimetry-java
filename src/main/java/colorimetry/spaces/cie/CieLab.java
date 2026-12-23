@@ -141,7 +141,7 @@ public final class CieLab extends AbstractColorSpace implements LabLike {
     }
 
     @Override
-    public double[] fromParent(double[] parentRaw) {
+    protected double[] convertFromParent(double[] parentRaw) {
         // Parent is XyzD50: values are already D50-adapted
         double fx = labForward(parentRaw[0] / Xn);
         double fy = labForward(parentRaw[1] / Yn);

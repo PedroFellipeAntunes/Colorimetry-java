@@ -57,7 +57,7 @@ public abstract class PolarLabSpace extends AbstractColorSpace {
     }
 
     @Override
-    public final double[] fromParent(double[] parentRaw) {
+    protected final double[] convertFromParent(double[] parentRaw) {
         return new double[] {
             parentRaw[0],
             ColorMath.chroma(parentRaw[1], parentRaw[2]),

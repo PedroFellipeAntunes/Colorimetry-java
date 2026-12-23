@@ -52,7 +52,7 @@ public final class Cmyk extends AbstractColorSpace {
     }
 
     @Override
-    public double[] fromParent(double[] parentRaw) {
+    protected double[] convertFromParent(double[] parentRaw) {
         // CMY [0, parentMax] -> CMYK [0, parentMax]
         double c = parentRaw[0] / parentMax;
         double m = parentRaw[1] / parentMax;

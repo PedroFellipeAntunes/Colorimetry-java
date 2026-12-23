@@ -54,7 +54,7 @@ public final class Xyy extends AbstractColorSpace {
     }
 
     @Override
-    public double[] fromParent(double[] parentRaw) {
+    protected double[] convertFromParent(double[] parentRaw) {
         double bigX = parentRaw[0];
         double bigY = parentRaw[1];
         double bigZ = parentRaw[2];

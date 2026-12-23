@@ -114,7 +114,7 @@ public final class CieLuv extends AbstractColorSpace implements LabLike {
     }
 
     @Override
-    public double[] fromParent(double[] parentRaw) {
+    protected double[] convertFromParent(double[] parentRaw) {
         double X = parentRaw[0];
         double Y = parentRaw[1];
         double Z = parentRaw[2];

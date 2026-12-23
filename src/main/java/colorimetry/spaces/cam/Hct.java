@@ -171,7 +171,7 @@ public final class Hct extends AbstractColorSpace {
     }
 
     @Override
-    public double[] fromParent(double[] parentRaw) {
+    protected double[] convertFromParent(double[] parentRaw) {
         double[] linear = Bt709.INSTANCE.fromParent(parentRaw);
         double[] rgb = {linear[0] / LINEAR_MAX, linear[1] / LINEAR_MAX, linear[2] / LINEAR_MAX};
         double[] xyz = ColorMath.multiply(LINEAR_SRGB_TO_XYZ, rgb);

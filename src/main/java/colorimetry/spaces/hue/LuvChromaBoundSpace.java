@@ -87,7 +87,7 @@ abstract class LuvChromaBoundSpace extends AbstractColorSpace {
     }
 
     @Override
-    public double[] fromParent(double[] parentRaw) {
+    protected double[] convertFromParent(double[] parentRaw) {
         double L = parentRaw[0];
         double C = parentRaw[1];
         double H = parentRaw[2];

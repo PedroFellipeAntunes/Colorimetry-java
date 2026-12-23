@@ -24,4 +24,9 @@ public final class Xyz extends AbstractColorSpace {
         super("CIE XYZ", null, ChannelLayout.of(new String[] {"X", "Y", "Z"}, new double[] {0.0, 0.0, 0.0}, new double[] {1.0, 1.0, 1.0})
             .withBounded(false));
     }
+
+    @Override
+    protected double[] convertFromParent(double[] parentRaw) {
+        throw new UnsupportedOperationException(displayName() + " is a root space and has no parent conversion");
+    }
 }

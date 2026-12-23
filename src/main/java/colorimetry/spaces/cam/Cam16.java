@@ -73,7 +73,7 @@ public final class Cam16 extends CieCamSpace {
     }
 
     @Override
-    public double[] fromParent(double[] parentRaw) {
+    protected double[] convertFromParent(double[] parentRaw) {
         // XYZ [0,100] → sharpened cone response → adapted
         double[] rgb = ColorMath.multiply(M16, toModelScale(parentRaw));
         double[] rgbC = adapt(rgb);
