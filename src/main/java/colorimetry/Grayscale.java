@@ -39,22 +39,6 @@ public interface Grayscale {
     double[] toGrayNative(double[] raw);
 
     /**
-     * Applies luma coefficients to RGB channels to produce a uniform gray. Used
-     * by luma-based grayscale methods, which take their weights from
-     * {@link colorimetry.types.RgbLike#lumaCoefficients()}: the Y-row of the
-     * RGB-to-XYZ matrix, or the standard's own constants where it defines them.
-     *
-     * @param raw RGB channel values
-     * @param luma luma coefficients {Wr, Wg, Wb}
-     * @return uniform gray {Y, Y, Y} where Y = Wr*R + Wg*G + Wb*B
-     */
-    static double[] applyLuma(double[] raw, double[] luma) {
-        double y = luma[0] * raw[0] + luma[1] * raw[1] + luma[2] * raw[2];
-
-        return new double[] {y, y, y};
-    }
-
-    /**
      * Display name of this grayscale method (e.g. "CIE L* Lightness").
      *
      * @return display name

@@ -4,9 +4,9 @@ import colorimetry.ColorSpace;
 import colorimetry.Grayscale;
 
 /**
- * A grayscale that weighs the channels of an RGB space by its luma
- * coefficients ({@link Grayscale#applyLuma(double[], double[])}). A subclass
- * gives the space, its coefficients and the display name.
+ * A grayscale that weighs the channels of an RGB space by luma
+ * coefficients and copies the weighted sum into all three channels. A
+ * subclass gives the space, its coefficients and the display name.
  */
 abstract class LumaGrayscale implements Grayscale {
     private final ColorSpace nativeSpace;
@@ -31,7 +31,18 @@ abstract class LumaGrayscale implements Grayscale {
 
     @Override
     public double[] toGrayNative(double[] raw) {
-        return Grayscale.applyLuma(raw, luma);
+        return applyLuma(raw, luma);
+    }
+
+    /**
+     * @param raw RGB channel values
+     * @param luma luma coefficients {Wr, Wg, Wb}
+     * @return uniform gray {Y, Y, Y} where Y = Wr*R + Wg*G + Wb*B
+     */
+    private static double[] applyLuma(double[] raw, double[] luma) {
+        double y = luma[0] * raw[0] + luma[1] * raw[1] + luma[2] * raw[2];
+
+        return new double[] {y, y, y};
     }
 
     @Override
