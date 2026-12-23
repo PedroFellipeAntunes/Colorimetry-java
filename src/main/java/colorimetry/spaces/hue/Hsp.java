@@ -1,6 +1,6 @@
 package colorimetry.spaces.hue;
 
-import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.types.RgbLike;
 
@@ -97,7 +97,7 @@ public final class Hsp extends RgbHueModel {
             return new double[] {p, p, p};
         }
 
-        double h = ColorSpace.wrap(hue, 360.0) / 360.0;
+        double h = ColorMath.wrap(hue, 360.0) / 360.0;
         double segment = h * 6.0;
         int sector = (int) segment;
         double fraction = segment - sector;
@@ -120,9 +120,9 @@ public final class Hsp extends RgbHueModel {
         double[] rgb = Hexcone.placeInSector(sector, max, mid, max * (1.0 - s));
 
         return new double[] {
-            ColorSpace.clamp(rgb[0], 0.0, 1.0),
-            ColorSpace.clamp(rgb[1], 0.0, 1.0),
-            ColorSpace.clamp(rgb[2], 0.0, 1.0)
+            ColorMath.clamp(rgb[0], 0.0, 1.0),
+            ColorMath.clamp(rgb[1], 0.0, 1.0),
+            ColorMath.clamp(rgb[2], 0.0, 1.0)
         };
     }
 

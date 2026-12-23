@@ -1,6 +1,5 @@
 package colorimetry.spaces.cam;
 
-import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
 import colorimetry.types.AbstractColorSpace;
@@ -114,7 +113,7 @@ public final class Zcam extends AbstractColorSpace {
     public double[] toParent(double[] raw) {
         double Jz = raw[0];
         double Mz = raw[1];
-        double hz = ColorSpace.wrap(raw[2], 360.0);
+        double hz = ColorMath.wrap(raw[2], 360.0);
 
         // Black; NaN and infinity are not black and go through the formula
         if (Double.isFinite(Jz) && Jz <= 0.0) {

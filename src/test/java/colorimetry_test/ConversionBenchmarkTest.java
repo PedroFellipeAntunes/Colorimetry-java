@@ -4,6 +4,7 @@ import colorimetry.ColorSpace;
 import colorimetry.ColorValue;
 import colorimetry.ValidationMode;
 import colorimetry.engine.ColorConverter;
+import colorimetry.math.ColorMath;
 import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.cie.CieLab;
 import colorimetry.spaces.hue.Hsb;
@@ -266,7 +267,7 @@ public final class ConversionBenchmarkTest {
             double gray = (p[0] + p[1] + p[2]) / 3.0;
 
             for (int j = 0; j < 3; j++) {
-                p[j] = ColorSpace.clamp(gray + (p[j] - gray) * 1.001, 0.0, 255.0);
+                p[j] = ColorMath.clamp(gray + (p[j] - gray) * 1.001, 0.0, 255.0);
             }
 
             colors[k] = p;

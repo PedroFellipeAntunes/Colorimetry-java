@@ -1,7 +1,7 @@
 package colorimetry.bridge;
 
-import colorimetry.ColorSpace;
 import colorimetry.ColorValue;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt709;
 
 import java.util.Arrays;
@@ -51,6 +51,6 @@ final class ColorBytes {
                 + ", alpha " + color.alpha() + ")");
         }
 
-        return (int) Math.round(ColorSpace.clamp(value, 0.0, 255.0));
+        return (int) Math.round(ColorMath.clamp(value, 0.0, 255.0));
     }
 }

@@ -1,6 +1,5 @@
 package colorimetry.spaces.hue;
 
-import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.perceptual.Oklab;
 import colorimetry.types.AbstractColorSpace;
@@ -123,7 +122,7 @@ public final class OkHsl extends AbstractColorSpace {
 
         // Black and white: chroma capacity vanishes, saturation is 0
         if (SaturationSingularity.isLightnessExtreme(L)) {
-            return new double[] {H, 0.0, OkGamutGeometry.toe(ColorSpace.clamp(L, 0.0, 1.0))};
+            return new double[] {H, 0.0, OkGamutGeometry.toe(ColorMath.clamp(L, 0.0, 1.0))};
         }
 
         double a_ = (C == 0.0) ? 1.0 : a / C;

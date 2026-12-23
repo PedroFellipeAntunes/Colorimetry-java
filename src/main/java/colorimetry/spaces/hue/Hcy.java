@@ -1,6 +1,6 @@
 package colorimetry.spaces.hue;
 
-import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt601;
 import colorimetry.types.RgbLike;
 
@@ -57,7 +57,7 @@ public final class Hcy extends RgbHueModel {
     double[] toUnitRgb(double hue, double chroma, double luma) {
         double c = chroma / 100.0;
         double y = luma / 100.0;
-        double h = ColorSpace.wrap(hue, 360.0) / 360.0;
+        double h = ColorMath.wrap(hue, 360.0) / 360.0;
 
         double segment = h * 6.0;
         // Secondary = the non-dominant chromatic channel within the sector
@@ -70,9 +70,9 @@ public final class Hcy extends RgbHueModel {
         double offset = y - (wr * rgb[0] + wg * rgb[1] + wb * rgb[2]);
 
         return new double[] {
-            ColorSpace.clamp(rgb[0] + offset, 0.0, 1.0),
-            ColorSpace.clamp(rgb[1] + offset, 0.0, 1.0),
-            ColorSpace.clamp(rgb[2] + offset, 0.0, 1.0)
+            ColorMath.clamp(rgb[0] + offset, 0.0, 1.0),
+            ColorMath.clamp(rgb[1] + offset, 0.0, 1.0),
+            ColorMath.clamp(rgb[2] + offset, 0.0, 1.0)
         };
     }
 

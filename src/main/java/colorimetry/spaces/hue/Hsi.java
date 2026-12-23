@@ -1,6 +1,6 @@
 package colorimetry.spaces.hue;
 
-import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.types.RgbLike;
 
@@ -60,7 +60,7 @@ public final class Hsi extends RgbHueModel {
             return new double[] {i, i, i};
         }
 
-        double hRad = ColorSpace.wrap(hue, 360.0) * TWO_PI / 360.0;
+        double hRad = ColorMath.wrap(hue, 360.0) * TWO_PI / 360.0;
 
         // A NaN hue selects no sector; without this it would fall into the last one
         if (Double.isNaN(hRad)) {
@@ -93,9 +93,9 @@ public final class Hsi extends RgbHueModel {
         }
 
         return new double[] {
-            ColorSpace.clamp(red, 0.0, 1.0),
-            ColorSpace.clamp(green, 0.0, 1.0),
-            ColorSpace.clamp(blue, 0.0, 1.0)
+            ColorMath.clamp(red, 0.0, 1.0),
+            ColorMath.clamp(green, 0.0, 1.0),
+            ColorMath.clamp(blue, 0.0, 1.0)
         };
     }
 
@@ -126,7 +126,7 @@ public final class Hsi extends RgbHueModel {
             hue = 0.0;
         } else {
             // Clamp to [-1,1] to guard against floating-point drift in acos
-            hue = Math.acos(ColorSpace.clamp(numerator / denominator, -1.0, 1.0));
+            hue = Math.acos(ColorMath.clamp(numerator / denominator, -1.0, 1.0));
 
             // arccos gives [0, π]; mirror to [π, 2π] when blue > green
             if (blue > green) {

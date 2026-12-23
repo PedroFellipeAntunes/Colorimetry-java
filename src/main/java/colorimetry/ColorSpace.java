@@ -38,33 +38,6 @@ import colorimetry.math.ColorMath;
 public interface ColorSpace {
     // ===== UTILITIES =====
 
-    /**
-     * Clamps a finite value to the given range. Non-finite values (NaN,
-     * infinity) are returned unchanged: they have no nearest value in the
-     * range, so they propagate instead of becoming a bound.
-     *
-     * @param value input value
-     * @param min range minimum
-     * @param max range maximum
-     * @return clamped value in [min, max], or the value itself if it is not
-     *         finite
-     */
-    static double clamp(double value, double min, double max) {
-        return ColorMath.clamp(value, min, max);
-    }
-
-    /**
-     * Wraps a value into [0, max) using modular arithmetic.
-     * Handles negative inputs correctly.
-     *
-     * @param value input value
-     * @param max exclusive upper bound
-     * @return wrapped value in [0, max)
-     */
-    static double wrap(double value, double max) {
-        return ((value % max) + max) % max;
-    }
-
     // ===== NORMALIZATION (user convenience) =====
 
     /**
@@ -165,7 +138,7 @@ public interface ColorSpace {
      * Constrains raw values to this space's channel bounds. Non-finite
      * values (NaN, infinity) pass unchanged: there is no correct value to
      * resolve them to. For cylindrical spaces the hue channel is wrapped
-     * into [0, max) with {@link #wrap(double, double)}, also when it is not
+     * into [0, max) with {@link ColorMath#wrap(double, double)}, also when it is not
      * declared bounded: a hue is an angle in every space. Every other
      * bounded channel is clamped to [min, max]; unbounded channels pass
      * unchanged.
@@ -185,9 +158,9 @@ public interface ColorSpace {
 
             if (i == hueIdx) {
                 // Hue is angular: wrap around instead of clamping, bounded or not
-                result[i] = wrap(result[i], componentMax(i));
+                result[i] = ColorMath.wrap(result[i], componentMax(i));
             } else if (isChannelBounded(i)) {
-                result[i] = clamp(result[i], componentMin(i), componentMax(i));
+                result[i] = ColorMath.clamp(result[i], componentMin(i), componentMax(i));
             }
         }
 
@@ -251,24 +224,6 @@ public interface ColorSpace {
         }
 
         return names;
-    }
-
-    /**
-     * Extracts an abbreviation by keeping only uppercase letters.
-     *
-     * @param fullName full channel name (e.g. "Saturation")
-     * @return abbreviation (e.g. "S")
-     */
-    static String shortOf(String fullName) {
-        StringBuilder sb = new StringBuilder();
-
-        for (char c : fullName.toCharArray()) {
-            if (Character.isUpperCase(c)) {
-                sb.append(c);
-            }
-        }
-
-        return sb.toString();
     }
 
     /**

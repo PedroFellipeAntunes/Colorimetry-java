@@ -2,6 +2,7 @@ package colorimetry;
 
 import colorimetry.bridge.*;
 import colorimetry.engine.*;
+import colorimetry.math.ColorMath;
 
 /**
  * An immutable color value in a specific color space, stored as raw doubles
@@ -114,7 +115,7 @@ public final class ColorValue {
         }
 
         // Non-finite values propagate, as in validate()
-        return Double.isFinite(value) ? ColorSpace.clamp(value, min, max) : value;
+        return Double.isFinite(value) ? ColorMath.clamp(value, min, max) : value;
     }
 
     /**
@@ -344,7 +345,7 @@ public final class ColorValue {
             diff += max;
         }
 
-        return ColorSpace.wrap(h1 + diff * t, max);
+        return ColorMath.wrap(h1 + diff * t, max);
     }
 
     /**

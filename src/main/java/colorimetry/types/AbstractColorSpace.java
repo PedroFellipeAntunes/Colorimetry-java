@@ -1,6 +1,7 @@
 package colorimetry.types;
 
 import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 
 /**
  * Skeletal implementation of {@link ColorSpace}: the display name, the
@@ -210,9 +211,9 @@ public abstract class AbstractColorSpace implements ColorSpace {
 
             if (hue[i]) {
                 // Hue is angular: wrap around instead of clamping, bounded or not
-                result[i] = ColorSpace.wrap(result[i], maxs[i]);
+                result[i] = ColorMath.wrap(result[i], maxs[i]);
             } else if (channelBounded[i]) {
-                result[i] = ColorSpace.clamp(result[i], mins[i], maxs[i]);
+                result[i] = ColorMath.clamp(result[i], mins[i], maxs[i]);
             }
         }
 
@@ -302,12 +303,12 @@ public abstract class AbstractColorSpace implements ColorSpace {
 
     private double normalizeChannel(int i, double x) {
         if (hue[i]) {
-            return ColorSpace.wrap(x, maxs[i]) / maxs[i];
+            return ColorMath.wrap(x, maxs[i]) / maxs[i];
         }
 
         double v = zeroMin[i] ? x / maxs[i] : (x - mins[i]) / ranges[i];
 
-        return clamped[i] ? ColorSpace.clamp(v, 0.0, 1.0) : v;
+        return clamped[i] ? ColorMath.clamp(v, 0.0, 1.0) : v;
     }
 
     private double denormalizeChannel(int i, double n) {

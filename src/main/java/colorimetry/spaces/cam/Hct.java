@@ -1,6 +1,5 @@
 package colorimetry.spaces.cam;
 
-import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.cie.CieLab;
 import colorimetry.spaces.xyz.XyzD65;
@@ -68,7 +67,7 @@ public final class Hct extends AbstractColorSpace {
 
     private static double invertResponse(double x) {
         double t = x - 0.1;
-        double abs = ColorSpace.clamp(Math.abs(t), 0.0, 399.999);
+        double abs = ColorMath.clamp(Math.abs(t), 0.0, 399.999);
 
         return Math.signum(t) * 100.0 / FL * Math.pow(27.13 * abs / (400.0 - abs), 1.0 / 0.42);
     }
@@ -111,7 +110,7 @@ public final class Hct extends AbstractColorSpace {
             return new double[] {0.0, 0.0, 0.0};
         }
 
-        double hRad = Math.toRadians(ColorSpace.wrap(hDeg, 360.0));
+        double hRad = Math.toRadians(ColorMath.wrap(hDeg, 360.0));
         double A = A_W * Math.pow(J / 100.0, 1.0 / (C_SUR * Z));
         double p2 = A / NBB + 0.305;
 

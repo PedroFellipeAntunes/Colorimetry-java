@@ -1,6 +1,5 @@
 package colorimetry.spaces.cam;
 
-import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.ChannelLayout;
@@ -84,6 +83,6 @@ abstract class CamUcsSpace extends AbstractColorSpace {
         double mPrime = (1.0 + 100.0 * C2) * M / (1.0 + C2 * M);
 
         // M', h → Cartesian a', b'
-        return ColorMath.toCartesian(jPrime, mPrime, ColorSpace.wrap(hDeg, 360.0));
+        return ColorMath.toCartesian(jPrime, mPrime, ColorMath.wrap(hDeg, 360.0));
     }
 }

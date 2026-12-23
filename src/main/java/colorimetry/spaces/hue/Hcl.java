@@ -1,6 +1,6 @@
 package colorimetry.spaces.hue;
 
-import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.types.RgbLike;
 
@@ -53,8 +53,8 @@ public final class Hcl extends RgbHueModel {
             return new double[] {l, l, l};
         }
 
-        double upper = ColorSpace.clamp(l + c / 2.0, 0.0, 1.0);
-        double lower = ColorSpace.clamp(l - c / 2.0, 0.0, 1.0);
+        double upper = ColorMath.clamp(l + c / 2.0, 0.0, 1.0);
+        double lower = ColorMath.clamp(l - c / 2.0, 0.0, 1.0);
 
         return Hexcone.rgbBetween(hue, lower, upper);
     }

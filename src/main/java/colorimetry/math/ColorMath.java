@@ -49,6 +49,18 @@ public final class ColorMath {
         return Math.max(min, Math.min(max, value));
     }
 
+    /**
+     * Wraps a value into [0, max) using modular arithmetic.
+     * Handles negative inputs correctly.
+     *
+     * @param value input value
+     * @param max exclusive upper bound
+     * @return wrapped value in [0, max)
+     */
+    public static double wrap(double value, double max) {
+        return ((value % max) + max) % max;
+    }
+
     // ===== MATRIX =====
 
     /**

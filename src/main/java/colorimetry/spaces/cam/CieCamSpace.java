@@ -1,6 +1,5 @@
 package colorimetry.spaces.cam;
 
-import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.ChannelLayout;
@@ -125,7 +124,7 @@ abstract class CieCamSpace extends AbstractColorSpace {
      */
     private static double invertResponse(double x) {
         double t = x - 0.1;
-        double abs = ColorSpace.clamp(Math.abs(t), 0.0, 399.999);
+        double abs = ColorMath.clamp(Math.abs(t), 0.0, 399.999);
 
         return Math.signum(t) * 100.0 / FL * Math.pow(27.13 * abs / (400.0 - abs), 1.0 / 0.42);
     }
@@ -276,7 +275,7 @@ abstract class CieCamSpace extends AbstractColorSpace {
     private double[] compressedResponsesOf(double[] raw) {
         double J = raw[0];
         double chroma = raw[1];
-        double hDeg = ColorSpace.wrap(raw[2], 360.0);
+        double hDeg = ColorMath.wrap(raw[2], 360.0);
         double hRad = Math.toRadians(hDeg);
 
         // J → achromatic response A

@@ -52,7 +52,7 @@ public final class ChannelLayout {
 
     /**
      * Creates a layout from channel names and raw ranges. Short names are
-     * {@link ColorSpace#shortOf(String)} of the names; bounds are inherited;
+     * the uppercase letters of the names; bounds are inherited;
      * no channel is a hue or clamps; raw values are not rounded.
      *
      * @param names full channel names, one per channel
@@ -91,7 +91,7 @@ public final class ChannelLayout {
                 throw new IllegalArgumentException("Channel " + i + " minimum is above its maximum");
             }
 
-            shortNames[i] = ColorSpace.shortOf(names[i]);
+            shortNames[i] = shortOf(names[i]);
         }
 
         return new ChannelLayout(names.clone(), shortNames, mins.clone(), maxs.clone(), NONE, NONE,
@@ -100,7 +100,7 @@ public final class ChannelLayout {
 
     /**
      * Returns this layout with explicit short names, for spaces whose short
-     * names are not {@link ColorSpace#shortOf(String)} of their names.
+     * names are not the uppercase letters of their names.
      *
      * @param shortNames short channel names, one per channel
      * @return a new layout
@@ -433,5 +433,23 @@ public final class ChannelLayout {
         if (hueChannel == NONE) {
             throw new IllegalStateException("The layout is not cylindrical");
         }
+    }
+
+    /**
+     * Extracts an abbreviation by keeping only uppercase letters.
+     *
+     * @param fullName full channel name (e.g. "Saturation")
+     * @return abbreviation (e.g. "S")
+     */
+    private static String shortOf(String fullName) {
+        StringBuilder sb = new StringBuilder();
+
+        for (char c : fullName.toCharArray()) {
+            if (Character.isUpperCase(c)) {
+                sb.append(c);
+            }
+        }
+
+        return sb.toString();
     }
 }

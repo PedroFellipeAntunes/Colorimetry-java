@@ -1,6 +1,6 @@
 package colorimetry.spaces.hue;
 
-import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 
 /**
  * Hexcone geometry shared by the hue models.
@@ -71,7 +71,7 @@ final class Hexcone {
      * @return RGB in [0, 1]
      */
     static double[] toRgb(double hue, double saturation, double value) {
-        double h = ColorSpace.wrap(hue, 360.0) / 360.0;
+        double h = ColorMath.wrap(hue, 360.0) / 360.0;
 
         if (Double.isNaN(h)) {
             return new double[] {Double.NaN, Double.NaN, Double.NaN};
@@ -130,7 +130,7 @@ final class Hexcone {
      * @return RGB; every channel NaN for a NaN or infinite hue
      */
     static double[] rgbBetween(double hue, double lower, double upper) {
-        double h = ColorSpace.wrap(hue, 360.0) / 360.0;
+        double h = ColorMath.wrap(hue, 360.0) / 360.0;
 
         return new double[] {
             interpolateChannel(lower, upper, h + 1.0 / 3.0),

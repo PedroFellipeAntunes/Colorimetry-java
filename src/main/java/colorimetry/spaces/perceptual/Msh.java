@@ -1,6 +1,5 @@
 package colorimetry.spaces.perceptual;
 
-import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.cie.CieLab;
 import colorimetry.types.AbstractColorSpace;
@@ -53,7 +52,7 @@ public final class Msh extends AbstractColorSpace {
     public double[] toParent(double[] raw) {
         double M = raw[0];
         double s = Math.toRadians(raw[1]);
-        double h = Math.toRadians(ColorSpace.wrap(raw[2], 360.0));
+        double h = Math.toRadians(ColorMath.wrap(raw[2], 360.0));
 
         double L = M * Math.cos(s);
         double a = M * Math.sin(s) * Math.cos(h);
@@ -69,7 +68,7 @@ public final class Msh extends AbstractColorSpace {
         double b = parentRaw[2];
 
         double M = Math.sqrt(L * L + a * a + b * b);
-        double s = (M == 0.0) ? 0.0 : Math.toDegrees(Math.acos(ColorSpace.clamp(L / M, -1.0, 1.0)));
+        double s = (M == 0.0) ? 0.0 : Math.toDegrees(Math.acos(ColorMath.clamp(L / M, -1.0, 1.0)));
         double h = ColorMath.hueDegrees(a, b);
 
         return new double[] {M, s, h};

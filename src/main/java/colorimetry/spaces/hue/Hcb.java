@@ -1,6 +1,6 @@
 package colorimetry.spaces.hue;
 
-import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.types.RgbLike;
 
@@ -55,7 +55,7 @@ public final class Hcb extends RgbHueModel {
 
         // Recover relative saturation from raw chroma; clamp to 1.0 since C can't exceed V
         double c = chroma / 100.0;
-        double s = ColorSpace.clamp(c / v, 0.0, 1.0);
+        double s = ColorMath.clamp(c / v, 0.0, 1.0);
 
         return Hexcone.toRgb(hue, s, v);
     }

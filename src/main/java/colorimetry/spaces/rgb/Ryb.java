@@ -1,6 +1,6 @@
 package colorimetry.spaces.rgb;
 
-import colorimetry.ColorSpace;
+import colorimetry.math.ColorMath;
 import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.ChannelLayout;
 
@@ -141,9 +141,9 @@ public final class Ryb extends AbstractColorSpace {
         double guessY = w010 / sum + w011 / sum + w110 / sum + w111 / sum;
         double guessB = w001 / sum + w011 / sum + w101 / sum + w111 / sum;
 
-        double ry = ColorSpace.clamp(guessR, 0.0, 1.0);
-        double yy = ColorSpace.clamp(guessY, 0.0, 1.0);
-        double by = ColorSpace.clamp(guessB, 0.0, 1.0);
+        double ry = ColorMath.clamp(guessR, 0.0, 1.0);
+        double yy = ColorMath.clamp(guessY, 0.0, 1.0);
+        double by = ColorMath.clamp(guessB, 0.0, 1.0);
 
         for (int iter = 0; iter < MAX_ITERATIONS; iter++) {
             double red = channel(0, ry, yy, by);
@@ -181,9 +181,9 @@ public final class Ryb extends AbstractColorSpace {
             yy += inv * ((j12 * j20 - j10 * j22) * er + (j00 * j22 - j02 * j20) * eg + (j02 * j10 - j00 * j12) * eb);
             by += inv * ((j10 * j21 - j11 * j20) * er + (j01 * j20 - j00 * j21) * eg + (j00 * j11 - j01 * j10) * eb);
 
-            ry = ColorSpace.clamp(ry, -1.0, 2.0);
-            yy = ColorSpace.clamp(yy, -1.0, 2.0);
-            by = ColorSpace.clamp(by, -1.0, 2.0);
+            ry = ColorMath.clamp(ry, -1.0, 2.0);
+            yy = ColorMath.clamp(yy, -1.0, 2.0);
+            by = ColorMath.clamp(by, -1.0, 2.0);
         }
 
         return new double[] {ry * MAX, yy * MAX, by * MAX};
