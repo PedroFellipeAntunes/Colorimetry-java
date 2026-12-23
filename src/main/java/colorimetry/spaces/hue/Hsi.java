@@ -74,18 +74,18 @@ public final class Hsi extends RgbHueModel {
         // Each 120° sector computes the dominant channel via cosine ratio,
         // the minimum channel via (1-s), and the third from the intensity constraint
         if (hRad < TWO_PI_THIRDS) {
-            // Red-dominant sector (0°–120°)
+            // Red-dominant sector (0°-120°)
             blue = i * (1.0 - s);
             red = i * (1.0 + s * Math.cos(hRad) / Math.cos(PI_THIRDS - hRad));
             green = 3.0 * i - red - blue;
         } else if (hRad < FOUR_PI_THIRDS) {
-            // Green-dominant sector (120°–240°)
+            // Green-dominant sector (120°-240°)
             hRad -= TWO_PI_THIRDS;
             red = i * (1.0 - s);
             green = i * (1.0 + s * Math.cos(hRad) / Math.cos(PI_THIRDS - hRad));
             blue = 3.0 * i - red - green;
         } else {
-            // Blue-dominant sector (240°–360°)
+            // Blue-dominant sector (240°-360°)
             hRad -= FOUR_PI_THIRDS;
             green = i * (1.0 - s);
             blue = i * (1.0 + s * Math.cos(hRad) / Math.cos(PI_THIRDS - hRad));

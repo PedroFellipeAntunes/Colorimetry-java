@@ -26,7 +26,7 @@ import colorimetry.math.ColorMath;
  *
  * Cylindrical metadata:
  *   isCylindrical     -- whether this space uses polar coordinates (hue + radius).
- *   hueChannel        -- index of the angular channel (0–360°). Throws if not cylindrical.
+ *   hueChannel        -- index of the angular channel (0-360°). Throws if not cylindrical.
  *   radialChannel     -- index of the radial channel (chroma/saturation). Throws if not cylindrical.
  *
  * Bounds:
@@ -279,7 +279,7 @@ public interface ColorSpace {
     }
 
     /**
-     * Index of the hue channel (angle in degrees, 0–360). Only meaningful when
+     * Index of the hue channel (angle in degrees, 0-360). Only meaningful when
      * {@link #isCylindrical()} returns true.
      *
      * @return channel index of the hue angle
