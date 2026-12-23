@@ -22,13 +22,6 @@ public final class Euclidean implements DistanceMetric {
 
     @Override
     public double compute(double[] a, double[] b) {
-        double sum = 0.0;
-
-        for (int i = 0; i < a.length; i++) {
-            double d = a[i] - b[i];
-            sum += d * d;
-        }
-
-        return Math.sqrt(sum);
+        return Math.sqrt(SquaredEuclidean.INSTANCE.compute(a, b));
     }
 }

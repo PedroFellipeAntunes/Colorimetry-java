@@ -1,7 +1,5 @@
 package colorimetry.grayscale.luma;
 
-import colorimetry.ColorSpace;
-import colorimetry.Grayscale;
 import colorimetry.spaces.rgb.Bt709;
 
 /**
@@ -13,26 +11,10 @@ import colorimetry.spaces.rgb.Bt709;
  * Applied to gamma-encoded BT.709 values (sRGB transfer function).
  * The modern HDTV luma formula.
  */
-public final class Bt709Luma implements Grayscale {
+public final class Bt709Luma extends LumaGrayscale {
     public static final Bt709Luma INSTANCE = new Bt709Luma();
 
-    private static final ColorSpace NATIVE = Bt709.INSTANCE.gamma();
-    private static final double[] LUMA = Bt709.INSTANCE.lumaCoefficients();
-
-    private Bt709Luma() {}
-
-    @Override
-    public ColorSpace nativeSpace() {
-        return NATIVE;
-    }
-
-    @Override
-    public double[] toGrayNative(double[] raw) {
-        return Grayscale.applyLuma(raw, LUMA);
-    }
-
-    @Override
-    public String displayName() {
-        return "BT.709 Luma";
+    private Bt709Luma() {
+        super(Bt709.INSTANCE.gamma(), Bt709.INSTANCE.lumaCoefficients(), "BT.709 Luma");
     }
 }

@@ -1,9 +1,5 @@
 package colorimetry.grayscale.simple;
 
-import colorimetry.ColorSpace;
-import colorimetry.Grayscale;
-import colorimetry.spaces.rgb.Bt709;
-
 import java.util.Arrays;
 
 /**
@@ -11,14 +7,11 @@ import java.util.Arrays;
  *
  * Takes the middle value of the three sRGB channels.
  */
-public final class Median implements Grayscale {
+public final class Median extends SimpleGrayscale {
     public static final Median INSTANCE = new Median();
 
-    private Median() {}
-
-    @Override
-    public ColorSpace nativeSpace() {
-        return Bt709.INSTANCE.gamma();
+    private Median() {
+        super("Median");
     }
 
     @Override
@@ -28,10 +21,5 @@ public final class Median implements Grayscale {
         double v = sorted[1];
 
         return new double[] {v, v, v};
-    }
-
-    @Override
-    public String displayName() {
-        return "Median";
     }
 }

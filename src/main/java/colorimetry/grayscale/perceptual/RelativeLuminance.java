@@ -16,9 +16,9 @@ import colorimetry.spaces.rgb.Bt709;
 public final class RelativeLuminance implements Grayscale {
     public static final RelativeLuminance INSTANCE = new RelativeLuminance();
 
-    private static final double WR = 0.2126;
-    private static final double WG = 0.7152;
-    private static final double WB = 0.0722;
+    // Published CIE Y weights of linear BT.709, rounded to 4 digits; Bt709.lumaCoefficients()
+    // derives them from the primaries, with other bits, so they are kept literal
+    private static final double[] LUMA = {0.2126, 0.7152, 0.0722};
 
     private RelativeLuminance() {}
 
@@ -29,9 +29,7 @@ public final class RelativeLuminance implements Grayscale {
 
     @Override
     public double[] toGrayNative(double[] raw) {
-        double y = WR * raw[0] + WG * raw[1] + WB * raw[2];
-
-        return new double[] {y, y, y};
+        return Grayscale.applyLuma(raw, LUMA);
     }
 
     @Override

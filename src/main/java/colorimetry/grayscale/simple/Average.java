@@ -1,22 +1,15 @@
 package colorimetry.grayscale.simple;
 
-import colorimetry.ColorSpace;
-import colorimetry.Grayscale;
-import colorimetry.spaces.rgb.Bt709;
-
 /**
  * Average grayscale.
  *
  * Y = (R + G + B) / 3
  */
-public final class Average implements Grayscale {
+public final class Average extends SimpleGrayscale {
     public static final Average INSTANCE = new Average();
 
-    private Average() {}
-
-    @Override
-    public ColorSpace nativeSpace() {
-        return Bt709.INSTANCE.gamma();
+    private Average() {
+        super("Average");
     }
 
     @Override
@@ -24,10 +17,5 @@ public final class Average implements Grayscale {
         double y = (raw[0] + raw[1] + raw[2]) / 3.0;
 
         return new double[] {y, y, y};
-    }
-
-    @Override
-    public String displayName() {
-        return "Average";
     }
 }
