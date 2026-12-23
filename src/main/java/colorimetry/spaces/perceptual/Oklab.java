@@ -1,6 +1,5 @@
 package colorimetry.spaces.perceptual;
 
-import colorimetry.engine.ColorConverter;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD65;
@@ -134,7 +133,7 @@ public final class Oklab extends AbstractColorSpace implements LabLike {
      * @return 3x3 matrix, rows X, Y, Z; columns R, G, B
      */
     private static double[][] linearSrgbToXyz() {
-        return ColorConverter.linearMatrix(Bt709.INSTANCE);
+        return Bt709.INSTANCE.linearMatrix();
     }
 
     /**

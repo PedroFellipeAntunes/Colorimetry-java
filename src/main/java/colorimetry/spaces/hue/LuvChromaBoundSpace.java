@@ -1,6 +1,5 @@
 package colorimetry.spaces.hue;
 
-import colorimetry.engine.ColorConverter;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.cie.CieLchuv;
 import colorimetry.spaces.cie.CieLuv;
@@ -17,7 +16,7 @@ import colorimetry.types.AbstractColorSpace;
  */
 abstract class LuvChromaBoundSpace extends AbstractColorSpace {
     // XYZ D65 to linear sRGB [0, 1], read from the public conversion of BT.709 Linear
-    private static final double[][] M_INV = ColorMath.invert(ColorConverter.linearMatrix(Bt709.INSTANCE));
+    private static final double[][] M_INV = ColorMath.invert(Bt709.INSTANCE.linearMatrix());
 
     /**
      * @param displayName name of the space
