@@ -403,8 +403,9 @@ public final class ColorConverter {
     public static double[] clip(ColorSpace space, double[] raw) {
         double[] result = raw.clone();
         int hueIdx = space.isCylindrical() ? space.hueChannel() : -1;
+        int count = space.componentCount();
 
-        for (int i = 0; i < space.componentCount(); i++) {
+        for (int i = 0; i < count; i++) {
             if (!Double.isFinite(result[i])) {
                 continue;
             }
