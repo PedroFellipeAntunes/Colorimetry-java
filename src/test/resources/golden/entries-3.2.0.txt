@@ -3,98 +3,314 @@
 # ADDED: key not in that state: operation	source	target	hash
 # REMOVED: key of that state no longer produced: operation	source	target	reason
 [CHANGED]
+convert	CIE XYZ D65	IPT	2b70281c3d68c47021e8cb3f91c46d7ae504699e68030e18468ded246551c555	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	CIE XYZ D65	IPT	739113f1d4482976ada36f2f8b69408ef9903aee676e12943ae7abf9c74c6911	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE XYZ D65	IgPgTg	a29cd94c4bd933889ddd2bd103592615e1e8408fa9d96901ecdc9e8ecd32c8d4	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CIE XYZ D65	IgPgTg	a29cd94c4bd933889ddd2bd103592615e1e8408fa9d96901ecdc9e8ecd32c8d4	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE XYZ D50	IPT	66c1e866bc223b8276c2d04eaecff8e6632f713f2a416ea1ccd02179a19b1531	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	CIE XYZ D50	IPT	317abd9c5937c09799d4bd7cc7e40dcd28cd7f32fa5b145132e99f9166250920	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE XYZ D50	IgPgTg	9148b8b080794cd2b7c5925be528480f3bf09497fb87ac243d1741341fe09175	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CIE XYZ D50	IgPgTg	9148b8b080794cd2b7c5925be528480f3bf09497fb87ac243d1741341fe09175	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE XYZ D60	IPT	4a17313de2e60dd281174c092f197567ee57b5ec3744dda3a2c0469b3875f704	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	CIE XYZ D60	IPT	b328da093660f4d7fd310fdde1f797e3c196bb64e73911afb87f2c50944f1487	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE XYZ D60	IgPgTg	94b090dde8bebaffcda0582b902610f6e70f3575de421f91afdbbbedb348c0b3	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CIE XYZ D60	IgPgTg	94b090dde8bebaffcda0582b902610f6e70f3575de421f91afdbbbedb348c0b3	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE XYZ DCI	IPT	ddc58253f00f6689e0f23e66b07ccb6b7a0652607d0e56bc528f59548132c8d6	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	CIE XYZ DCI	IPT	671561123795a11984eb95e90aeed05808e35fbdc8fd53b795e6f6695238395d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE XYZ DCI	IgPgTg	d720706ac1c8d0a6bd31eb8a2808c6e8fefb0a3a8e5ec8a187a9785cd61dd68c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CIE XYZ DCI	IgPgTg	d720706ac1c8d0a6bd31eb8a2808c6e8fefb0a3a8e5ec8a187a9785cd61dd68c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	xyY	IPT	3ee426fa1b0b7189cdc0c8d8b47177e51ae914472cac74916e673a8165b4bc49	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	xyY	IPT	83e4588f07da71fb74acbbe4453a246b4d2ab00dd1da1fac5969e3a8547f1573	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	xyY	IgPgTg	b33db7a53e6840f092e973eaeb28426fc7db205c397590162b6d9452f0c9bd24	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	xyY	IgPgTg	b33db7a53e6840f092e973eaeb28426fc7db205c397590162b6d9452f0c9bd24	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	BT.709 Linear	IPT	62a22305dbc453aee1e136c2b921fa99496acc5b1c34d24ddae37741ce668097	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	BT.709 Linear	IPT	ff79fa6024e1b2a31b63aad623158a6c3d8ba7685286620217b3d37a92dd8356	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	BT.709 Linear	IgPgTg	1953f5484b01f84399c723a57c3ea27e287c9eb414fd3616dbb9f38edb71d918	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	BT.709 Linear	IgPgTg	1953f5484b01f84399c723a57c3ea27e287c9eb414fd3616dbb9f38edb71d918	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	BT.709 Gamma	IPT	a8683577b4308099fa03397099738ab53c0b2c414982e8eeacec059d2d4f8e35	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	BT.709 Gamma	IPT	2ff8cd932a7c4340058a710e4aa7db56d14df927d780c486aa0f4ddabb89777d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	BT.709 Gamma	IgPgTg	eaac0e86ac8f378bd9d31ab001379926cd935b3668b6d584f9bff0460d3dcd6d	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	BT.709 Gamma	IgPgTg	38d13d7cb827902d2f96ee2bac469dbbd5ad9b852d3b9db57e214938edf3c09e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	BT.601 Linear	IPT	33136c04736b4daa76dc3aaf340016d3f3f08338ada0cefb24532289c8644481	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	BT.601 Linear	IPT	aa615d13ebdad3d7a82cb6fb8e94f2bdabcfdab426c1681ce2bca43bf7137854	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	BT.601 Linear	IgPgTg	bda5d7ec931937d32c1e38bb22db4c4945acfbca2dbdd7dc00f2f19bea07af6a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	BT.601 Linear	IgPgTg	bda5d7ec931937d32c1e38bb22db4c4945acfbca2dbdd7dc00f2f19bea07af6a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	BT.601 Gamma	IPT	e56e94230ec72416d7772ab6def45259cc8361ed493ba4b95fd3c5d86c818054	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	BT.601 Gamma	IPT	f66102f4889d3ba0cd30e2df643fe9a62ed9415398b9d6ea08c206a5b6d26fbd	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	BT.601 Gamma	IgPgTg	46f79966f69584aa9dac666bd48a50368e0d860f70810b6e4d32167f7790fc5c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	BT.601 Gamma	IgPgTg	f55838231feade3d89137e32fbe18610252c95cd9133c46a106f9f6ab52f52c5	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	BT.2020 Linear	IPT	a5a1ad167f40b8ec8fb834a7fd609bc746d396f98727d8e1ee0770be36eef804	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	BT.2020 Linear	IPT	fefbccdbe2c913f53400eb5bebf2f55aff5512b49fca8a2c6082969a3e25ef19	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	BT.2020 Linear	IgPgTg	1bd19b7043165bf89e3527194e529be1d1827770cf4efcfa96767b53fcdc0aaf	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	BT.2020 Linear	IgPgTg	1bd19b7043165bf89e3527194e529be1d1827770cf4efcfa96767b53fcdc0aaf	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	BT.2020 Gamma	IPT	18490ae557f2fdb1d3c36a4d756d8701564b0cdbf0efa30ecbad7630288f7e2b	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	BT.2020 Gamma	IPT	1b85d88c416f5bf62c2b94082098714b63a9b67ed837755eb92a00aaebcbd175	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	BT.2020 Gamma	IgPgTg	9ca8958fd57e148a6582c00402aaf0a67f65fae66f72d34c342a607d10029a7a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	BT.2020 Gamma	IgPgTg	5092501da508f89026e552c2b46893ef8ef799d3df382560dc15436c348f35c6	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	Display P3 Linear	IPT	2372a32fd718c87a1035ecae18aa6ecc4587a38f237b8a7974aacfac7597605a	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	Display P3 Linear	IPT	44a5cd28f059446c3f040c51a74f94157c36b20cebd0de2206ace73f2eed5863	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	Display P3 Linear	IgPgTg	a14cf62dcc14c7767e35f47027d5cbec4d7358e0146fcecdd0f38b9833f5f43e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	Display P3 Linear	IgPgTg	a14cf62dcc14c7767e35f47027d5cbec4d7358e0146fcecdd0f38b9833f5f43e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	Display P3 Gamma	IPT	ad854e325533f0a63c18131a24e2768ecc3bdf9e860c0cded35a56d8ecaeabce	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	Display P3 Gamma	IPT	4144f8bd82d9a11ab4920c9e1e28a9f528d97318c7178809c28664647616d5cb	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	Display P3 Gamma	IgPgTg	ffe555d12dff5b338ad655c5ccf279cf3f703524e70e15cd69a6b27f55c3da92	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	Display P3 Gamma	IgPgTg	07173ec45512cf106ff8cb6f8149a39e535986fd4281b8fab7e332c4878cb3b1	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	Adobe RGB Linear	IPT	1ef7b9b2c0de23d6c824518fcaab2209102e2d037c1a9faa104fb7392623d3c0	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	Adobe RGB Linear	IPT	725415a407f25bbb8646cf7c9e6380cfba8a023dc19d71c26f26123af808dfe0	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	Adobe RGB Linear	IgPgTg	96cb6f7b8605a2869ef439b1de5e5bfb50af2ff4e749cc64de72dd3b4c0a2232	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	Adobe RGB Linear	IgPgTg	96cb6f7b8605a2869ef439b1de5e5bfb50af2ff4e749cc64de72dd3b4c0a2232	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	Adobe RGB Gamma	IPT	633c905fb92f684a769cc85e686191a28c11683a8f78c359a5fc519b89043d31	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	Adobe RGB Gamma	IPT	5fbf506f07fa00bb15a37f6acd455c50da5b38114c04427c9b866742f8dd51dc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	Adobe RGB Gamma	IgPgTg	8dbc87e1587e9a5142a64b463fe5ab78f347692fd75498a31035c747f5bcfa1f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	Adobe RGB Gamma	IgPgTg	935fe216095d2748d586931b235c30fcf2e4e7b6598c99d14000cad974491c9a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	ProPhoto RGB Linear	IPT	6b1437becd88a3c910077c82a020e9fe1474dd9828257b868404d2418a876827	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	ProPhoto RGB Linear	IPT	611c6b40cc96f2a9903b6809408acb33c6ac20efe64573788caaadda786bda0e	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	ProPhoto RGB Linear	IgPgTg	2cd7f06406f34ecf46f1461e54cd5de2798f0042133c722877d555a10cd00204	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	ProPhoto RGB Linear	IgPgTg	2cd7f06406f34ecf46f1461e54cd5de2798f0042133c722877d555a10cd00204	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	ProPhoto RGB Gamma	IPT	5bb29731e0eede8e427e97a7f75a6c13550ac6390fa80814af7ec39bb39f1328	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	ProPhoto RGB Gamma	IPT	6aaad693440d396bf1af1f02245ddedb8e3360e11073396cffe72c6748c0f2bc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	ProPhoto RGB Gamma	IgPgTg	463113180b7ab9039ef9608794edf979b2046891c499a98979db212bdea1748d	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	ProPhoto RGB Gamma	IgPgTg	dcc2c58ea4fdb62a1afcf4d787fbd08ca4ed576b82de235a07bc0328e668d687	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	DCI-P3 Linear	IPT	445746afeb09837f5b3d5c6e57eb6742d2a92835f1a73cc62056dea18e8c4128	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	DCI-P3 Linear	IPT	a8247593e673dd8168b1fc634483377140277576c39af63f51d025a116895f82	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	DCI-P3 Linear	IgPgTg	ca2652129f11df242159d3c3fb3fc90358d24a1b3df86a791eca1984ac86f4e0	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	DCI-P3 Linear	IgPgTg	ca2652129f11df242159d3c3fb3fc90358d24a1b3df86a791eca1984ac86f4e0	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	DCI-P3 Gamma	IPT	91c3b7ffbe2f3b434451e14549165f362090017a6c158c3f60bd9e4b1f9800f6	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	DCI-P3 Gamma	IPT	ee2f23661216d0852db999e50c540786a9de280ef5e104318f1b5ce6d65def43	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	DCI-P3 Gamma	IgPgTg	1f04d48940995a79c4dd328ceeacaa7d9b8b38e3e36b52ce3b53e85b205ce288	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	DCI-P3 Gamma	IgPgTg	9ab148bea24488b6f655f23b460472243a2b45010b3819b6d36d81f1dd9a7599	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	EBU Tech 3213 Linear	IPT	cd0b0df8b1ecff880c91ff7c29fc4413b5745cda871238972c433f130e0233a3	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	EBU Tech 3213 Linear	IPT	c7094fffa0c5f1c971a946fabcce8f476d7b5e88b2d19bcf9c48e4984dfd72a4	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	EBU Tech 3213 Linear	IgPgTg	6e4b38e345148149afda78926ec45cde87c305ea8f35462fff6bccf46b3ee2ba	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	EBU Tech 3213 Linear	IgPgTg	6e4b38e345148149afda78926ec45cde87c305ea8f35462fff6bccf46b3ee2ba	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	EBU Tech 3213 Gamma	IPT	6817981397835428e927e55f7d8e1513fb4b1d941b4fc443a559a65a314a5f91	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	EBU Tech 3213 Gamma	IPT	ccc64fe2158df130ad9f7676e4cef319419f61c3b1ade36d8b1df2adcc30ca4c	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	EBU Tech 3213 Gamma	IgPgTg	a8170f4474de9ec05d29a83541466755e4bf23c7cac8a2b71a0d620392772c7b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	EBU Tech 3213 Gamma	IgPgTg	c124dae377dfc1bb4950c7bf18553a52d61d18316cd5a525c3805a84e8238a90	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	SMPTE C Linear	IPT	33136c04736b4daa76dc3aaf340016d3f3f08338ada0cefb24532289c8644481	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	SMPTE C Linear	IPT	aa615d13ebdad3d7a82cb6fb8e94f2bdabcfdab426c1681ce2bca43bf7137854	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	SMPTE C Linear	IgPgTg	bda5d7ec931937d32c1e38bb22db4c4945acfbca2dbdd7dc00f2f19bea07af6a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	SMPTE C Linear	IgPgTg	bda5d7ec931937d32c1e38bb22db4c4945acfbca2dbdd7dc00f2f19bea07af6a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	SMPTE C Gamma	IPT	ae27ec9184537777f84fbee5cb118476b6b74ba45b270169efafd8ee507c9d0a	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	SMPTE C Gamma	IPT	172213c0496e3d320ef2e2cb3c098a34b71a67c564b7a08fd34557dba6a93f71	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	SMPTE C Gamma	IgPgTg	1c74cb1fe6d55ae8a71770fece0874c12a1d5ac8be9c8bc71eb1c7745d7c3879	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	SMPTE C Gamma	IgPgTg	4ef67ca16dd954c3bdb78cb3099f857d8dafec9e7ad9ad473528355a8c923a8c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	SMPTE 240M	IPT	7d79c9d61783eb18f542c1f1d775cba64a86f4458dad366a2467c4540e16fdc2	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	SMPTE 240M	IPT	b75ba365ef0388a96784a2f2430addd9a68c89d0ace554e6975469f6b2948312	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	SMPTE 240M	IgPgTg	0eb7b92a9c64886427649ca4b2f7496d2c3fa6be97af53d89668c8ab4dcd4369	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	SMPTE 240M	IgPgTg	85b4b4700f6eb6d55fc838f04352aff125e141afb90d3c36b7ce1a2a81811894	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	DaVinci Wide Gamut	IPT	e2d72faa74b9a7c594238203066fde1bc7f47c30a9b1f4448252f1b38df38b7b	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	DaVinci Wide Gamut	IPT	f3ad2856262d0fe90b1029f5366680ca9646fb37b08733e4995b1ef6a67cd55d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	DaVinci Wide Gamut	IgPgTg	aaf3c2ca894943dc4d142a947eddc56ee3585e7933b9fd69716e5fef92ab6f1d	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	DaVinci Wide Gamut	IgPgTg	aaf3c2ca894943dc4d142a947eddc56ee3585e7933b9fd69716e5fef92ab6f1d	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CMY	IPT	031b8fa79167367bf256886d4c76ccbddfa9c44994774e1f1f9c5a6bf9afda3d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	CMY	IPT	c552065f540d6a1ac63c76135d8cae27b25e645d4598646667e2bdad6ac80be3	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CMY	IgPgTg	c417ef914b449a7832cbc28bc95f1ce213760d81c4c835ee175b8dbcdd2c14a2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CMY	IgPgTg	1c641b32e7ea05ec04de848b7ff45b54b2e1d153933cb5616cde112a66ab3319	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CMYK	IPT	e5efb0aaa6ea8980d1714762ff559f78c6f3d1ed79b0237d8e5653a40b55abb4	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	CMYK	IPT	55e7c42bb8046ee1fc16fbfc597031611b4b7952208d3e3ad30f4e2e1aa494e7	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CMYK	IgPgTg	6ccbd4c9925b3483a94eb92e0b19d503d55407f1bee6ba5b83afbab27824a524	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CMYK	IgPgTg	05a614780c60498ade90c6daddfdd8213a3f8cef5c268f8d24c66298a427de8f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	RYB	IPT	25d498563f532f62ae128d43cf3b1efff13639063e090b795fdc2353aa08d092	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	RYB	IPT	fde17ba59a3970b32d27ed6d7c6ddcd92451407afa18287a582cc3dfb53dc3cc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	RYB	IgPgTg	2600925cd11c5f41982075783cca8dc7003168a5bf731d88caaa842bddcb0697	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	RYB	IgPgTg	e4706393e6f2d2b41c8a733140dbd4ab41a90592181ba7a1357c335d7cf7ebbe	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HSB	IPT	5d3f45dae0c0261f64f6134d30072edce84536d543ecd18a862c1ebec5223cab	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	HSB	IPT	6fd9da6f104d6d72f231dae063070d6fc96dae84ea0657f21f700587aec2e0b7	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HSB	IgPgTg	f33f80a72b96806d51240c81526def21ff80a4f56a2d084f5aeb3673efbfc95b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HSB	IgPgTg	c610abcfa71c68bfaefdb48bbf2220bcab9d3723596a573a08495177b33db2df	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HSL	IPT	5d1920272f272fcaa367bd869684ba30a68b223feeacf7b1ab23037eb731a62c	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	HSL	IPT	a088ee7d79128b7e42c087a48611e64a692a870164ef5ce53e3973d59012fcfc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HSL	IgPgTg	18834abf2b6bffd114bc47b9c55889aabb6c954963ec58eed488db1da3ebd200	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HSL	IgPgTg	2121aaf62d0cf2f188abfc2587a77e97293119728ad86e4497d273f0cb37db35	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HSI	IPT	3e40a68a218fbf1481b2f9700a592c80016b965548d2f7dcf8dce1f535201938	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	HSI	IPT	eeecdafdd44cbefdd336733fe3dc48b9f98e148eee2bd6fb6420f41652a28331	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HSI	IgPgTg	1e902fa5a638ac735ea20b6cf610094275afb348d7390d9bf7b58682aea4e4db	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HSI	IgPgTg	1e902fa5a638ac735ea20b6cf610094275afb348d7390d9bf7b58682aea4e4db	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HCB	IPT	20dc7e14bfb831d44e39f93c0067d1083f2787e0a4c13a200a12c21571dc23a9	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	HCB	IPT	58d66ea1c282576b40959c8828ac56912e6b0f592c3142619d42ef5004cef35a	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HCB	IgPgTg	0ba06a808a4858d39f64542e6645bfcc7cfb6cab6dc19afac8945890f75179f7	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HCB	IgPgTg	fba443a3014b4a4d8b5e94032a19b9ceb5c5ef6118f0a03d7806f7c1d9924f50	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HCL	IPT	829b14dda9e46eedb3197be697eaf97d108ec3b7d35b27e35245cf5778a18d17	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	HCL	IPT	b1d31bf6e08838346c906f24532e0562d6ea816dd3872f1841b11685f89d8b36	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HCL	IgPgTg	d753dc2e5f05145bcdc1618c0afda092d2e292bbad031d44788f03f5599d72c8	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HCL	IgPgTg	d753dc2e5f05145bcdc1618c0afda092d2e292bbad031d44788f03f5599d72c8	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HCY	IPT	05455d3b0148b867d99522411671d9f0e7a52dcf78df8dcc3eb275fe4a54f6a2	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	HCY	IPT	707e5e755bb75507983773885a2378f590145615447fca5d968ec7de8385db0c	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HCY	IgPgTg	ac348e01e565fdc243e27d29d744d7bec5a85b0ccee4398a280514bce212694b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HCY	IgPgTg	ac348e01e565fdc243e27d29d744d7bec5a85b0ccee4398a280514bce212694b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HwB	IPT	38d0a93a5d7423a2d43a17fa407478056ec093c2382f3bcb4426782953c4ffb9	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	HwB	IPT	f6ac7ef97814acbcda8e1b7b5a321572bf401a3c928623f4047f9a791b436859	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HwB	IgPgTg	4d54ee5cc36484a690f1b75250cbe6bcf4e3a0697718eb252e5fdcce0586236c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HwB	IgPgTg	11b39536d2dfea17ee3f48d6dfc46a0acbcd774472fd011feb3a4c773b7496f2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HSP	IPT	6000073ea0f0caa02bb64ce9e7d285537062372d84f6429eddccb5d1cc93ea25	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	HSP	IPT	284083ddb24a6cf617ee26020c80744ba12e2dd7aed8520aab07074121235110	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HSP	IgPgTg	b33292a6ae540249fb4e348b0b0f4390b453a037f06890c5f24d5310937bc6a4	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HSP	IgPgTg	b33292a6ae540249fb4e348b0b0f4390b453a037f06890c5f24d5310937bc6a4	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HSLuv	IPT	b2a976f0708c0c0fb0ec3ccb91efd904649cb706cd011b2c16e26ab0f81c8cc6	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	HSLuv	IPT	7bc75653fe20acec09b3ada3565fa878a2e50dcddfd09f739a90672d4d4eb170	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HSLuv	IgPgTg	b1ed7163d2f9721ba61914e2f11901c49c30d9142add2befcf9a4cb0a19559fd	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HSLuv	IgPgTg	b1ed7163d2f9721ba61914e2f11901c49c30d9142add2befcf9a4cb0a19559fd	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HPLuv	IPT	5eee3e04cdc26a5a1408953b4e3e0e48bf7a098b43e0792b230903c1674bde56	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	HPLuv	IPT	0898c17c92cdea27c7780cfb06c6add7ef3da156144a3c45f0ecaaca2bda3149	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HPLuv	IgPgTg	b3184ba52a4f2f2dcf3f4847c336318fab971d51eb4589fde825453baeb3ea1a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HPLuv	IgPgTg	b3184ba52a4f2f2dcf3f4847c336318fab971d51eb4589fde825453baeb3ea1a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	Ok HSL	IPT	e1b627eea4e996dab5da365f7769359db3fa91ed05efb7d95a37430adc868bd5	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	Ok HSL	IPT	b7a4dc8656392577e17d47153ddfef7f8a1ec377466a4812b73c4b5ee10ae023	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	Ok HSL	IgPgTg	ccdcc4cb2aff5e20bf41f90944d0529fd95ba56d02c397313c38f7d480f78505	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	Ok HSL	IgPgTg	ccdcc4cb2aff5e20bf41f90944d0529fd95ba56d02c397313c38f7d480f78505	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	Ok HSV	IPT	ecb366fecfcca60cd14a0cdc09c2e96bf7c7d86ef07a767259998db098dbb73c	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	Ok HSV	IPT	80f124a44fb12438bb3b6b63bb0a7d9c07b600b2b51e8ada2e470e8fe2d0ddfd	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	Ok HSV	IgPgTg	1b68d82da308d8faafe1463ef72b48de46877cdfb34947b79d9ceab788d05de6	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	Ok HSV	IgPgTg	26f1e43a43d838ff2bdcab596036a894b479f7327e326b9f97fdb8d0c93afc80	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE Lab	IPT	bc43749a072b2982f2c9bdac384aa0b79846acb43d488bafe594bb43a09f1fa9	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	CIE Lab	IPT	3387bb00c1e87626193911ecec6495e6c22b4807af4e7cdbce48ab360378fb90	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE Lab	IgPgTg	57d29d3b67c3f24068ee224c91c8ff76f341bce9b858390eb669758f5b129d98	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CIE Lab	IgPgTg	57d29d3b67c3f24068ee224c91c8ff76f341bce9b858390eb669758f5b129d98	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE LCh	IPT	a8d07912f6a54a2c1c0962f774feced8c84f347fe0cd32fe12e18bd8cff0256b	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	CIE LCh	IPT	9980b704a101911b921d6cef9ee38d5219dbe1dbfd39e50136095afe385a3d12	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE LCh	IgPgTg	b216dda208ae96b08a497e131f61dfa24311d500b1dc7531e356df58d82e40ba	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CIE LCh	IgPgTg	c7dd579f229d0d1ebc7217f0460861d8262a38cfac19c6706ef370fd4bae4881	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE Luv	IPT	d25e51ad195a5ed61bda11a97a0d775937eef3dbfd49c0b635bfba65c1b0bacc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	CIE Luv	IPT	8afbb38037ef45cf70e47d41403bcb92d91dc41f0a8894e9eb56d17a469e624b	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE Luv	IgPgTg	db91d91f68ed0907b4c0b7dbd92a3ceab61b76f178a1292fdf1a4e3e4f8db62a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CIE Luv	IgPgTg	db91d91f68ed0907b4c0b7dbd92a3ceab61b76f178a1292fdf1a4e3e4f8db62a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE LCHuv	IPT	ca1a6de5cbfb2929727da85498ecb12fa0c71c5a76bbe28ffba31738d5a02264	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	CIE LCHuv	IPT	b6d38382160610b029d1765250bde221a00901f47dc22cd412cee02777de416c	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE LCHuv	IgPgTg	e8ea29eafdf58994c6a259d99ca71bae3dd06c2d149f46f18df6f263942b88ff	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CIE LCHuv	IgPgTg	933f0ad6bd9241e26fcd1c9b97439d73bee7471f2b2bff5c7154949d7aa3e601	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	LMS (HPE)	IPT	8d0d8aae3a744a6e8bfcc6b1c15bd948b7237723bfadde72a55b98d5c9615b7f	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	LMS (HPE)	IPT	8cb9e0cfa539b9376be711d8fe1d811755a89229b38db369319713a9642a8b40	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	LMS (HPE)	IgPgTg	ecc47e12b90fa4bca09a154d1cc9806f8fcb5c9829e20fa6e4725e0e14ab14ef	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	LMS (HPE)	IgPgTg	ecc47e12b90fa4bca09a154d1cc9806f8fcb5c9829e20fa6e4725e0e14ab14ef	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
-convert	IPT	IgPgTg	530d2f9de176d0162e032849332db497c4f4cd49f01a712aa9defa1312683082	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
-convertRaw	IPT	IgPgTg	530d2f9de176d0162e032849332db497c4f4cd49f01a712aa9defa1312683082	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+samples	IPT	-	6d0968b5223c484106c8b72d1890d0d222df8b890c3746ddb22d37505eecee73	IPT samples include sRGB colors converted to IPT, which follow Ebner 1998 (thesis p. 146)
+metadata	IPT	-	2dcde14a233bab86fb140846037f0c343fd11b6678ff44c06d133b0914bfed6e	IPT parent CIE XYZ D65 instead of LMS (HPE) (Ebner 1998, thesis p. 146)
+normalize	IPT	-	60aabd11d0163d80d772c03c40e9a4d9bc522cd9e87915071d1d708cb7f8d49e	IPT samples include sRGB colors converted to IPT, which follow Ebner 1998 (thesis p. 146)
+denormalize	IPT	-	7a5398fc8c5285ded385b0974e14c9786f114e937267fde1f703b7fc52ac7801	IPT samples include sRGB colors converted to IPT, which follow Ebner 1998 (thesis p. 146)
+denormalizeOfNormalize	IPT	-	a26518ea6b6d863413d175586e6fdb6f3436ac4afe2f0b5204491bb1dbe4c0fc	IPT samples include sRGB colors converted to IPT, which follow Ebner 1998 (thesis p. 146)
+formatRaw	IPT	-	2da3e5ab8889f2c5b7cd93ec23fd7e33674710ee1cd383329d9355be4f971deb	IPT samples include sRGB colors converted to IPT, which follow Ebner 1998 (thesis p. 146)
+convert	IPT	CIE XYZ D65	1b52999b740e766f1fb771dabcab4bf9c8c14d6089426a2f6e8baf61a03ebee6	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	CIE XYZ D65	1b52999b740e766f1fb771dabcab4bf9c8c14d6089426a2f6e8baf61a03ebee6	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	CIE XYZ D50	be7b1b538a14638f389fa0a6fde8dc4f4b2abfdc34c5030cac20b68a561f28f8	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	CIE XYZ D50	be7b1b538a14638f389fa0a6fde8dc4f4b2abfdc34c5030cac20b68a561f28f8	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	CIE XYZ D60	04090d1d73d452e7dd2a6951c57e984158a9ecf35e9270bc552dfbd633d8348e	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	CIE XYZ D60	04090d1d73d452e7dd2a6951c57e984158a9ecf35e9270bc552dfbd633d8348e	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	CIE XYZ DCI	8f7dba81b6b618a0d7e893c72ca937a6ae84ac29bf67e50af42850947bb26764	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	CIE XYZ DCI	8f7dba81b6b618a0d7e893c72ca937a6ae84ac29bf67e50af42850947bb26764	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	xyY	e18ab9894fb7119c47be2bba1baa14039c3275dac1e3cbcaed4e26732d102045	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	xyY	e18ab9894fb7119c47be2bba1baa14039c3275dac1e3cbcaed4e26732d102045	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	BT.709 Linear	7d50b421aa0cc6151f909ee1dec5df4a547b5c0efb438bd898b1da37641acdc1	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	BT.709 Linear	33ff29035764f69566f79792e6228587f5040f4e8b722c18625b9f86be088998	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	BT.709 Gamma	c3d6749e6c663592a4c85c0944d21297c87bb0670687e417bced6106d9b70fc4	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	BT.709 Gamma	101d7b911fb8be61cdabb56a45f33c08a593ba44d598a1ea71d26490e661de2f	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	BT.601 Linear	664447635477cb363de60dfd074714fdca89506e067cfff8d5c4847533647faa	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	BT.601 Linear	f7383239f8c81ff34f181470f7ed955427546d2939eabbe24ec715c813e0ddbc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	BT.601 Gamma	d21e311fa9a70b0f44822bc6c3db1840aff15be81bc6b1201214e3866eb9fe4b	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	BT.601 Gamma	c3b9f14b49eb29bed6a0e652a038391c2487294665d276e30233294f0ec74c9f	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	BT.2020 Linear	76ad9d193989db2172185a332de17d55bbfc3a021bd291f2f3f8aac18ee502ea	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	BT.2020 Linear	2315e24d2fad0c192e987fcca805618cd0393ad0d25fd53b2992e6db22d1c734	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	BT.2020 Gamma	41ddb15feade3a7a668f115128cc6d38146c06da9a50a631ca296f3a2a2b3825	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	BT.2020 Gamma	5999e7a4e178b600613f5e1aa516518130ab2df003c398eeb88a3d36894f8822	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	Display P3 Linear	1f8ffa862f8fa0287d7a855df73a4c7e05390bad8c918275b2aa7f08f6dd49b0	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	Display P3 Linear	2da11eaca63e2a9fed758b042c5d6ebaf2a1832bc6f062d6f759f968420e4565	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	Display P3 Gamma	17eef772d274418dfb990483d41b3a0e1631b892af093966274b3b04110db0c5	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	Display P3 Gamma	8999026c13ba98b37a5bd96772300d7aa093f7df31dba3dafc7235a0aecb6b0b	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	Adobe RGB Linear	6a6d9207d93684763b9dff38ef371a1261c2eade88d8a5f8f1fe810be91d7401	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	Adobe RGB Linear	6654e536a78ac4f29e15a30919f081e6291f2a7943c31648bf94d00aaf3765f6	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	Adobe RGB Gamma	bdb12728475c6f46d2351729f1e0ead93bb93f8954cffdd4bf5e9f518d3c1938	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	Adobe RGB Gamma	33765cd5e62ca43a4d9e0575a38bf172bf45e14b06f1b240830b95d37a571bf8	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	ProPhoto RGB Linear	c25492235fe5bd2613e2c011863abbc196c4abcde479301e2b5d1dea862a7c8c	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	ProPhoto RGB Linear	ff92d671a4484e0ba392f85718be8d6d32e378745067b63073a23cb8d0a06d14	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	ProPhoto RGB Gamma	337414fff15754ec163211ce1d8ae37dcb5b8e458468650f9f2292275189426f	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	ProPhoto RGB Gamma	204e647277ae2cc9b24f84b09fdf77215978bcda7662998f461a887a750970d4	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	DCI-P3 Linear	adbac894b97d28fbebfbfdacbb7b576e44c34c1c66c628bc8b9d05e6f31e596f	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	DCI-P3 Linear	8b119b57b98a20fae7b83c9af3461daf87735bc54fdf1d79aced03e40d5006f9	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	DCI-P3 Gamma	3c63de254a883838ce36563beff91d55ff593fced70f253b5b2f12255f9758fa	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	DCI-P3 Gamma	43c1eafea801ca1b8fd9952447512fa352136442427e6f4fa66a9c2f1b315c1d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	EBU Tech 3213 Linear	7a45ec5877a979b57197e8dcc5083abcb8daf319e662dc3812dbe1ae1e6ee93d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	EBU Tech 3213 Linear	19cb5ff2ab39906c9b200d80368afd8920a3fd367994f7eac8c35238c6e07ca9	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	EBU Tech 3213 Gamma	b44d48ac6b7d93dafd2f24cdfe9450d20e61c2a1aaa1b9ee700dfee413d49f91	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	EBU Tech 3213 Gamma	dc7c657f15911869c10437bd91d84f724932899c0ae5b4470be9cebaaab1d140	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	SMPTE C Linear	664447635477cb363de60dfd074714fdca89506e067cfff8d5c4847533647faa	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	SMPTE C Linear	f7383239f8c81ff34f181470f7ed955427546d2939eabbe24ec715c813e0ddbc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	SMPTE C Gamma	8190aae3883aed711d5fae5f9ac200500b59823267e555b900c194e38e9683db	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	SMPTE C Gamma	173e622664dc78a1e1b38ec2ef568f784c871f38de23d69126142ebb76fc8c0b	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	SMPTE 240M	c8d68d53bf330b27e78501d5044c62619c8902e6b7a63a3ddcfc2254fb060fdd	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	SMPTE 240M	2898ccc92945f4cb83b2e523ac51431f2f43b10a7aaf2b7aa764ee5ab1a9b89e	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	DaVinci Wide Gamut	0a0186e022c7f560ee3822aaf66eb9282568061a370a026eca522c534d48035e	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	DaVinci Wide Gamut	0a0186e022c7f560ee3822aaf66eb9282568061a370a026eca522c534d48035e	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	CMY	b7861ffc93bd6a17b959f59c74f58511191acf37105372d0713c0dc18f70d68c	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	CMY	bfe86f334a17ae71f29ac72e32d9230c22de267104605565d166a7a2739b3995	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	CMYK	4a8623a852142fbcd349f4dcadc1e1500b8f02f2ffc7579b8659b4c8de09ae6f	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	CMYK	2cc5a70d27621305aa29492cde01f0881521ad3dafa207ce6915e0f57e5069f5	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	RYB	422b3b7a9e1130e547c8b3513c6900b140833a0b2166c42c0835f68af7e139f7	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	RYB	f10515974a8197e0fa662876ccdd477c54cb3b72b86d349a17d4502d97214c63	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	HSB	2f40fb913dd53d0d0f0e6ef2ed33b847cef4fa0be9db60045de603743409ae97	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	HSB	5f206ab4526921b73e82adef90d836f22e58cc46de8d8ab12508554286779c25	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	HSL	a325e4f5c8f71a8c1a19ed26d6b28f71b8a37fb5b667b40a42a62cbfa5ecb8e4	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	HSL	6f93b0e09a2f69c1381c766cf215f5a1d23322d157a16ab3400f435cedf67998	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	HSI	53c8de5e3f18ae29396a55f21305fb606cf649c10e05eec7015240d294f52792	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	HSI	f0109f8f9e114bb9c500bc7b62a45099ec6880597866141286524f53ff7738b1	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	HCB	28542e92b7d9edd654fc4662559d9613c5a15c2b9aa2cd4c362ce7d8e3717697	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	HCB	8daf4557c8709d903bca4419950f1c1e030c4be17d87fe13b47131adc3e086b1	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	HCL	a42836d10ab0dca1400d97306510cf8216818efc2241f64a2d4ea7e3eed56918	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	HCL	f20d1de9a6b97f0fb6196e2b0bea210cd6816b82cce134352ddb5302158e2ddd	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	HCY	a164a2b3285d23857dd942f88f2d9ab1ec329cf41b47eb1a3ff1a34ea3007c6d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	HCY	77c93a59f3303b59bcf8940ef6ecea6aa5fd34dc1c638ad1568f07570e479c1c	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	HwB	93fdfdae8e3754a83f7c81a28d334df13654a8ff9e730f378c0f5d4c23b9fb1a	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	HwB	dbe9ed0d8d07474814a8a7fa58382ff2af17c366e154216dae7eb914356df2f9	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	HSP	a0bafa02df25b77b2b8e1e7bc814ff781ca9db8ab90da8079084aed90e915ebd	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	HSP	f70a029aa30a1f502636703b97e718dc8c1190ec5028052d1de1c95753b9beba	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	HSLuv	551539cece5f291c139621b454dd5825b6902abb14f2484cbc89ac5dc971a5dd	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	HSLuv	551539cece5f291c139621b454dd5825b6902abb14f2484cbc89ac5dc971a5dd	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	HPLuv	e205c3c2f7b30a25d7680ee3fdbaf8100c79bc7d45591ab7400d9607d3a66b06	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	HPLuv	e205c3c2f7b30a25d7680ee3fdbaf8100c79bc7d45591ab7400d9607d3a66b06	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	Ok HSL	e0f96a3dc13ef731b0d2f80ecbc0b9f0a2a5f1a58f291fb02e7964b7d9700d8a	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	Ok HSL	e0f96a3dc13ef731b0d2f80ecbc0b9f0a2a5f1a58f291fb02e7964b7d9700d8a	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	Ok HSV	e2ff35146bd1f612cd7bfe195842084da7b172d99025aff8499c454b20c13519	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	Ok HSV	d1cde4ebea7f00ecf6cb58fbef6c9f36b6234f35ebea3e387c2bf3cad003c291	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	CIE Lab	5e8e6e571f796d96895bdf4c4fcc6ebd1562be91291ea8468fd2e658ec0c2c84	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	CIE Lab	3b92cae6302b7f1cf44561baa7862b5db3dcdfabc91ae7ad2e7e89631a46b22e	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	CIE LCh	7e3fa2e82074035cd5d0d2138d50be1849953ee56d0294e6331460283d8b1dc5	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	CIE LCh	17d54c692d04e5d2184554f0269a7c5ed3ea2bcaaf73d2cf3fc9aab82f161be5	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	CIE Luv	8c00af8536476d155f290660695eb185f8758c3dc0b47f9e8da5621154455a37	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	CIE Luv	f5c248c02e318fc4caf2878b6bd1bc5b4a777a1ac498a57e2da27e5126fbe985	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	CIE LCHuv	68ee1154c064e84c6e9bd83e09c07023ff2e070b6f4c658dd913f795a1d3d0c9	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	CIE LCHuv	95a7474b2c47fad61b0ff58521d401cf39265a5b7d8ed7334be4ecfd5058192f	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	LMS (HPE)	f9253c419b5d51ddf8c36384a66496fd68c7990d0a8dee2d4f4f4185196d59cf	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	LMS (HPE)	f9253c419b5d51ddf8c36384a66496fd68c7990d0a8dee2d4f4f4185196d59cf	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	IgPgTg	4079849c8cba74efe17c8cf9142b381ecdde615faf06013a61372c1d6fb5112f	IgPgTg as published by Hellwig and Fairchild 2020 and IPT as defined by Ebner 1998 (thesis p. 146): both sides changed
+convertRaw	IPT	IgPgTg	4079849c8cba74efe17c8cf9142b381ecdde615faf06013a61372c1d6fb5112f	IgPgTg as published by Hellwig and Fairchild 2020 and IPT as defined by Ebner 1998 (thesis p. 146): both sides changed
+convert	IPT	OK Lab	d38f38a2d7e8d958274477522f69bfb0e1e586b3fae41d40d6e10b7016fe5348	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	OK Lab	4df5fd7fa2e65b39d69bd41595566768547d64a7d7ab9533dc82a2c6b0a91989	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	OK LCh	95ccfa50aed47a6901eb6e7a5d7c5a67f20e5c0bbca66a939b89578376a826a0	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	OK LCh	305146f3cf5bbf9a7aa8d378981ef098919d3622627dbb2902e23ed5ea847da9	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	JzAzBz	5ba3fc73884efb261e0c60c7475cd1072501decebf3f9d47206cea09131ab550	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	JzAzBz	bc4dd8008694063f3ddb41a9199d995161aa4df49ed92f5eeed4bfc32cafaf13	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	JzCzHz	15b38bff1ac614aa05c8b8c9f889a0bdb1b1c5c9625cfced0e3deccdb8d3529c	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	JzCzHz	cf5705f895713cacdcb4c39d0451768a904168bf6c4a169453c927a9c8cf5673	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	ICtCp	46a608ef640265bf44c726913f975d750a4833c4555071b180d3308389da37ac	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	ICtCp	ed95e5167dc58edd0ae26eff6a3c7656790e301cb2219af859e33c9942a5bb89	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	XYB	d314e9531cecb92117ce29338ff5b6873839ecd89403d1d61077d0c9f5cedaf7	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	XYB	d314e9531cecb92117ce29338ff5b6873839ecd89403d1d61077d0c9f5cedaf7	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	MSH	b644784249bcdb50bfdf038b89d1051d49e8bf79a384ece041257007436144b5	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	MSH	d8b5cbee998d5451fc64ed05147999d6bb010c204b7a166ab0459e66604f15ca	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	ACES 2065-1	b4d2f2adfec56b76375faa6b78b5456953b69bcba9c8971e6f1c146833e5bb94	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	ACES 2065-1	b4d2f2adfec56b76375faa6b78b5456953b69bcba9c8971e6f1c146833e5bb94	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	ACEScg	6f966132e4846670253d06900d7c378ba5111e852b94264eb82f9e7aa52d1c21	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	ACEScg	6f966132e4846670253d06900d7c378ba5111e852b94264eb82f9e7aa52d1c21	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	CAM16	f9cced32019e7004b4b483ed2fd75bf0830977da91679caf436335e10a2341bf	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	CAM16	348a21308dce6d4be32b286fcf12be196c891fed7fd9827d24bf8184c49810bb	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	CAM16 UCS	45257777fba58e9a55c7843065f95364f0957aa86b7dd93425a0b25848100192	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	CAM16 UCS	64cb9757097be6d4b7829c2b2df26cea842bf5e6f5f1725cef92a63dec66ec53	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	CAM02	76f3ae92a6b58f1cfb98a6532c3b146a3ed20e241f3879235cddd1b280d1d0c2	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	CAM02	5920c62e9c9d622c748d6f6c2eaaf9a7369233ec40637d36bbb99e518855956d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	CAM02 UCS	e20a951099d21de317a56fe1414f5e51ad9f19d66c188ecbf6978c40bbeabab5	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	CAM02 UCS	57213f3068662c091ceb84cb4f021e2b191fc3de87b30f0b496281d5e2ff972f	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	HCT	138bcccfbf9464fff5f9770829fb03c1cd8d3f8f936b4b8d3f767206887c65e2	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	HCT	f3ced88b2b36b170944abc1e514cbe3b896c7b95787e34b269a2eb5d81c0d2f0	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	ZCAM	ce4df092c3e6b02d640380859c17137f965c6e5ba30c117cffb6e57b136d4e1b	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	IPT	ZCAM	5f8d3f41c562047bc7bd682675c0df73fe68d2891a215153c2ff3c1c79d2eb31	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 samples	IgPgTg	-	710f8eaef593a1f8d881a7588f4847e3c87a618748c32be99914fd307d89d8f5	IgPgTg nominal ranges from the 8-bit sRGB cube extent (Ig 0..0.9742, Pg +-0.394, Tg +-0.4368), no channel bounded
 metadata	IgPgTg	-	7d5bc16b265c6d00af57c65e862d2aa8c823e87591162db9a43d01a027caf69d	IgPgTg parent CIE XYZ D65 instead of LMS (HPE) (Hellwig and Fairchild 2020); nominal ranges from the 8-bit sRGB cube extent, no channel bounded
 normalize	IgPgTg	-	4f58d22d433facde39e7072d35650bf605ff0822850869ec9adf6a7b1a4b9149	IgPgTg nominal ranges from the 8-bit sRGB cube extent (Ig 0..0.9742, Pg +-0.394, Tg +-0.4368), no channel bounded
@@ -191,8 +407,8 @@ convert	IgPgTg	CIE LCHuv	1a544bc0f4b42143713a92102f7bdc123bca6b3139efb595806e5d4
 convertRaw	IgPgTg	CIE LCHuv	d2cfbfa11027bd33d83f33a89e55d3b06c4751e6c3f8c261884efaf62346d3af	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convert	IgPgTg	LMS (HPE)	e78053be8a0ed473dd6ff2fdf825c2d2b95ef75b930f9444f7565f676b7b1ba2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	IgPgTg	LMS (HPE)	e78053be8a0ed473dd6ff2fdf825c2d2b95ef75b930f9444f7565f676b7b1ba2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
-convert	IgPgTg	IPT	97edc612eae6aee8a71957fbaa535e9be7e5c85f1a0ad0bb5aef379f6da1b5d6	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
-convertRaw	IgPgTg	IPT	48ee8379e7d22cc9a23e1e9fa49697317475f18e738dcbabe86dd8af11c22a69	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	IPT	4c02be7bca0445c3a90e94c8a08ef64a488f93da7b471fb3e693ef70829fc5c1	IgPgTg as published by Hellwig and Fairchild 2020 and IPT as defined by Ebner 1998 (thesis p. 146): both sides changed
+convertRaw	IgPgTg	IPT	c6a678424635d5e674080a9dc415f5309000b8addf8fffd3a390269422c07734	IgPgTg as published by Hellwig and Fairchild 2020 and IPT as defined by Ebner 1998 (thesis p. 146): both sides changed
 convert	IgPgTg	OK Lab	31f7bcf8f50da0172b64f271c883d8dd0c8a1b554cc62674151bc95805a7fceb	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	IgPgTg	OK Lab	bd52b14b91d0852991f44420fefc74d9c7b6aae3a875f901339d489753e44d52	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convert	IgPgTg	OK LCh	0dbb219d623b0af2dfb100d717e5a56dc7b355e301e7d2747269f1bdc5a7f865	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -223,39 +439,73 @@ convert	IgPgTg	HCT	a50017160b9d906a028cb6a57f238d418943c88c19e43d5a43f01fb8638a4
 convertRaw	IgPgTg	HCT	09116ed9560505ac5d0b7e752c0b907fad0d2a608e01d6124da1e2d518b98d21	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convert	IgPgTg	ZCAM	d75015ac3c3045e49a782d954f1b3269ed77222922ce943d408184baf412b865	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	IgPgTg	ZCAM	a3a16e1471ea79983d0008386c6af45eec4f8eda5f56c1718e233384c4f53fc0	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	OK Lab	IPT	b5811a3e1435bae89a257eb0ef48343b089f64a2f2e4ab60a1a66abe44658fb3	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	OK Lab	IPT	8691c4086f28b5de94e6a5b3a6a2eaa1c3fb8e5e1d62b3d05475282379f2b7cc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	OK Lab	IgPgTg	3920bca45727cc347ee743a961b7b7d8f81e63d217f2c84aa1b81344d46e958f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	OK Lab	IgPgTg	3920bca45727cc347ee743a961b7b7d8f81e63d217f2c84aa1b81344d46e958f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	OK LCh	IPT	a795afda2396eac784f4b07724ffde5d8f353ddcda3b5f431a684fdbe0ae4955	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	OK LCh	IPT	f8cb4bee72469f4359c71db329336f6fd944376438f45929504030ef48dd9a22	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	OK LCh	IgPgTg	85db4e4183e075b8979ff3724cc4f20f2c107d80c843abb2839af2458a57ef19	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	OK LCh	IgPgTg	6bd9464336dd45d5353240eb235332e1e7ac4e9480168505ee35efc737fc444b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	JzAzBz	IPT	99c1d0c7bcfaf0faf5996d6cf9c4ef1e4e328ebf5df25b521dba0b915cd1be83	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	JzAzBz	IPT	3edbfaa0d5b14d8b3176e4c7a00b1c580fcf6e40c37634d74f04d39c38302bdc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	JzAzBz	IgPgTg	e6a9f2881fcb18d2061d678c8f05fae485374a37074cc06cb2f11f7c26f8f3e0	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	JzAzBz	IgPgTg	e6a9f2881fcb18d2061d678c8f05fae485374a37074cc06cb2f11f7c26f8f3e0	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	JzCzHz	IPT	106fa6618a4ef9fa56e9ff00561e97d38fdb3550c4c113cd716f81788825d136	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	JzCzHz	IPT	9e203c60ae62bc7e4b3f314a9f06c18cfbe3a9b8f907be81ae12d1272ae9b81d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	JzCzHz	IgPgTg	8897c16a6ba19189b250b4a4adc1ff652c7783c2c42e011b03d1e49c02d323a3	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	JzCzHz	IgPgTg	679c673a814211c110c2c239cc58ef2e258673c55d0df5fd5c615f0763fd8f01	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	ICtCp	IPT	31ac147b9ff354180823b0eab3eacf8051e3e49ab0ca5070d04e5a01288a6bd3	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	ICtCp	IPT	02b356cddd29a3bb2789b6e2969c76b748adf962b67441fe30e20bce061d0489	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	ICtCp	IgPgTg	cbf942fcaeab5db66077730ed997e1e652914ac6f29000fddd09b665cadff2e4	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	ICtCp	IgPgTg	0f8de5644f8322a32247463ca1ad694a24682d102330f2262f8affb316dbf698	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	XYB	IPT	526b69fd9b672fa4b25b4e04d2855efd6cb5029734e2188d7e7ecca12f7fa1f8	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	XYB	IPT	7c37ccdbdf6377fa5ba7d4d42f4c557773cf79cc189087e7bc9fbdf3e4449f40	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	XYB	IgPgTg	463dcb8bf5db5fd7b9d99a2243bc4e97d22cdde2e1b01bf2ad90f61617af6466	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	XYB	IgPgTg	463dcb8bf5db5fd7b9d99a2243bc4e97d22cdde2e1b01bf2ad90f61617af6466	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	MSH	IPT	5a1de4bb388fbf42d7c0f1335bc50ec26be62e477eb6b6e95287cbcc5eca8eec	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	MSH	IPT	59d973d4da6fe7afa4653262d02c61f718bab68f9a68fd956f03e0352f075f5e	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	MSH	IgPgTg	1ce8d604c074f6801ba88f19848574e4fc4a7d489d2ec93b3d762e4a1e808103	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	MSH	IgPgTg	b538481458adb146a4819b7eb3339fdb2d5e582638b8e388d2cf93dbf7579b90	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	ACES 2065-1	IPT	2c629b22a31ab390fac7eb98f2e6be7c9e2423ea0a265b549d1cefe644b8d722	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	ACES 2065-1	IPT	8a4051d51511de1cd4a62be19ba899e3435693824721cbba3a4dd560f5e5e016	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	ACES 2065-1	IgPgTg	c0b319e2103c00786aa00305829994641f7d2fb8e1b185255c05ab58871c1083	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	ACES 2065-1	IgPgTg	c0b319e2103c00786aa00305829994641f7d2fb8e1b185255c05ab58871c1083	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	ACEScg	IPT	9508c6feba5ad3cec1ce8fc54573e2694a7faebe3980ca96329c4ebbcc9792aa	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	ACEScg	IPT	dd5c05d1564e0ae91f56ddfc9af68579b86bed35c0b9f988c708e0323075e536	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	ACEScg	IgPgTg	8e285960654b15c1e0a2878b283d50392522b6114ed2890970073d645865620e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	ACEScg	IgPgTg	8e285960654b15c1e0a2878b283d50392522b6114ed2890970073d645865620e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CAM16	IPT	09de254861f9c47034a5f0c93eec3f6c3d07a14cfe1cf4e89f79191b028dd54e	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	CAM16	IPT	fa091196f92e2504a0b6140b0ee0b2823f9b087ddd9ab5436a692c5c64144ac3	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CAM16	IgPgTg	5adb624f58effd7363e3a31186dd4720f4683b33cbcc374853f07aff8ad0abc4	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CAM16	IgPgTg	dd36c407128865f0d311a27038963f3678453fcebc60583c691a49640760b3bf	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CAM16 UCS	IPT	36767f8dcb70277939124e705106dbaa3bd5e8db0ee0a3d23d2a57c8f683cac5	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	CAM16 UCS	IPT	10c28c4c1dcfe77a908a2de68e2bf9c0e8f6f267000885b639e849853ecf1042	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CAM16 UCS	IgPgTg	cf3db65236c58163b75d9065783256b8727b9a9a01548cec8171b9f8e49e5e09	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CAM16 UCS	IgPgTg	7da38d2b09a54471077ed5c5b3f54797909a972cf35f894db5cfe799ddb3917d	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CAM02	IPT	88c53c208cebb60fc05603617b8467eb3c91c4661692c63eafc41dc5743fcd6b	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	CAM02	IPT	8366d3b10f1ddc168aad2be22b2ef0b2bc0f5df92e2ac5f42db96dd4ee244a27	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CAM02	IgPgTg	f849e64b0d088f63da6f18386499f751d37dca6ae4caf3754554964f09bf41af	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CAM02	IgPgTg	480040d3e751fa2a61b3d81d71970641f1c5452b60048bb8d9e6b462cfa8166c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CAM02 UCS	IPT	5ed1523136ba837e86e3c58656574ccd1a5d2f1fec848a81832210bc430d3366	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	CAM02 UCS	IPT	ba3dc7162a2769e22597a2106da70a0c29542dae8b7aeb4d17744161caf9ecd9	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CAM02 UCS	IgPgTg	022a72f234dbe5469c6076cd12964d68443c649922a8911f3703e3ac862a04b2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CAM02 UCS	IgPgTg	044286ee524c55ceae49031e878ab44c61955b8b4775e69a295cd208fcfd0a9b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HCT	IPT	17ffa3e057f68e5ccb19305ac63a2229c67d4461e747c5293c457e00413760f2	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	HCT	IPT	7f2d7a5143cb16e7fffce9143c597463440688f6456d95365755b2dccc512842	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HCT	IgPgTg	5f8ebd042b0903a47d46442b3ed8267c2b6e5c6b276119f4b7db73c8be2d4dcc	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HCT	IgPgTg	69da15415c74ce4e3ef39d4454574919765369e2bcb7df23957412a233b42108	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	ZCAM	IPT	f9b2c665ce704af6f8babe6c4877fad7c54cd692e8eecc439c90a296bf727391	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convertRaw	ZCAM	IPT	be49d6570c7dbe824fccb7a94648a138d184974ee3ec18dfb1bcdd49f03bada6	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	ZCAM	IgPgTg	8f3bc4c059f339cd85e6a1b43b28e2f6335164aa85a5739ba3f0a21c3b8ea095	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	ZCAM	IgPgTg	631a5f74317a997e05639e717186ca12c4e94c80b6ebe0423a8a13d631b5e011	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 [ADDED]
+toParent	IPT	CIE XYZ D65	1b52999b740e766f1fb771dabcab4bf9c8c14d6089426a2f6e8baf61a03ebee6
+fromParent	IPT	CIE XYZ D65	739113f1d4482976ada36f2f8b69408ef9903aee676e12943ae7abf9c74c6911
 toParent	IgPgTg	CIE XYZ D65	e50593e6b2cf6cd99859078cf1ed935c65b211372067fafb1f39b8049bbe4029
 fromParent	IgPgTg	CIE XYZ D65	a29cd94c4bd933889ddd2bd103592615e1e8408fa9d96901ecdc9e8ecd32c8d4
 [REMOVED]
+toParent	IPT	LMS (HPE)	IPT parent changed from LMS (HPE) to CIE XYZ D65 (Ebner 1998, thesis p. 146)
+fromParent	IPT	LMS (HPE)	IPT parent changed from LMS (HPE) to CIE XYZ D65 (Ebner 1998, thesis p. 146)
 toParent	IgPgTg	LMS (HPE)	IgPgTg parent changed from LMS (HPE) to CIE XYZ D65 (Hellwig and Fairchild 2020)
 fromParent	IgPgTg	LMS (HPE)	IgPgTg parent changed from LMS (HPE) to CIE XYZ D65 (Hellwig and Fairchild 2020)

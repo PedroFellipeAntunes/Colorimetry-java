@@ -6,6 +6,7 @@ import colorimetry.spaces.hue.Hsluv;
 import colorimetry.spaces.hue.OkHsl;
 import colorimetry.spaces.hue.OkHsv;
 import colorimetry.spaces.perceptual.IgPgTg;
+import colorimetry.spaces.perceptual.Ipt;
 import colorimetry.spaces.perceptual.Oklab;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD50;
@@ -20,7 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Published reference values: white and grays are neutral, sRGB red matches
  * Lindbloom (CIE Lab, Luv) and Ottosson (Oklab, OkHSL), IgPgTg matches the
- * colour-science transcription of Hellwig and Fairchild (2020), and CIE Lab
+ * colour-science transcription of Hellwig and Fairchild (2020), IPT matches
+ * the colour-science transcription of Ebner (1998), and CIE Lab
  * is continuous at its epsilon threshold, with no jump in the region around it.
  */
 class ReferenceTests {
@@ -114,6 +116,24 @@ class ReferenceTests {
         double[] actual = IgPgTg.INSTANCE.toParent(new double[] {0.42421258, 0.18632491, 0.10689223});
 
         assertTruncated(new double[] {0.2065400, 0.1219722, 0.0513695}, actual, 1e-7, "IgPgTg_to_XYZ");
+    }
+
+    // Definition: F. Ebner, "Derivation and modelling hue uniformity and development of the IPT color
+    // space", MSc thesis, RIT, 1998, p. 146 (forward model and coefficients). The thesis has no worked
+    // example; these values are the doctests of XYZ_to_IPT and IPT_to_XYZ in colour-science
+    // colour/models/ipt.py (develop), a transcription. 7 decimals followed by an ellipsis: truncated.
+    @Test
+    void iptForward() {
+        double[] actual = Ipt.INSTANCE.fromParent(new double[] {0.20654008, 0.12197225, 0.05136952});
+
+        assertTruncated(new double[] {0.3842619, 0.3848730, 0.1888683}, actual, 1e-7, "XYZ_to_IPT");
+    }
+
+    @Test
+    void iptInverse() {
+        double[] actual = Ipt.INSTANCE.toParent(new double[] {0.38426191, 0.38487306, 0.18886838});
+
+        assertTruncated(new double[] {0.2065400, 0.1219722, 0.0513695}, actual, 1e-7, "IPT_to_XYZ");
     }
 
     /**
