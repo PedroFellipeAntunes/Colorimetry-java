@@ -19,25 +19,19 @@ import colorimetry.types.RgbLike;
  */
 public final class SmpteC extends RgbConversionSpace implements RgbLike {
     /** Linear-light variant. Lives in the conversion tree (parent is XYZ D65). */
+    // The linear conversion of the SMPTE C primaries, shared with BT.601 (525-line)
+    static final RgbConversion LINEAR = DisplayRgb.linear(new double[][] {{0.630, 0.340}, {0.310, 0.595}, {0.155, 0.070}}, XyzD65.INSTANCE);
+
     public static final SmpteC INSTANCE = new SmpteC();
     private static final SmpteC GAMMA = new SmpteC(INSTANCE);
 
     private SmpteC() {
-        super("SMPTE C Linear", XyzD65.INSTANCE, DisplayRgb.linear(primaries(), XyzD65.INSTANCE), DisplayRgb.LAYOUT);
+        super("SMPTE C Linear", XyzD65.INSTANCE, LINEAR, DisplayRgb.LAYOUT);
     }
 
     private SmpteC(SmpteC linear) {
         // Transfer function, BT.709 OETF: V = 4.5 * L below 0.018, V = 1.099 * L^0.45 - 0.099 above
         super("SMPTE C Gamma", linear, DisplayRgb.encoded(TransferCurve.BT709_OETF), DisplayRgb.LAYOUT);
-    }
-
-    /**
-     * Returns the SMPTE C primaries, also used by BT.601.
-     *
-     * @return xy chromaticities of red, green and blue, in a new array
-     */
-    static double[][] primaries() {
-        return new double[][] {{0.630, 0.340}, {0.310, 0.595}, {0.155, 0.070}};
     }
 
     @Override

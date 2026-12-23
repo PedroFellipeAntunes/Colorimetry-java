@@ -23,7 +23,7 @@ public final class Bt601 extends RgbConversionSpace implements RgbLike {
 
     private Bt601() {
         // BT.601 (525-line) primaries are the SMPTE C ones
-        super("BT.601 Linear", XyzD65.INSTANCE, DisplayRgb.linear(SmpteC.primaries(), XyzD65.INSTANCE), DisplayRgb.LAYOUT);
+        super("BT.601 Linear", XyzD65.INSTANCE, SmpteC.LINEAR, DisplayRgb.LAYOUT);
     }
 
     private Bt601(Bt601 linear) {
