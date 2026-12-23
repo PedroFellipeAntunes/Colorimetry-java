@@ -8,9 +8,10 @@ import colorimetry.types.XyzLike;
 import java.util.function.UnaryOperator;
 
 /**
- * Math shared by CIECAM02 and CAM16: the fixed average-surround viewing
- * conditions (La = 64 cd/m², Yb = 20), the von Kries adaptation to the
- * adopted white of the parent, the post-adaptation compression and the
+ * Math shared by CIECAM02 and CAM16: the values derived from the viewing
+ * conditions given at construction (the public instances use La = 64 cd/m²,
+ * Yb = 20, average surround), the von Kries adaptation to the adopted white
+ * of the parent, the post-adaptation compression and the
  * appearance correlates J, C and h.
  *
  * The models differ only in the matrices around the adaptation: a subclass
@@ -28,37 +29,14 @@ abstract class CieCamSpace extends AbstractColorSpace {
         .withBoundedChannels(0, 2)
         .withHue(2, 1);
 
-    // Surround: average
-    private static final double C_SUR = 0.69;
-    private static final double NC = 1.0;
-    private static final double F_SUR = 1.0;
-
-    // Luminance adaptation, all in [0, 100] scale
-    private static final double LA = 64.0;
-    private static final double YB = 20.0;
-    private static final double YW = 100.0;
-
-    // Viewing condition constants, the same for both models
-    private static final double FL;
-    private static final double N;
-    private static final double NBB;
-    private static final double NCB;
-    private static final double Z;
-    private static final double D;
-
-    static {
-        double k = 1.0 / (5.0 * LA + 1.0);
-        double k4 = k * k * k * k;
-        FL = 0.2 * k4 * (5.0 * LA) + 0.1 * (1.0 - k4) * (1.0 - k4) * Math.cbrt(5.0 * LA);
-        N = YB / YW;
-        NBB = 0.725 * Math.pow(1.0 / N, 0.2);
-        NCB = NBB;
-        Z = 1.48 + Math.sqrt(N);
-
-        // Degree of adaptation
-        double dRaw = F_SUR * (1.0 - (1.0 / 3.6) * Math.exp(-(LA + 42.0) / 92.0));
-        D = Math.max(0.0, Math.min(1.0, dRaw));
-    }
+    // Viewing condition values, from the conditions given at construction
+    private final double cSur;
+    private final double nc;
+    private final double fl;
+    private final double n;
+    private final double nbb;
+    private final double ncb;
+    private final double z;
 
     // Von Kries factors and white achromatic response, from the parent's white
     private final double[] dRgb;
@@ -69,25 +47,37 @@ abstract class CieCamSpace extends AbstractColorSpace {
      *
      * @param displayName name of the space
      * @param parent adapted XYZ space whose white is the adopted white
+     * @param conditions viewing conditions
      * @param adaptation chromatic adaptation matrix, XYZ [0, 100] to cone signals
      * @param compressionDomainOf maps adapted cone signals to the signals
      *        the compression is applied to
      * @throws IllegalArgumentException if an argument is null
      */
-    CieCamSpace(String displayName, XyzLike parent, double[][] adaptation, UnaryOperator<double[]> compressionDomainOf) {
+    CieCamSpace(String displayName, XyzLike parent, ViewingConditions conditions, double[][] adaptation, UnaryOperator<double[]> compressionDomainOf) {
         super(displayName, parent, LAYOUT);
 
-        if (adaptation == null || compressionDomainOf == null) {
-            throw new IllegalArgumentException("Adaptation and compression domain must not be null");
+        if (conditions == null || adaptation == null || compressionDomainOf == null) {
+            throw new IllegalArgumentException("Viewing conditions, adaptation and compression domain must not be null");
         }
+
+        this.cSur = conditions.c();
+        this.nc = conditions.nc();
+        this.fl = conditions.fl();
+        this.n = conditions.n();
+        this.nbb = conditions.nbb();
+        this.ncb = conditions.ncb();
+        this.z = conditions.z();
+
+        double yw = conditions.yw();
+        double d = conditions.d();
 
         // White point in [0, 100] scale
         double[] white = parent.referenceWhite();
-        double[] rgbW = ColorMath.multiply(adaptation, new double[] {white[0] * YW, white[1] * YW, white[2] * YW});
+        double[] rgbW = ColorMath.multiply(adaptation, new double[] {white[0] * yw, white[1] * yw, white[2] * yw});
         this.dRgb = new double[] {
-            D * YW / rgbW[0] + 1.0 - D,
-            D * YW / rgbW[1] + 1.0 - D,
-            D * YW / rgbW[2] + 1.0 - D
+            d * yw / rgbW[0] + 1.0 - d,
+            d * yw / rgbW[1] + 1.0 - d,
+            d * yw / rgbW[2] + 1.0 - d
         };
 
         // White point achromatic response
@@ -109,9 +99,9 @@ abstract class CieCamSpace extends AbstractColorSpace {
      * @param x adapted cone signal (may be negative for out-of-gamut)
      * @return compressed response
      */
-    private static double adaptResponse(double x) {
+    private double adaptResponse(double x) {
         double abs = Math.abs(x);
-        double p = Math.pow(FL * abs / 100.0, 0.42);
+        double p = Math.pow(fl * abs / 100.0, 0.42);
 
         return Math.signum(x) * 400.0 * p / (p + 27.13) + 0.1;
     }
@@ -122,11 +112,11 @@ abstract class CieCamSpace extends AbstractColorSpace {
      * @param x compressed response value
      * @return adapted cone signal in [0, 100] scale
      */
-    private static double invertResponse(double x) {
+    private double invertResponse(double x) {
         double t = x - 0.1;
         double abs = ColorMath.clamp(Math.abs(t), 0.0, 399.999);
 
-        return Math.signum(t) * 100.0 / FL * Math.pow(27.13 * abs / (400.0 - abs), 1.0 / 0.42);
+        return Math.signum(t) * 100.0 / fl * Math.pow(27.13 * abs / (400.0 - abs), 1.0 / 0.42);
     }
 
     /**
@@ -135,8 +125,8 @@ abstract class CieCamSpace extends AbstractColorSpace {
      * @param rgbA compressed responses
      * @return achromatic response
      */
-    private static double achromaticResponse(double[] rgbA) {
-        return (2.0 * rgbA[0] + rgbA[1] + rgbA[2] / 20.0 - 0.305) * NBB;
+    private double achromaticResponse(double[] rgbA) {
+        return (2.0 * rgbA[0] + rgbA[1] + rgbA[2] / 20.0 - 0.305) * nbb;
     }
 
     /**
@@ -144,8 +134,8 @@ abstract class CieCamSpace extends AbstractColorSpace {
      *
      * @return chroma scale
      */
-    private static double chromaScale() {
-        return Math.pow(1.64 - Math.pow(0.29, N), 0.73);
+    private double chromaScale() {
+        return Math.pow(1.64 - Math.pow(0.29, n), 0.73);
     }
 
     /**
@@ -164,7 +154,7 @@ abstract class CieCamSpace extends AbstractColorSpace {
      * @param signals signals in the compression domain, [0, 100] scale
      * @return compressed responses
      */
-    static double[] compress(double[] signals) {
+    final double[] compress(double[] signals) {
         return new double[] {
             adaptResponse(signals[0]),
             adaptResponse(signals[1]),
@@ -244,10 +234,10 @@ abstract class CieCamSpace extends AbstractColorSpace {
 
         // Lightness
         double A = achromaticResponse(rgbA);
-        double J = 100.0 * Math.pow(A / aW, C_SUR * Z);
+        double J = 100.0 * Math.pow(A / aW, cSur * z);
 
         // Chroma
-        double t = 50000.0 / 13.0 * NC * NCB * et * ColorMath.chroma(a, b) / (rgbA[0] + rgbA[1] + 21.0 * rgbA[2] / 20.0);
+        double t = 50000.0 / 13.0 * nc * ncb * et * ColorMath.chroma(a, b) / (rgbA[0] + rgbA[1] + 21.0 * rgbA[2] / 20.0);
         double n073 = chromaScale();
         double chroma = Math.pow(t, 0.9) * Math.sqrt(J / 100.0) * n073;
 
@@ -279,8 +269,8 @@ abstract class CieCamSpace extends AbstractColorSpace {
         double hRad = Math.toRadians(hDeg);
 
         // J → achromatic response A
-        double A = aW * Math.pow(J / 100.0, 1.0 / (C_SUR * Z));
-        double p2 = A / NBB + 0.305;
+        double A = aW * Math.pow(J / 100.0, 1.0 / (cSur * z));
+        double p2 = A / nbb + 0.305;
 
         // t from chroma and J
         double n073 = chromaScale();
@@ -297,7 +287,7 @@ abstract class CieCamSpace extends AbstractColorSpace {
             b = 0.0;
         } else {
             double et = eccentricity(hRad);
-            double p1 = 50000.0 / 13.0 * NC * NCB * et;
+            double p1 = 50000.0 / 13.0 * nc * ncb * et;
 
             double denom = 1403.0 * p1 + t * (671.0 * cosH + 6588.0 * sinH);
             double r = 1403.0 * t * p2 / denom;
@@ -319,7 +309,7 @@ abstract class CieCamSpace extends AbstractColorSpace {
      * @param rgbA compressed responses
      * @return signals in the compression domain, [0, 100] scale
      */
-    private static double[] decompress(double[] rgbA) {
+    private double[] decompress(double[] rgbA) {
         return new double[] {
             invertResponse(rgbA[0]),
             invertResponse(rgbA[1]),
@@ -336,6 +326,6 @@ abstract class CieCamSpace extends AbstractColorSpace {
      * @return FL for the fixed viewing conditions
      */
     final double luminanceAdaptationFactor() {
-        return FL;
+        return fl;
     }
 }

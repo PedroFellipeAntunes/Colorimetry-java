@@ -2,12 +2,14 @@ package colorimetry.spaces.cam;
 
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.types.XyzLike;
 
 /**
  * CAM16 color appearance model descriptor.
  *
- * Source: Li, Li, Wang, Zu, Luo, Cui, "Comprehensive color solutions: CAM16, CAT16,
- *         and s-CIECAM97", Color Research &amp; Application, 2017.
+ * Source: Li, Li, Wang, Xu, Luo, Cui, Melgosa, Brill, Pointer, "Comprehensive
+ *         color solutions: CAM16, CAT16, and CAM16-UCS", Color Research &amp;
+ *         Application 42(6), 703-718, 2017. DOI: 10.1002/col.22131
  *
  * Stores J (lightness), C (chroma), h (hue angle). Uses fixed average-surround
  * viewing conditions with D65 adapted white, La = 64 cd/m², Yb = 20.
@@ -32,10 +34,17 @@ public final class Cam16 extends CieCamSpace {
         {-0.015841, -0.034123,  1.049964}
     };
 
-    public static final Cam16 INSTANCE = new Cam16();
+    public static final Cam16 INSTANCE = new Cam16(XyzD65.INSTANCE, ViewingConditions.DEFAULT);
 
-    private Cam16() {
-        super("CAM16", XyzD65.INSTANCE, M16, rgbC -> rgbC);
+    /**
+     * A CAM16 under other viewing conditions, for the published worked
+     * examples; the public instance uses D65 and the default conditions.
+     *
+     * @param parent adopted white, as an XYZ space
+     * @param conditions viewing conditions
+     */
+    Cam16(XyzLike parent, ViewingConditions conditions) {
+        super("CAM16", parent, conditions, M16, rgbC -> rgbC);
     }
 
     // ===== PARENT HIERARCHY =====

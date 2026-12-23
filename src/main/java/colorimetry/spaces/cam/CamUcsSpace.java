@@ -14,8 +14,8 @@ import colorimetry.types.ChannelLayout;
  *
  * Source: Luo, Cui, Li, "Uniform colour spaces based on CIECAM02 colour
  *         appearance model", Color Research &amp; Application, 2006
- *         (CAM02-UCS, K_L = 1); Li, Li, Wang, Zu, Luo, Cui, 2017 (CAM16-UCS,
- *         same compression).
+ *         (CAM02-UCS, K_L = 1); Li, Li, Wang, Xu, Luo, Cui, Melgosa, Brill,
+ *         Pointer, 2017 (CAM16-UCS, same compression).
  *
  * Scaling maps J' by its maximum and each opponent channel from [min, max]
  * to [0, 1].

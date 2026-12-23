@@ -2,6 +2,7 @@ package colorimetry.spaces.cam;
 
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.types.XyzLike;
 
 /**
  * CIECAM02 color appearance model descriptor.
@@ -50,10 +51,17 @@ public final class Cam02 extends CieCamSpace {
         { 0.000000,  0.000000,  1.000000}
     };
 
-    public static final Cam02 INSTANCE = new Cam02();
+    public static final Cam02 INSTANCE = new Cam02(XyzD65.INSTANCE, ViewingConditions.DEFAULT);
 
-    private Cam02() {
-        super("CAM02", XyzD65.INSTANCE, MCAT02, Cam02::hpeOf);
+    /**
+     * A CAM02 under other viewing conditions, for the published worked
+     * examples; the public instance uses D65 and the default conditions.
+     *
+     * @param parent adopted white, as an XYZ space
+     * @param conditions viewing conditions
+     */
+    Cam02(XyzLike parent, ViewingConditions conditions) {
+        super("CAM02", parent, conditions, MCAT02, Cam02::hpeOf);
     }
 
     /**
