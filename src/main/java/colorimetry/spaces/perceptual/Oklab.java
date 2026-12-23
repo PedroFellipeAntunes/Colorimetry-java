@@ -3,7 +3,6 @@ package colorimetry.spaces.perceptual;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD65;
-import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.ChannelLayout;
 import colorimetry.types.LabLike;
 
@@ -18,9 +17,7 @@ import colorimetry.types.LabLike;
  * Color 4 does, so sRGB white maps exactly to (1, 0, 0) and OkHSL/OkHSV see
  * the same sRGB gamut as the conversion pipeline.
  */
-public final class Oklab extends AbstractColorSpace implements LabLike {
-    public static final Oklab INSTANCE = new Oklab();
-
+public final class Oklab extends LmsOpponentSpace implements LabLike {
     // ===== METADATA =====
 
     // Approximate practical bounds of a and b for sRGB gamut, used for normalization
@@ -48,65 +45,13 @@ public final class Oklab extends AbstractColorSpace implements LabLike {
     private static final double[][] XYZ_TO_LMS = ColorMath.multiply(SRGB_TO_LMS, ColorMath.invert(linearSrgbToXyz()));
     private static final double[][] LMS_TO_XYZ = ColorMath.invert(XYZ_TO_LMS);
 
+    public static final Oklab INSTANCE = new Oklab();
+
     private Oklab() {
-        super("OK Lab", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new double[] {0.0, -A_MAX, -B_MAX}, new double[] {1.0, A_MAX, B_MAX}).withBoundedChannels(0).withBounded(false));
+        super("OK Lab", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new double[] {0.0, -A_MAX, -B_MAX}, new double[] {1.0, A_MAX, B_MAX}).withBoundedChannels(0).withBounded(false), LMS_TO_LAB, LAB_TO_LMS);
     }
 
     // ===== MATH =====
-
-    /**
-     * Converts raw Oklab (L, a, b) to CIE XYZ D65.
-     * Pipeline: Lab → LMS (cube roots) → LMS (cubed) → XYZ
-     *
-     * @param L lightness in [0, 1]
-     * @param a green-red axis
-     * @param b blue-yellow axis
-     * @return CIE XYZ D65 triplet
-     */
-    static double[] rawOklabToXyz(double L, double a, double b) {
-        // Lab to cone response cube roots
-        double l_ = ColorMath.dot(LAB_TO_LMS[0], L, a, b);
-        double m_ = ColorMath.dot(LAB_TO_LMS[1], L, a, b);
-        double s_ = ColorMath.dot(LAB_TO_LMS[2], L, a, b);
-
-        // Undo the cube root (perceptual linearization)
-        double l = l_ * l_ * l_;
-        double m = m_ * m_ * m_;
-        double s = s_ * s_ * s_;
-
-        // LMS to XYZ D65
-        return new double[] {
-            ColorMath.dot(LMS_TO_XYZ[0], l, m, s),
-            ColorMath.dot(LMS_TO_XYZ[1], l, m, s),
-            ColorMath.dot(LMS_TO_XYZ[2], l, m, s)
-        };
-    }
-
-    /**
-     * Converts CIE XYZ D65 to raw Oklab (L, a, b).
-     * Pipeline: XYZ → LMS → LMS cube roots → Lab
-     *
-     * @param xyz CIE XYZ D65 triplet
-     * @return Oklab [L, a, b]
-     */
-    static double[] rawXyzToOklab(double[] xyz) {
-        // XYZ D65 to LMS cone response
-        double l = ColorMath.dot(XYZ_TO_LMS[0], xyz[0], xyz[1], xyz[2]);
-        double m = ColorMath.dot(XYZ_TO_LMS[1], xyz[0], xyz[1], xyz[2]);
-        double s = ColorMath.dot(XYZ_TO_LMS[2], xyz[0], xyz[1], xyz[2]);
-
-        // Cube root for perceptual linearization
-        double l_ = Math.cbrt(l);
-        double m_ = Math.cbrt(m);
-        double s_ = Math.cbrt(s);
-
-        // LMS cube roots to Lab
-        return new double[] {
-            ColorMath.dot(LMS_TO_LAB[0], l_, m_, s_),
-            ColorMath.dot(LMS_TO_LAB[1], l_, m_, s_),
-            ColorMath.dot(LMS_TO_LAB[2], l_, m_, s_)
-        };
-    }
 
     /**
      * Lab to cube-rooted LMS matrix, for gamut computations (OkHSL, OkHSV).
@@ -149,13 +94,27 @@ public final class Oklab extends AbstractColorSpace implements LabLike {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public double[] toParent(double[] raw) {
-        return rawOklabToXyz(raw[0], raw[1], raw[2]);
+    double[] lmsOf(double[] parentRaw) {
+        // XYZ D65 to LMS cone response
+        return ColorMath.multiply(XYZ_TO_LMS, parentRaw);
     }
 
     @Override
-    public double[] fromParent(double[] parentRaw) {
-        return rawXyzToOklab(parentRaw);
+    double[] parentOf(double[] lms) {
+        // LMS to XYZ D65
+        return ColorMath.multiply(LMS_TO_XYZ, lms);
+    }
+
+    @Override
+    double[] compress(double[] lms) {
+        // Cube root for perceptual linearization
+        return new double[] {Math.cbrt(lms[0]), Math.cbrt(lms[1]), Math.cbrt(lms[2])};
+    }
+
+    @Override
+    double[] expand(double[] lmsP) {
+        // Undo the cube root (perceptual linearization)
+        return new double[] {lmsP[0] * lmsP[0] * lmsP[0], lmsP[1] * lmsP[1] * lmsP[1], lmsP[2] * lmsP[2] * lmsP[2]};
     }
 
     // ===== COLORSPACE OVERRIDES =====

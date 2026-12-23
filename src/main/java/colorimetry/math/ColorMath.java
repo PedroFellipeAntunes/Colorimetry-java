@@ -283,4 +283,34 @@ public final class ColorMath {
 
         return PQ_LMAX * Math.pow(num / den, PQ_INVERSE_M1);
     }
+
+    /**
+     * {@link #pqEncode(double, double)} of each of three channels.
+     *
+     * @param luminance three absolute luminances in cd/m^2
+     * @param m2 exponent m2 of the curve
+     * @return the three PQ-encoded signals, in a new array
+     */
+    public static double[] pqEncode(double[] luminance, double m2) {
+        return new double[] {
+            pqEncode(luminance[0], m2),
+            pqEncode(luminance[1], m2),
+            pqEncode(luminance[2], m2)
+        };
+    }
+
+    /**
+     * {@link #pqDecode(double, double)} of each of three channels.
+     *
+     * @param signal three PQ-encoded signals
+     * @param m2 exponent m2 of the curve
+     * @return the three absolute luminances in cd/m^2, in a new array
+     */
+    public static double[] pqDecode(double[] signal, double m2) {
+        return new double[] {
+            pqDecode(signal[0], m2),
+            pqDecode(signal[1], m2),
+            pqDecode(signal[2], m2)
+        };
+    }
 }

@@ -1,7 +1,5 @@
 package colorimetry.spaces.perceptual;
 
-import colorimetry.math.ColorMath;
-import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.ChannelLayout;
 
 /**
@@ -14,9 +12,7 @@ import colorimetry.types.ChannelLayout;
  * Applies power 0.43 compression to LMS, then an opponent transform.
  * I is intensity (lightness), P is protan (red-green), T is tritan (yellow-blue).
  */
-public final class Ipt extends AbstractColorSpace {
-    public static final Ipt INSTANCE = new Ipt();
-
+public final class Ipt extends LmsOpponentSpace {
     private static final double GAMMA = 0.43;
     private static final double INV_GAMMA = 1.0 / 0.43;
 
@@ -34,8 +30,10 @@ public final class Ipt extends AbstractColorSpace {
         { 1.0000000000,  0.0326151099, -0.6768871831}
     };
 
+    public static final Ipt INSTANCE = new Ipt();
+
     private Ipt() {
-        super("IPT", LmsHpe.INSTANCE, ChannelLayout.of(new String[] {"Intensity", "Protan", "Tritan"}, new double[] {0.0, -1.0, -1.0}, new double[] {1.0, 1.0, 1.0}).withBoundedChannels(0).withBounded(false));
+        super("IPT", LmsHpe.INSTANCE, ChannelLayout.of(new String[] {"Intensity", "Protan", "Tritan"}, new double[] {0.0, -1.0, -1.0}, new double[] {1.0, 1.0, 1.0}).withBoundedChannels(0).withBounded(false), LMS_TO_IPT, IPT_TO_LMS);
     }
 
     // ===== MATH =====
@@ -70,25 +68,31 @@ public final class Ipt extends AbstractColorSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public double[] toParent(double[] raw) {
-        double[] lmsP = ColorMath.multiply(IPT_TO_LMS, raw);
+    double[] lmsOf(double[] parentRaw) {
+        return parentRaw;
+    }
 
+    @Override
+    double[] parentOf(double[] lms) {
+        return lms;
+    }
+
+    @Override
+    double[] compress(double[] lms) {
+        return new double[] {
+            powerCompress(lms[0]),
+            powerCompress(lms[1]),
+            powerCompress(lms[2])
+        };
+    }
+
+    @Override
+    double[] expand(double[] lmsP) {
         return new double[] {
             powerExpand(lmsP[0]),
             powerExpand(lmsP[1]),
             powerExpand(lmsP[2])
         };
-    }
-
-    @Override
-    public double[] fromParent(double[] parentRaw) {
-        double[] lmsP = new double[] {
-            powerCompress(parentRaw[0]),
-            powerCompress(parentRaw[1]),
-            powerCompress(parentRaw[2])
-        };
-
-        return ColorMath.multiply(LMS_TO_IPT, lmsP);
     }
 
     // ===== COLORSPACE OVERRIDES =====

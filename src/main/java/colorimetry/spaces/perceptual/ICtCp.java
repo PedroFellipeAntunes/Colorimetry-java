@@ -2,7 +2,6 @@ package colorimetry.spaces.perceptual;
 
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt2020;
-import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.ChannelLayout;
 
 /**
@@ -18,9 +17,7 @@ import colorimetry.types.ChannelLayout;
  * SDR white (Y=1 in the library's XYZ scale) is mapped to 203 cd/m² per
  * ITU-R BT.2408 before PQ encoding.
  */
-public final class ICtCp extends AbstractColorSpace {
-    public static final ICtCp INSTANCE = new ICtCp();
-
+public final class ICtCp extends LmsOpponentSpace {
     // ===== METADATA =====
 
     // PQ (ST 2084) exponent m2
@@ -60,30 +57,35 @@ public final class ICtCp extends AbstractColorSpace {
     // Channel maximum of the parent RGB space, the scale of its raw values
     private final double parentMax;
 
+    public static final ICtCp INSTANCE = new ICtCp();
+
     private ICtCp() {
-        super("ICtCp", Bt2020.INSTANCE, ChannelLayout.of(new String[] {"Intensity", "Tritan", "Protan"}, new double[] {0.0, -0.5, -0.5}, new double[] {1.0, 0.5, 0.5}).withBoundedChannels(0).withBounded(false));
+        super("ICtCp", Bt2020.INSTANCE, ChannelLayout.of(new String[] {"Intensity", "Tritan", "Protan"}, new double[] {0.0, -0.5, -0.5}, new double[] {1.0, 0.5, 0.5}).withBoundedChannels(0).withBounded(false), LMSP_TO_ICTCP, ICTCP_TO_LMSP);
         this.parentMax = parentScale();
     }
 
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public double[] toParent(double[] raw) {
-        // ICtCp -> PQ-encoded L'M'S'
-        double[] lmsP = ColorMath.multiply(ICTCP_TO_LMSP, raw);
+    double[] lmsOf(double[] parentRaw) {
+        // BT.2020 linear raw [0, parentMax] -> [0,1]
+        double[] rgb = {parentRaw[0] / parentMax, parentRaw[1] / parentMax, parentRaw[2] / parentMax};
+        // BT.2020 linear -> LMS (crosstalk)
+        double[] lms = ColorMath.multiply(RGB_TO_LMS, rgb);
+        // Scale to absolute luminance (SDR white = 203 nits per BT.2408)
+        lms[0] *= SDR_WHITE;
+        lms[1] *= SDR_WHITE;
+        lms[2] *= SDR_WHITE;
 
-        // PQ decode to absolute luminance
-        double[] lms = new double[] {
-            ColorMath.pqDecode(lmsP[0], PQ_M2),
-            ColorMath.pqDecode(lmsP[1], PQ_M2),
-            ColorMath.pqDecode(lmsP[2], PQ_M2)
-        };
+        return lms;
+    }
 
+    @Override
+    double[] parentOf(double[] lms) {
         // Remove SDR scaling
         lms[0] /= SDR_WHITE;
         lms[1] /= SDR_WHITE;
         lms[2] /= SDR_WHITE;
-
         // LMS -> BT.2020 linear [0,1] -> raw [0, parentMax]
         double[] rgb = ColorMath.multiply(LMS_TO_RGB, lms);
 
@@ -91,27 +93,13 @@ public final class ICtCp extends AbstractColorSpace {
     }
 
     @Override
-    public double[] fromParent(double[] parentRaw) {
-        // BT.2020 linear raw [0, parentMax] -> [0,1]
-        double[] rgb = {parentRaw[0] / parentMax, parentRaw[1] / parentMax, parentRaw[2] / parentMax};
+    double[] compress(double[] lms) {
+        return ColorMath.pqEncode(lms, PQ_M2);
+    }
 
-        // BT.2020 linear -> LMS (crosstalk)
-        double[] lms = ColorMath.multiply(RGB_TO_LMS, rgb);
-
-        // Scale to absolute luminance (SDR white = 203 nits per BT.2408)
-        lms[0] *= SDR_WHITE;
-        lms[1] *= SDR_WHITE;
-        lms[2] *= SDR_WHITE;
-
-        // PQ encode each LMS channel
-        double[] lmsP = new double[] {
-            ColorMath.pqEncode(lms[0], PQ_M2),
-            ColorMath.pqEncode(lms[1], PQ_M2),
-            ColorMath.pqEncode(lms[2], PQ_M2)
-        };
-
-        // PQ-encoded L'M'S' -> ICtCp
-        return ColorMath.multiply(LMSP_TO_ICTCP, lmsP);
+    @Override
+    double[] expand(double[] lmsP) {
+        return ColorMath.pqDecode(lmsP, PQ_M2);
     }
 
     // ===== COLORSPACE OVERRIDES =====

@@ -88,11 +88,7 @@ public final class Zcam extends AbstractColorSpace {
         double Yp = G * xyz[1] - (G - 1.0) * xyz[0];
 
         double[] lms = ColorMath.multiply(XYZ_TO_LMS, new double[] {Xp, Yp, xyz[2]});
-        double[] lmsP = {
-            ColorMath.pqEncode(lms[0], PQ_M2),
-            ColorMath.pqEncode(lms[1], PQ_M2),
-            ColorMath.pqEncode(lms[2], PQ_M2)
-        };
+        double[] lmsP = ColorMath.pqEncode(lms, PQ_M2);
 
         return ColorMath.multiply(LMS_P_TO_IZAZBZ, lmsP);
     }
@@ -103,11 +99,9 @@ public final class Zcam extends AbstractColorSpace {
     private static double[] izAzBzToXyz(double[] iab) {
         double[] lmsP = ColorMath.multiply(IZAZBZ_TO_LMS_P, iab);
 
-        double L = ColorMath.pqDecode(lmsP[0], PQ_M2);
-        double M = ColorMath.pqDecode(lmsP[1], PQ_M2);
-        double S = ColorMath.pqDecode(lmsP[2], PQ_M2);
+        double[] lms = ColorMath.pqDecode(lmsP, PQ_M2);
 
-        double[] xyzP = ColorMath.multiply(LMS_TO_XYZ, new double[] {L, M, S});
+        double[] xyzP = ColorMath.multiply(LMS_TO_XYZ, lms);
         double X = (xyzP[0] + (B - 1.0) * xyzP[2]) / B;
         double Y = (xyzP[1] + (G - 1.0) * X) / G;
 

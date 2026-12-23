@@ -2,7 +2,6 @@ package colorimetry.spaces.perceptual;
 
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
-import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.ChannelLayout;
 
 /**
@@ -15,9 +14,7 @@ import colorimetry.types.ChannelLayout;
  * Uses a cube root (gamma 3) for computationally efficient decoding.
  * Y functions as lightness, X and B as opponent channels.
  */
-public final class Xyb extends AbstractColorSpace {
-    public static final Xyb INSTANCE = new Xyb();
-
+public final class Xyb extends LmsOpponentSpace {
     private static final double BIAS = 0.00379307;
     private static final double BIAS_CBRT = Math.cbrt(BIAS);
 
@@ -49,46 +46,57 @@ public final class Xyb extends AbstractColorSpace {
         { 0.0,  0.0, 1.0}
     };
 
+    public static final Xyb INSTANCE = new Xyb();
+
     private Xyb() {
-        super("XYB", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"X", "Y", "B"}, new double[] {-0.04, 0.0, -0.4}, new double[] {0.04, 0.85, 0.4}));
+        super("XYB", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"X", "Y", "B"}, new double[] {-0.04, 0.0, -0.4}, new double[] {0.04, 0.85, 0.4}), LMS_TO_XYB, XYB_TO_LMS);
     }
 
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public double[] toParent(double[] raw) {
-        // Undo B -= Y
-        double[] xyb = new double[] {raw[0], raw[1], raw[2] + raw[1]};
+    double[] lmsOf(double[] parentRaw) {
+        // XYZ -> LMS
+        return ColorMath.multiply(XYZ_TO_LMS, parentRaw);
+    }
 
-        // XYB -> LMS' (biased cube root domain)
-        double[] lmsP = ColorMath.multiply(XYB_TO_LMS, xyb);
-
-        // Undo cube root and bias
-        double[] lms = new double[] {
-            Math.pow(lmsP[0] + BIAS_CBRT, 3.0) - BIAS,
-            Math.pow(lmsP[1] + BIAS_CBRT, 3.0) - BIAS,
-            Math.pow(lmsP[2] + BIAS_CBRT, 3.0) - BIAS
-        };
-
+    @Override
+    double[] parentOf(double[] lms) {
         return ColorMath.multiply(LMS_TO_XYZ, lms);
     }
 
     @Override
-    public double[] fromParent(double[] parentRaw) {
-        // XYZ -> LMS
-        double[] lms = ColorMath.multiply(XYZ_TO_LMS, parentRaw);
-
+    double[] compress(double[] lms) {
         // Biased cube root
-        double[] lmsP = new double[] {
+        return new double[] {
             Math.cbrt(lms[0] + BIAS) - BIAS_CBRT,
             Math.cbrt(lms[1] + BIAS) - BIAS_CBRT,
             Math.cbrt(lms[2] + BIAS) - BIAS_CBRT
         };
+    }
 
+    @Override
+    double[] expand(double[] lmsP) {
+        // Undo cube root and bias
+        return new double[] {
+            Math.pow(lmsP[0] + BIAS_CBRT, 3.0) - BIAS,
+            Math.pow(lmsP[1] + BIAS_CBRT, 3.0) - BIAS,
+            Math.pow(lmsP[2] + BIAS_CBRT, 3.0) - BIAS
+        };
+    }
+
+    @Override
+    double[] opponentOf(double[] lmsP) {
         // Subtract Y from B for achromatic alignment
-        double[] xyb = ColorMath.multiply(LMS_TO_XYB, lmsP);
+        double[] xyb = super.opponentOf(lmsP);
         xyb[2] -= xyb[1];
 
         return xyb;
+    }
+
+    @Override
+    double[] compressedOf(double[] raw) {
+        // Undo B -= Y
+        return super.compressedOf(new double[] {raw[0], raw[1], raw[2] + raw[1]});
     }
 }

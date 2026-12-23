@@ -1,7 +1,6 @@
 package colorimetry.spaces.perceptual;
 
 import colorimetry.math.ColorMath;
-import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.ChannelLayout;
 
 /**
@@ -13,9 +12,7 @@ import colorimetry.types.ChannelLayout;
  *
  * SDR white (Y=1) is mapped to 100 cd/m^2 before PQ encoding.
  */
-public final class IgPgTg extends AbstractColorSpace {
-    public static final IgPgTg INSTANCE = new IgPgTg();
-
+public final class IgPgTg extends LmsOpponentSpace {
     private static final double SDR_WHITE = 100.0;
 
     // PQ (ST 2084) exponent m2, shared with ICtCp
@@ -27,32 +24,32 @@ public final class IgPgTg extends AbstractColorSpace {
     // IgPgTg -> PQ-encoded LMS'
     private static final double[][] IGPGTG_TO_LMSP = PerceptualCofactorInverse.invert(LMSP_TO_IGPGTG);
 
+    public static final IgPgTg INSTANCE = new IgPgTg();
+
     private IgPgTg() {
-        super("IgPgTg", LmsHpe.INSTANCE, ChannelLayout.of(new String[] {"Ig", "Pg", "Tg"}, new double[] {0.0, -1.0, -1.0}, new double[] {1.0, 1.0, 1.0}).withShortNames("Ig", "Pg", "Tg").withBoundedChannels(0).withBounded(false));
+        super("IgPgTg", LmsHpe.INSTANCE, ChannelLayout.of(new String[] {"Ig", "Pg", "Tg"}, new double[] {0.0, -1.0, -1.0}, new double[] {1.0, 1.0, 1.0}).withShortNames("Ig", "Pg", "Tg").withBoundedChannels(0).withBounded(false), LMSP_TO_IGPGTG, IGPGTG_TO_LMSP);
     }
 
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public double[] toParent(double[] raw) {
-        double[] lmsP = ColorMath.multiply(IGPGTG_TO_LMSP, raw);
-
-        return new double[] {
-            ColorMath.pqDecode(lmsP[0], PQ_M2) / SDR_WHITE,
-            ColorMath.pqDecode(lmsP[1], PQ_M2) / SDR_WHITE,
-            ColorMath.pqDecode(lmsP[2], PQ_M2) / SDR_WHITE
-        };
+    double[] lmsOf(double[] parentRaw) {
+        return new double[] {parentRaw[0] * SDR_WHITE, parentRaw[1] * SDR_WHITE, parentRaw[2] * SDR_WHITE};
     }
 
     @Override
-    public double[] fromParent(double[] parentRaw) {
-        double[] lmsP = new double[] {
-            ColorMath.pqEncode(parentRaw[0] * SDR_WHITE, PQ_M2),
-            ColorMath.pqEncode(parentRaw[1] * SDR_WHITE, PQ_M2),
-            ColorMath.pqEncode(parentRaw[2] * SDR_WHITE, PQ_M2)
-        };
+    double[] parentOf(double[] lms) {
+        return new double[] {lms[0] / SDR_WHITE, lms[1] / SDR_WHITE, lms[2] / SDR_WHITE};
+    }
 
-        return ColorMath.multiply(LMSP_TO_IGPGTG, lmsP);
+    @Override
+    double[] compress(double[] lms) {
+        return ColorMath.pqEncode(lms, PQ_M2);
+    }
+
+    @Override
+    double[] expand(double[] lmsP) {
+        return ColorMath.pqDecode(lmsP, PQ_M2);
     }
 
     // ===== COLORSPACE OVERRIDES =====

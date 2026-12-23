@@ -2,7 +2,6 @@ package colorimetry.spaces.perceptual;
 
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
-import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.ChannelLayout;
 import colorimetry.types.LabLike;
 
@@ -20,9 +19,7 @@ import colorimetry.types.LabLike;
  * SDR white (Y=1 in the library's XYZ scale) is mapped to 203 cd/m² per
  * ITU-R BT.2408 before PQ encoding.
  */
-public final class JzAzBz extends AbstractColorSpace implements LabLike {
-    public static final JzAzBz INSTANCE = new JzAzBz();
-
+public final class JzAzBz extends LmsOpponentSpace implements LabLike {
     // JzAzBz-specific constants
     private static final double B = 1.15;
     private static final double G = 0.66;
@@ -53,32 +50,32 @@ public final class JzAzBz extends AbstractColorSpace implements LabLike {
     private static final double[][] LMS_TO_XYZ = PerceptualCofactorInverse.invert(XYZ_TO_LMS);
     private static final double[][] IZAZBZ_TO_LMS_P = PerceptualCofactorInverse.invert(LMS_P_TO_IZAZBZ);
 
+    public static final JzAzBz INSTANCE = new JzAzBz();
+
     private JzAzBz() {
-        super("JzAzBz", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Jz", "az", "bz"}, new double[] {0.0, -0.15, -0.20}, new double[] {0.25, 0.15, 0.15}).withBoundedChannels(0).withBounded(false));
+        super("JzAzBz", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Jz", "az", "bz"}, new double[] {0.0, -0.15, -0.20}, new double[] {0.25, 0.15, 0.15}).withBoundedChannels(0).withBounded(false), LMS_P_TO_IZAZBZ, IZAZBZ_TO_LMS_P);
     }
 
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public double[] toParent(double[] raw) {
-        double Jz = raw[0];
-        double az = raw[1];
-        double bz = raw[2];
+    double[] lmsOf(double[] parentRaw) {
+        // Scale from library XYZ [0,1] to absolute nits (BT.2408)
+        double X = parentRaw[0] * SDR_WHITE;
+        double Y = parentRaw[1] * SDR_WHITE;
+        double Z = parentRaw[2] * SDR_WHITE;
+        // Pre-modify XYZ to enhance blue accuracy
+        double Xp = B * X - (B - 1.0) * Z;
+        double Yp = G * Y - (G - 1.0) * X;
 
-        // Jz → Iz: undo the perceptual adjustment
-        double Iz = (Jz + D0) / (1.0 + D - D * (Jz + D0));
+        // Modified XYZ' → LMS
+        return ColorMath.multiply(XYZ_TO_LMS, new double[] {Xp, Yp, Z});
+    }
 
-        // IzAzBz → PQ-encoded LMS
-        double[] lmsP = ColorMath.multiply(IZAZBZ_TO_LMS_P, new double[] {Iz, az, bz});
-
-        // Undo PQ encoding to recover absolute LMS
-        double L = ColorMath.pqDecode(lmsP[0], PQ_M2);
-        double M = ColorMath.pqDecode(lmsP[1], PQ_M2);
-        double S = ColorMath.pqDecode(lmsP[2], PQ_M2);
-
+    @Override
+    double[] parentOf(double[] lms) {
         // LMS → modified XYZ'
-        double[] xyzP = ColorMath.multiply(LMS_TO_XYZ, new double[] {L, M, S});
-
+        double[] xyzP = ColorMath.multiply(LMS_TO_XYZ, lms);
         // Undo the XYZ pre-modification to recover D65 XYZ
         double X = (xyzP[0] + (B - 1.0) * xyzP[2]) / B;
         double Y = (xyzP[1] + (G - 1.0) * X) / G;
@@ -88,31 +85,31 @@ public final class JzAzBz extends AbstractColorSpace implements LabLike {
     }
 
     @Override
-    public double[] fromParent(double[] parentRaw) {
-        // Scale from library XYZ [0,1] to absolute nits (BT.2408)
-        double X = parentRaw[0] * SDR_WHITE;
-        double Y = parentRaw[1] * SDR_WHITE;
-        double Z = parentRaw[2] * SDR_WHITE;
+    double[] compress(double[] lms) {
+        return ColorMath.pqEncode(lms, PQ_M2);
+    }
 
-        // Pre-modify XYZ to enhance blue accuracy
-        double Xp = B * X - (B - 1.0) * Z;
-        double Yp = G * Y - (G - 1.0) * X;
+    @Override
+    double[] expand(double[] lmsP) {
+        return ColorMath.pqDecode(lmsP, PQ_M2);
+    }
 
-        // Modified XYZ' → LMS
-        double[] lms = ColorMath.multiply(XYZ_TO_LMS, new double[] {Xp, Yp, Z});
-
-        // Apply PQ encoding to each LMS channel
-        double Lp = ColorMath.pqEncode(lms[0], PQ_M2);
-        double Mp = ColorMath.pqEncode(lms[1], PQ_M2);
-        double Sp = ColorMath.pqEncode(lms[2], PQ_M2);
-
-        // PQ-encoded LMS → IzAzBz
-        double[] iab = ColorMath.multiply(LMS_P_TO_IZAZBZ, new double[] {Lp, Mp, Sp});
-
+    @Override
+    double[] opponentOf(double[] lmsP) {
+        double[] iab = super.opponentOf(lmsP);
         // Iz → Jz: perceptual adjustment for lightness
         double Jz = ((1.0 + D) * iab[0]) / (1.0 + D * iab[0]) - D0;
 
         return new double[] {Jz, iab[1], iab[2]};
+    }
+
+    @Override
+    double[] compressedOf(double[] raw) {
+        double Jz = raw[0];
+        // Jz → Iz: undo the perceptual adjustment
+        double Iz = (Jz + D0) / (1.0 + D - D * (Jz + D0));
+
+        return super.compressedOf(new double[] {Iz, raw[1], raw[2]});
     }
 
     // ===== COLORSPACE OVERRIDES =====
