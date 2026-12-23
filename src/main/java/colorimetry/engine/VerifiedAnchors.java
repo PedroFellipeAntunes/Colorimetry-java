@@ -2,49 +2,53 @@ package colorimetry.engine;
 
 import colorimetry.ColorSpace;
 
-import java.util.Collections;
-import java.util.Set;
+import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Conversion steps whose gamut mapping anchor is known to be inside the
- * destination's gamut (see {@link GamutMapper}). A step is named by its child
- * space: up is the child's toParent, down its fromParent. Whether the anchor
- * is inside depends only on the step, so the record outlives any pair of
- * spaces being converted. Spaces are held weakly, so a space no longer used
- * elsewhere leaves the record.
+ * Gamut mapping anchors of conversion steps, each verified inside the
+ * destination's gamut (see {@link GamutMapper}). A step is named by its
+ * child space: up is the child's toParent, down its fromParent. The anchor
+ * and whether it is inside depend only on the step, so the record outlives
+ * any pair of spaces being converted. Spaces are held weakly, so a space no
+ * longer used elsewhere leaves the record. A step with no anchor inside is
+ * never recorded.
  */
 final class VerifiedAnchors {
-    private final Set<ColorSpace> up = Collections.newSetFromMap(new WeakHashMap<>());
-    private final Set<ColorSpace> down = Collections.newSetFromMap(new WeakHashMap<>());
+    private final Map<ColorSpace, double[]> up = new WeakHashMap<>();
+    private final Map<ColorSpace, double[]> down = new WeakHashMap<>();
 
     /**
      * @param child child space of the step
-     * @return true if the anchor of child.toParent was verified
+     * @return the verified anchor of child.toParent, in the child's raw
+     *         units, or null if not verified yet; not to be modified
      */
-    boolean isUpVerified(ColorSpace child) {
-        return up.contains(child);
+    double[] upAnchor(ColorSpace child) {
+        return up.get(child);
     }
 
     /**
      * @param child child space of the step
-     * @return true if the anchor of child.fromParent was verified
+     * @return the verified anchor of child.fromParent, in the parent's raw
+     *         units, or null if not verified yet; not to be modified
      */
-    boolean isDownVerified(ColorSpace child) {
-        return down.contains(child);
+    double[] downAnchor(ColorSpace child) {
+        return down.get(child);
     }
 
     /**
      * @param child child space whose toParent anchor was verified
+     * @param anchor that anchor, in the child's raw units
      */
-    void markUp(ColorSpace child) {
-        up.add(child);
+    void putUp(ColorSpace child, double[] anchor) {
+        up.put(child, anchor);
     }
 
     /**
      * @param child child space whose fromParent anchor was verified
+     * @param anchor that anchor, in the parent's raw units
      */
-    void markDown(ColorSpace child) {
-        down.add(child);
+    void putDown(ColorSpace child, double[] anchor) {
+        down.put(child, anchor);
     }
 }

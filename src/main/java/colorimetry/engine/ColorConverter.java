@@ -40,7 +40,7 @@ public final class ColorConverter {
     // CHAIN CACHE
     private static final ThreadLocal<ChainCache> cache = new ThreadLocal<>();
 
-    // Steps whose gamut mapping anchor was verified, kept apart from the chain so a new pair keeps them
+    // Verified gamut mapping anchor of each step, kept apart from the chain so a new pair keeps them
     private static final ThreadLocal<VerifiedAnchors> anchors = ThreadLocal.withInitial(VerifiedAnchors::new);
 
     private ColorConverter() {}
@@ -146,14 +146,16 @@ public final class ColorConverter {
             } else if (!parent.isWithinBounds(current, GAMUT_EPSILON, 0.0)) {
                 // Large overshoot on a fully bounded space: bisection gamut mapping
                 if (parent.isBounded() && !nearlyInGamut(parent, current)) {
-                    // Anchor checked only the first time this step is mapped
+                    // Anchor chosen and checked only the first time this step is mapped
                     VerifiedAnchors verified = anchors.get();
-                    boolean known = verified.isUpVerified(cs);
-                    current = GamutMapper.map(childValues, cs, parent, !known);
+                    double[] anchor = verified.upAnchor(cs);
 
-                    if (!known) {
-                        verified.markUp(cs);
+                    if (anchor == null) {
+                        anchor = GamutMapper.anchor(cs, parent);
+                        verified.putUp(cs, anchor);
                     }
+
+                    current = GamutMapper.map(childValues, cs, parent, anchor);
                 } else {
                     // Small overshoot or partially bounded: clamp/wrap
                     current = parent.clipToBounds(current);
@@ -175,14 +177,16 @@ public final class ColorConverter {
             } else if (!child.isWithinBounds(current, GAMUT_EPSILON, 0.0)) {
                 // Large overshoot on a fully bounded space: bisection gamut mapping
                 if (child.isBounded() && !nearlyInGamut(child, current)) {
-                    // Anchor checked only the first time this step is mapped
+                    // Anchor chosen and checked only the first time this step is mapped
                     VerifiedAnchors verified = anchors.get();
-                    boolean known = verified.isDownVerified(child);
-                    current = GamutMapper.map(parentValues, child.parentSpace(), child, !known);
+                    double[] anchor = verified.downAnchor(child);
 
-                    if (!known) {
-                        verified.markDown(child);
+                    if (anchor == null) {
+                        anchor = GamutMapper.anchor(child.parentSpace(), child);
+                        verified.putDown(child, anchor);
                     }
+
+                    current = GamutMapper.map(parentValues, child.parentSpace(), child, anchor);
                 } else {
                     // Small overshoot or partially bounded: clamp/wrap
                     current = child.clipToBounds(current);

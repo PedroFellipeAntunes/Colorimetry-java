@@ -177,9 +177,10 @@ public interface ColorSpace {
     }
 
     /**
-     * Returns the midpoint of all channels, used as a guaranteed in-gamut
-     * anchor point for gamut mapping bisection. Computed from
-     * componentMin/componentMax, no override needed.
+     * Returns the midpoint of all channels. Gamut mapping bisects from the
+     * source's midpoint, or, when that lies outside the destination's gamut,
+     * from the destination's midpoint, which a fully bounded space contains.
+     * Computed from componentMin/componentMax, no override needed.
      *
      * @return raw values at the center of each channel's range
      */

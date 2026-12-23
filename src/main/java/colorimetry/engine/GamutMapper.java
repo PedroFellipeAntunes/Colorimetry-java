@@ -10,17 +10,22 @@ import colorimetry.ColorSpace;
  * parent-child relationship between source and destination. Works for
  * both ascent and descent with the same method.
  *
- * Bisection runs from the source's midpoint (the in-gamut anchor) toward
- * the input until the bracket is narrower than {@link #TOLERANCE} in the
+ * Bisection runs from the anchor toward the input until the bracket is narrower than {@link #TOLERANCE} in the
  * source's normalized units, or {@link #MAX_ITERATIONS} is reached. Each
  * iteration halves the bracket in every channel, so the number of
  * iterations follows from the initial width and is computed once, before
  * the loop.
  *
- * Whether the anchor lies inside the destination's gamut depends only on
- * the (source, destination) pair. {@link ColorConverter} verifies it the
+ * The anchor is the source's midpoint when its image is inside the
+ * destination's gamut, otherwise the destination's midpoint expressed in
+ * the source space. A fully bounded destination is a box of channel bounds,
+ * so its midpoint is inside its gamut whatever the source, and so is that
+ * anchor up to the rounding of one step there and back. Which anchor a pair
+ * uses, and whether it lies inside, depends only on the (source,
+ * destination) pair. {@link ColorConverter} chooses and verifies it the
  * first time a thread maps a step, whatever pair is being converted, and
- * skips the check afterwards; a direct call to {@link #map} always verifies.
+ * keeps it for that step; a direct call to {@link #map} always chooses and
+ * verifies.
  */
 public final class GamutMapper {
     /** Bracket width, in the source's normalized units, at which bisection stops. */
@@ -39,41 +44,68 @@ public final class GamutMapper {
      * mapping, so NaN and infinity propagate instead of becoming the anchor.
      *
      * @param raw values in the source space that produce out-of-gamut results
-     * @param source space where bisection occurs (provides midpoint anchor)
+     * @param source space where bisection occurs
      * @param destination space where gamut is verified
      * @return values in the destination's native units, within channel bounds
      *         (non-finite if the input is non-finite)
-     * @throws IllegalStateException if the source's midpoint is outside the
-     *         destination's gamut, so no bracket exists
+     * @throws IllegalStateException if neither the source's midpoint nor
+     *         the destination's midpoint taken to the source and back is
+     *         inside the destination's gamut, so no bracket exists
      */
     public static double[] map(double[] raw, ColorSpace source, ColorSpace destination) {
-        return map(raw, source, destination, true);
+        return map(raw, source, destination, anchor(source, destination));
     }
 
     /**
-     * Maps an out-of-gamut color, optionally skipping the anchor check for a
-     * pair the caller has already verified.
+     * Chooses the anchor of a step and verifies it: the source's midpoint
+     * when its image is inside the destination's gamut, otherwise the
+     * destination's midpoint expressed in the source space.
      *
-     * @param raw values in the source space that produce out-of-gamut results
-     * @param source space where bisection occurs (provides midpoint anchor)
-     * @param destination space where gamut is verified
-     * @param verifyAnchor true to check that the anchor is inside the
-     *        destination's gamut (needed once per pair)
-     * @return values in the destination's native units, within channel bounds
-     *         (non-finite if the input is non-finite)
-     * @throws IllegalStateException if verifyAnchor is true and the source's
-     *         midpoint is outside the destination's gamut
+     * @param source space where bisection occurs
+     * @param destination parent or child of the source, fully bounded
+     * @return anchor in the source's raw units, inside the destination's
+     *         gamut once converted
+     * @throws IllegalStateException if neither anchor is inside the
+     *         destination's gamut
      */
-    static double[] map(double[] raw, ColorSpace source, ColorSpace destination, boolean verifyAnchor) {
+    static double[] anchor(ColorSpace source, ColorSpace destination) {
         boolean descending = destination.parentSpace() == source;
-
         double[] inside = source.getMidPoint();
 
-        // Checked before anything else, so a call that returns has verified the pair
-        if (verifyAnchor && !destination.isWithinBounds(step(inside, source, destination, descending), ColorConverter.GAMUT_EPSILON, 0.0)) {
-            throw new IllegalStateException("Gamut mapping anchor (midpoint of " + source.displayName()
-                + ") is outside the gamut of " + destination.displayName());
+        if (isInside(inside, source, destination, descending)) {
+            return inside;
         }
+
+        // The source's midpoint can lie outside: the destination's midpoint is inside by construction
+        double[] middle = destination.getMidPoint();
+        double[] fallback = descending ? destination.toParent(middle) : source.fromParent(middle);
+
+        if (!isInside(fallback, source, destination, descending)) {
+            throw new IllegalStateException("Gamut mapping anchor (midpoint of " + source.displayName() + ", or of "
+                + destination.displayName() + " through " + source.displayName() + ") is outside the gamut of "
+                + destination.displayName());
+        }
+
+        return fallback;
+    }
+
+    /**
+     * Maps an out-of-gamut color from an anchor already chosen and verified
+     * by {@link #anchor}.
+     *
+     * @param raw values in the source space that produce out-of-gamut results
+     * @param source space where bisection occurs
+     * @param destination space where gamut is verified
+     * @param anchor verified anchor of the step, in the source's raw units;
+     *        not modified
+     * @return values in the destination's native units, within channel bounds
+     *         (non-finite if the input is non-finite)
+     */
+    static double[] map(double[] raw, ColorSpace source, ColorSpace destination, double[] anchor) {
+        boolean descending = destination.parentSpace() == source;
+
+        // The bisection writes into its bounds: the caller's anchor stays as it is
+        double[] inside = anchor.clone();
 
         if (!ColorConverter.isFinite(raw)) {
             return step(raw, source, destination, descending);
@@ -95,7 +127,7 @@ public final class GamutMapper {
 
             double[] replaced;
 
-            if (destination.isWithinBounds(step(mid, source, destination, descending), ColorConverter.GAMUT_EPSILON, 0.0)) {
+            if (isInside(mid, source, destination, descending)) {
                 replaced = inside;
                 inside = mid;
             } else {
@@ -132,6 +164,21 @@ public final class GamutMapper {
         }
 
         return k;
+    }
+
+    /**
+     * Tests whether source values convert to a color inside the
+     * destination's gamut.
+     *
+     * @param values values in the source space
+     * @param source source space
+     * @param destination parent or child of the source
+     * @param descending true if the destination is the source's child
+     * @return true if the converted values are within the destination's
+     *         bounds
+     */
+    private static boolean isInside(double[] values, ColorSpace source, ColorSpace destination, boolean descending) {
+        return destination.isWithinBounds(step(values, source, destination, descending), ColorConverter.GAMUT_EPSILON, 0.0);
     }
 
     /**

@@ -8,12 +8,16 @@ import colorimetry.spaces.xyz.XyzD65;
 import colorimetry.value.ColorValue;
 import colorimetry_test.utils.ColorTestUtil;
 import colorimetry_test.utils.OffsetSpace;
+import colorimetry_test.utils.TestSpaces;
 
+import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Arrays;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -26,6 +30,54 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class GamutMappingTests {
     private static final ColorSpace SRGB = Bt709.INSTANCE.gamma();
+
+    /**
+     * @return registered spaces that have a parent, with that parent or the
+     *         space itself fully bounded (a step that can be gamut mapped)
+     */
+    static Stream<Named<ColorSpace>> boundedSteps() {
+        return TestSpaces.registered(s -> s.parentSpace() != null && (s.parentSpace().isBounded() || s.isBounded()));
+    }
+
+    /**
+     * Values outside every channel's range by a quarter of it: the channel's
+     * midpoint moved by three quarters of its range, up on even channels and
+     * down on odd ones. Far enough to need mapping, near enough to stay in
+     * the domain of every model (a PQ signal far above 1 has no inverse).
+     *
+     * @param space space of the values
+     * @return raw values outside the space's gamut
+     */
+    private static double[] outside(ColorSpace space) {
+        double[] raw = space.getMidPoint();
+
+        for (int i = 0; i < raw.length; i++) {
+            double range = space.componentMax(i) - space.componentMin(i);
+
+            raw[i] += (i % 2 == 0 ? 0.75 : -0.75) * range;
+        }
+
+        return raw;
+    }
+
+    // The anchor is the destination's midpoint, inside its gamut whatever the source
+    @ParameterizedTest
+    @MethodSource("boundedSteps")
+    void everyBoundedStepMaps(ColorSpace space) {
+        ColorSpace parent = space.parentSpace();
+
+        if (parent.isBounded()) {
+            double[] up = ColorConverter.convert(space, parent, outside(space));
+
+            assertTrue(parent.isWithinBounds(up, 1e-6, 0.0), () -> "up to " + parent.displayName() + ": " + Arrays.toString(up));
+        }
+
+        if (space.isBounded()) {
+            double[] down = ColorConverter.convert(parent, space, outside(parent));
+
+            assertTrue(space.isWithinBounds(down, 1e-6, 0.0), () -> "down from " + parent.displayName() + ": " + Arrays.toString(down));
+        }
+    }
 
     @ParameterizedTest(name = "white x {0}")
     @ValueSource(doubles = {1e3, 1e5, 1e7})
@@ -49,12 +101,21 @@ class GamutMappingTests {
         // The anchor check is cached per pair once it passes; a failing pair must keep throwing
         for (int call = 0; call < 2; call++) {
             IllegalStateException e = assertThrows(IllegalStateException.class, () ->
-                ColorConverter.convert(XyzD65.INSTANCE, OffsetSpace.INSTANCE, new double[] {50, 50, 50}));
+                ColorConverter.convert(XyzD65.INSTANCE, OffsetSpace.BROKEN, new double[] {50, 50, 50}));
 
             String message = e.getMessage();
 
-            assertTrue(message.contains("CIE XYZ D65") && message.contains("OffsetSpace"), () -> "Spaces missing from message: " + message);
+            assertTrue(message.contains("CIE XYZ D65") && message.contains("BrokenOffsetSpace"), () -> "Spaces missing from message: " + message);
         }
+    }
+
+    // The midpoint of XYZ D65 is outside: the destination's midpoint, taken to XYZ D65, is the anchor
+    @Test
+    void destinationMidpointAnchorsWhenTheSourceMidpointIsOutside() {
+        double[] out = ColorConverter.convert(XyzD65.INSTANCE, OffsetSpace.SHIFTED, new double[] {50, 50, 50});
+
+        assertTrue(OffsetSpace.SHIFTED.isWithinBounds(out, 1e-6, 0.0), () -> "Got " + Arrays.toString(out));
+        assertArrayEquals(new double[] {1.0, 1.0, 1.0}, out, 1e-6, () -> "Got " + Arrays.toString(out));
     }
 
     @Test
