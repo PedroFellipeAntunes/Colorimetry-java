@@ -99,6 +99,15 @@ public interface ColorSpace {
      * {@code min - tolerance <= value <= max + tolerance}, with
      * {@code tolerance = absoluteTolerance + rangeTolerance * (max - min)}.
      *
+     * The tolerances apply to raw values. An RGB space encoded by a pure
+     * power curve (Adobe RGB, DCI-P3, EBU Tech 3213) has infinite slope at
+     * 0, so linear rounding noise near 0 can encode to a value just below 0
+     * and be reported outside: a linear channel of -4.8e-14 encodes to
+     * -1.8e-5 through the exponent 256/563, and 39,375 colors of the 8-bit
+     * sRGB cube converted to Adobe RGB Gamma with convertRaw are outside at
+     * an absolute tolerance of 1e-6. ColorConverter.convert clips such a
+     * value to the bound.
+     *
      * In this default implementation a bounded channel with an infinite
      * range makes the tolerance NaN, so that channel never counts as
      * outside. {@link colorimetry.types.AbstractColorSpace} cannot have
