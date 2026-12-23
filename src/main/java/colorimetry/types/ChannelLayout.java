@@ -132,12 +132,36 @@ public final class ChannelLayout {
      *         are equal, the hue minimum is not 0, or the hue channel clamps
      */
     public ChannelLayout withHue(int hueChannel, int radialChannel) {
-        checkIndex(hueChannel);
         checkIndex(radialChannel);
 
         if (hueChannel == radialChannel) {
             throw new IllegalArgumentException("Hue and radial channels must differ");
         }
+
+        return cylindrical(hueChannel, radialChannel);
+    }
+
+    /**
+     * Returns this layout as a cylindrical one with a hue channel in degrees
+     * and no radial channel: no channel is the distance from the achromatic
+     * axis (HwB's whiteness and blackness are not).
+     *
+     * @param hueChannel index of the hue channel; its minimum must be 0
+     * @return a new layout
+     * @throws IllegalArgumentException if the index is out of range, the hue
+     *         minimum is not 0, or the hue channel clamps
+     */
+    public ChannelLayout withHue(int hueChannel) {
+        return cylindrical(hueChannel, NONE);
+    }
+
+    /**
+     * @param hueChannel index of the hue channel
+     * @param radialChannel index of the radial channel, or NONE
+     * @return a new cylindrical layout
+     */
+    private ChannelLayout cylindrical(int hueChannel, int radialChannel) {
+        checkIndex(hueChannel);
 
         if (mins[hueChannel] != 0.0) {
             throw new IllegalArgumentException("The hue channel starts at 0");
@@ -273,13 +297,25 @@ public final class ChannelLayout {
     }
 
     /**
+     * Returns true if the layout has a radial channel: a channel that is the
+     * distance from the achromatic axis, 0 on it.
+     *
+     * @return true if the layout has a radial channel
+     */
+    public boolean hasRadialChannel() {
+        return radialChannel != NONE;
+    }
+
+    /**
      * Returns the index of the radial channel.
      *
      * @return index of the radial channel
-     * @throws IllegalStateException if the layout is not cylindrical
+     * @throws IllegalStateException if the layout has no radial channel
      */
     public int radialChannel() {
-        requireCylindrical();
+        if (radialChannel == NONE) {
+            throw new IllegalStateException("The layout has no radial channel");
+        }
 
         return radialChannel;
     }

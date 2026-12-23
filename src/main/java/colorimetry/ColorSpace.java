@@ -278,14 +278,27 @@ public interface ColorSpace {
     // ===== CYLINDRICAL METADATA =====
 
     /**
-     * Whether this space uses cylindrical coordinates (hue angle + radius).
+     * Whether this space uses cylindrical coordinates (a hue angle, usually
+     * with a radial channel).
      * Cylindrical spaces require angular interpolation on the hue channel and
      * polar layout in UI representations.
      *
-     * @return true if this space has a hue angle and radial channel
+     * @return true if this space has a hue angle channel
      */
     default boolean isCylindrical() {
         return false;
+    }
+
+    /**
+     * Whether this space has a radial channel: a channel that is the distance
+     * from the achromatic axis, 0 on it (chroma, saturation). A cylindrical
+     * space may have none: HwB's whiteness and blackness are not.
+     *
+     * @return true if this space has a radial channel; by default, whether
+     *         it is cylindrical
+     */
+    default boolean hasRadialChannel() {
+        return isCylindrical();
     }
 
     /**
@@ -300,7 +313,7 @@ public interface ColorSpace {
 
     /**
      * Index of the radial channel (chroma or saturation). Only meaningful when
-     * {@link #isCylindrical()} returns true.
+     * {@link #hasRadialChannel()} returns true.
      *
      * @return channel index of the radial component
      */

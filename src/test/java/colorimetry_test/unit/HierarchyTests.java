@@ -25,6 +25,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -48,12 +49,12 @@ class HierarchyTests {
     }
 
     /**
-     * Supplies every registered cylindrical space.
+     * Supplies every registered space with a radial channel.
      *
-     * @return cylindrical spaces as named arguments
+     * @return spaces with a radial channel as named arguments
      */
-    static Stream<Named<ColorSpace>> cylindricalSpaces() {
-        return TestSpaces.registered(ColorSpace::isCylindrical);
+    static Stream<Named<ColorSpace>> radialSpaces() {
+        return TestSpaces.registered(ColorSpace::hasRadialChannel);
     }
 
     /**
@@ -126,7 +127,7 @@ class HierarchyTests {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("cylindricalSpaces")
+    @MethodSource("radialSpaces")
     void radialAndHueChannelsAreDistinct(ColorSpace space) {
         int hue = space.hueChannel();
         int radial = space.radialChannel();
@@ -134,6 +135,16 @@ class HierarchyTests {
         assertTrue(hue >= 0 && hue < space.componentCount(), () -> "hue channel " + hue);
         assertTrue(radial >= 0 && radial < space.componentCount(), () -> "radial channel " + radial);
         assertNotEquals(hue, radial, "radial channel must not be the hue channel");
+    }
+
+    // Whiteness and blackness are not the distance from the achromatic axis
+    @Test
+    void hwbHasHueAndNoRadialChannel() {
+        ColorSpace hwb = TestSpaces.registered(s -> s.displayName().equals("HwB")).findFirst().get().getPayload();
+
+        assertTrue(hwb.isCylindrical(), "HwB has a hue channel");
+        assertTrue(!hwb.hasRadialChannel(), "HwB has no radial channel");
+        assertThrows(UnsupportedOperationException.class, hwb::radialChannel);
     }
 
     @Test

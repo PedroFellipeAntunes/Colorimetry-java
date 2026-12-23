@@ -4,8 +4,8 @@ import colorimetry.types.ChannelLayout;
 
 /**
  * The channel layout every hue model shares: hue on channel 0 in degrees,
- * the radial channel 1 and the third channel starting at 0, the two of them
- * clamped when normalized; bounds come from the parent.
+ * the radial channel 1 (none for HwB) and the third channel starting at 0,
+ * the two of them clamped when normalized; bounds come from the parent.
  */
 final class HueModelLayout {
     // Hue in degrees, radial and third channel in percent: the RGB hue models
@@ -30,5 +30,17 @@ final class HueModelLayout {
      */
     static ChannelLayout ofRgb(String[] names) {
         return of(names, RGB_MAXS);
+    }
+
+    /**
+     * @param names full channel names: hue and two channels that are not
+     *        the distance from the achromatic axis (HwB)
+     * @return a new layout on [0, 360] and two channels on [0, 100], with
+     *         no radial channel
+     */
+    static ChannelLayout ofRgbWithoutRadial(String[] names) {
+        return ChannelLayout.of(names, new double[] {0.0, 0.0, 0.0}, RGB_MAXS)
+            .withHue(0)
+            .withClamped(1, 2);
     }
 }

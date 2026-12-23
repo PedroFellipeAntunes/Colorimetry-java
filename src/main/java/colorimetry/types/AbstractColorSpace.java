@@ -50,6 +50,20 @@ public abstract class AbstractColorSpace implements ColorSpace {
     private final boolean[] channelBounded;
 
     /**
+     * Radial value below which a color counts as achromatic, as a fraction of
+     * the radial channel's range: 3,500 times the largest rounding residual
+     * of a gray in any space (2.8e-13, Ok HSL) and 34,000 times below the
+     * smallest radial value a model gives a gray of the 8-bit sRGB cube
+     * (3.4e-5, JzCzHz at gray 1).
+     */
+    static final double ACHROMATIC_TOLERANCE = 1e-9;
+
+    // Hue and radial channel, or -1; radial values below this are achromatic
+    private final int hueChannel;
+    private final int radialChannel;
+    private final double achromaticRadial;
+
+    /**
      * Creates a space with a fixed display name.
      *
      * @param displayName display name of the space
@@ -117,6 +131,10 @@ public abstract class AbstractColorSpace implements ColorSpace {
             clamped[i] = layout.isClamped(i);
             channelBounded[i] = layout.declaresChannelBounds() ? layout.isChannelBounded(i) : bounded;
         }
+
+        this.hueChannel = layout.isCylindrical() ? layout.hueChannel() : -1;
+        this.radialChannel = layout.hasRadialChannel() ? layout.radialChannel() : -1;
+        this.achromaticRadial = radialChannel < 0 ? 0.0 : ACHROMATIC_TOLERANCE * ranges[radialChannel];
     }
 
     // ===== METADATA =====
@@ -169,8 +187,17 @@ public abstract class AbstractColorSpace implements ColorSpace {
     }
 
     @Override
+    public final boolean hasRadialChannel() {
+        return layout.hasRadialChannel();
+    }
+
+    @Override
     public final int radialChannel() {
         requireCylindrical();
+
+        if (!layout.hasRadialChannel()) {
+            throw new UnsupportedOperationException(displayName + " has no radial channel");
+        }
 
         return layout.radialChannel();
     }
@@ -235,14 +262,51 @@ public abstract class AbstractColorSpace implements ColorSpace {
 
     /**
      * Converts raw values from the parent space through
-     * {@link #convertFromParent(double[])}.
+     * {@link #convertFromParent(double[])}, then applies one rule to the hue
+     * of a cylindrical space: a radial value whose magnitude is below
+     * {@code 1e-9} of the radial channel's range is rounding residue of an
+     * achromatic color, so radial and hue become 0; any other finite hue
+     * outside [0, max) is wrapped into it. A NaN hue stays NaN. Radial
+     * values a model gives grays (CAM16 white chroma 1.71, ZCAM white
+     * colorfulness 0.379) are far above the tolerance and stay. A space with
+     * a hue and no radial channel (HwB) only has its hue wrapped.
      *
      * @param parentRaw values in the parent space's native units
      * @return values in this space's native units, in a new array
      */
     @Override
     public final double[] fromParent(double[] parentRaw) {
-        return convertFromParent(parentRaw);
+        double[] result = convertFromParent(parentRaw);
+
+        if (hueChannel >= 0) {
+            applyHueRule(result);
+        }
+
+        return result;
+    }
+
+    /**
+     * Achromatic rule and hue wrap of {@link #fromParent(double[])}.
+     *
+     * @param raw values in this space's native units, changed in place
+     */
+    private void applyHueRule(double[] raw) {
+        double hueValue = raw[hueChannel];
+
+        if (Double.isNaN(hueValue)) {
+            return;
+        }
+
+        if (radialChannel >= 0 && Math.abs(raw[radialChannel]) < achromaticRadial) {
+            raw[radialChannel] = 0.0;
+            raw[hueChannel] = 0.0;
+        } else if (Double.isFinite(hueValue) && (hueValue < 0.0 || hueValue >= maxs[hueChannel])) {
+            // Only a hue outside [0, max) is wrapped: wrapping adds max, which rounds a hue already inside
+            double wrapped = ColorMath.wrap(hueValue, maxs[hueChannel]);
+
+            // Wrapping a tiny negative hue can round to the maximum itself
+            raw[hueChannel] = wrapped < maxs[hueChannel] ? wrapped : 0.0;
+        }
     }
 
     /**

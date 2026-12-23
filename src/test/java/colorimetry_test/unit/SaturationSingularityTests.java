@@ -55,11 +55,17 @@ class SaturationSingularityTests {
     }
 
     /**
+     * @return every registered space with a radial channel
+     */
+    static Stream<Named<ColorSpace>> radialSpaces() {
+        return TestSpaces.registered(ColorSpace::hasRadialChannel);
+    }
+
+    /**
      * Models whose radial channel is a saturation or chroma defined as 0 at
      * white. A documented convention: no public metadata says whether the
-     * radial channel is defined as 0 at white. HwB has the same layout,
-     * bounds, parent type and default parent as HSB, but its radial channel
-     * (whiteness) is 100 at white, so the models are listed.
+     * radial channel is defined as 0 at white (the color appearance models
+     * give white a chroma), so the models are listed.
      *
      * @return named spaces
      */
@@ -125,7 +131,7 @@ class SaturationSingularityTests {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("cylindricalSpaces")
+    @MethodSource("radialSpaces")
     void radialIsZeroAtBlack(ColorSpace space) {
         for (Map.Entry<String, Double> e : radialOfGray(space, 0).entrySet()) {
             assertEquals(0.0, e.getValue(), TOL, e::getKey);
@@ -133,11 +139,11 @@ class SaturationSingularityTests {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("cylindricalSpaces")
+    @MethodSource("radialSpaces")
     void radialAtWhiteDoesNotDependOnSource(ColorSpace space) {
-        // Not every model has radial 0 at white (HwB whiteness, the color
-        // appearance models with incomplete adaptation), but it is one value
-        // whatever space the white comes from
+        // Not every model has radial 0 at white (the color appearance models
+        // with incomplete adaptation), but it is one value whatever space the
+        // white comes from
         Map<String, Double> values = radialOfGray(space, 255);
         double reference = values.values().iterator().next();
 
