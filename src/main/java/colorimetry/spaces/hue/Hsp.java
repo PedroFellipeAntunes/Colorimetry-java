@@ -81,7 +81,7 @@ public final class Hsp extends RgbHueModel {
      * @param hue hue in degrees [0, 360)
      * @param saturation saturation percentage [0, 100]
      * @param perceived perceived brightness percentage [0, 100]
-     * @return RGB in [0, 1]
+     * @return unit RGB, outside [0, 1] for an input outside the gamut
      */
     @Override
     double[] toUnitRgb(double hue, double saturation, double perceived) {
@@ -120,9 +120,9 @@ public final class Hsp extends RgbHueModel {
         double[] rgb = Hexcone.placeInSector(sector, max, mid, max * (1.0 - s));
 
         return new double[] {
-            ColorMath.clamp(rgb[0], 0.0, 1.0),
-            ColorMath.clamp(rgb[1], 0.0, 1.0),
-            ColorMath.clamp(rgb[2], 0.0, 1.0)
+            rgb[0],
+            rgb[1],
+            rgb[2]
         };
     }
 

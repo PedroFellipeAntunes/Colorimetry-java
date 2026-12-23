@@ -38,7 +38,7 @@ abstract class RgbHueModel extends AbstractColorSpace {
      * @param hue hue in degrees
      * @param second second channel in percent
      * @param third third channel in percent
-     * @return RGB in [0, 1]
+     * @return unit RGB, outside [0, 1] for an input outside the gamut
      */
     abstract double[] toUnitRgb(double hue, double second, double third);
 

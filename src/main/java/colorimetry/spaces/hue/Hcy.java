@@ -51,7 +51,7 @@ public final class Hcy extends RgbHueModel {
      * @param hue hue in degrees [0, 360)
      * @param chroma raw chroma percentage [0, 100]
      * @param luma luma percentage [0, 100]
-     * @return RGB in [0, 1]
+     * @return unit RGB, outside [0, 1] for an input outside the gamut
      */
     @Override
     double[] toUnitRgb(double hue, double chroma, double luma) {
@@ -70,9 +70,9 @@ public final class Hcy extends RgbHueModel {
         double offset = y - (wr * rgb[0] + wg * rgb[1] + wb * rgb[2]);
 
         return new double[] {
-            ColorMath.clamp(rgb[0] + offset, 0.0, 1.0),
-            ColorMath.clamp(rgb[1] + offset, 0.0, 1.0),
-            ColorMath.clamp(rgb[2] + offset, 0.0, 1.0)
+            rgb[0] + offset,
+            rgb[1] + offset,
+            rgb[2] + offset
         };
     }
 
