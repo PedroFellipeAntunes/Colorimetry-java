@@ -27,24 +27,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Every conversion, metadata and scaling method of every registered space,
  * and of every variant with a non-default parent, matches the golden
  * snapshot taken from v3.0.1, bit for bit (see {@link GoldenConversionSnapshot}),
- * except the lines the 3.1.0 entries declare: a CHANGED line replaces the
- * v3.0.1 line of the same key, and an ADDED line covers a key v3.0.1 does
- * not have.
+ * with the entries of each later release applied in order: a CHANGED line
+ * replaces the line of the same key, and an ADDED line covers a key the
+ * state before that release does not have.
  *
  * On a failure, the message names each operation, source and target that
  * differs; "GoldenConversionSnapshot dump OPERATION SOURCE TARGET" prints the
  * raw results of one line, to compare with the same command on v3.0.1.
  */
 class GoldenConversionTests {
-    private static Map<String, String> v301;
-    private static Map<String, String> changed;
-    private static Map<String, String> added;
+    private static Map<String, String> expected;
 
     @BeforeAll
     static void readSnapshot() throws IOException {
-        v301 = GoldenConversionSnapshot.readResource();
-        changed = GoldenConversionSnapshot.readChanged();
-        added = GoldenConversionSnapshot.readAdded();
+        expected = GoldenConversionSnapshot.expectedBefore(null);
     }
 
     /**
@@ -56,6 +52,15 @@ class GoldenConversionTests {
         return TestSpaces.snapshot();
     }
 
+    /**
+     * Supplies the releases with an entries file.
+     *
+     * @return releases in the order they apply
+     */
+    static Stream<String> entryReleases() {
+        return GoldenConversionSnapshot.ENTRY_RELEASES.stream();
+    }
+
     @ParameterizedTest(name = "{0}")
     @MethodSource("snapshotSpaces")
     void conversionsMatchSnapshot(ColorSpace source) {
@@ -63,7 +68,7 @@ class GoldenConversionTests {
         List<String> differences = new ArrayList<>();
 
         for (Map.Entry<String, String> line : actual.entrySet()) {
-            String hash = expectedHash(line.getKey());
+            String hash = expected.get(line.getKey());
 
             if (!line.getValue().equals(hash)) {
                 differences.add(line.getKey().replace('\t', ' ') + (hash == null ? " (not in snapshot)" : ""));
@@ -75,40 +80,28 @@ class GoldenConversionTests {
 
     @Test
     void snapshotCoversExactlyTheSnapshotSpaces() {
-        Set<String> covered = new HashSet<>(v301.keySet());
-        covered.addAll(added.keySet());
-
-        assertEquals(covered, GoldenConversionSnapshot.allLines().keySet());
+        assertEquals(expected.keySet(), GoldenConversionSnapshot.allLines().keySet());
     }
 
-    @Test
-    void addedKeysAreNotInTheV301Snapshot() {
-        Set<String> both = new HashSet<>(added.keySet());
-        both.retainAll(v301.keySet());
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("entryReleases")
+    void addedKeysAreNotInTheStateBefore(String release) throws IOException {
+        Set<String> both = new HashSet<>(GoldenConversionSnapshot.readAdded(release).keySet());
+        both.retainAll(GoldenConversionSnapshot.expectedBefore(release).keySet());
 
-        assertTrue(both.isEmpty(), "ADDED keys found in the v3.0.1 snapshot: " + both);
+        assertTrue(both.isEmpty(), "ADDED keys of " + release + " found in the state before it: " + both);
     }
 
-    @Test
-    void changedKeysReplaceV301LinesWithAnotherHash() {
-        for (Map.Entry<String, String> line : changed.entrySet()) {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("entryReleases")
+    void changedKeysReplaceLinesWithAnotherHash(String release) throws IOException {
+        Map<String, String> before = GoldenConversionSnapshot.expectedBefore(release);
+
+        for (Map.Entry<String, String> line : GoldenConversionSnapshot.readChanged(release).entrySet()) {
             String key = line.getKey().replace('\t', ' ');
 
-            assertTrue(v301.containsKey(line.getKey()), "CHANGED key not in the v3.0.1 snapshot: " + key);
-            assertNotEquals(v301.get(line.getKey()), line.getValue(), "CHANGED key with its v3.0.1 hash: " + key);
+            assertTrue(before.containsKey(line.getKey()), "CHANGED key of " + release + " not in the state before it: " + key);
+            assertNotEquals(before.get(line.getKey()), line.getValue(), "CHANGED key of " + release + " with its previous hash: " + key);
         }
-    }
-
-    // CHANGED first, then the v3.0.1 snapshot, then ADDED; null if none has the key
-    private static String expectedHash(String key) {
-        if (changed.containsKey(key)) {
-            return changed.get(key);
-        }
-
-        if (v301.containsKey(key)) {
-            return v301.get(key);
-        }
-
-        return added.get(key);
     }
 }

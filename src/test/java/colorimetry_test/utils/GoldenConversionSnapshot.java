@@ -21,6 +21,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,15 +54,16 @@ import java.util.function.Supplier;
  * so 0.0 and -0.0 stay different, and every exception as its class and
  * message. Lines are "operation TAB source TAB target TAB hash".
  *
- * Entries of 3.1.0 ({@link #ENTRIES_RESOURCE}) sit next to the v3.0.1
- * snapshot, which stays untouched: section CHANGED holds lines whose key is
- * in the v3.0.1 snapshot with another hash, each with a one-line reason;
- * section ADDED holds lines whose key is not in the v3.0.1 snapshot.
+ * The v3.0.1 snapshot stays untouched. Each later release has its own
+ * entries file ({@link #ENTRY_RELEASES}, applied in order), relative to the
+ * state before it (the snapshot and the earlier releases): section CHANGED
+ * holds lines whose key is in that state with another hash, each with a
+ * one-line reason; section ADDED holds lines whose key is not in it.
  *
  * Usage (test classpath):
  *   GoldenConversionSnapshot write FILE                write the snapshot
- *   GoldenConversionSnapshot entries FILE              write the 3.1.0 entries; every changed key
- *                                                       needs a reason in the current entries
+ *   GoldenConversionSnapshot entries FILE              write the entries of the newest release; every
+ *                                                       changed key needs a reason in its current file
  *   GoldenConversionSnapshot dump OPERATION SOURCE TARGET  print the raw results of one line
  *                                                       (metadata: the metadata text)
  */
@@ -69,8 +71,8 @@ public final class GoldenConversionSnapshot {
     /** Classpath resource the tests compare against. */
     public static final String RESOURCE = "/golden/conversions-3.0.1.txt";
 
-    /** Classpath resource of the 3.1.0 entries: changed and added lines. */
-    public static final String ENTRIES_RESOURCE = "/golden/entries-3.1.0.txt";
+    /** Releases with an entries file (changed and added lines), in the order they apply. */
+    public static final List<String> ENTRY_RELEASES = Collections.unmodifiableList(Arrays.asList("3.1.0", "3.2.0"));
 
     private static final String CHANGED_SECTION = "[CHANGED]";
     private static final String ADDED_SECTION = "[ADDED]";
@@ -354,16 +356,27 @@ public final class GoldenConversionSnapshot {
     }
 
     /**
-     * Reads section CHANGED of the 3.1.0 entries.
+     * Classpath resource of the entries of one release.
      *
+     * @param release release in {@link #ENTRY_RELEASES}
+     * @return resource path
+     */
+    public static String entriesResource(String release) {
+        return "/golden/entries-" + release + ".txt";
+    }
+
+    /**
+     * Reads section CHANGED of the entries of one release.
+     *
+     * @param release release in {@link #ENTRY_RELEASES}
      * @return hash per key, in file order
      * @throws IOException if the resource is missing, unreadable, or an
      *         entry has no reason
      */
-    public static Map<String, String> readChanged() throws IOException {
+    public static Map<String, String> readChanged(String release) throws IOException {
         Map<String, String> hashes = new LinkedHashMap<>();
 
-        for (Map.Entry<String, String[]> entry : changedEntries().entrySet()) {
+        for (Map.Entry<String, String[]> entry : changedEntries(release).entrySet()) {
             hashes.put(entry.getKey(), entry.getValue()[0]);
         }
 
@@ -371,20 +384,45 @@ public final class GoldenConversionSnapshot {
     }
 
     /**
-     * Reads section ADDED of the 3.1.0 entries.
+     * Reads section ADDED of the entries of one release.
      *
+     * @param release release in {@link #ENTRY_RELEASES}
      * @return hash per key, in file order
      * @throws IOException if the resource is missing or unreadable
      */
-    public static Map<String, String> readAdded() throws IOException {
+    public static Map<String, String> readAdded(String release) throws IOException {
         Map<String, String> lines = new LinkedHashMap<>();
 
-        for (String line : section(ADDED_SECTION)) {
+        for (String line : section(release, ADDED_SECTION)) {
             int last = line.lastIndexOf('\t');
             lines.put(line.substring(0, last), line.substring(last + 1));
         }
 
         return lines;
+    }
+
+    /**
+     * Expected hash per key before a release: the v3.0.1 snapshot with the
+     * entries of every earlier release applied in order.
+     *
+     * @param release release in {@link #ENTRY_RELEASES}, or null for after
+     *        the last one
+     * @return hash per key
+     * @throws IOException if a resource is missing or unreadable
+     */
+    public static Map<String, String> expectedBefore(String release) throws IOException {
+        Map<String, String> expected = readResource();
+
+        for (String applied : ENTRY_RELEASES) {
+            if (applied.equals(release)) {
+                break;
+            }
+
+            expected.putAll(readChanged(applied));
+            expected.putAll(readAdded(applied));
+        }
+
+        return expected;
     }
 
     /**
@@ -433,8 +471,9 @@ public final class GoldenConversionSnapshot {
     }
 
     private static void writeEntries(Path file) throws IOException {
-        Map<String, String> v301 = readResource();
-        Map<String, String[]> current = changedEntries();
+        String release = ENTRY_RELEASES.get(ENTRY_RELEASES.size() - 1);
+        Map<String, String> before = expectedBefore(release);
+        Map<String, String[]> current = changedEntries(release);
         StringBuilder changed = new StringBuilder();
         StringBuilder added = new StringBuilder();
         List<String> unexplained = new ArrayList<>();
@@ -443,9 +482,9 @@ public final class GoldenConversionSnapshot {
             String key = line.getKey();
             String hash = line.getValue();
 
-            if (!v301.containsKey(key)) {
+            if (!before.containsKey(key)) {
                 added.append(key).append('\t').append(hash).append('\n');
-            } else if (!v301.get(key).equals(hash)) {
+            } else if (!before.get(key).equals(hash)) {
                 if (current.containsKey(key)) {
                     changed.append(key).append('\t').append(hash).append('\t').append(current.get(key)[1]).append('\n');
                 } else {
@@ -455,13 +494,14 @@ public final class GoldenConversionSnapshot {
         }
 
         if (!unexplained.isEmpty()) {
-            throw new IllegalStateException("Changed lines without a reason in " + ENTRIES_RESOURCE + ": " + unexplained);
+            throw new IllegalStateException("Changed lines without a reason in " + entriesResource(release) + ": " + unexplained);
         }
 
         StringBuilder out = new StringBuilder();
-        out.append("# Golden entries of 3.1.0, generated by GoldenConversionSnapshot entries; v3.0.1 lines stay in ").append(RESOURCE).append('\n');
-        out.append("# CHANGED: key in the v3.0.1 snapshot, new hash: operation\tsource\ttarget\thash\treason\n");
-        out.append("# ADDED: key not in the v3.0.1 snapshot: operation\tsource\ttarget\thash\n");
+        out.append("# Golden entries of ").append(release).append(", generated by GoldenConversionSnapshot entries; relative to ")
+            .append(RESOURCE).append(" and the entries of the earlier releases\n");
+        out.append("# CHANGED: key in that state, new hash: operation\tsource\ttarget\thash\treason\n");
+        out.append("# ADDED: key not in that state: operation\tsource\ttarget\thash\n");
         out.append(CHANGED_SECTION).append('\n').append(changed);
         out.append(ADDED_SECTION).append('\n').append(added);
 
@@ -470,10 +510,10 @@ public final class GoldenConversionSnapshot {
     }
 
     // Hash and reason per key of section CHANGED
-    private static Map<String, String[]> changedEntries() throws IOException {
+    private static Map<String, String[]> changedEntries(String release) throws IOException {
         Map<String, String[]> entries = new LinkedHashMap<>();
 
-        for (String line : section(CHANGED_SECTION)) {
+        for (String line : section(release, CHANGED_SECTION)) {
             int reasonStart = line.lastIndexOf('\t');
             String reason = line.substring(reasonStart + 1);
             String rest = line.substring(0, reasonStart);
@@ -489,18 +529,19 @@ public final class GoldenConversionSnapshot {
         return entries;
     }
 
-    // Lines of one section of the 3.1.0 entries, comments and blank lines left out
-    private static List<String> section(String name) throws IOException {
+    // Lines of one section of the entries of a release, comments and blank lines left out
+    private static List<String> section(String release, String name) throws IOException {
         List<String> lines = new ArrayList<>();
         String current = null;
+        String resource = entriesResource(release);
 
-        for (String line : contentLines(ENTRIES_RESOURCE)) {
+        for (String line : contentLines(resource)) {
             if (line.equals(CHANGED_SECTION) || line.equals(ADDED_SECTION)) {
                 current = line;
             } else if (name.equals(current)) {
                 lines.add(line);
             } else if (current == null) {
-                throw new IOException("Entry before any section in " + ENTRIES_RESOURCE + ": " + line);
+                throw new IOException("Entry before any section in " + resource + ": " + line);
             }
         }
 
