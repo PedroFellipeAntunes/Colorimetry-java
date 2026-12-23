@@ -31,71 +31,6 @@ public final class RoundTrip {
     private RoundTrip() {}
 
     /**
-     * Result category for one source-target pair.
-     *
-     * PASS: no significant error. CLIP: all errors explained by gamut
-     * clipping. WARN: small unexplained errors. FAIL: large unexplained
-     * errors or exceptions.
-     */
-    public enum Tag {
-        PASS, CLIP, WARN, FAIL
-    }
-
-    /**
-     * Measured round-trip statistics for one source-target pair.
-     */
-    public static final class Result {
-        public final double maxError;
-        public final double meanError;
-        public final int totalErrors;
-        public final int clips;
-        public final int exceptions;
-        public final long elapsed;
-        public final ErrorLog log;
-
-        private Result(double maxError, double meanError, int totalErrors, int clips, int exceptions, long elapsed, ErrorLog log) {
-            this.maxError = maxError;
-            this.meanError = meanError;
-            this.totalErrors = totalErrors;
-            this.clips = clips;
-            this.exceptions = exceptions;
-            this.elapsed = elapsed;
-            this.log = log;
-        }
-
-        /**
-         * Returns the number of errors not explained by gamut clipping.
-         *
-         * @return unexplained error count
-         */
-        public int errors() {
-            return totalErrors - clips;
-        }
-
-        /**
-         * Categorizes the result using {@link #WARN_THRESHOLD} and
-         * {@link #FAIL_THRESHOLD}.
-         *
-         * @return result category
-         */
-        public Tag tag() {
-            if (maxError < WARN_THRESHOLD && exceptions == 0) {
-                return Tag.PASS;
-            }
-
-            if (errors() <= 0 && clips > 0 && exceptions == 0) {
-                return Tag.CLIP;
-            }
-
-            if (maxError < FAIL_THRESHOLD && exceptions == 0) {
-                return Tag.WARN;
-            }
-
-            return Tag.FAIL;
-        }
-    }
-
-    /**
      * Measures round-trip accuracy for one source-target pair across the
      * source cube. Each sample is converted source -> target -> source and
      * the per-channel error is measured. Samples with error above 0.5 are
@@ -107,7 +42,7 @@ public final class RoundTrip {
      * @param detailed if true, prints individual samples with error
      * @return measured statistics
      */
-    public static Result run(ColorSpace sourceSpace, ColorSpace target, CubeSampler sampler, boolean detailed) {
+    public static RoundTripResult run(ColorSpace sourceSpace, ColorSpace target, CubeSampler sampler, boolean detailed) {
         long start = System.currentTimeMillis();
         ErrorLog log = new ErrorLog();
 
@@ -171,7 +106,7 @@ public final class RoundTrip {
         double maxError = Double.longBitsToDouble(atomicMaxError.get());
         double meanError = sampleCount.get() > 0 ? totalError.sum() / sampleCount.get() : 0.0;
 
-        return new Result(maxError, meanError, errorCount.get(), clipCounter.get(), exceptionCounter.get(), elapsed, log);
+        return new RoundTripResult(maxError, meanError, errorCount.get(), clipCounter.get(), exceptionCounter.get(), elapsed, log);
     }
 
     /**

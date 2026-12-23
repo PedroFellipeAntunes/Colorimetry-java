@@ -74,10 +74,10 @@ public final class RoundTripTest {
         System.out.println("Source: " + sourceSpace.displayName() + " | Targets: " + targets.size() + " | Step: " + step + " | Samples: " + sampler.total());
         System.out.println();
 
-        int[] counts = new int[RoundTrip.Tag.values().length];
+        int[] counts = new int[RoundTripTag.values().length];
 
         for (ColorSpace target : targets) {
-            RoundTrip.Result result = RoundTrip.run(sourceSpace, target, sampler, detailed);
+            RoundTripResult result = RoundTrip.run(sourceSpace, target, sampler, detailed);
 
             if (detailed) {
                 String stats = String.format("max=%.1f  mean=%.3f  clipped=%d  errors=%d  exceptions=%d",
@@ -87,7 +87,7 @@ public final class RoundTripTest {
                 continue;
             }
 
-            RoundTrip.Tag tag = result.tag();
+            RoundTripTag tag = result.tag();
             counts[tag.ordinal()]++;
 
             System.out.printf("%-4s  %-28s  max=%-6.1f  mean=%.3f  clipped=%d  errors=%d  (%dms)%n",
@@ -96,8 +96,8 @@ public final class RoundTripTest {
 
         if (!detailed) {
             System.out.println();
-            System.out.println("Summary: " + counts[RoundTrip.Tag.PASS.ordinal()] + " PASS | " + counts[RoundTrip.Tag.CLIP.ordinal()] + " CLIP | "
-                + counts[RoundTrip.Tag.WARN.ordinal()] + " WARN | " + counts[RoundTrip.Tag.FAIL.ordinal()] + " FAIL");
+            System.out.println("Summary: " + counts[RoundTripTag.PASS.ordinal()] + " PASS | " + counts[RoundTripTag.CLIP.ordinal()] + " CLIP | "
+                + counts[RoundTripTag.WARN.ordinal()] + " WARN | " + counts[RoundTripTag.FAIL.ordinal()] + " FAIL");
         }
     }
 }

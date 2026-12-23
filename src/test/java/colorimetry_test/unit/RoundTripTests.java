@@ -4,6 +4,8 @@ import colorimetry.ColorSpace;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry_test.utils.CubeSampler;
 import colorimetry_test.utils.RoundTrip;
+import colorimetry_test.utils.RoundTripResult;
+import colorimetry_test.utils.RoundTripTag;
 import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.Named;
@@ -43,12 +45,12 @@ class RoundTripTests {
     @ParameterizedTest(name = "BT.709 Gamma <-> {0}")
     @MethodSource("registeredSpaces")
     void roundTripDoesNotFail(ColorSpace target) {
-        RoundTrip.Result result = RoundTrip.run(Bt709.INSTANCE.gamma(), target, SAMPLER, false);
+        RoundTripResult result = RoundTrip.run(Bt709.INSTANCE.gamma(), target, SAMPLER, false);
 
         String stats = String.format("max=%.1f mean=%.3f clipped=%d errors=%d exceptions=%d",
             result.maxError, result.meanError, result.clips, result.errors(), result.exceptions);
 
         assertEquals(0, result.exceptions, () -> target.displayName() + " threw during conversion: " + stats);
-        assertNotEquals(RoundTrip.Tag.FAIL, result.tag(), () -> target.displayName() + " round-trip FAIL: " + stats);
+        assertNotEquals(RoundTripTag.FAIL, result.tag(), () -> target.displayName() + " round-trip FAIL: " + stats);
     }
 }
