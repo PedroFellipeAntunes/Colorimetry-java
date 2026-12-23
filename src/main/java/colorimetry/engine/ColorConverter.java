@@ -155,7 +155,19 @@ public final class ColorConverter {
                         verified.putUp(cs, anchor);
                     }
 
-                    current = GamutMapper.map(childValues, cs, parent, anchor);
+                    // With a radial channel, the anchor at the input's hue is achromatic: checked once
+                    Boolean achromatic = null;
+
+                    if (cs.hasRadialChannel()) {
+                        achromatic = verified.upAchromatic(cs);
+
+                        if (achromatic == null) {
+                            achromatic = GamutMapper.achromaticAnchorInside(cs, parent, anchor);
+                            verified.putUpAchromatic(cs, achromatic);
+                        }
+                    }
+
+                    current = GamutMapper.map(childValues, cs, parent, anchor, achromatic);
                 } else {
                     // Small overshoot or partially bounded: clamp/wrap
                     current = parent.clipToBounds(current);
@@ -186,7 +198,20 @@ public final class ColorConverter {
                         verified.putDown(child, anchor);
                     }
 
-                    current = GamutMapper.map(parentValues, child.parentSpace(), child, anchor);
+                    // With a radial channel, the anchor at the input's hue is achromatic: checked once
+                    ColorSpace stepSource = child.parentSpace();
+                    Boolean achromatic = null;
+
+                    if (stepSource.hasRadialChannel()) {
+                        achromatic = verified.downAchromatic(child);
+
+                        if (achromatic == null) {
+                            achromatic = GamutMapper.achromaticAnchorInside(stepSource, child, anchor);
+                            verified.putDownAchromatic(child, achromatic);
+                        }
+                    }
+
+                    current = GamutMapper.map(parentValues, stepSource, child, anchor, achromatic);
                 } else {
                     // Small overshoot or partially bounded: clamp/wrap
                     current = child.clipToBounds(current);

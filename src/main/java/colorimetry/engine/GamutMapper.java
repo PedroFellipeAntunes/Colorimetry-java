@@ -26,6 +26,15 @@ import colorimetry.ColorSpace;
  * first time a thread maps a step, whatever pair is being converted, and
  * keeps it for that step; a direct call to {@link #map} always chooses and
  * verifies.
+ *
+ * A source with a hue channel bisects at the input's hue: the anchor takes
+ * the input's hue, and radial 0 when the source has a radial channel, so
+ * every bisection point and the result keep the hue. If that anchor is
+ * outside the destination's gamut, the step's anchor is used as is. With a
+ * radial channel the moved anchor is achromatic, so whether it is inside
+ * does not depend on the hue: {@link ColorConverter} checks it once per
+ * step and thread, as it does the step's anchor. Without one (HwB), and in
+ * a direct call to {@link #map}, it is checked for each color.
  */
 public final class GamutMapper {
     /** Bracket width, in the source's normalized units, at which bisection stops. */
@@ -102,6 +111,26 @@ public final class GamutMapper {
      *         (non-finite if the input is non-finite)
      */
     static double[] map(double[] raw, ColorSpace source, ColorSpace destination, double[] anchor) {
+        return map(raw, source, destination, anchor, null);
+    }
+
+    /**
+     * Maps an out-of-gamut color from an anchor already chosen and verified
+     * by {@link #anchor}, with the answer of {@link #achromaticAnchorInside}
+     * for that anchor when it is known.
+     *
+     * @param raw values in the source space that produce out-of-gamut results
+     * @param source space where bisection occurs
+     * @param destination space where gamut is verified
+     * @param anchor verified anchor of the step, in the source's raw units;
+     *        not modified
+     * @param achromaticInside for a source with a radial channel, whether
+     *        the anchor at radial 0 is inside the destination's gamut; null
+     *        to check the anchor at the input's hue for this color
+     * @return values in the destination's native units, within channel bounds
+     *         (non-finite if the input is non-finite)
+     */
+    static double[] map(double[] raw, ColorSpace source, ColorSpace destination, double[] anchor, Boolean achromaticInside) {
         boolean descending = destination.parentSpace() == source;
 
         // The bisection writes into its bounds: the caller's anchor stays as it is
@@ -109,6 +138,10 @@ public final class GamutMapper {
 
         if (!ColorConverter.isFinite(raw)) {
             return step(raw, source, destination, descending);
+        }
+
+        if (source.isCylindrical()) {
+            inside = anchorAtHue(raw, source, destination, descending, inside, achromaticInside);
         }
 
         double[] outside = raw.clone();
@@ -139,6 +172,52 @@ public final class GamutMapper {
         }
 
         return step(inside, source, destination, descending);
+    }
+
+    /**
+     * The anchor moved to the input's hue, with radial 0 when the source has
+     * a radial channel: an achromatic point (HwB's gray stays gray) whose
+     * bisection toward the input keeps the hue.
+     *
+     * @param raw finite input in the source's raw units
+     * @param source cylindrical space where bisection occurs
+     * @param destination space where gamut is verified
+     * @param descending true if the destination is the source's child
+     * @param anchor verified anchor of the step, a copy that may be changed
+     * @param achromaticInside whether the anchor at radial 0 is inside, or
+     *        null to check the anchor at the input's hue
+     * @return the anchor at the input's hue if it is inside the
+     *         destination's gamut, otherwise the given anchor
+     */
+    private static double[] anchorAtHue(double[] raw, ColorSpace source, ColorSpace destination, boolean descending,
+            double[] anchor, Boolean achromaticInside) {
+        double[] atHue = anchor.clone();
+        atHue[source.hueChannel()] = raw[source.hueChannel()];
+
+        if (source.hasRadialChannel()) {
+            atHue[source.radialChannel()] = 0.0;
+        }
+
+        boolean inside = achromaticInside != null ? achromaticInside : isInside(atHue, source, destination, descending);
+
+        return inside ? atHue : anchor;
+    }
+
+    /**
+     * Whether a step's anchor at radial 0 is inside the destination's gamut.
+     * That point is achromatic, so the answer holds at every hue.
+     *
+     * @param source space where bisection occurs, with a radial channel
+     * @param destination parent or child of the source
+     * @param anchor verified anchor of the step, in the source's raw units;
+     *        not modified
+     * @return true if the anchor at radial 0 is inside
+     */
+    static boolean achromaticAnchorInside(ColorSpace source, ColorSpace destination, double[] anchor) {
+        double[] achromatic = anchor.clone();
+        achromatic[source.radialChannel()] = 0.0;
+
+        return isInside(achromatic, source, destination, destination.parentSpace() == source);
     }
 
     /**

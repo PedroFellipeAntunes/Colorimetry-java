@@ -40,6 +40,14 @@ class GamutMappingTests {
     }
 
     /**
+     * @return registered cylindrical spaces whose step to the parent is
+     *         gamut mapped (the parent is fully bounded)
+     */
+    static Stream<Named<ColorSpace>> cylindricalBoundedSteps() {
+        return TestSpaces.registered(s -> s.isCylindrical() && s.parentSpace() != null && s.parentSpace().isBounded());
+    }
+
+    /**
      * Values outside every channel's range by a quarter of it: the channel's
      * midpoint moved by three quarters of its range, up on even channels and
      * down on odd ones. Far enough to need mapping, near enough to stay in
@@ -76,6 +84,33 @@ class GamutMappingTests {
             double[] down = ColorConverter.convert(parent, space, outside(parent));
 
             assertTrue(space.isWithinBounds(down, 1e-6, 0.0), () -> "down from " + parent.displayName() + ": " + Arrays.toString(down));
+        }
+    }
+
+    // The bisection runs at the input's hue: a straight line from a midpoint anchor at another hue passed through other hues
+    @ParameterizedTest
+    @MethodSource("cylindricalBoundedSteps")
+    void mappingKeepsTheInputHue(ColorSpace space) {
+        ColorSpace parent = space.parentSpace();
+        int hue = space.hueChannel();
+
+        for (int h = 0; h < 360; h += 15) {
+            double[] raw = space.getMidPoint();
+            raw[hue] = h;
+
+            // Radial a quarter of its range above the maximum; without one (HwB), whiteness a quarter below 0
+            int moved = space.hasRadialChannel() ? space.radialChannel() : (hue + 1) % raw.length;
+            double range = space.componentMax(moved) - space.componentMin(moved);
+            raw[moved] += (space.hasRadialChannel() ? 0.75 : -0.75) * range;
+
+            double[] mapped = ColorConverter.convert(space, parent, raw);
+            double[] back = space.fromParent(mapped);
+            double difference = Math.abs(back[hue] - h);
+            double angle = Math.min(difference, 360.0 - difference);
+            String label = Arrays.toString(raw) + " -> " + parent.displayName() + " " + Arrays.toString(mapped) + " -> " + Arrays.toString(back);
+
+            assertTrue(parent.isWithinBounds(mapped, 1e-6, 0.0), label);
+            assertTrue(angle < 1e-6, () -> label + ": hue moved " + angle);
         }
     }
 

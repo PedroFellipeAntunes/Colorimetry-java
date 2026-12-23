@@ -12,11 +12,14 @@ import java.util.WeakHashMap;
  * and whether it is inside depend only on the step, so the record outlives
  * any pair of spaces being converted. Spaces are held weakly, so a space no
  * longer used elsewhere leaves the record. A step with no anchor inside is
- * never recorded.
+ * never recorded. For a source with a radial channel the record also keeps
+ * whether the anchor at radial 0 is inside, which holds at every hue.
  */
 final class VerifiedAnchors {
     private final Map<ColorSpace, double[]> up = new WeakHashMap<>();
     private final Map<ColorSpace, double[]> down = new WeakHashMap<>();
+    private final Map<ColorSpace, Boolean> upAchromatic = new WeakHashMap<>();
+    private final Map<ColorSpace, Boolean> downAchromatic = new WeakHashMap<>();
 
     /**
      * @param child child space of the step
@@ -50,5 +53,39 @@ final class VerifiedAnchors {
      */
     void putDown(ColorSpace child, double[] anchor) {
         down.put(child, anchor);
+    }
+
+    /**
+     * @param child child space of the step
+     * @return whether the toParent anchor at radial 0 is inside, or null if
+     *         not checked yet
+     */
+    Boolean upAchromatic(ColorSpace child) {
+        return upAchromatic.get(child);
+    }
+
+    /**
+     * @param child child space of the step
+     * @return whether the fromParent anchor at radial 0 is inside, or null
+     *         if not checked yet
+     */
+    Boolean downAchromatic(ColorSpace child) {
+        return downAchromatic.get(child);
+    }
+
+    /**
+     * @param child child space whose toParent anchor at radial 0 was checked
+     * @param inside whether it is inside
+     */
+    void putUpAchromatic(ColorSpace child, boolean inside) {
+        upAchromatic.put(child, inside);
+    }
+
+    /**
+     * @param child child space whose fromParent anchor at radial 0 was checked
+     * @param inside whether it is inside
+     */
+    void putDownAchromatic(ColorSpace child, boolean inside) {
+        downAchromatic.put(child, inside);
     }
 }
