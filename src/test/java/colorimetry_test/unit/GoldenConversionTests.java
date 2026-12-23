@@ -28,8 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * and of every variant with a non-default parent, matches the golden
  * snapshot taken from v3.0.1, bit for bit (see {@link GoldenConversionSnapshot}),
  * with the entries of each later release applied in order: a CHANGED line
- * replaces the line of the same key, and an ADDED line covers a key the
- * state before that release does not have.
+ * replaces the line of the same key, an ADDED line covers a key the state
+ * before that release does not have, and a REMOVED key leaves it.
  *
  * On a failure, the message names each operation, source and target that
  * differs; "GoldenConversionSnapshot dump OPERATION SOURCE TARGET" prints the
@@ -102,6 +102,16 @@ class GoldenConversionTests {
 
             assertTrue(before.containsKey(line.getKey()), "CHANGED key of " + release + " not in the state before it: " + key);
             assertNotEquals(before.get(line.getKey()), line.getValue(), "CHANGED key of " + release + " with its previous hash: " + key);
+        }
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("entryReleases")
+    void removedKeysAreInTheStateBefore(String release) throws IOException {
+        Map<String, String> before = GoldenConversionSnapshot.expectedBefore(release);
+
+        for (String key : GoldenConversionSnapshot.readRemoved(release).keySet()) {
+            assertTrue(before.containsKey(key), "REMOVED key of " + release + " not in the state before it: " + key.replace('\t', ' '));
         }
     }
 }

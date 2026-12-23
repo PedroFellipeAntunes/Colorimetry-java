@@ -58,7 +58,9 @@ import java.util.function.Supplier;
  * entries file ({@link #ENTRY_RELEASES}, applied in order), relative to the
  * state before it (the snapshot and the earlier releases): section CHANGED
  * holds lines whose key is in that state with another hash, each with a
- * one-line reason; section ADDED holds lines whose key is not in it.
+ * one-line reason; section ADDED holds lines whose key is not in it;
+ * section REMOVED holds keys of that state the code no longer produces,
+ * each with a one-line reason.
  *
  * Usage (test classpath):
  *   GoldenConversionSnapshot write FILE                write the snapshot
@@ -76,6 +78,7 @@ public final class GoldenConversionSnapshot {
 
     private static final String CHANGED_SECTION = "[CHANGED]";
     private static final String ADDED_SECTION = "[ADDED]";
+    private static final String REMOVED_SECTION = "[REMOVED]";
 
     private static final String NONE = "-";
     private static final String SAMPLES = "samples";
@@ -402,6 +405,30 @@ public final class GoldenConversionSnapshot {
     }
 
     /**
+     * Reads section REMOVED of the entries of one release.
+     *
+     * @param release release in {@link #ENTRY_RELEASES}
+     * @return reason per removed key, in file order
+     * @throws IOException if the resource is missing, unreadable, or an
+     *         entry has no reason
+     */
+    public static Map<String, String> readRemoved(String release) throws IOException {
+        Map<String, String> reasons = new LinkedHashMap<>();
+
+        for (String line : section(release, REMOVED_SECTION)) {
+            String[] parts = line.split("\t", -1);
+
+            if (parts.length != 4 || parts[3].trim().isEmpty()) {
+                throw new IOException("Removed entry needs operation, source, target and reason: " + line);
+            }
+
+            reasons.put(parts[0] + "\t" + parts[1] + "\t" + parts[2], parts[3]);
+        }
+
+        return reasons;
+    }
+
+    /**
      * Expected hash per key before a release: the v3.0.1 snapshot with the
      * entries of every earlier release applied in order.
      *
@@ -420,6 +447,7 @@ public final class GoldenConversionSnapshot {
 
             expected.putAll(readChanged(applied));
             expected.putAll(readAdded(applied));
+            expected.keySet().removeAll(readRemoved(applied).keySet());
         }
 
         return expected;
@@ -474,11 +502,26 @@ public final class GoldenConversionSnapshot {
         String release = ENTRY_RELEASES.get(ENTRY_RELEASES.size() - 1);
         Map<String, String> before = expectedBefore(release);
         Map<String, String[]> current = changedEntries(release);
+        Map<String, String> currentRemoved = readRemoved(release);
+        Map<String, String> lines = allLines();
         StringBuilder changed = new StringBuilder();
         StringBuilder added = new StringBuilder();
+        StringBuilder removed = new StringBuilder();
         List<String> unexplained = new ArrayList<>();
 
-        for (Map.Entry<String, String> line : allLines().entrySet()) {
+        for (String key : before.keySet()) {
+            if (lines.containsKey(key)) {
+                continue;
+            }
+
+            if (currentRemoved.containsKey(key)) {
+                removed.append(key).append('\t').append(currentRemoved.get(key)).append('\n');
+            } else {
+                unexplained.add(key.replace('\t', ' ') + " (removed)");
+            }
+        }
+
+        for (Map.Entry<String, String> line : lines.entrySet()) {
             String key = line.getKey();
             String hash = line.getValue();
 
@@ -502,8 +545,10 @@ public final class GoldenConversionSnapshot {
             .append(RESOURCE).append(" and the entries of the earlier releases\n");
         out.append("# CHANGED: key in that state, new hash: operation\tsource\ttarget\thash\treason\n");
         out.append("# ADDED: key not in that state: operation\tsource\ttarget\thash\n");
+        out.append("# REMOVED: key of that state no longer produced: operation\tsource\ttarget\treason\n");
         out.append(CHANGED_SECTION).append('\n').append(changed);
         out.append(ADDED_SECTION).append('\n').append(added);
+        out.append(REMOVED_SECTION).append('\n').append(removed);
 
         Files.createDirectories(file.toAbsolutePath().getParent());
         Files.write(file, out.toString().getBytes(StandardCharsets.UTF_8));
@@ -536,7 +581,7 @@ public final class GoldenConversionSnapshot {
         String resource = entriesResource(release);
 
         for (String line : contentLines(resource)) {
-            if (line.equals(CHANGED_SECTION) || line.equals(ADDED_SECTION)) {
+            if (line.equals(CHANGED_SECTION) || line.equals(ADDED_SECTION) || line.equals(REMOVED_SECTION)) {
                 current = line;
             } else if (name.equals(current)) {
                 lines.add(line);
