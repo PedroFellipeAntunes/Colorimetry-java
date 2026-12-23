@@ -1,7 +1,7 @@
 package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
-import colorimetry_test.utils.GoldenConversionSnapshot;
+import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -30,8 +30,7 @@ class ReflectiveAccessTests {
      * @return named spaces
      */
     static Stream<Named<ColorSpace>> spaces() {
-        return GoldenConversionSnapshot.snapshotSpaces().stream()
-            .map(space -> Named.of(space.displayName(), space));
+        return TestSpaces.snapshot();
     }
 
     @ParameterizedTest(name = "{0}")

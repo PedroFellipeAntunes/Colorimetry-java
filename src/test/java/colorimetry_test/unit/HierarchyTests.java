@@ -8,6 +8,7 @@ import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.Xyz;
 import colorimetry.types.RgbLike;
 import colorimetry_test.utils.ColorTestUtil;
+import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
@@ -43,7 +44,7 @@ class HierarchyTests {
      * @return registered spaces as named arguments
      */
     static Stream<Named<ColorSpace>> registeredSpaces() {
-        return ColorSpaceRegistry.INSTANCE.getEntries().stream().map(space -> Named.of(space.displayName(), space));
+        return TestSpaces.registered();
     }
 
     /**
@@ -52,7 +53,7 @@ class HierarchyTests {
      * @return cylindrical spaces as named arguments
      */
     static Stream<Named<ColorSpace>> cylindricalSpaces() {
-        return registeredSpaces().filter(named -> named.getPayload().isCylindrical());
+        return TestSpaces.registered(ColorSpace::isCylindrical);
     }
 
     /**
@@ -61,9 +62,7 @@ class HierarchyTests {
      * @return registered RgbLike spaces as named arguments
      */
     static Stream<Named<RgbLike>> registeredRgbSpaces() {
-        return ColorSpaceRegistry.INSTANCE.getEntries().stream()
-            .filter(space -> space instanceof RgbLike)
-            .map(space -> Named.of(space.displayName(), (RgbLike) space));
+        return TestSpaces.registeredOfType(RgbLike.class);
     }
 
     @ParameterizedTest(name = "{0}")

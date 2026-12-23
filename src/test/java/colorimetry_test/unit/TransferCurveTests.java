@@ -2,9 +2,8 @@ package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
 import colorimetry.engine.ColorConverter;
-import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.rgb.Bt2020;
-import colorimetry.types.RgbLike;
+import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -36,19 +35,7 @@ class TransferCurveTests {
      * @return named encoded RGB spaces
      */
     static Stream<Named<ColorSpace>> encodedRgbSpaces() {
-        return ColorSpaceRegistry.INSTANCE.getEntries().stream()
-            .filter(space -> space.isBounded() && isLinearRgb(space.parentSpace()))
-            .map(space -> Named.of(space.displayName(), space));
-    }
-
-    /**
-     * Checks whether a space is the linear variant of an RGB space.
-     *
-     * @param space space to check, may be null
-     * @return true for linear RGB variants
-     */
-    private static boolean isLinearRgb(ColorSpace space) {
-        return space instanceof RgbLike && ((RgbLike) space).linear() == space;
+        return TestSpaces.registered(TestSpaces::isEncodedRgb);
     }
 
     @ParameterizedTest(name = "{0}")

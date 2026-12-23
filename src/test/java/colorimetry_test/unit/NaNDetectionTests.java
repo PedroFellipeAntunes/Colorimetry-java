@@ -8,6 +8,7 @@ import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry_test.utils.ColorTestUtil;
 import colorimetry_test.utils.BrokenSpace;
+import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Named;
@@ -48,8 +49,7 @@ class NaNDetectionTests {
      * @return named spaces
      */
     static Stream<Named<ColorSpace>> spaces() {
-        return ColorSpaceRegistry.INSTANCE.getEntries().stream()
-            .map(space -> Named.of(space.displayName(), space));
+        return TestSpaces.registered();
     }
 
     @AfterEach

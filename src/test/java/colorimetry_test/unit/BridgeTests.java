@@ -5,9 +5,9 @@ import colorimetry.ColorValue;
 import colorimetry.ValidationMode;
 import colorimetry.bridge.ColorAwt;
 import colorimetry.bridge.ColorHex;
-import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.hue.Hsb;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Named;
@@ -52,7 +52,7 @@ class BridgeTests {
      * @return registered spaces as named arguments
      */
     static Stream<Named<ColorSpace>> registeredSpaces() {
-        return ColorSpaceRegistry.INSTANCE.getEntries().stream().map(space -> Named.of(space.displayName(), space));
+        return TestSpaces.registered();
     }
 
     /**

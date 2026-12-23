@@ -1,10 +1,10 @@
 package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
-import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry_test.utils.CubeSampler;
 import colorimetry_test.utils.RoundTrip;
+import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -37,7 +37,7 @@ class RoundTripTests {
      * @return registered spaces as named arguments
      */
     static Stream<Named<ColorSpace>> registeredSpaces() {
-        return ColorSpaceRegistry.INSTANCE.getEntries().stream().map(space -> Named.of(space.displayName(), space));
+        return TestSpaces.registered();
     }
 
     @ParameterizedTest(name = "BT.709 Gamma <-> {0}")

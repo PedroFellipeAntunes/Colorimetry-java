@@ -3,7 +3,6 @@ package colorimetry_test.unit;
 import colorimetry.ColorSpace;
 import colorimetry.ColorValue;
 import colorimetry.engine.ColorConverter;
-import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.cie.CieLab;
 import colorimetry.spaces.hue.Hcb;
 import colorimetry.spaces.hue.Hcl;
@@ -19,6 +18,7 @@ import colorimetry.spaces.hue.OkHsv;
 import colorimetry.spaces.rgb.Bt2020;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -51,22 +51,21 @@ class SaturationSingularityTests {
      * @return named cylindrical spaces
      */
     static Stream<Named<ColorSpace>> cylindricalSpaces() {
-        return ColorSpaceRegistry.INSTANCE.getEntries().stream()
-            .filter(ColorSpace::isCylindrical)
-            .map(space -> Named.of(space.displayName(), space));
+        return TestSpaces.registered(ColorSpace::isCylindrical);
     }
 
     /**
      * Models whose radial channel is a saturation or chroma defined as 0 at
-     * white. A documented convention: no metadata tells these models apart
-     * from cylindrical spaces with another radial channel.
+     * white. A documented convention: no public metadata says whether the
+     * radial channel is defined as 0 at white. HwB has the same layout,
+     * bounds, parent type and default parent as HSB, but its radial channel
+     * (whiteness) is 100 at white, so the models are listed.
      *
      * @return named spaces
      */
     static Stream<Named<ColorSpace>> saturationModels() {
-        return Stream.of(Hsb.INSTANCE, Hsl.INSTANCE, Hsi.INSTANCE, Hcb.INSTANCE, Hcl.INSTANCE, Hcy.INSTANCE, Hsp.INSTANCE,
-                Hsluv.INSTANCE, Hpluv.INSTANCE, OkHsl.INSTANCE, OkHsv.INSTANCE)
-            .map(space -> Named.of(space.displayName(), (ColorSpace) space));
+        return TestSpaces.spaces(Arrays.asList(Hsb.INSTANCE, Hsl.INSTANCE, Hsi.INSTANCE, Hcb.INSTANCE, Hcl.INSTANCE, Hcy.INSTANCE,
+            Hsp.INSTANCE, Hsluv.INSTANCE, Hpluv.INSTANCE, OkHsl.INSTANCE, OkHsv.INSTANCE));
     }
 
     /**

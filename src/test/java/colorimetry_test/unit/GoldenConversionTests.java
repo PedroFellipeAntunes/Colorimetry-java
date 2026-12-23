@@ -3,6 +3,7 @@ package colorimetry_test.unit;
 import colorimetry.ColorSpace;
 import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry_test.utils.GoldenConversionSnapshot;
+import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Named;
@@ -52,7 +53,7 @@ class GoldenConversionTests {
      * @return named spaces
      */
     static Stream<Named<ColorSpace>> snapshotSpaces() {
-        return GoldenConversionSnapshot.snapshotSpaces().stream().map(space -> Named.of(space.displayName(), space));
+        return TestSpaces.snapshot();
     }
 
     @ParameterizedTest(name = "{0}")

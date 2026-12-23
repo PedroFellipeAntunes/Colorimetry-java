@@ -3,7 +3,6 @@ package colorimetry_test.unit;
 import colorimetry.ColorValue;
 import colorimetry.grayscale.luma.Bt601Luma;
 import colorimetry.grayscale.luma.Smpte240mLuma;
-import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.hue.Hcy;
 import colorimetry.spaces.hue.Hsp;
 import colorimetry.spaces.rgb.Bt2020;
@@ -11,6 +10,7 @@ import colorimetry.spaces.rgb.Bt601;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.rgb.Smpte240m;
 import colorimetry.types.RgbLike;
+import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
@@ -35,9 +35,7 @@ class LumaTests {
      * @return named RGB spaces
      */
     static Stream<Named<RgbLike>> registeredRgbSpaces() {
-        return ColorSpaceRegistry.INSTANCE.getEntries().stream()
-            .filter(space -> space instanceof RgbLike)
-            .map(space -> Named.of(space.displayName(), (RgbLike) space));
+        return TestSpaces.registeredOfType(RgbLike.class);
     }
 
     @ParameterizedTest(name = "{0}")

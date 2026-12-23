@@ -3,8 +3,8 @@ package colorimetry_test.unit;
 import colorimetry.ColorSpace;
 import colorimetry_test.utils.ContractBreakingSpace;
 import colorimetry_test.utils.ContractViolation;
-import colorimetry_test.utils.GoldenConversionSnapshot;
 import colorimetry_test.utils.ParentConversionContract;
+import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
@@ -32,9 +32,7 @@ class ParentConversionContractTests {
      * @return named spaces
      */
     static Stream<Named<ColorSpace>> spacesWithParent() {
-        return GoldenConversionSnapshot.snapshotSpaces().stream()
-            .filter(space -> space.parentSpace() != null)
-            .map(space -> Named.of(space.displayName(), space));
+        return TestSpaces.snapshot(TestSpaces::hasParent);
     }
 
     @ParameterizedTest(name = "{0}")

@@ -2,7 +2,6 @@ package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
 import colorimetry.ColorValue;
-import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.grayscale.simple.LightnessHsl;
 import colorimetry.spaces.hue.Hcb;
 import colorimetry.spaces.hue.Hcl;
@@ -16,6 +15,7 @@ import colorimetry.spaces.rgb.Bt601;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.rgb.Cmy;
 import colorimetry.types.RgbLike;
+import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
@@ -42,9 +42,7 @@ class DefaultParentTests {
      * @return named spaces
      */
     static Stream<Named<ColorSpace>> rgbDerivedSpaces() {
-        return ColorSpaceRegistry.INSTANCE.getEntries().stream()
-            .filter(space -> space.acceptedParentType() == RgbLike.class)
-            .map(space -> Named.of(space.displayName(), space));
+        return TestSpaces.registered(TestSpaces::isRgbDerived);
     }
 
     @ParameterizedTest(name = "{0}")

@@ -4,8 +4,8 @@ import colorimetry.ColorSpace;
 import colorimetry.ColorValue;
 import colorimetry.ValidationMode;
 import colorimetry.engine.ColorConverter;
-import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.hue.Hsb;
+import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Named;
@@ -36,7 +36,7 @@ class ValidationTests {
      * @return registered spaces as named arguments
      */
     static Stream<Named<ColorSpace>> registeredSpaces() {
-        return ColorSpaceRegistry.INSTANCE.getEntries().stream().map(space -> Named.of(space.displayName(), space));
+        return TestSpaces.registered();
     }
 
     /**
@@ -79,7 +79,7 @@ class ValidationTests {
      * @return cylindrical spaces as named arguments
      */
     static Stream<Named<ColorSpace>> cylindricalSpaces() {
-        return registeredSpaces().filter(named -> named.getPayload().isCylindrical());
+        return TestSpaces.registered(ColorSpace::isCylindrical);
     }
 
     @ParameterizedTest(name = "{0}")

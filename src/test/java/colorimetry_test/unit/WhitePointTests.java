@@ -11,6 +11,7 @@ import colorimetry.spaces.rgb.DaVinciWideGamut;
 import colorimetry.spaces.rgb.SmpteC;
 import colorimetry.types.RgbLike;
 import colorimetry.types.XyzLike;
+import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
@@ -47,7 +48,7 @@ class WhitePointTests {
         List<ColorSpace> spaces = new ArrayList<>();
 
         for (ColorSpace space : ColorSpaceRegistry.INSTANCE.getEntries()) {
-            if (space instanceof RgbLike && ((RgbLike) space).linear() == space) {
+            if (TestSpaces.isLinearRgb(space)) {
                 spaces.add(space);
             }
         }
@@ -65,7 +66,7 @@ class WhitePointTests {
      * @return named linear RGB spaces
      */
     static Stream<Named<ColorSpace>> linearRgbSpaces() {
-        return linearRgb().stream().map(space -> Named.of(space.displayName(), space));
+        return TestSpaces.spaces(linearRgb());
     }
 
     /**
@@ -84,7 +85,7 @@ class WhitePointTests {
             }
         }
 
-        return spaces.stream().map(space -> Named.of(space.displayName(), space));
+        return TestSpaces.spaces(spaces);
     }
 
     @ParameterizedTest(name = "{0}")
