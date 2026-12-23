@@ -101,17 +101,20 @@ ColorValue gray = sky.toGrayscale(Bt709Luma.INSTANCE);
 
 ### Validation
 
-`ValidationMode` controls how the library handles invalid or incompatible input, such as out-of-range values on bounded channels or operations between colors in different spaces. By default, issues pass through silently, but you can change that:
+`ValidationMode` controls how the library handles invalid or incompatible input, such as out-of-range values on bounded channels or operations between colors in different spaces. Each color carries its own mode, chosen when it is created. By default, issues pass through silently, but you can change that:
 
 ```java
 // Resolve issues silently (clamps values, converts spaces, etc.)
-ColorValue.setValidationMode(ValidationMode.RESOLVE);
+ColorValue resolved = ColorValue.of(ValidationMode.RESOLVE, Hsb.INSTANCE, 210, 120, 90); // saturation 100
 
 // Or throw an exception on invalid input
-ColorValue.setValidationMode(ValidationMode.ERROR);
+ColorValue strict = ColorValue.of(ValidationMode.ERROR, Hsb.INSTANCE, 210, 80, 90);
 
-// Disable (default)
-ColorValue.setValidationMode(ValidationMode.NONE);
+// Disable (default, same as ColorValue.of(space, values))
+ColorValue loose = ColorValue.of(ValidationMode.NONE, Hsb.INSTANCE, 210, 80, 90);
+
+// Conversions, lerp and grayscale keep the mode; withMode revalidates with another one
+ColorValue checked = loose.withMode(ValidationMode.ERROR);
 ```
 
 Unbounded channels (like CIE Lab a\*/b\*) are never affected regardless of mode.
