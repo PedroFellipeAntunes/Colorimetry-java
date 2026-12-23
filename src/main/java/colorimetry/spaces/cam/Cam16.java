@@ -43,6 +43,18 @@ public final class Cam16 extends CieCamSpace {
         super("CAM16", parent, conditions, M16, rgbC -> rgbC);
     }
 
+    /**
+     * A CAM16 with an adopted white given as tristimulus values, for a model
+     * whose definition fixes its white (HCT).
+     *
+     * @param parent XYZ parent
+     * @param white adopted white, [0, 1] scale with Y = 1
+     * @param conditions viewing conditions
+     */
+    Cam16(XyzLike parent, double[] white, ViewingConditions conditions) {
+        super("CAM16", parent, white, conditions, M16, rgbC -> rgbC);
+    }
+
     // ===== PARENT HIERARCHY =====
 
     @Override

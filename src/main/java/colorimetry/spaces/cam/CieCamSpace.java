@@ -54,10 +54,27 @@ abstract class CieCamSpace extends AbstractColorSpace {
      * @throws IllegalArgumentException if an argument is null
      */
     CieCamSpace(String displayName, XyzLike parent, ViewingConditions conditions, double[][] adaptation, UnaryOperator<double[]> compressionDomainOf) {
+        this(displayName, parent, parent == null ? null : parent.referenceWhite(), conditions, adaptation, compressionDomainOf);
+    }
+
+    /**
+     * Builds the metadata and the adaptation to an adopted white given as
+     * tristimulus values, for a model whose definition fixes its white.
+     *
+     * @param displayName name of the space
+     * @param parent XYZ parent
+     * @param white adopted white, [0, 1] scale with Y = 1
+     * @param conditions viewing conditions
+     * @param adaptation chromatic adaptation matrix, XYZ [0, 100] to cone signals
+     * @param compressionDomainOf maps adapted cone signals to the signals
+     *        the compression is applied to
+     * @throws IllegalArgumentException if an argument is null
+     */
+    CieCamSpace(String displayName, XyzLike parent, double[] white, ViewingConditions conditions, double[][] adaptation, UnaryOperator<double[]> compressionDomainOf) {
         super(displayName, parent, LAYOUT);
 
-        if (conditions == null || adaptation == null || compressionDomainOf == null) {
-            throw new IllegalArgumentException("Viewing conditions, adaptation and compression domain must not be null");
+        if (white == null || conditions == null || adaptation == null || compressionDomainOf == null) {
+            throw new IllegalArgumentException("White, viewing conditions, adaptation and compression domain must not be null");
         }
 
         this.cSur = conditions.c();
@@ -72,7 +89,6 @@ abstract class CieCamSpace extends AbstractColorSpace {
         double d = conditions.d();
 
         // White point in [0, 100] scale
-        double[] white = parent.referenceWhite();
         double[] rgbW = ColorMath.multiply(adaptation, new double[] {white[0] * yw, white[1] * yw, white[2] * yw});
         this.dRgb = vonKriesFactors(rgbW, yw, d);
 

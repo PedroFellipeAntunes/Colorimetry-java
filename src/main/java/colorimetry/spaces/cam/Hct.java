@@ -2,6 +2,7 @@ package colorimetry.spaces.cam;
 
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.cie.CieLab;
+import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD65;
 import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.ChannelLayout;
@@ -9,41 +10,87 @@ import colorimetry.types.ChannelLayout;
 /**
  * HCT (Hue, Chroma, Tone) color space descriptor.
  *
- * Source: Google Material Design, "The Science of Color and Design", 2021.
- *         James O'Leary, Google LLC.
+ * Source: material-color-utilities (Apache-2.0), Google LLC, which defines
+ *         HCT: hct/Hct.java lines 173-179 (hue and chroma of CAM16, tone =
+ *         L* of Y), hct/Cam16.java lines 202-288 (sRGB to CAM16),
+ *         hct/ViewingConditions.java lines 107-175 (default conditions),
+ *         utils/ColorUtils.java lines 50, 170-203 and 246-264 (white, L*),
+ *         hct/HctSolver.java lines 572-631 (inverse).
+ *         CAM16: Li, Li, Wang, Xu, Luo, Cui, Melgosa, Brill and Pointer,
+ *         Color Research and Application 42(6), 703-718, 2017.
  *
- * A hybrid space combining CAM16 hue and chroma with CIE Lab L* (tone).
- * Designed for accessible UI color systems.
+ * Hue and chroma are CAM16's, computed by the library's CAM16 with
+ * material-color-utilities' default viewing conditions
+ * (ViewingConditions.java lines 168-175): white (95.047, 100, 108.883)
+ * (ColorUtils.java line 50), adapting luminance 200 / pi * Y(L* 50) / 100,
+ * background L* 50 (Yb = Y(L* 50), n = Yb / 100), surround 2 (F = 0.8 +
+ * 2 / 10 = 1, c = 0.69, Nc = F), illuminant not discounted. Tone is CIE L*
+ * of Y.
  *
- * Forward: XYZ to CAM16 (H, C) + Lab L* (T)
- * Inverse: (H, C, T) to binary search on CAM16 J to match target Y from T.
+ * Deviations from Li et al. (2017) as the library implements CAM16, followed
+ * here:
+ * - HCT is defined on sRGB: linear sRGB in [0, 1] goes to XYZ through
+ *   material-color-utilities' own matrix (Cam16.java lines 210-212), whose
+ *   white is (95.047, 100, 108.883) and not the library's D65 white. The
+ *   parent stays CIE XYZ D65: its values are taken to linear sRGB by the
+ *   library's BT.709 Linear (raw [0, 255] divided by 255), then through that
+ *   matrix. A BT.709 Linear parent would put HCT's midpoint, chroma 60,
+ *   outside its parent's gamut, which gamut mapping uses as its anchor.
+ * - The adopted white is that white, not the parent's.
+ * Differences that are only rounding and are not followed: FL is written
+ * k^4 La + 0.1 (1 - k^4)^2 (5 La)^(1/3) (ViewingConditions.java line 140)
+ * and Nbb 0.725 / n^0.2 (line 143); the compressed responses omit the +0.1
+ * that A then removes with -0.305 (Cam16.java lines 234-254); the inverse
+ * CAM16 matrix is listed (Cam16.java lines 48-52), here derived; L* takes
+ * Math.pow(t, 1 / 3) (ColorUtils.java line 250), here the cube root.
+ *
+ * Inverse: material-color-utilities' solver (HctSolver.java lines 572-631)
+ * finds J for the hue, chroma and the Y of the tone by Newton steps
+ * j - (fn(j) - y) j / (2 fn(j)) from j = 11 sqrt(y), with Y on [0, 100];
+ * it stops after 5 steps or within 0.002 of Y, then rounds to 8-bit sRGB and,
+ * when the color is outside sRGB, returns the sRGB color of most chroma
+ * (lines 643-656). Here the same steps run until Y is matched to the last
+ * bit, without rounding to 8 bits or limiting to sRGB, so every HCT value
+ * has its own color and out-of-gamut colors round-trip. Far outside any
+ * gamut, where the steps do not reach Y within 1e-12 of it, J is bisected
+ * in [0, 100] instead, in the place of the solver's own fallback to the
+ * sRGB limit (bisectToLimit, lines 519-556).
  */
 public final class Hct extends AbstractColorSpace {
+    // Linear sRGB [0, 1] -> XYZ, Y = 1 at white (Cam16.java lines 210-212)
+    private static final double[][] LINEAR_SRGB_TO_XYZ = {
+        {0.41233895, 0.35762064, 0.18051042},
+        {0.2126, 0.7152, 0.0722},
+        {0.01932141, 0.11916382, 0.95034478}
+    };
+
+    // XYZ -> linear sRGB [0, 1], derived
+    private static final double[][] XYZ_TO_LINEAR_SRGB = ColorMath.invert(LINEAR_SRGB_TO_XYZ);
+
+    // Adopted white (ColorUtils.java line 50), Y = 1
+    private static final double[] WHITE = {0.95047, 1.0, 1.08883};
+
+    // Background L* 50 and its Y on [0, 100] (ViewingConditions.java lines 36, 141)
+    private static final double BACKGROUND_Y = CieLab.relativeYOf(50.0) * 100.0;
+
+    // Default conditions (ViewingConditions.java lines 168-175): La = 200 / pi * Y(L* 50) / 100, surround 2 -> F 1, c 0.69, Nc 1
+    static final ViewingConditions CONDITIONS = new ViewingConditions(200.0 / Math.PI * BACKGROUND_Y / 100.0, BACKGROUND_Y, 100.0, 1.0, 0.69, 1.0);
+
+    private static final Cam16 CAM16 = new Cam16(XyzD65.INSTANCE, WHITE, CONDITIONS);
+
+    // Raw maximum of BT.709 Linear
+    private static final double LINEAR_MAX = Bt709.INSTANCE.componentMax(0);
+
+    // Newton steps of the inverse; each step gains about one digit
+    private static final int MAX_STEPS = 100;
+
+    // Relative Y error above which the Newton result is replaced by bisection
+    private static final double Y_TOLERANCE = 1e-12;
+
+    // Bisection of J in [0, 100] when Newton fails, halving to below one ulp of 100
+    private static final int BISECTION_STEPS = 60;
+
     public static final Hct INSTANCE = new Hct();
-
-    // CAM16 viewing conditions (precomputed for La=64, Yb=20, average surround)
-    private static final double[][] M16 = {
-        { 0.401288,  0.650173, -0.051461},
-        {-0.250268,  1.204414,  0.045854},
-        {-0.002079,  0.048952,  0.953127}
-    };
-
-    private static final double[][] M16_INV = ColorMath.invert(M16);
-
-    private static final double FL = 0.683990384569650;
-    private static final double N = 0.2;
-    private static final double NBB = 1.000304004559381;
-    private static final double NCB = NBB;
-    private static final double NC = 1.0;
-    private static final double Z = 1.927213595499958;
-    private static final double C_SUR = 0.69;
-    private static final double A_W = 37.169079667906033;
-
-    private static final double[] D_RGB = {
-        1.022860379894422,
-        0.985219808282477,
-        0.928713331845570
-    };
 
     private Hct() {
         // Hue [0, 360) and tone [0, 100] bounded; chroma [0, 120] not
@@ -54,150 +101,86 @@ public final class Hct extends AbstractColorSpace {
 
     // ===== MATH =====
 
-    private static double adaptResponse(double x) {
-        double abs = Math.abs(x);
-        double p = Math.pow(FL * abs / 100.0, 0.42);
+    /**
+     * XYZ of a hue, chroma and Y: Newton steps on CAM16 J as in
+     * HctSolver.findResultByJ, until Y is matched.
+     *
+     * @param hue CAM16 hue in degrees
+     * @param chroma CAM16 chroma
+     * @param y target Y, Y = 1 at white
+     * @return XYZ, Y = 1 at white
+     */
+    private static double[] xyzOf(double hue, double chroma, double y) {
+        double j = Math.sqrt(y * 100.0) * 11.0;
+        double[] xyz = CAM16.toParent(new double[] {j, chroma, hue});
 
-        return Math.signum(x) * 400.0 * p / (p + 27.13) + 0.1;
-    }
-
-    private static double invertResponse(double x) {
-        double t = x - 0.1;
-        double abs = ColorMath.clamp(Math.abs(t), 0.0, 399.999);
-
-        return Math.signum(t) * 100.0 / FL * Math.pow(27.13 * abs / (400.0 - abs), 1.0 / 0.42);
-    }
-
-    private static double[] cam16Forward(double[] xyz) {
-        double[] xyz100 = {xyz[0] * 100.0, xyz[1] * 100.0, xyz[2] * 100.0};
-        double[] rgb = ColorMath.multiply(M16, xyz100);
-
-        double[] rgbC = {
-            rgb[0] * D_RGB[0],
-            rgb[1] * D_RGB[1],
-            rgb[2] * D_RGB[2]
-        };
-
-        double[] rgbA = {
-            adaptResponse(rgbC[0]),
-            adaptResponse(rgbC[1]),
-            adaptResponse(rgbC[2])
-        };
-
-        double a = rgbA[0] - 12.0 * rgbA[1] / 11.0 + rgbA[2] / 11.0;
-        double b = (rgbA[0] + rgbA[1] - 2.0 * rgbA[2]) / 9.0;
-
-        double hRad = Math.atan2(b, a);
-        double hDeg = ColorMath.hueDegreesOfRadians(hRad);
-
-        double et = 0.25 * (Math.cos(hRad + 2.0) + 3.8);
-        double A = (2.0 * rgbA[0] + rgbA[1] + rgbA[2] / 20.0 - 0.305) * NBB;
-        double J = 100.0 * Math.pow(A / A_W, C_SUR * Z);
-
-        double t = 50000.0 / 13.0 * NC * NCB * et * ColorMath.chroma(a, b) / (rgbA[0] + rgbA[1] + 21.0 * rgbA[2] / 20.0);
-        double n073 = Math.pow(1.64 - Math.pow(0.29, N), 0.73);
-        double C = Math.pow(t, 0.9) * Math.sqrt(J / 100.0) * n073;
-
-        return new double[] {J, C, hDeg};
-    }
-
-    private static double[] cam16Inverse(double J, double C, double hDeg) {
-        if (J == 0.0) {
-            return new double[] {0.0, 0.0, 0.0};
+        for (int step = 0; step < MAX_STEPS && xyz[1] != y; step++) {
+            // fn'(j) approximated by 2 fn(j) / j
+            double next = j - (xyz[1] - y) * j / (2.0 * xyz[1]);
+            if (!(next > 0.0) || next == j) {
+                break;
+            }
+            j = next;
+            xyz = CAM16.toParent(new double[] {j, chroma, hue});
         }
 
-        double hRad = Math.toRadians(ColorMath.wrap(hDeg, 360.0));
-        double A = A_W * Math.pow(J / 100.0, 1.0 / (C_SUR * Z));
-        double p2 = A / NBB + 0.305;
-
-        double n073 = Math.pow(1.64 - Math.pow(0.29, N), 0.73);
-        double sqrtJ = Math.sqrt(J / 100.0);
-        double t = (C == 0.0 || sqrtJ == 0.0) ? 0.0 : Math.pow(C / (sqrtJ * n073), 1.0 / 0.9);
-
-        double cosH = Math.cos(hRad);
-        double sinH = Math.sin(hRad);
-        double a;
-        double b;
-
-        if (t == 0.0) {
-            a = 0.0;
-            b = 0.0;
-        } else {
-            double et = 0.25 * (Math.cos(hRad + 2.0) + 3.8);
-            double p1 = 50000.0 / 13.0 * NC * NCB * et;
-            double denom = 1403.0 * p1 + t * (671.0 * cosH + 6588.0 * sinH);
-            double r = 1403.0 * t * p2 / denom;
-            a = r * cosH;
-            b = r * sinH;
+        if (Math.abs(xyz[1] - y) <= Y_TOLERANCE * y) {
+            return xyz;
         }
 
-        double rgbA0 = (460.0 * p2 + 451.0 * a + 288.0 * b) / 1403.0;
-        double rgbA1 = (460.0 * p2 - 891.0 * a - 261.0 * b) / 1403.0;
-        double rgbA2 = (460.0 * p2 - 220.0 * a - 6300.0 * b) / 1403.0;
+        // Newton did not reach Y (far outside any gamut): bisect J, Y taken as rising with J
+        double jLow = 0.0;
+        double jHigh = 100.0;
+        double[] best = xyz;
+        for (int step = 0; step < BISECTION_STEPS; step++) {
+            double jMid = (jLow + jHigh) / 2.0;
+            double[] mid = CAM16.toParent(new double[] {jMid, chroma, hue});
+            if (Math.abs(mid[1] - y) < Math.abs(best[1] - y)) {
+                best = mid;
+            }
+            if (mid[1] < y) {
+                jLow = jMid;
+            } else {
+                jHigh = jMid;
+            }
+        }
 
-        double[] rgbC = {
-            invertResponse(rgbA0),
-            invertResponse(rgbA1),
-            invertResponse(rgbA2)
-        };
-
-        double[] rgb = {
-            rgbC[0] / D_RGB[0],
-            rgbC[1] / D_RGB[1],
-            rgbC[2] / D_RGB[2]
-        };
-
-        double[] xyz100 = ColorMath.multiply(M16_INV, rgb);
-
-        return new double[] {xyz100[0] / 100.0, xyz100[1] / 100.0, xyz100[2] / 100.0};
+        return best;
     }
 
     // ===== PARENT HIERARCHY =====
 
     @Override
     public double[] toParent(double[] raw) {
-        double H = raw[0];
-        double C = raw[1];
-        double T = raw[2];
+        double hue = raw[0];
+        double chroma = raw[1];
+        double y = CieLab.relativeYOf(raw[2]);
 
-        double Y = CieLab.relativeYOf(T);
-
-        // The search below brackets J in [0, 100]: a target luminance that is
-        // NaN or infinite has no solution there and would end at a bound
-        if (!Double.isFinite(Y)) {
-            return new double[] {Y, Y, Y};
+        // A target luminance that is NaN or infinite has no J
+        if (!Double.isFinite(y)) {
+            return new double[] {y, y, y};
         }
 
-        if (Y <= 0.0) {
+        if (y <= 0.0) {
             return new double[] {0.0, 0.0, 0.0};
         }
 
-        // Binary search on CAM16 J to find XYZ with correct Y
-        double jLow = 0.0;
-        double jHigh = 100.0;
-        double[] result = {0.0, 0.0, 0.0};
+        double[] rgb = ColorMath.multiply(XYZ_TO_LINEAR_SRGB, xyzOf(hue, chroma, y));
 
-        for (int i = 0; i < 30; i++) {
-            double jMid = (jLow + jHigh) / 2.0;
-            double[] xyz = cam16Inverse(jMid, C, H);
-
-            if (xyz[1] < Y) {
-                jLow = jMid;
-            } else {
-                jHigh = jMid;
-            }
-
-            result = xyz;
-        }
-
-        return result;
+        return Bt709.INSTANCE.toParent(new double[] {rgb[0] * LINEAR_MAX, rgb[1] * LINEAR_MAX, rgb[2] * LINEAR_MAX});
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
-        double[] jch = cam16Forward(parentRaw);
-        double T = CieLab.lightnessOf(parentRaw[1]);
+        double[] linear = Bt709.INSTANCE.fromParent(parentRaw);
+        double[] rgb = {linear[0] / LINEAR_MAX, linear[1] / LINEAR_MAX, linear[2] / LINEAR_MAX};
+        double[] xyz = ColorMath.multiply(LINEAR_SRGB_TO_XYZ, rgb);
 
-        return new double[] {jch[2], jch[1], T};
+        double[] jch = CAM16.fromParent(xyz);
+
+        return new double[] {jch[2], jch[1], CieLab.lightnessOf(xyz[1])};
     }
+
+    // ===== COLORSPACE OVERRIDES =====
+
 }
