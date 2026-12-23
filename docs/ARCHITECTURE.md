@@ -40,10 +40,10 @@ Saturation-type channels are 0/0 at black and white. The hue models define them 
 
 ## Gamut mapping
 
-Gamut mapping is checked at every step during both the walk-up and walk-down. At each step, the result is tested against the target space's channel bounds by the space itself, with `isWithinBounds()` (`ColorConverter.inGamut()` delegates to it). Three outcomes:
+Gamut mapping is checked at every step during both the walk-up and walk-down. At each step, the result is tested against the target space's channel bounds by the space itself, with `isWithinBounds()` at an absolute tolerance of 1e-6 per channel. Three outcomes:
 
 1. **In gamut** - values pass through untouched.
-2. **Nearly in gamut** (overshoot within 1% of channel range) - clamped by the space's `clipToBounds()` (`ColorConverter.clip()` delegates to it). For cylindrical spaces, the hue channel is wrapped instead of clamped, also when the space declares it unbounded.
+2. **Nearly in gamut** (overshoot within 1% of channel range) - clamped by the space's `clipToBounds()`. For cylindrical spaces, the hue channel is wrapped instead of clamped, also when the space declares it unbounded.
 3. **Significantly out of gamut** and the space is fully bounded (`isBounded()` is true) - `GamutMapper` bisects in the source space (the space that produced the out-of-gamut values) between the out-of-gamut point and the source's `getMidPoint()` anchor, checking gamut in the destination space at each iteration. Bisection stops when the bracket is narrower than 1e-6 of each channel's range in the source space, with a cap of 64 iterations (enough for inputs up to about 1e13 ranges away). Each iteration halves the bracket, so the number of iterations is computed once from the initial width instead of measuring the bracket at every iteration. If the anchor itself is outside the destination's gamut there is no bracket, and the mapper throws an `IllegalStateException` naming both spaces. This check depends only on the step, so it runs the first time a thread maps that step and is remembered per thread, apart from the chain cache: converting another pair through the same step does not repeat it. The conversion direction (ascent via `toParent` or descent via `fromParent`) is deduced from the parent-child relationship between source and destination.
 
 For partially bounded spaces (e.g. CAM16 where J and h are bounded but C is not), only bounded channels are clamped. Full gamut mapping is not triggered because `isBounded()` returns false.
