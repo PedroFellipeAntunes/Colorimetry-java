@@ -65,7 +65,7 @@ public final class Oklab extends LmsOpponentSpace implements LabLike {
      *
      * @return copy of the 3x3 matrix
      */
-    public static double[][] labToLmsMatrix() {
+    static double[][] labToLmsMatrix() {
         return copy(LAB_TO_LMS);
     }
 
@@ -74,7 +74,7 @@ public final class Oklab extends LmsOpponentSpace implements LabLike {
      *
      * @return copy of the 3x3 matrix
      */
-    public static double[][] lmsToLinearSrgbMatrix() {
+    static double[][] lmsToLinearSrgbMatrix() {
         return copy(LMS_TO_SRGB);
     }
 

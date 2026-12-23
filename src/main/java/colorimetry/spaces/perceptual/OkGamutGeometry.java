@@ -1,7 +1,6 @@
-package colorimetry.spaces.hue;
+package colorimetry.spaces.perceptual;
 
 import colorimetry.math.ColorMath;
-import colorimetry.spaces.perceptual.Oklab;
 
 /**
  * Ottosson's geometry of the sRGB gamut in Oklab, shared by OkHSL and OkHSV:

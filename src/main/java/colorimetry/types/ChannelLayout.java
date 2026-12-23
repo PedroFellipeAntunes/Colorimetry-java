@@ -99,6 +99,22 @@ public final class ChannelLayout {
     }
 
     /**
+     * Creates the layout every hue model shares: hue on channel 0 in degrees,
+     * the radial channel 1 and the third channel starting at 0, the two of
+     * them clamped when normalized; bounds are inherited.
+     *
+     * @param names full channel names: hue, radial, third
+     * @param maxs channel maxima: hue, radial, third
+     * @return a new layout
+     * @throws IllegalArgumentException as {@link #of(String[], double[], double[])}
+     */
+    public static ChannelLayout ofHue(String[] names, double[] maxs) {
+        return of(names, new double[] {0.0, 0.0, 0.0}, maxs)
+            .withHue(0, 1)
+            .withClamped(1, 2);
+    }
+
+    /**
      * Returns this layout with explicit short names, for spaces whose short
      * names are not the uppercase letters of their names.
      *

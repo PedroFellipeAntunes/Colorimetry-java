@@ -1,8 +1,8 @@
-package colorimetry.spaces.hue;
+package colorimetry.spaces.perceptual;
 
 import colorimetry.math.ColorMath;
-import colorimetry.spaces.perceptual.Oklab;
 import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
 
 /**
  * OkHSL color space descriptor.
@@ -19,7 +19,7 @@ public final class OkHsl extends AbstractColorSpace {
     public static final OkHsl INSTANCE = new OkHsl();
 
     private OkHsl() {
-        super("Ok HSL", Oklab.INSTANCE, HueModelLayout.of(new String[] {"Hue", "Saturation", "Lightness"}, new double[] {360.0, 1.0, 1.0}));
+        super("Ok HSL", Oklab.INSTANCE, ChannelLayout.ofHue(new String[] {"Hue", "Saturation", "Lightness"}, new double[] {360.0, 1.0, 1.0}));
     }
 
     /** Polynomial approximation of ST_mid for a given hue direction. */

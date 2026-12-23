@@ -1,9 +1,9 @@
-package colorimetry.spaces.hue;
+package colorimetry.spaces.perceptual;
 
 import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
-import colorimetry.spaces.perceptual.Oklab;
 import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
 
 /**
  * OkHSV color space descriptor.
@@ -21,7 +21,7 @@ public final class OkHsv extends AbstractColorSpace {
     public static final OkHsv INSTANCE = new OkHsv();
 
     private OkHsv() {
-        super("Ok HSV", Oklab.INSTANCE, HueModelLayout.of(new String[] {"Hue", "Saturation", "Value"}, new double[] {360.0, 1.0, 1.0}));
+        super("Ok HSV", Oklab.INSTANCE, ChannelLayout.ofHue(new String[] {"Hue", "Saturation", "Value"}, new double[] {360.0, 1.0, 1.0}));
     }
 
     // ===== PARENT HIERARCHY =====

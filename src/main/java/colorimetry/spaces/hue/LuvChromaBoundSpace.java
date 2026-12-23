@@ -5,6 +5,7 @@ import colorimetry.spaces.cie.CieLchuv;
 import colorimetry.spaces.cie.CieLuv;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
 
 /**
  * A hue model over CIE LCHuv whose saturation is the chroma as a percentage
@@ -22,7 +23,7 @@ abstract class LuvChromaBoundSpace extends AbstractColorSpace {
      * @param displayName name of the space
      */
     LuvChromaBoundSpace(String displayName) {
-        super(displayName, CieLchuv.INSTANCE, HueModelLayout.of(new String[] {"Hue", "Saturation", "Lightness"},
+        super(displayName, CieLchuv.INSTANCE, ChannelLayout.ofHue(new String[] {"Hue", "Saturation", "Lightness"},
             new double[] {360.0, 100.0, CieLchuv.INSTANCE.componentMax(0)}));
     }
 
