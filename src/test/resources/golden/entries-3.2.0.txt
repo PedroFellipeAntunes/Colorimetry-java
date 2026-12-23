@@ -7,6 +7,8 @@ convert	CIE XYZ D65	IPT	2b70281c3d68c47021e8cb3f91c46d7ae504699e68030e18468ded24
 convertRaw	CIE XYZ D65	IPT	739113f1d4482976ada36f2f8b69408ef9903aee676e12943ae7abf9c74c6911	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE XYZ D65	IgPgTg	a29cd94c4bd933889ddd2bd103592615e1e8408fa9d96901ecdc9e8ecd32c8d4	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CIE XYZ D65	IgPgTg	a29cd94c4bd933889ddd2bd103592615e1e8408fa9d96901ecdc9e8ecd32c8d4	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE XYZ D65	XYB	e3451e093e41365e37b0190531ccc0934352c034a990ff4ca0699a76edba9543	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	CIE XYZ D65	XYB	3c457191f2eb9de858b867cf3813ceb83eff3214d193adc6757dc2b390d88d1e	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	CIE XYZ D65	CAM02	2c7f84e326b4a9d5e8649de4fd6ffe3e3f7d0c373adb05394e876746e7d33e5e	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CIE XYZ D65	CAM02	67e91dec7713f5a98ffec91738c6fdb405d281dd840cc677815bc7b17026ab1d	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CIE XYZ D65	CAM02 UCS	f3e64c2e37a6d48227138c40613ed89d6bcb3e793d327f574bdb845b7f86c0ba	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -15,6 +17,8 @@ convert	CIE XYZ D50	IPT	66c1e866bc223b8276c2d04eaecff8e6632f713f2a416ea1ccd02179
 convertRaw	CIE XYZ D50	IPT	317abd9c5937c09799d4bd7cc7e40dcd28cd7f32fa5b145132e99f9166250920	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE XYZ D50	IgPgTg	9148b8b080794cd2b7c5925be528480f3bf09497fb87ac243d1741341fe09175	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CIE XYZ D50	IgPgTg	9148b8b080794cd2b7c5925be528480f3bf09497fb87ac243d1741341fe09175	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE XYZ D50	XYB	59775c1fe17bd25a1b0fa827e92622b3ccc0dfa07fa0679b7a6be484c00c7d3b	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	CIE XYZ D50	XYB	9adfb7ba2593d13bbfbe8138132c8870195b7a69febb411feaef8106021afbaa	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	CIE XYZ D50	CAM02	3149b2fb4763b5018b500a30241fd5b7a276ca892e2eff243414e73f064445c4	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CIE XYZ D50	CAM02	9999c83622493efcc572685d3050aa012a0cd53bd1d3d67d3c916d1527e5a7c3	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CIE XYZ D50	CAM02 UCS	15f2c196b0fbbce5dd0448d55bc34fea64824d3e6d3da48cc7e1bf8275a43081	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -23,6 +27,8 @@ convert	CIE XYZ D60	IPT	4a17313de2e60dd281174c092f197567ee57b5ec3744dda3a2c0469b
 convertRaw	CIE XYZ D60	IPT	b328da093660f4d7fd310fdde1f797e3c196bb64e73911afb87f2c50944f1487	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE XYZ D60	IgPgTg	94b090dde8bebaffcda0582b902610f6e70f3575de421f91afdbbbedb348c0b3	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CIE XYZ D60	IgPgTg	94b090dde8bebaffcda0582b902610f6e70f3575de421f91afdbbbedb348c0b3	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE XYZ D60	XYB	6cfba5a40df6855d98dd83855799e500685d4880c0e812c06be2f62aea378e26	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	CIE XYZ D60	XYB	bba388ec9e5c0715218bd97be280c3f2573e152763cb6a510ef67a693cdeba0b	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	CIE XYZ D60	CAM02	458d6cd1fd9da028a32a3b99e0aab44436f4c7298ae398800bf250542a359414	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CIE XYZ D60	CAM02	0756356ac8fb92f1d7648f30fb8df1bda91239e017aaed09fd55175e07064c0b	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CIE XYZ D60	CAM02 UCS	63b638d6743bf653d07837f29bf4eb528ba3cd5191e15d5e19fa778e19c9ec31	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -31,6 +37,8 @@ convert	CIE XYZ DCI	IPT	ddc58253f00f6689e0f23e66b07ccb6b7a0652607d0e56bc528f5954
 convertRaw	CIE XYZ DCI	IPT	671561123795a11984eb95e90aeed05808e35fbdc8fd53b795e6f6695238395d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE XYZ DCI	IgPgTg	d720706ac1c8d0a6bd31eb8a2808c6e8fefb0a3a8e5ec8a187a9785cd61dd68c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CIE XYZ DCI	IgPgTg	d720706ac1c8d0a6bd31eb8a2808c6e8fefb0a3a8e5ec8a187a9785cd61dd68c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE XYZ DCI	XYB	30092eb825576ff48898c571a93dc5b051a18f38d27e04b27c2fc8b2806cd7ee	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	CIE XYZ DCI	XYB	9d19cba9ffe06f23e3fa1c5049793f809cf1f04f4fb5353ed5cafafa3a7e9cdd	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	CIE XYZ DCI	CAM02	b2bda0408c0a235fba45e0ba953dfb69642f991b8fffafbe1105c8dc38182331	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CIE XYZ DCI	CAM02	1c787aa8f92054ac2e4ed8d33c979d79934177f7b2a7230e252a035274a4f9e0	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CIE XYZ DCI	CAM02 UCS	8f1a7402fc74af58141a09a33359931f833b577e092fc0583186d725c9325ee7	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -39,6 +47,8 @@ convert	xyY	IPT	3ee426fa1b0b7189cdc0c8d8b47177e51ae914472cac74916e673a8165b4bc49
 convertRaw	xyY	IPT	83e4588f07da71fb74acbbe4453a246b4d2ab00dd1da1fac5969e3a8547f1573	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	xyY	IgPgTg	b33db7a53e6840f092e973eaeb28426fc7db205c397590162b6d9452f0c9bd24	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	xyY	IgPgTg	b33db7a53e6840f092e973eaeb28426fc7db205c397590162b6d9452f0c9bd24	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	xyY	XYB	ca1f2fab67e6592d6fc7316093d512aa81dc5b6a2fc4ed447e3e1f32a9fbdf4a	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	xyY	XYB	eb21fa018ed6e9648b86db7d4b675f5ff2d8ef002752be98395457ed39742922	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	xyY	CAM02	621403a1300ab6d80f502f969b186dbaa6ba846c39bcfcf4a5fa766081d863a5	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	xyY	CAM02	8a64d0943916867bf8e363f0d14e67eea796cb5ec19cc78173fc2af54e1710db	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	xyY	CAM02 UCS	c657e658ad0e48ec5480b705f2f69132ca728a9dfdd1f549699e4a674b0e25b8	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -47,6 +57,8 @@ convert	BT.709 Linear	IPT	62a22305dbc453aee1e136c2b921fa99496acc5b1c34d24ddae377
 convertRaw	BT.709 Linear	IPT	ff79fa6024e1b2a31b63aad623158a6c3d8ba7685286620217b3d37a92dd8356	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	BT.709 Linear	IgPgTg	1953f5484b01f84399c723a57c3ea27e287c9eb414fd3616dbb9f38edb71d918	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	BT.709 Linear	IgPgTg	1953f5484b01f84399c723a57c3ea27e287c9eb414fd3616dbb9f38edb71d918	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	BT.709 Linear	XYB	bca4b70375af75e5b72b776aa9252af5fc811a64203a629b63163d285a5a9a81	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	BT.709 Linear	XYB	bca4b70375af75e5b72b776aa9252af5fc811a64203a629b63163d285a5a9a81	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	BT.709 Linear	CAM02	130b8f0af767c80934a735bba4bc5dd89f85a348253092f4237864498c380122	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	BT.709 Linear	CAM02	8bed75bdc7d9008755aa5c2bb080c57c92402cb9d3e0a651900e95f71c0dd1c5	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	BT.709 Linear	CAM02 UCS	52add017a097dfd6ca15163699242385f079da672b73515a47400d0e33d3dd63	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -55,6 +67,8 @@ convert	BT.709 Gamma	IPT	a8683577b4308099fa03397099738ab53c0b2c414982e8eeacec059
 convertRaw	BT.709 Gamma	IPT	2ff8cd932a7c4340058a710e4aa7db56d14df927d780c486aa0f4ddabb89777d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	BT.709 Gamma	IgPgTg	eaac0e86ac8f378bd9d31ab001379926cd935b3668b6d584f9bff0460d3dcd6d	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	BT.709 Gamma	IgPgTg	38d13d7cb827902d2f96ee2bac469dbbd5ad9b852d3b9db57e214938edf3c09e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	BT.709 Gamma	XYB	61c6f83afdec124f3938bea3cfc6d4cdd5b6774cee65ea0e7ad81f630dae7055	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	BT.709 Gamma	XYB	9ddb0be55c95756850f896d5e408784d894a0bc8074a451673a615dd333b5242	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	BT.709 Gamma	CAM02	a28a61f483564b036d2e62fd2b827b3648bb7d181850e892452c9cec8f37cd9e	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	BT.709 Gamma	CAM02	0d715185e02c46922c436db272ca26d96fc0e9b6d007125cddcde70182461c91	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	BT.709 Gamma	CAM02 UCS	8c87d38bbc43bb64274e4928af7c0104bf377fe130367156c04a463ae76a1357	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -63,6 +77,8 @@ convert	BT.601 Linear	IPT	33136c04736b4daa76dc3aaf340016d3f3f08338ada0cefb245322
 convertRaw	BT.601 Linear	IPT	aa615d13ebdad3d7a82cb6fb8e94f2bdabcfdab426c1681ce2bca43bf7137854	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	BT.601 Linear	IgPgTg	bda5d7ec931937d32c1e38bb22db4c4945acfbca2dbdd7dc00f2f19bea07af6a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	BT.601 Linear	IgPgTg	bda5d7ec931937d32c1e38bb22db4c4945acfbca2dbdd7dc00f2f19bea07af6a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	BT.601 Linear	XYB	4d0267a702e8ae09ee7a2a3ac87ec90f65a3dba4f7a4866a5cac82a27a2c09e9	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	BT.601 Linear	XYB	43b15faa019b66f1f684a86e2faeb78875df569287b846e487e3f7761a0371b6	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	BT.601 Linear	CAM02	de4ffcd49c3d142a3ba708d5ff33a2764bcd8a9ed7fb0cbb3c77c0f14a79c0b2	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	BT.601 Linear	CAM02	a2b16a331e4b071129b501d679caf118d69ebfef5052208dd854e938983bed3d	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	BT.601 Linear	CAM02 UCS	79f1cdd20e0559cd3cbeaa218fe90fb5b6109d49cf58909d33de9e253e7f51df	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -71,6 +87,8 @@ convert	BT.601 Gamma	IPT	e56e94230ec72416d7772ab6def45259cc8361ed493ba4b95fd3c5d
 convertRaw	BT.601 Gamma	IPT	f66102f4889d3ba0cd30e2df643fe9a62ed9415398b9d6ea08c206a5b6d26fbd	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	BT.601 Gamma	IgPgTg	46f79966f69584aa9dac666bd48a50368e0d860f70810b6e4d32167f7790fc5c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	BT.601 Gamma	IgPgTg	f55838231feade3d89137e32fbe18610252c95cd9133c46a106f9f6ab52f52c5	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	BT.601 Gamma	XYB	3d23e2c55e33d5e222172eebc9538446025740518142e991bfd2bbfb2e9a6a60	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	BT.601 Gamma	XYB	712347af2f4e2bd6e66b77cc7363cfe19134f42eea4070790fdb2c57f108bc14	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	BT.601 Gamma	CAM02	3304f0bb42e74f55c08194a6cdcd5937229e8e6f2fe65356613e277d4725d539	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	BT.601 Gamma	CAM02	69dcb489345f581f8ec13c00df63b48ff4f523aedca63384646f8ee642cd0550	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	BT.601 Gamma	CAM02 UCS	e0f6c0489e6b3fe661e79bfff2bfc95fde9e84c1a71553dea61030bce1428117	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -79,6 +97,8 @@ convert	BT.2020 Linear	IPT	a5a1ad167f40b8ec8fb834a7fd609bc746d396f98727d8e1ee077
 convertRaw	BT.2020 Linear	IPT	fefbccdbe2c913f53400eb5bebf2f55aff5512b49fca8a2c6082969a3e25ef19	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	BT.2020 Linear	IgPgTg	1bd19b7043165bf89e3527194e529be1d1827770cf4efcfa96767b53fcdc0aaf	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	BT.2020 Linear	IgPgTg	1bd19b7043165bf89e3527194e529be1d1827770cf4efcfa96767b53fcdc0aaf	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	BT.2020 Linear	XYB	3bad052163a7e3a62f99f9907f17229286dfe57c02b27f94cefc20d8b7c6644b	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	BT.2020 Linear	XYB	64f496a79458c192c867c098a182cfb50b661e30e9108d3317ca9286867eca66	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	BT.2020 Linear	CAM02	815331c20238faae453dd2f59e8b835b280c5fd576d5e02922f48908727b451d	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	BT.2020 Linear	CAM02	b9061c06683033a601a0eab840044d06a3a564fa27604f2a2a7291c7b4159671	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	BT.2020 Linear	CAM02 UCS	18d1f568fbfbe4697030a72c7817625c3f10bf81eca367edda1dc7487ca39e06	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -87,6 +107,8 @@ convert	BT.2020 Gamma	IPT	18490ae557f2fdb1d3c36a4d756d8701564b0cdbf0efa30ecbad76
 convertRaw	BT.2020 Gamma	IPT	1b85d88c416f5bf62c2b94082098714b63a9b67ed837755eb92a00aaebcbd175	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	BT.2020 Gamma	IgPgTg	9ca8958fd57e148a6582c00402aaf0a67f65fae66f72d34c342a607d10029a7a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	BT.2020 Gamma	IgPgTg	5092501da508f89026e552c2b46893ef8ef799d3df382560dc15436c348f35c6	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	BT.2020 Gamma	XYB	d8e6ffe494dbf217dde252fe4f7309775f2596a3253167f3e08e32b9890db45f	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	BT.2020 Gamma	XYB	7ea27189ad53493f4c46ffb861fc40f9a37a5984805a64de21817c2713bb91ee	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	BT.2020 Gamma	CAM02	70532bb32eaf95ac7075b1492ffc75340e70b6f1ac9a112fd42445a15c24cdf0	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	BT.2020 Gamma	CAM02	81ef7ce077c36fcaa29ca148b9cd6df90ea9efa24ca1ad8a2fd40eeecd0c9ffa	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	BT.2020 Gamma	CAM02 UCS	a37b6e4373ecf80cff68ed9d71c4e62076a8025e2d450b8da919d264455df273	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -95,6 +117,8 @@ convert	Display P3 Linear	IPT	2372a32fd718c87a1035ecae18aa6ecc4587a38f237b8a7974
 convertRaw	Display P3 Linear	IPT	44a5cd28f059446c3f040c51a74f94157c36b20cebd0de2206ace73f2eed5863	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	Display P3 Linear	IgPgTg	a14cf62dcc14c7767e35f47027d5cbec4d7358e0146fcecdd0f38b9833f5f43e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	Display P3 Linear	IgPgTg	a14cf62dcc14c7767e35f47027d5cbec4d7358e0146fcecdd0f38b9833f5f43e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	Display P3 Linear	XYB	cd4ba28fff184981322a111fd4d11127d0d550d90ddbf6a8c156e1c823792022	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	Display P3 Linear	XYB	d96346ea82ba512d04e3ddd68e52a656e482bc9dc1172dfc6f65f22a35cf32f6	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	Display P3 Linear	CAM02	11d00b9838af409e2c3b7ed0164b3af375609907c2aa31cb3c03fe90c70d2a1e	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	Display P3 Linear	CAM02	d4906a5839cbdc3927204c89b2aed316946637975bc97c0677b0cbf4164eae09	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	Display P3 Linear	CAM02 UCS	f8bf4ebd16ea8f4a1583e7b9f8b2de6ab2b7ffa569c45e44d5e9aa94fbd31753	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -103,6 +127,8 @@ convert	Display P3 Gamma	IPT	ad854e325533f0a63c18131a24e2768ecc3bdf9e860c0cded35
 convertRaw	Display P3 Gamma	IPT	4144f8bd82d9a11ab4920c9e1e28a9f528d97318c7178809c28664647616d5cb	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	Display P3 Gamma	IgPgTg	ffe555d12dff5b338ad655c5ccf279cf3f703524e70e15cd69a6b27f55c3da92	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	Display P3 Gamma	IgPgTg	07173ec45512cf106ff8cb6f8149a39e535986fd4281b8fab7e332c4878cb3b1	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	Display P3 Gamma	XYB	3cdf6a3e98a06a5bac294cef73adbc0c03ac7a1d666a172ea09ea4a896fcb394	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	Display P3 Gamma	XYB	3432a59a91959635cd01817d725b96f3eb0cb78d8d03bdf09c52470fc3c9627f	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	Display P3 Gamma	CAM02	2efbc80d2b998fbcf1f9126f63ecad3ffff15a52d7167e19f2c5211f04f3bef5	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	Display P3 Gamma	CAM02	465535a0dc541f247a99c206ac6128f424a386601be36686a37abec22bce0745	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	Display P3 Gamma	CAM02 UCS	24ad1ba4788cf54251e10ac89d1c967d0306d6f37d8118feec72dd298619c1e3	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -111,6 +137,8 @@ convert	Adobe RGB Linear	IPT	1ef7b9b2c0de23d6c824518fcaab2209102e2d037c1a9faa104
 convertRaw	Adobe RGB Linear	IPT	725415a407f25bbb8646cf7c9e6380cfba8a023dc19d71c26f26123af808dfe0	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	Adobe RGB Linear	IgPgTg	96cb6f7b8605a2869ef439b1de5e5bfb50af2ff4e749cc64de72dd3b4c0a2232	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	Adobe RGB Linear	IgPgTg	96cb6f7b8605a2869ef439b1de5e5bfb50af2ff4e749cc64de72dd3b4c0a2232	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	Adobe RGB Linear	XYB	fad3b9c7b4c423a22f977c60d529cf27a9b69e65c58b9b25ee65fb9c4e90b619	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	Adobe RGB Linear	XYB	26fe50ac9ab5dc8394786221213ce10c1c5f71204a058247ae06139f5efe4f04	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	Adobe RGB Linear	CAM02	bb0b8f3a7df54d0b6ef411a37b0dc2dc0276d091336a5703d9f4c7a5e84522d9	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	Adobe RGB Linear	CAM02	ef08ea2475704fa8da2414369fcdb0c600f27fbc15b282b2534bf6e3b11a8ddc	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	Adobe RGB Linear	CAM02 UCS	f5bd4304741e8385cc7343774d6c23c47f10b77a1f473db0720ed4393256202d	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -119,6 +147,8 @@ convert	Adobe RGB Gamma	IPT	633c905fb92f684a769cc85e686191a28c11683a8f78c359a5fc
 convertRaw	Adobe RGB Gamma	IPT	5fbf506f07fa00bb15a37f6acd455c50da5b38114c04427c9b866742f8dd51dc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	Adobe RGB Gamma	IgPgTg	8dbc87e1587e9a5142a64b463fe5ab78f347692fd75498a31035c747f5bcfa1f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	Adobe RGB Gamma	IgPgTg	935fe216095d2748d586931b235c30fcf2e4e7b6598c99d14000cad974491c9a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	Adobe RGB Gamma	XYB	db10cd03c995c16193614be9220de123a90c73ab5516ed24331a7b2f0018e643	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	Adobe RGB Gamma	XYB	3475658b95c4c8cf6dcc6ca6f47228655c0d1a29682d30e18f6825c1d9382a6d	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	Adobe RGB Gamma	CAM02	953f3cbf88d7dc531a5fe841cf08e74286785bbb80376cb151887b4c1a20dc7f	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	Adobe RGB Gamma	CAM02	bc388267a25ae16dbaa7a192cb96f481866511a7bf14d94a0f7cc2497a384c50	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	Adobe RGB Gamma	CAM02 UCS	b95e7dda57d8841c2fba740044973ad92347515a909832de3555f87c4db30c25	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -127,6 +157,8 @@ convert	ProPhoto RGB Linear	IPT	6b1437becd88a3c910077c82a020e9fe1474dd9828257b86
 convertRaw	ProPhoto RGB Linear	IPT	611c6b40cc96f2a9903b6809408acb33c6ac20efe64573788caaadda786bda0e	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	ProPhoto RGB Linear	IgPgTg	2cd7f06406f34ecf46f1461e54cd5de2798f0042133c722877d555a10cd00204	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	ProPhoto RGB Linear	IgPgTg	2cd7f06406f34ecf46f1461e54cd5de2798f0042133c722877d555a10cd00204	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	ProPhoto RGB Linear	XYB	1d8daff45379ac547b3f5b57736ab75e7ca0f30dcfa134d7899662068009f138	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	ProPhoto RGB Linear	XYB	4b06689bbe1c810005cbaa55467a86f3fc75173e594dc4817ebee942076daba5	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	ProPhoto RGB Linear	CAM02	1dda52820ccea17ca52216d694784a0feb8663b4e8326f4479a395f8800a82a7	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	ProPhoto RGB Linear	CAM02	b90612c0cccd71d6f6531b69fc418b80ed1dd2f6f2088160634f53d3317f2664	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	ProPhoto RGB Linear	CAM02 UCS	0d18b8682ca85048e9d3b5cd723aef2d6d6881c4127779f9eb1d971a93b7abd2	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -135,6 +167,8 @@ convert	ProPhoto RGB Gamma	IPT	5bb29731e0eede8e427e97a7f75a6c13550ac6390fa80814a
 convertRaw	ProPhoto RGB Gamma	IPT	6aaad693440d396bf1af1f02245ddedb8e3360e11073396cffe72c6748c0f2bc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	ProPhoto RGB Gamma	IgPgTg	463113180b7ab9039ef9608794edf979b2046891c499a98979db212bdea1748d	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	ProPhoto RGB Gamma	IgPgTg	dcc2c58ea4fdb62a1afcf4d787fbd08ca4ed576b82de235a07bc0328e668d687	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	ProPhoto RGB Gamma	XYB	db94a3d7a39917e55d99f7c06556631ffe011ef5083306e2acde5253ed745ead	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	ProPhoto RGB Gamma	XYB	1c0c2952abbc8f2f10496a37e6ed3e56137c8a7eafd2cf0a2a469d4369f90c16	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	ProPhoto RGB Gamma	CAM02	6720d6e68708b2610a684e51af3cc707cfa3aa4e6946c73b41a62f16e7c7f30c	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	ProPhoto RGB Gamma	CAM02	5eb84d81bca0e267ebec501179b167fe629a824f84af193a9575670286375e0e	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	ProPhoto RGB Gamma	CAM02 UCS	465cbdd79151a1cea5a8860a3470a0f8f21f4b52fdcf2405441e744091253c9f	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -143,6 +177,8 @@ convert	DCI-P3 Linear	IPT	445746afeb09837f5b3d5c6e57eb6742d2a92835f1a73cc62056de
 convertRaw	DCI-P3 Linear	IPT	a8247593e673dd8168b1fc634483377140277576c39af63f51d025a116895f82	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	DCI-P3 Linear	IgPgTg	ca2652129f11df242159d3c3fb3fc90358d24a1b3df86a791eca1984ac86f4e0	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	DCI-P3 Linear	IgPgTg	ca2652129f11df242159d3c3fb3fc90358d24a1b3df86a791eca1984ac86f4e0	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	DCI-P3 Linear	XYB	d3795879f0f52c1dc42f3da68345b6429c25c2694e8235f94885c73a35206d73	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	DCI-P3 Linear	XYB	7e58b164e353573e92b9e90241d2ac05b07f4ec9d68fc0ff85906af614dd0227	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	DCI-P3 Linear	CAM02	8f1c85f36a54a495be00f8cde9e6414a2e8a9e2df5de7a0af19fcf0c271e7101	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	DCI-P3 Linear	CAM02	0b250f86b0fbef265b3b983bf8cb167f014ec3612211549d2dae8495a9d3611c	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	DCI-P3 Linear	CAM02 UCS	041e8e9b38e050b1118cef7294e6771a9f1c56fb11ed54d145f798206bbff15c	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -151,6 +187,8 @@ convert	DCI-P3 Gamma	IPT	91c3b7ffbe2f3b434451e14549165f362090017a6c158c3f60bd9e4
 convertRaw	DCI-P3 Gamma	IPT	ee2f23661216d0852db999e50c540786a9de280ef5e104318f1b5ce6d65def43	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	DCI-P3 Gamma	IgPgTg	1f04d48940995a79c4dd328ceeacaa7d9b8b38e3e36b52ce3b53e85b205ce288	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	DCI-P3 Gamma	IgPgTg	9ab148bea24488b6f655f23b460472243a2b45010b3819b6d36d81f1dd9a7599	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	DCI-P3 Gamma	XYB	bb0f43264b593f00c7eb1aed013f857797b3d497e445ca1eb5dfd5773f3e047d	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	DCI-P3 Gamma	XYB	5ae57471ecb6805b4423df1a97b048c9fa69c92d6792dabba9a54880bbbb3415	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	DCI-P3 Gamma	CAM02	5696a1f20e81281dd0a0031e6c3e78c4956d10634c35465ce7b0995042cbfb24	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	DCI-P3 Gamma	CAM02	ee94b25853899275684e42667675ddcb18f8dcc6a01b0bc7d77f237e5a1dfadb	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	DCI-P3 Gamma	CAM02 UCS	641e8c6b504033c4bc553cd957325df6f1544765edf2f0675af73607fae28f57	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -159,6 +197,8 @@ convert	EBU Tech 3213 Linear	IPT	cd0b0df8b1ecff880c91ff7c29fc4413b5745cda8712389
 convertRaw	EBU Tech 3213 Linear	IPT	c7094fffa0c5f1c971a946fabcce8f476d7b5e88b2d19bcf9c48e4984dfd72a4	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	EBU Tech 3213 Linear	IgPgTg	6e4b38e345148149afda78926ec45cde87c305ea8f35462fff6bccf46b3ee2ba	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	EBU Tech 3213 Linear	IgPgTg	6e4b38e345148149afda78926ec45cde87c305ea8f35462fff6bccf46b3ee2ba	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	EBU Tech 3213 Linear	XYB	fa776045f6710b7a62dc262707fe78253c9e2639505b60bb33874d10711d0f5a	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	EBU Tech 3213 Linear	XYB	f92232f65fd51fe13d479e4a82e2c05078fb234fe93816c2c4d5f70ffbb42341	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	EBU Tech 3213 Linear	CAM02	00e8fe60e314b2b219c82cbf1a76ddae2c71eace3f007f0c04d34cef37834bd7	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	EBU Tech 3213 Linear	CAM02	4b145f8cd1147f05e132a5a7112bb0bd35b897878975151bff5ea6c8c6ade56e	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	EBU Tech 3213 Linear	CAM02 UCS	b02e94f351cbe8939d08cfff6c91927e56fcaf0cd2efc4471c0d8560192abedc	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -167,6 +207,8 @@ convert	EBU Tech 3213 Gamma	IPT	6817981397835428e927e55f7d8e1513fb4b1d941b4fc443
 convertRaw	EBU Tech 3213 Gamma	IPT	ccc64fe2158df130ad9f7676e4cef319419f61c3b1ade36d8b1df2adcc30ca4c	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	EBU Tech 3213 Gamma	IgPgTg	a8170f4474de9ec05d29a83541466755e4bf23c7cac8a2b71a0d620392772c7b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	EBU Tech 3213 Gamma	IgPgTg	c124dae377dfc1bb4950c7bf18553a52d61d18316cd5a525c3805a84e8238a90	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	EBU Tech 3213 Gamma	XYB	3482ed3888470cf6bf90bfd31a7621c39f1cc4a2e4d4c1a6d539d1a2cc003d75	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	EBU Tech 3213 Gamma	XYB	4ce5771782e664c73e7463973a4749e93fdf4b9286b1c16ed73fdad4cbbaa6f4	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	EBU Tech 3213 Gamma	CAM02	c07348681b93f5953ed1dc126a6a80503b7035df46960f9f516417b224d5bc7c	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	EBU Tech 3213 Gamma	CAM02	3cf68266cc14aa8c4175af71c1f5cc4c7b5acb4d4ae77c8b49966fb189100809	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	EBU Tech 3213 Gamma	CAM02 UCS	43c211fd639aae05550cf84460e3f1c044bffc794479255c4f83f5439f93f87e	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -175,6 +217,8 @@ convert	SMPTE C Linear	IPT	33136c04736b4daa76dc3aaf340016d3f3f08338ada0cefb24532
 convertRaw	SMPTE C Linear	IPT	aa615d13ebdad3d7a82cb6fb8e94f2bdabcfdab426c1681ce2bca43bf7137854	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	SMPTE C Linear	IgPgTg	bda5d7ec931937d32c1e38bb22db4c4945acfbca2dbdd7dc00f2f19bea07af6a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	SMPTE C Linear	IgPgTg	bda5d7ec931937d32c1e38bb22db4c4945acfbca2dbdd7dc00f2f19bea07af6a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	SMPTE C Linear	XYB	4d0267a702e8ae09ee7a2a3ac87ec90f65a3dba4f7a4866a5cac82a27a2c09e9	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	SMPTE C Linear	XYB	43b15faa019b66f1f684a86e2faeb78875df569287b846e487e3f7761a0371b6	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	SMPTE C Linear	CAM02	adf0df7cb0a040c2a892d63cd6f0ed51ce7ad8666bc04454055ecf83df42e5f7	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	SMPTE C Linear	CAM02	a2b16a331e4b071129b501d679caf118d69ebfef5052208dd854e938983bed3d	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	SMPTE C Linear	CAM02 UCS	fa5dc8949011b7bcf5e1c79bfc965309c652d7ca84ba3c4af0e5ff06d38a6317	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -183,6 +227,8 @@ convert	SMPTE C Gamma	IPT	ae27ec9184537777f84fbee5cb118476b6b74ba45b270169efafd8
 convertRaw	SMPTE C Gamma	IPT	172213c0496e3d320ef2e2cb3c098a34b71a67c564b7a08fd34557dba6a93f71	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	SMPTE C Gamma	IgPgTg	1c74cb1fe6d55ae8a71770fece0874c12a1d5ac8be9c8bc71eb1c7745d7c3879	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	SMPTE C Gamma	IgPgTg	4ef67ca16dd954c3bdb78cb3099f857d8dafec9e7ad9ad473528355a8c923a8c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	SMPTE C Gamma	XYB	2b35838db6ccbcc04cf656aaf141a1042d0a64223b620b0872648ac235d7ce5e	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	SMPTE C Gamma	XYB	58378fa9430414b8a814f73bcda46611b7b2db70633a8bc795541995dd1ddeb0	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	SMPTE C Gamma	CAM02	f9f4ca85bd3430ef4ae44586a10248c5d6aabea65ad2a6ae510793d539dcca53	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	SMPTE C Gamma	CAM02	6a6e88ac9b5af14689c057c9d98c6c4d87d7fc7b2e43d0dbde13fc4629f9f056	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	SMPTE C Gamma	CAM02 UCS	e17c2cec298ad7fd2acc80cb51b1f084c94f7da150afc1c61eef3f9aaab29dd6	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -191,6 +237,8 @@ convert	SMPTE 240M	IPT	7d79c9d61783eb18f542c1f1d775cba64a86f4458dad366a2467c4540
 convertRaw	SMPTE 240M	IPT	b75ba365ef0388a96784a2f2430addd9a68c89d0ace554e6975469f6b2948312	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	SMPTE 240M	IgPgTg	0eb7b92a9c64886427649ca4b2f7496d2c3fa6be97af53d89668c8ab4dcd4369	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	SMPTE 240M	IgPgTg	85b4b4700f6eb6d55fc838f04352aff125e141afb90d3c36b7ce1a2a81811894	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	SMPTE 240M	XYB	84712bb17a4e168d660c093a94177d8555f38fc6ea1b577a5a8800f47e2e6284	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	SMPTE 240M	XYB	e82efa7b1bc178d3d168ed5b4be26cabda2e58e45de3e68d5560f22410d2be73	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	SMPTE 240M	CAM02	d6a3291e8a7e088e7a94a0045c8c8adaecb9f8861d439e83f66dfdeb6874ef04	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	SMPTE 240M	CAM02	9c9f081146ad6c02b01803a8f197f0c4aa434701f8a8846bb6a71112abfea2eb	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	SMPTE 240M	CAM02 UCS	8e6b8f99c18278c63faa9c32a355007d596c3a659a15d16e67236a8d3bfed048	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -199,6 +247,8 @@ convert	DaVinci Wide Gamut	IPT	e2d72faa74b9a7c594238203066fde1bc7f47c30a9b1f4448
 convertRaw	DaVinci Wide Gamut	IPT	f3ad2856262d0fe90b1029f5366680ca9646fb37b08733e4995b1ef6a67cd55d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	DaVinci Wide Gamut	IgPgTg	aaf3c2ca894943dc4d142a947eddc56ee3585e7933b9fd69716e5fef92ab6f1d	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	DaVinci Wide Gamut	IgPgTg	aaf3c2ca894943dc4d142a947eddc56ee3585e7933b9fd69716e5fef92ab6f1d	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	DaVinci Wide Gamut	XYB	ecd308759460f93a3122c45a6c6fcb899956f6feb4c04abd3aa2a57d5f60f684	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	DaVinci Wide Gamut	XYB	aaeaa57cf9614487434cc25f0f6d9b8775fb80115c56118d85d164bf9c8e164f	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	DaVinci Wide Gamut	CAM02	49e04b2e777ed70a9c6bcaf02a24902e3f7c2cce257acf734a74baf084134241	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	DaVinci Wide Gamut	CAM02	4e3015ed90f530d4ca4bcc8ec0e9cd35dff236b4e29dd000a5db9a3ffcc8dd66	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	DaVinci Wide Gamut	CAM02 UCS	8de0e355ff662418f6b9d827518317f538266e0761f489b36b8e61ca71186dcf	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -207,6 +257,8 @@ convert	CMY	IPT	031b8fa79167367bf256886d4c76ccbddfa9c44994774e1f1f9c5a6bf9afda3d
 convertRaw	CMY	IPT	c552065f540d6a1ac63c76135d8cae27b25e645d4598646667e2bdad6ac80be3	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CMY	IgPgTg	c417ef914b449a7832cbc28bc95f1ce213760d81c4c835ee175b8dbcdd2c14a2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CMY	IgPgTg	1c641b32e7ea05ec04de848b7ff45b54b2e1d153933cb5616cde112a66ab3319	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CMY	XYB	cf8fc39846a9f103ae78854590a50ddde8cfbd73503fd08a1adf8ffbc2dea44a	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	CMY	XYB	0354f1cf7db0a1f64394aea27b8b75208d6a1bc6c6258a081f81360027fad686	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	CMY	CAM02	21fd89f80c87f67fce9552549d475dbd3588a46d3edb0da1c2bcabcce8310fea	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CMY	CAM02	a1b3ec1b1655af514a6e411f68d0009aad1bb720398aa6c51ec4a0bf95c4951a	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CMY	CAM02 UCS	f56d2e016af686fcca4a5afd422ecd44b641c91213672d5ec86a594a3451e688	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -215,6 +267,8 @@ convert	CMYK	IPT	e5efb0aaa6ea8980d1714762ff559f78c6f3d1ed79b0237d8e5653a40b55abb
 convertRaw	CMYK	IPT	55e7c42bb8046ee1fc16fbfc597031611b4b7952208d3e3ad30f4e2e1aa494e7	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CMYK	IgPgTg	6ccbd4c9925b3483a94eb92e0b19d503d55407f1bee6ba5b83afbab27824a524	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CMYK	IgPgTg	05a614780c60498ade90c6daddfdd8213a3f8cef5c268f8d24c66298a427de8f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CMYK	XYB	194c58cd34b024e30dc67a73f7a2ada194430e46a36f22349642e72e31588e2a	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	CMYK	XYB	6fd6f2397ef7f63dcf073c104b34a542e89b9ac41eccb698e3bb910f28ca67fe	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	CMYK	CAM02	1433e9a10244e0f3d1025a1b27c7e12f803bd888240fdbdf4aedcae0cb5883b1	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CMYK	CAM02	9d75340dd44fac675c3ff3c307d3a54faa0a541c42f4eea1b2fa448f7586ecd0	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CMYK	CAM02 UCS	d42144338e7dffeeb7aac0f78588dc3fce716a41e67e7357e3a85961020d9505	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -223,6 +277,8 @@ convert	RYB	IPT	25d498563f532f62ae128d43cf3b1efff13639063e090b795fdc2353aa08d092
 convertRaw	RYB	IPT	fde17ba59a3970b32d27ed6d7c6ddcd92451407afa18287a582cc3dfb53dc3cc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	RYB	IgPgTg	2600925cd11c5f41982075783cca8dc7003168a5bf731d88caaa842bddcb0697	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	RYB	IgPgTg	e4706393e6f2d2b41c8a733140dbd4ab41a90592181ba7a1357c335d7cf7ebbe	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	RYB	XYB	836a38b1815e0913b5d863a96663c5705cd04129896bac582a1f7dc546379c96	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	RYB	XYB	a5405d71c3bee925d547bd9c449f519036f20bb82235242508ff865d5a9b10eb	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	RYB	CAM02	624c75b5ec7b4533c3b2acb7ea29df51844a9fb1b70d00c10d16369dfc75dcc5	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	RYB	CAM02	996d5320aad4073eafa5742051126c0522fb1e93743cf8f90487951c7a423d42	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	RYB	CAM02 UCS	a361531e91548adfcd888ada137ce21cb241913065ac057c767e543334608b39	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -231,6 +287,8 @@ convert	HSB	IPT	5d3f45dae0c0261f64f6134d30072edce84536d543ecd18a862c1ebec5223cab
 convertRaw	HSB	IPT	6fd9da6f104d6d72f231dae063070d6fc96dae84ea0657f21f700587aec2e0b7	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HSB	IgPgTg	f33f80a72b96806d51240c81526def21ff80a4f56a2d084f5aeb3673efbfc95b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HSB	IgPgTg	c610abcfa71c68bfaefdb48bbf2220bcab9d3723596a573a08495177b33db2df	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HSB	XYB	18ac02ac0315a035e1d4037cb01b1b07b93869be2c0157ae422346013d719fa7	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	HSB	XYB	fc6531c9c73c060cf36215220b63b895f8b4c22a1fc9ebda9181b51d88c1c6f2	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	HSB	CAM02	cf807a9f99e44849b9bb56faf22ef8a0df1297e8a05c082ef3a837e6759548e0	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HSB	CAM02	be79b9aa87c427d53857ff4736c968d61bd21a87b944b89ccbf3693c8ad35fb5	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HSB	CAM02 UCS	d0a38fb56205763cebdb24bd76eccf8addafe4ce31b07925c00575ebc73fe0be	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -239,6 +297,8 @@ convert	HSL	IPT	5d1920272f272fcaa367bd869684ba30a68b223feeacf7b1ab23037eb731a62c
 convertRaw	HSL	IPT	a088ee7d79128b7e42c087a48611e64a692a870164ef5ce53e3973d59012fcfc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HSL	IgPgTg	18834abf2b6bffd114bc47b9c55889aabb6c954963ec58eed488db1da3ebd200	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HSL	IgPgTg	2121aaf62d0cf2f188abfc2587a77e97293119728ad86e4497d273f0cb37db35	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HSL	XYB	e301f8e815f0b92f176df0706dcb48936cebaed12293656cc387456633d4a63f	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	HSL	XYB	b71c46262f9a816dc10ed45710acf3e46552fc3d12cd0bdbf553ad6c0ac595f4	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	HSL	CAM02	5f1ca90b8e1c65a9760f9e6fcbf1795850f818715c4ff203cd6ccc564e25c90b	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HSL	CAM02	0f47f62b8b50cc68c0a33131f53a3acb56bfb23649ddcd55337307c85adcfa84	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HSL	CAM02 UCS	7b5e12b882212c1dfcf7b21aa420e53eddd2127aea7b457179bc1178448e7558	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -247,6 +307,8 @@ convert	HSI	IPT	3e40a68a218fbf1481b2f9700a592c80016b965548d2f7dcf8dce1f535201938
 convertRaw	HSI	IPT	eeecdafdd44cbefdd336733fe3dc48b9f98e148eee2bd6fb6420f41652a28331	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HSI	IgPgTg	1e902fa5a638ac735ea20b6cf610094275afb348d7390d9bf7b58682aea4e4db	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HSI	IgPgTg	1e902fa5a638ac735ea20b6cf610094275afb348d7390d9bf7b58682aea4e4db	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HSI	XYB	1e83170cf17baab05173a571f201800d864beabcc299dda4ed6a3937a353c8fa	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	HSI	XYB	1e83170cf17baab05173a571f201800d864beabcc299dda4ed6a3937a353c8fa	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	HSI	CAM02	08d15f4bfbb8cc5e3b8c727a48d1a68c7f65a062c7360d9e183b26e275ee7913	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HSI	CAM02	08d15f4bfbb8cc5e3b8c727a48d1a68c7f65a062c7360d9e183b26e275ee7913	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HSI	CAM02 UCS	b93864ae9286fe5f65ec1467e8a4be69dbefd40d1513cdbcc1f614966a091d3a	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -255,6 +317,8 @@ convert	HCB	IPT	20dc7e14bfb831d44e39f93c0067d1083f2787e0a4c13a200a12c21571dc23a9
 convertRaw	HCB	IPT	58d66ea1c282576b40959c8828ac56912e6b0f592c3142619d42ef5004cef35a	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HCB	IgPgTg	0ba06a808a4858d39f64542e6645bfcc7cfb6cab6dc19afac8945890f75179f7	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HCB	IgPgTg	fba443a3014b4a4d8b5e94032a19b9ceb5c5ef6118f0a03d7806f7c1d9924f50	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HCB	XYB	8fd9e1f2f0b47029245afdbe7af1019fe65688306ece4265a3e7b778a28dbfed	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	HCB	XYB	d9b4ab116a64029f5725391e08c97f65a17dd3e79c919074a48b569fa98fd610	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	HCB	CAM02	6f89019e28ce124813e322ba7d0280d0f29bf1dcd372068348a680da81cf89d9	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HCB	CAM02	c52a24f7a4eb0ad092daafa9830edb30414961da81ad4a81a02401022633fca1	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HCB	CAM02 UCS	3df04054d2ad5a2da5d1d2d708c45dfafed1a9a693a25ded1c544b9c082e2730	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -263,6 +327,8 @@ convert	HCL	IPT	829b14dda9e46eedb3197be697eaf97d108ec3b7d35b27e35245cf5778a18d17
 convertRaw	HCL	IPT	b1d31bf6e08838346c906f24532e0562d6ea816dd3872f1841b11685f89d8b36	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HCL	IgPgTg	d753dc2e5f05145bcdc1618c0afda092d2e292bbad031d44788f03f5599d72c8	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HCL	IgPgTg	d753dc2e5f05145bcdc1618c0afda092d2e292bbad031d44788f03f5599d72c8	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HCL	XYB	28b503ce66b5acb3967900b5db5fc64254f2e056c223d9c886e578cc32b5b306	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	HCL	XYB	28b503ce66b5acb3967900b5db5fc64254f2e056c223d9c886e578cc32b5b306	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	HCL	CAM02	dd5a491b03da8685814856356375cfdf3d9975d46f994b35d8eb103f09f96a5f	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HCL	CAM02	dd5a491b03da8685814856356375cfdf3d9975d46f994b35d8eb103f09f96a5f	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HCL	CAM02 UCS	83023a3e564c6b416c771038a5aa97eb5d5645773dc322b8a5f5c18a7d40d94d	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -271,6 +337,8 @@ convert	HCY	IPT	05455d3b0148b867d99522411671d9f0e7a52dcf78df8dcc3eb275fe4a54f6a2
 convertRaw	HCY	IPT	707e5e755bb75507983773885a2378f590145615447fca5d968ec7de8385db0c	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HCY	IgPgTg	ac348e01e565fdc243e27d29d744d7bec5a85b0ccee4398a280514bce212694b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HCY	IgPgTg	ac348e01e565fdc243e27d29d744d7bec5a85b0ccee4398a280514bce212694b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HCY	XYB	2e1b4fc6c1a9f56a682678abe382d68cbd42c075dca9c78b75b8627bdb311c7b	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	HCY	XYB	0e45aa3c057724bd8080864f9d981ad4be2713a7ecc4effbceae06b7173c7f06	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	HCY	CAM02	3f4d659bac1ad2c233b78f6f0f23eb34c7dc57ff6cfce102dee45c15e646bf17	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HCY	CAM02	3f4d659bac1ad2c233b78f6f0f23eb34c7dc57ff6cfce102dee45c15e646bf17	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HCY	CAM02 UCS	8613a744ee2201db67c58caf05cc2019ca4b3634af1194549bdfe46a4e82f34a	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -279,6 +347,8 @@ convert	HwB	IPT	38d0a93a5d7423a2d43a17fa407478056ec093c2382f3bcb4426782953c4ffb9
 convertRaw	HwB	IPT	f6ac7ef97814acbcda8e1b7b5a321572bf401a3c928623f4047f9a791b436859	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HwB	IgPgTg	4d54ee5cc36484a690f1b75250cbe6bcf4e3a0697718eb252e5fdcce0586236c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HwB	IgPgTg	11b39536d2dfea17ee3f48d6dfc46a0acbcd774472fd011feb3a4c773b7496f2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HwB	XYB	c31e7a0b37de5a7a5b3d386fa0136a7ed7687912ef11efd5aaa69a954c62f708	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	HwB	XYB	d07f059474e02cf900d847a565d027fac762dab868b93fda55fb0d6d79946f85	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	HwB	CAM02	ad57038104530c46191c186b8f90a6e86edc30a7430f3b78f4e92e3c0e0f4dec	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HwB	CAM02	719c95298104adf3fe6e9efc90952ef7c26cbae405cd69a072c4a4423af6e0f5	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HwB	CAM02 UCS	84ddd1da1f894185b47b14580001a8a03272d13d95f335035d244bbd3419b16e	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -287,6 +357,8 @@ convert	HSP	IPT	6000073ea0f0caa02bb64ce9e7d285537062372d84f6429eddccb5d1cc93ea25
 convertRaw	HSP	IPT	284083ddb24a6cf617ee26020c80744ba12e2dd7aed8520aab07074121235110	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HSP	IgPgTg	b33292a6ae540249fb4e348b0b0f4390b453a037f06890c5f24d5310937bc6a4	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HSP	IgPgTg	b33292a6ae540249fb4e348b0b0f4390b453a037f06890c5f24d5310937bc6a4	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HSP	XYB	b2800c5624be16e9198cd6cd03e646b6a3d3011b353450f3a6cace90dcf02bc9	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	HSP	XYB	b2800c5624be16e9198cd6cd03e646b6a3d3011b353450f3a6cace90dcf02bc9	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	HSP	CAM02	81138301379b259c37b3a4219ebac609b2963129c9be3771d0efac97ddd4f2bc	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HSP	CAM02	81138301379b259c37b3a4219ebac609b2963129c9be3771d0efac97ddd4f2bc	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HSP	CAM02 UCS	cd45271644fb0915f522f317eca82bfa6dfbe75ecc5fd870108edd8e49f5ca07	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -295,6 +367,8 @@ convert	HSLuv	IPT	b2a976f0708c0c0fb0ec3ccb91efd904649cb706cd011b2c16e26ab0f81c8c
 convertRaw	HSLuv	IPT	7bc75653fe20acec09b3ada3565fa878a2e50dcddfd09f739a90672d4d4eb170	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HSLuv	IgPgTg	b1ed7163d2f9721ba61914e2f11901c49c30d9142add2befcf9a4cb0a19559fd	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HSLuv	IgPgTg	b1ed7163d2f9721ba61914e2f11901c49c30d9142add2befcf9a4cb0a19559fd	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HSLuv	XYB	b16d1ca2a6c58d90c97e06e3acaaa4e6a06392c019ebbade54fb799a42fb97e5	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	HSLuv	XYB	7c1456cdcfa1685d5f51b4df8895fd785c5ffff525a0f6737b0205737dea81c6	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	HSLuv	CAM02	eb8299e19bb47586cb7f77a049e97560be5b806a5dd3d18e9e8deb2808a31aae	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HSLuv	CAM02	eb8299e19bb47586cb7f77a049e97560be5b806a5dd3d18e9e8deb2808a31aae	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HSLuv	CAM02 UCS	b66257a05c8ead37ce95d8a6e23ff2d645f7ecafce5bf2e41d82252899e37a13	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -303,6 +377,8 @@ convert	HPLuv	IPT	5eee3e04cdc26a5a1408953b4e3e0e48bf7a098b43e0792b230903c1674bde
 convertRaw	HPLuv	IPT	0898c17c92cdea27c7780cfb06c6add7ef3da156144a3c45f0ecaaca2bda3149	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HPLuv	IgPgTg	b3184ba52a4f2f2dcf3f4847c336318fab971d51eb4589fde825453baeb3ea1a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	HPLuv	IgPgTg	b3184ba52a4f2f2dcf3f4847c336318fab971d51eb4589fde825453baeb3ea1a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HPLuv	XYB	8ef0e6a81f5b1b4810533bdbd6d846365f08b65290894856721e2c91422fd04e	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	HPLuv	XYB	c663e05b24a8195a789b81381feb67091b8f740cca2f1b9f0347a843cc0f8601	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	HPLuv	CAM02	3fa7c2d5d618be041c1d15c137f8fb99a627b54302ca264916629c51a9aa291e	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HPLuv	CAM02	3fa7c2d5d618be041c1d15c137f8fb99a627b54302ca264916629c51a9aa291e	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HPLuv	CAM02 UCS	c225a52d3df7454052b674dea0881480cf6957cbc438ec3b0cff2a26d75b444a	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -311,6 +387,8 @@ convert	Ok HSL	IPT	e1b627eea4e996dab5da365f7769359db3fa91ed05efb7d95a37430adc868
 convertRaw	Ok HSL	IPT	b7a4dc8656392577e17d47153ddfef7f8a1ec377466a4812b73c4b5ee10ae023	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	Ok HSL	IgPgTg	ccdcc4cb2aff5e20bf41f90944d0529fd95ba56d02c397313c38f7d480f78505	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	Ok HSL	IgPgTg	ccdcc4cb2aff5e20bf41f90944d0529fd95ba56d02c397313c38f7d480f78505	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	Ok HSL	XYB	ee1833bffeb1f3749da4e1689ee9ffe37d596df34b7607a7bb9c9dab6df0344f	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	Ok HSL	XYB	897c854fee22e1b44ad16cb9eb3597ec70834bdd778fa2b3f38e1804db3176e7	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	Ok HSL	CAM02	696fefc2ae3944ed82970c939fb68262798413224b756dd54f8769e490ccb56c	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	Ok HSL	CAM02	696fefc2ae3944ed82970c939fb68262798413224b756dd54f8769e490ccb56c	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	Ok HSL	CAM02 UCS	4f7526b6e2857ea9d48c255f7e8f5fcfe1b0e4487bc34798aa8edb30e2ffa277	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -319,6 +397,8 @@ convert	Ok HSV	IPT	ecb366fecfcca60cd14a0cdc09c2e96bf7c7d86ef07a767259998db098dbb
 convertRaw	Ok HSV	IPT	80f124a44fb12438bb3b6b63bb0a7d9c07b600b2b51e8ada2e470e8fe2d0ddfd	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	Ok HSV	IgPgTg	1b68d82da308d8faafe1463ef72b48de46877cdfb34947b79d9ceab788d05de6	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	Ok HSV	IgPgTg	26f1e43a43d838ff2bdcab596036a894b479f7327e326b9f97fdb8d0c93afc80	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	Ok HSV	XYB	8c4df4d47a37fb61a5cd0cedf2bf81bad47726f6aa980e327214a8654a8f1d1b	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	Ok HSV	XYB	6efab03a981479d97ed2830909ba23d1a3b859dbfd008e0db85b4185c431bf47	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	Ok HSV	CAM02	bf6a49a7fec665159c4e97802381d1f1bdbf3b8f5031c4394b8541dcb2fba2b5	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	Ok HSV	CAM02	1f5fc9b6a0020426061b117c84e3bc90f23216d6750c8d2de202f29b942a3f0d	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	Ok HSV	CAM02 UCS	50093f616908789e6c5e56a304c9dffb1b7d4e7d6152c61dae8e6bb0e0bb5c94	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -327,6 +407,8 @@ convert	CIE Lab	IPT	bc43749a072b2982f2c9bdac384aa0b79846acb43d488bafe594bb43a09f
 convertRaw	CIE Lab	IPT	3387bb00c1e87626193911ecec6495e6c22b4807af4e7cdbce48ab360378fb90	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE Lab	IgPgTg	57d29d3b67c3f24068ee224c91c8ff76f341bce9b858390eb669758f5b129d98	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CIE Lab	IgPgTg	57d29d3b67c3f24068ee224c91c8ff76f341bce9b858390eb669758f5b129d98	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE Lab	XYB	0624068695c651242df9af49b5171ad48ffb3ff4f2459ca49bf08a38b2aa888c	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	CIE Lab	XYB	0bae54bdc670a4d183ca06fa7837a05a928f100e9c5795d2ce95467b857b01aa	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	CIE Lab	CAM02	35b68ab1e05be807d826a57c393cfca468149ed5aad70a9376d0fa0e575f2eb7	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CIE Lab	CAM02	e635b3db4424870f18ebc0193e76a4b378f452bf3c81c19f1c956f38f3b54e3f	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CIE Lab	CAM02 UCS	6faf72a3d1ac8f6d20058e21f5b3cd534b09dda47b9f5ad6607602cc608b612c	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -335,6 +417,8 @@ convert	CIE LCh	IPT	a8d07912f6a54a2c1c0962f774feced8c84f347fe0cd32fe12e18bd8cff0
 convertRaw	CIE LCh	IPT	9980b704a101911b921d6cef9ee38d5219dbe1dbfd39e50136095afe385a3d12	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE LCh	IgPgTg	b216dda208ae96b08a497e131f61dfa24311d500b1dc7531e356df58d82e40ba	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CIE LCh	IgPgTg	c7dd579f229d0d1ebc7217f0460861d8262a38cfac19c6706ef370fd4bae4881	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE LCh	XYB	873f8dcc1a60fce52c1a8f71c5bcbeadaadf2a2d14628aae3168adbdd332c7ae	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	CIE LCh	XYB	de27eb195c0dac292bc56288dc3f62b15d17e202225147be7056356cd4c6ba80	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	CIE LCh	CAM02	6bae86f480d40831130098250ca6fb51bbb880d5edee2e0022791169464b508d	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CIE LCh	CAM02	4c02d0f798bf56f201a97600d1ba64810f5f4a886aea7addb1e9e63230afd38b	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CIE LCh	CAM02 UCS	9d204929f338a0bfdc058a1263c3f93f3dcf7837000edf841f7a07798aab4e6e	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -343,6 +427,8 @@ convert	CIE Luv	IPT	d25e51ad195a5ed61bda11a97a0d775937eef3dbfd49c0b635bfba65c1b0
 convertRaw	CIE Luv	IPT	8afbb38037ef45cf70e47d41403bcb92d91dc41f0a8894e9eb56d17a469e624b	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE Luv	IgPgTg	db91d91f68ed0907b4c0b7dbd92a3ceab61b76f178a1292fdf1a4e3e4f8db62a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CIE Luv	IgPgTg	db91d91f68ed0907b4c0b7dbd92a3ceab61b76f178a1292fdf1a4e3e4f8db62a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE Luv	XYB	7aa7dafb5e70d17fa649cc975253133227f188012323db39c6901b76a1c38b9a	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	CIE Luv	XYB	61436fddd909862727358ed9bcba7e041f44596bcdc21b02ba20e4ead533a28d	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	CIE Luv	CAM02	15cd16002360666b0d433efb18af275f5c08bef418f5f9fc8f61ac413e696034	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CIE Luv	CAM02	128982d7d5f085d0f2888aa107ede8868f0bdb87c80491321f216d46f321b971	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CIE Luv	CAM02 UCS	d50ced206eec304b3410657c37554528e575ff400c76765056fa6b9709c8d54c	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -351,6 +437,8 @@ convert	CIE LCHuv	IPT	ca1a6de5cbfb2929727da85498ecb12fa0c71c5a76bbe28ffba31738d5
 convertRaw	CIE LCHuv	IPT	b6d38382160610b029d1765250bde221a00901f47dc22cd412cee02777de416c	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE LCHuv	IgPgTg	e8ea29eafdf58994c6a259d99ca71bae3dd06c2d149f46f18df6f263942b88ff	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	CIE LCHuv	IgPgTg	933f0ad6bd9241e26fcd1c9b97439d73bee7471f2b2bff5c7154949d7aa3e601	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE LCHuv	XYB	165941394bb61db0458be09f73f56a29b03256784c7257bb583a39bfd7303642	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	CIE LCHuv	XYB	5482c45591aec85ae13318539af278a86b03483fe834b023e2620e9952d8f027	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	CIE LCHuv	CAM02	2e4a84acc8f2f1f7ad7e1063b73fe07a0b3023bc88fc30abc5ffe0dd010b4011	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CIE LCHuv	CAM02	0b2e7fabd39a3bb1f75b2ef727789820d2d1fbd267cf85a9dbec38ab2be3ccd6	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CIE LCHuv	CAM02 UCS	5d9bad75abc7ecf1782c206f7a6b6bd80f3893581c6b467bf057b9e5b2d11d03	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -457,8 +545,8 @@ convert	LMS (HPE)	JzCzHz	9f011acffdd629668b0b095dcf05e2cb887293c413f9bcbbfa6e47e
 convertRaw	LMS (HPE)	JzCzHz	a7434e6893dc47c1c26d50c4d2e133d0e943df46fc83cef535b46fe8b1d192e3	derived inverse: JzAzBz (inverses on ColorMath.invert), LMS (HPE) (inverse)
 convert	LMS (HPE)	ICtCp	9ee2f7118ee19e9078fc94c5cbd654e373f0059b9f92049957d91588522b1897	derived inverse: ICtCp (LMS and ICtCp inverses), LMS (HPE) (inverse)
 convertRaw	LMS (HPE)	ICtCp	185ad74e6c0c8fae215223a30da9a5af1722b2ef0189042d07398a232acfeba8	derived inverse: ICtCp (LMS and ICtCp inverses), LMS (HPE) (inverse)
-convert	LMS (HPE)	XYB	30aa9c50708fb47db71faa2f9970a71b95156010949d96affc1932b7a8c4dad6	derived inverse: LMS (HPE) (inverse), XYB (LMS and XYB inverses)
-convertRaw	LMS (HPE)	XYB	30aa9c50708fb47db71faa2f9970a71b95156010949d96affc1932b7a8c4dad6	derived inverse: LMS (HPE) (inverse), XYB (LMS and XYB inverses)
+convert	LMS (HPE)	XYB	efd4f9231d02791f8fcf5b09576caa0e97635dcd3cabb600653ba37053211d80	derived inverse: LMS (HPE) (inverse), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	LMS (HPE)	XYB	1cd1ccb3c1ae5e6f3c7d82c3f8b391ec624f66b1e8539988aa0d6372a52510e7	derived inverse: LMS (HPE) (inverse), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	LMS (HPE)	MSH	a4fbee969732da05283962a816e5f08b017924ba6ee905ae7e9ddcece7f5fae3	derived inverse: LMS (HPE) (inverse)
 convertRaw	LMS (HPE)	MSH	ae2a434a949202208fce56238e1f7effc2182becb40c63a9e81de7da9b46c2bf	derived inverse: LMS (HPE) (inverse)
 convert	LMS (HPE)	ACES 2065-1	5818c151ed3d47e94bcfc6690d65e87d801a00cc0cbf08f62a2f9ad13485a239	derived inverse: LMS (HPE) (inverse)
@@ -586,8 +674,8 @@ convert	IPT	JzCzHz	15b38bff1ac614aa05c8b8c9f889a0bdb1b1c5c9625cfced0e3deccdb8d35
 convertRaw	IPT	JzCzHz	cf5705f895713cacdcb4c39d0451768a904168bf6c4a169453c927a9c8cf5673	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	IPT	ICtCp	46a608ef640265bf44c726913f975d750a4833c4555071b180d3308389da37ac	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	IPT	ICtCp	ed95e5167dc58edd0ae26eff6a3c7656790e301cb2219af859e33c9942a5bb89	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
-convert	IPT	XYB	d314e9531cecb92117ce29338ff5b6873839ecd89403d1d61077d0c9f5cedaf7	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
-convertRaw	IPT	XYB	d314e9531cecb92117ce29338ff5b6873839ecd89403d1d61077d0c9f5cedaf7	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	XYB	4bc539905b86deec83dc62a1dd5582b90c15c5256e2179fb7a82da85337ef21d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43; then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	IPT	XYB	81287cc76b41858ee5542db5c6754d7b4db1d63318f20a8a57a0e93fcb989245	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43; then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	IPT	MSH	b644784249bcdb50bfdf038b89d1051d49e8bf79a384ece041257007436144b5	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	IPT	MSH	d8b5cbee998d5451fc64ed05147999d6bb010c204b7a166ab0459e66604f15ca	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	IPT	ACES 2065-1	b4d2f2adfec56b76375faa6b78b5456953b69bcba9c8971e6f1c146833e5bb94	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
@@ -714,8 +802,8 @@ convert	IgPgTg	JzCzHz	d3908612ed795447dc50528f6a7d8dcbad6df51b21b714deeb426f5223
 convertRaw	IgPgTg	JzCzHz	aa8855742d5537bbb5db0eaa1a4f5c6ba730cc0f0c676acaa9e326e19539c386	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convert	IgPgTg	ICtCp	00e33140626742dc04042ac48e9ac78920bafbee3fad3d1944088430f930ce56	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	IgPgTg	ICtCp	2eff424ed62981084152a44a5b39ac786124c2493b52e7ca5f065dfdea5bd4fd	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
-convert	IgPgTg	XYB	9f26451731c1be59198de605cefe23b24bc46ee612620fdb99ae9ae0c15003ff	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
-convertRaw	IgPgTg	XYB	9f26451731c1be59198de605cefe23b24bc46ee612620fdb99ae9ae0c15003ff	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	XYB	8fa44f13c2db9b5af9ee59c923114f79ab874864dc7ca83a534eeda85741d555	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427; then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	IgPgTg	XYB	8e36a0ec602113da3ec6d01f861943631567ad5a3ca8f06df49182f0b7078dd2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427; then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	IgPgTg	MSH	9378d49d6cd2e713b959627c5c77cf50248b841e5452da80f88ffa31f6e5f755	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	IgPgTg	MSH	eea08c89ead38ee8c10426fd9141f5d9a5ef458c3cd26fffa60fbf1c74f4cf2e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convert	IgPgTg	ACES 2065-1	a0b95835ca8f29d5e903eab511dbb713ba6196794b64e40ac2edf4e127477028	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -738,6 +826,8 @@ convert	OK Lab	IPT	b5811a3e1435bae89a257eb0ef48343b089f64a2f2e4ab60a1a66abe44658
 convertRaw	OK Lab	IPT	8691c4086f28b5de94e6a5b3a6a2eaa1c3fb8e5e1d62b3d05475282379f2b7cc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	OK Lab	IgPgTg	3920bca45727cc347ee743a961b7b7d8f81e63d217f2c84aa1b81344d46e958f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	OK Lab	IgPgTg	3920bca45727cc347ee743a961b7b7d8f81e63d217f2c84aa1b81344d46e958f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	OK Lab	XYB	a355b91bbdd4041609ba381df1fce925fe2050a5592593e127845940f2ca8441	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	OK Lab	XYB	6a869dcc0f5dc3e0ea3ef2c34772b8045e2d2a508523e9fddfaf7798c5b796f5	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	OK Lab	CAM02	74a70a2d3e3fb38eba77d9ebe6e03fb6fa8e6ee7ede6626e2979ae32827d1268	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	OK Lab	CAM02	c3490b494d5e0f4828229f6535f8481a0889cfbc78c4900363ef7abd1876950a	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	OK Lab	CAM02 UCS	03458d127ee27b5fb4e021864f85813376dca0e9870878c8c528f4bee346aec7	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -746,6 +836,8 @@ convert	OK LCh	IPT	a795afda2396eac784f4b07724ffde5d8f353ddcda3b5f431a684fdbe0ae4
 convertRaw	OK LCh	IPT	f8cb4bee72469f4359c71db329336f6fd944376438f45929504030ef48dd9a22	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	OK LCh	IgPgTg	85db4e4183e075b8979ff3724cc4f20f2c107d80c843abb2839af2458a57ef19	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	OK LCh	IgPgTg	6bd9464336dd45d5353240eb235332e1e7ac4e9480168505ee35efc737fc444b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	OK LCh	XYB	f9ed4bbeef6193a7d7504fe0f0c3db49c8fe7a01dfc75a10cad636333ef5c452	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	OK LCh	XYB	2f3148616e96624e1009f163176211626ec1a2df3bca05436554e5f85b8cab5e	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	OK LCh	CAM02	90b6ad17936eb53f41a4a4a9ea4adafe9ab12c9a35d6ad6469ed2df307d2dae3	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	OK LCh	CAM02	2e1ffef7ed83f667d44f35e8cc7e730c297f29004a0b99ec2f8b5ea4317a555f	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	OK LCh	CAM02 UCS	a54d42d7c27e63b3e6f1afbc941bbc29c18bd5bc9a1a2c474a56f6ab21cf51a4	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -850,8 +942,8 @@ convert	JzAzBz	OK LCh	c6cff6aef004096f72a32514b8b37220de4a0eeff9f9865bea7ecc6ac8
 convertRaw	JzAzBz	OK LCh	15e239bfe4c13a2c8896dc307cecc40d725f79ed40003d5d504e90a994348645	derived inverse: JzAzBz (inverses on ColorMath.invert)
 convert	JzAzBz	ICtCp	2e9eeefac62bcdf86e4b8aba8f5cfe1ad23c39dbd87335a157179763e307290a	derived inverse: ICtCp (LMS and ICtCp inverses), JzAzBz (inverses on ColorMath.invert)
 convertRaw	JzAzBz	ICtCp	03c49fb6d4142941f81200a6782f9f6b4dab0743e6461ac75d4308107328b678	derived inverse: ICtCp (LMS and ICtCp inverses), JzAzBz (inverses on ColorMath.invert)
-convert	JzAzBz	XYB	65e6213fc962f0ecc7a07f26ff90239e6d09dee2bf47dfb91b16df484fdf59a3	derived inverse: JzAzBz (inverses on ColorMath.invert), XYB (LMS and XYB inverses)
-convertRaw	JzAzBz	XYB	65e6213fc962f0ecc7a07f26ff90239e6d09dee2bf47dfb91b16df484fdf59a3	derived inverse: JzAzBz (inverses on ColorMath.invert), XYB (LMS and XYB inverses)
+convert	JzAzBz	XYB	b2588aa25a176e2e2ed1893c4923fbf6e29e87e687e21e53abf50f5e9462e3ae	derived inverse: JzAzBz (inverses on ColorMath.invert), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	JzAzBz	XYB	75bf522e4b206082b99838abeb70762f4b95ab0af1a1648598b38478f5d16c04	derived inverse: JzAzBz (inverses on ColorMath.invert), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	JzAzBz	MSH	fa0135ae21dfee0f90ede8601defc277a0c57611cfedbe0e6311fbfd9bd4cfb6	derived inverse: JzAzBz (inverses on ColorMath.invert)
 convertRaw	JzAzBz	MSH	e856ce65be46581b9cf0ffdf005a682fe3ab3cd2f564ee022d1343c987038a96	derived inverse: JzAzBz (inverses on ColorMath.invert)
 convert	JzAzBz	ACES 2065-1	7f830b8db139cdc3ec7973daa82bdad421cffddf85cdddf52ad22ba3c0943a62	derived inverse: JzAzBz (inverses on ColorMath.invert)
@@ -971,8 +1063,8 @@ convert	JzCzHz	OK LCh	1383d34e46ae9ecd2436840983339019fed99288790365d2c095cb0a09
 convertRaw	JzCzHz	OK LCh	a10a9a6ce06107ccd06e36b3bb77bee672f8e0a4f7569867f74a5bdddf064509	derived inverse: JzAzBz (inverses on ColorMath.invert)
 convert	JzCzHz	ICtCp	f526e07c2cc3c9020c6ec448f60c4239197a0c7a7776d482f74c6e27263044f7	derived inverse: ICtCp (LMS and ICtCp inverses), JzAzBz (inverses on ColorMath.invert)
 convertRaw	JzCzHz	ICtCp	ae875860500f7acd4d73dd277745c0aa4113b38da6229441172f05a32e6b2c0b	derived inverse: ICtCp (LMS and ICtCp inverses), JzAzBz (inverses on ColorMath.invert)
-convert	JzCzHz	XYB	76503312a316a22d4e36f49fbaef477248d7d649f1e7f24999ae358562d09a9f	derived inverse: JzAzBz (inverses on ColorMath.invert), XYB (LMS and XYB inverses)
-convertRaw	JzCzHz	XYB	e88b3facb19ced42283f2741fb6517158f61d92e03c579a5af40a0e2aab15a5c	derived inverse: JzAzBz (inverses on ColorMath.invert), XYB (LMS and XYB inverses)
+convert	JzCzHz	XYB	f37a61fda1a5d12605370a66f0c22bed5051af03b6842a0a5591caf4c2f8c41a	derived inverse: JzAzBz (inverses on ColorMath.invert), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	JzCzHz	XYB	0ce1f4ba42e914a21aa1b45b35844b800706a5fcde7011aef09f2330e21aa883	derived inverse: JzAzBz (inverses on ColorMath.invert), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	JzCzHz	MSH	d035d3e34b0dbb54c15c8015baaa459cbff90f49dc380159ad77d86ca192eaf5	derived inverse: JzAzBz (inverses on ColorMath.invert)
 convertRaw	JzCzHz	MSH	1749d9095d95dc3dc6624c9c0cd1fdc49529ecb0b4c7fdd899862e2e50a297f7	derived inverse: JzAzBz (inverses on ColorMath.invert)
 convert	JzCzHz	ACES 2065-1	459534ea767253f1eeea78908b9c1d0db1468f4c459e57d3f13ebcfb3b10ec7f	derived inverse: JzAzBz (inverses on ColorMath.invert)
@@ -1093,8 +1185,8 @@ convert	ICtCp	JzAzBz	220515ca7f64e5d182c2418f481896c2fd4ec47081d092f71411d3b74ea
 convertRaw	ICtCp	JzAzBz	b3788af6608fb6e39ab5c12eb289ede81af366cfcfdfd39f87bab92cbfe7e6a3	derived inverse: ICtCp (LMS and ICtCp inverses), JzAzBz (inverses on ColorMath.invert)
 convert	ICtCp	JzCzHz	1843e169c40719ee95aee5f55ffbcae85cc2076fbab658489a6c58bf0d44b111	derived inverse: ICtCp (LMS and ICtCp inverses), JzAzBz (inverses on ColorMath.invert)
 convertRaw	ICtCp	JzCzHz	02eb12679ca22b6e7a8217d929a7cd4035fe02042d7bc4a5bd9f4869a9ce0e75	derived inverse: ICtCp (LMS and ICtCp inverses), JzAzBz (inverses on ColorMath.invert)
-convert	ICtCp	XYB	a228aba55d9e8cef3c2306168c5635e73df61d98d9b1f5cf4510f746a3e114c9	derived inverse: ICtCp (LMS and ICtCp inverses), XYB (LMS and XYB inverses)
-convertRaw	ICtCp	XYB	ec8956b6122d29e6bccc00987b72c67b9c8eadaf8664b0c8bd752ca3028ecb2b	derived inverse: ICtCp (LMS and ICtCp inverses), XYB (LMS and XYB inverses)
+convert	ICtCp	XYB	00834ccc616f79a60f0b61add1f3f3fa24af00ddbdc541bf0d5031c66580d227	derived inverse: ICtCp (LMS and ICtCp inverses), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	ICtCp	XYB	b5378fec28512cbaacdb34e5f003f354a985a4b4024b5a5bfb3258528e404767	derived inverse: ICtCp (LMS and ICtCp inverses), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	ICtCp	MSH	58f33617d8e685e537826a5617ac76a6f24cf0b0f5145b22d57bf52ae820a450	derived inverse: ICtCp (LMS and ICtCp inverses)
 convertRaw	ICtCp	MSH	bf4423d1f0184c2ae060c1eeb5722090b622eb2b20972053eb56e0b9349ff41a	derived inverse: ICtCp (LMS and ICtCp inverses)
 convert	ICtCp	ACES 2065-1	b216501b2fb1a943b6d6617b9c6d30911490ade0d88992991c85871a7ad402db	derived inverse: ICtCp (LMS and ICtCp inverses)
@@ -1114,133 +1206,140 @@ convertRaw	ICtCp	HCT	082a5b65bbaf05be48eed0231400bfed2d0a75ccd67d22bc08b81b78ec4
 convert	ICtCp	ZCAM	d0591ed1eda8cca70bd46bda3074d0015b59e97284fd61ae1e4e1c8577d86a87	derived inverse: ICtCp (LMS and ICtCp inverses), ZCAM (LMS and IzAzBz inverses)
 convertRaw	ICtCp	ZCAM	60712be9a0e59133948cef476eef0833a0a40d2e42699aca578c37321e04e646	derived inverse: ICtCp (LMS and ICtCp inverses), ZCAM (LMS and IzAzBz inverses)
 toParent	ICtCp	BT.2020 Linear	925d9ddd01fcbc531fb755f04df94adb5a077167025ce82f67a57284d0c78015	derived inverse: ICtCp (LMS and ICtCp inverses)
-convert	XYB	CIE XYZ D65	79ac223b88c2b8d8bb02c134539ba09340eda34a62c4e9c2a43cc025e2059a6e	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	CIE XYZ D65	79ac223b88c2b8d8bb02c134539ba09340eda34a62c4e9c2a43cc025e2059a6e	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	CIE XYZ D50	5170d6a576e65708f8875db0ab662775612db7eb71ccbe15fb17451116db4eda	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	CIE XYZ D50	5170d6a576e65708f8875db0ab662775612db7eb71ccbe15fb17451116db4eda	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	CIE XYZ D60	31bcb4e6d99b0113bfc784569e43c5408196fad70c63955146176b27d3ca93b8	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	CIE XYZ D60	31bcb4e6d99b0113bfc784569e43c5408196fad70c63955146176b27d3ca93b8	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	CIE XYZ DCI	5daf05613c3e4444bb370485e4def3d49aeab8813f9c2a48700b9f931db458e9	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	CIE XYZ DCI	5daf05613c3e4444bb370485e4def3d49aeab8813f9c2a48700b9f931db458e9	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	xyY	43678ffd8b412b967b654369071806df25903f0e09c889c998be22c465f5a127	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	xyY	43678ffd8b412b967b654369071806df25903f0e09c889c998be22c465f5a127	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	BT.709 Linear	d215298d4d7ef8511376a184be6389b5e895ede3a780b679aef17dcdc15837f4	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	BT.709 Linear	8b8fcf08162289ebe0f2a2d341ec1bf87b7356e30be1a38ed40c6c603b5c90b3	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	BT.709 Gamma	998eaf025c8c716e53e2c406007b3d16750f907908bed9ba867665e664c167d5	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	BT.709 Gamma	fef136f93daba094f01aaa5afe107c4063f5a89f5ac5746a5f4c374e6dc17e10	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	BT.601 Linear	0505d5b52c6eb139369f2f758d3e3a1687aade72eb0fc415045bd1e6baf72a50	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	BT.601 Linear	eda28c0751d271d61c37e9102c38024aa057cd2dbce8c998582572bea09e06ed	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	BT.601 Gamma	76cf5a14192bf7ddba75b3e86e8dba2e8d0e2f5232c7273f23b3efedf24236b0	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	BT.601 Gamma	040ba36d7d4c9a72043c11fea61249b5f5e6ec97d09ef2091edef1718474b826	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	BT.2020 Linear	5338dde7c11cf70261cf1742c17ff3b10da8c4b6268a855832bc52df4abb92dc	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	BT.2020 Linear	a1e6df138dbe2a5e139a4e8f5f662a036d031824b6e4fd51d4e080d8860d8883	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	BT.2020 Gamma	54a6bfdd1a6d11ae1d89079ceeeb9d03785435b674e86b4419edfd8787bff4c9	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	BT.2020 Gamma	7e6d39137f0c951282f2e2d9a1e4fdc3b90e50e2fc4fa9fcd9561ffbf04431b1	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	Display P3 Linear	ff7618f038be6b3da54cea735c0fb27a3ac678638799b100b98849bb218185fd	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	Display P3 Linear	d168f0bb46a61293c667b5b51d1d3423e43493c43f860822ec36fbfddf23175b	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	Display P3 Gamma	ace36d1ab93b05ec03ecef16bebbb56ef05be8f2a5057c157c96705be4b2048a	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	Display P3 Gamma	03f3ac2feef1b85b5ce3be36814302d8e5935c8a7a5c99f347334afbd3733749	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	Adobe RGB Linear	6081b055fb4a974db6c675cc4f9da546a02801676fcf4bde97298e6151c16ac1	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	Adobe RGB Linear	f89121e832d17dd61aa03692ea9025165528dfcc807f12c507aba99733b80a03	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	Adobe RGB Gamma	3c9d04edf4ecf9f4f4d54fabd1cfabe1dbe96a6ffcecd1872f251dbc242fef81	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	Adobe RGB Gamma	c20d4a18f708b4c44e5d4af58e4b484d30b7bf80e76b1e2cc6c92c7796c091fb	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	ProPhoto RGB Linear	8457f1557e05064ea20da6ba955bc37c6489ed915774228acc999546ecb3489f	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	ProPhoto RGB Linear	b9227da356b52e26547f186f776ff5d1a41226d7efb094d5928ab534e63fd068	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	ProPhoto RGB Gamma	ee07d8c4955ee88337ff10a94fa8c09bb145f8939a8b0f65c4b719ab460a95c5	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	ProPhoto RGB Gamma	cc4700cbe719aa4abfb9adb38557c92902d34d09b4566006eea38408f333b719	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	DCI-P3 Linear	7ae694f25f0f128c85dac51989d072c492b52f3b7355d265e7dded3a2b55545b	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	DCI-P3 Linear	26083b96731f61c3ff7fc5311b354532b0087fa588be9caf1809b5df2f4a7c97	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	DCI-P3 Gamma	2f1e2944fb9cfddbb81826ea127c657e7b8c14ea30ab30534a61ba0e919dfb63	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	DCI-P3 Gamma	fb11dd6faf53cae4457d7fd130b45b6157b5c845b756143d651c463bf64e2eca	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	EBU Tech 3213 Linear	66476ec08bc46703731b0d14316044c1366c88badc6c78402e2f39c46c61c01e	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	EBU Tech 3213 Linear	8177b94213f2b407dabf5917549cae018349805371d9b0b46a4f2851f0b71f9e	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	EBU Tech 3213 Gamma	cf95e4765507fa4099acf1aec5bf682f122b22f5768652d64753159f2444b4e6	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	EBU Tech 3213 Gamma	d989bd019c3c2a07f789f510ee3634333dd83f86ea4648d3c36810dae2a63a3b	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	SMPTE C Linear	0505d5b52c6eb139369f2f758d3e3a1687aade72eb0fc415045bd1e6baf72a50	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	SMPTE C Linear	eda28c0751d271d61c37e9102c38024aa057cd2dbce8c998582572bea09e06ed	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	SMPTE C Gamma	eed8c55baa6d1adc7d95b9c288357889fccd5d2c4cacc1bad1612d215ae82cd5	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	SMPTE C Gamma	e52d473666d3fc03853e36551db7278de137cd90835ab9f7a2399051da32a9d0	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	SMPTE 240M	48a449f849b71f1eee7e4536374061eb2accf2994f701cafd772411de9e5ab71	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	SMPTE 240M	c27ed1a95dec066b5a7ff67587d5a4c8f53cb58bc50643fb063d4f287ba976e8	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	DaVinci Wide Gamut	312ff95a03d5f0bf3fedea1a3f5701503f4adc41abbca6a2b4a97ca327dc8038	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	DaVinci Wide Gamut	312ff95a03d5f0bf3fedea1a3f5701503f4adc41abbca6a2b4a97ca327dc8038	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	CMY	6092854b65e6c23d67c6fe14f714e40762422450bc3c2423bf035591c05a18f8	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	CMY	fc8906dd63623f3cc2166b9e609a7510cd0c38dab1cc6a7d7283f6935a108c25	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	CMYK	19c2857b5eb93927a58a650a2fbed6de87f45571ba99f4b9ebda37bf186c054a	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	CMYK	625f20a4d2a58092f12558f3ec4f6a7c94751bcd5a8a09f946c9572193902be6	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	RYB	6eca64acdba2f542dc45ea161f40ff477027a37a7aa960606bf4ca4b3146b52c	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	RYB	92ea77276fcd29ea0561b742209fa93ab35ecc7610a13f1d88f3d234d4797f0a	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	HSB	72e7ba8542e857f17e561a95570163902c494c591851822dfd15bcb1f7dc0897	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	HSB	a798f9cfe3e0918520f32999350b7767d02b5a97d58d0a84da19f599f58606e5	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	HSL	94a855e5af7f22f958b80698c7bd0472032a2c4ae4f0bc4b49152745d36b83a1	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	HSL	8e716958b5146d4a89dd95cdedacd6bd02c94390daab7914f7aab206c98348e8	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	HSI	21ea557d619bc131ddcd42312561376d772c2849186d5a6f1e23dfd84f1127a2	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	HSI	a5f3f7676b8e06abfe1b9624f4654cd0f6d53990fa857cdc61f7b6ebdfb2a4b6	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	HCB	daff2736ba73d497a41b96354eec155d6edb156f611b27fe41979cf75d4e2c7e	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	HCB	b277ad0f55f25bd43ba958663715a370bce4ad0a54627782b5192632f623242c	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	HCL	27ef84cbb2cd99a58965cf1a3fac0d74770178cfb557e8db921173b0843764b9	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	HCL	754e3b22522302a3497ee1e1ab7a137d5d9845aa6fb9db205477a2fdd97982b5	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	HCY	141213a0624f4c233ad6612a8773ed6249f645820a120cb00eb3996516a056a3	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	HCY	b1812ab905dc3a8656b93bd1fb9f82f21cb8a472ba4c70237fb59a968c0aa16d	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	HwB	6c640615a995b09273142e48d8405ff157261deeb3d99a6ccdee88f714173fc4	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	HwB	2ca2a0a4f77033f9bfc9ef9ee34c207d05e2522db5ade06bab192658620b1b2b	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	HSP	4a8bd8eff04ef889460484daf254d7484213b5bd428c6e097da26901121b5dac	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	HSP	81223b1d1163aeebb213b5749cd08711d0577bb67015e5e88a78f679cd17941f	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	HSLuv	054074498f8c2846cb8690531abfaa34b2fb65cb8b5365bfcf30734bcd2276b9	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	HSLuv	054074498f8c2846cb8690531abfaa34b2fb65cb8b5365bfcf30734bcd2276b9	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	HPLuv	cd299c6ba189929a2b7db3c933cc52f708e2c57fcc442b34995ec82089b25bdd	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	HPLuv	cd299c6ba189929a2b7db3c933cc52f708e2c57fcc442b34995ec82089b25bdd	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	Ok HSL	d1827258aa20a8fc3eaab534f94897e689ef0bbfa5c15c8175802db607a0ec3b	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	Ok HSL	d1827258aa20a8fc3eaab534f94897e689ef0bbfa5c15c8175802db607a0ec3b	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	Ok HSV	c57e2234d6e813871d7d2580581e2f200042040587fe6fb5e34395ee04db5658	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	Ok HSV	3e86cedefe695af0d370e91d417d12d2627c6845a3b1853d6e15e69c30c69959	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	CIE Lab	e139e24b0a80afbc92fdd2eb4bdd4b0f4980f76a19d8abc145fc64508513437b	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	CIE Lab	3bd0e49f215e2125f04a75ef033500a1b3fd6bb8e4842998acd794bf547b89ba	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	CIE LCh	2b642bf31cb15b18b122d0ae557591c574f8e5cdd5cabc4c748fa65603e936b1	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	CIE LCh	9341441a07970eac3139a0fba9a6fa18c52af6e47ef792332c5e05f4946dec04	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	CIE Luv	b729672cc111dd37cf8dedc14b7c78dadc99ff23eededa4522f2aa424b4810f7	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	CIE Luv	4eef630820369032fd87d9c00235b41ec96bfbf5c7197a30a5511664f2a3ea64	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	CIE LCHuv	bfd27632199b392a4bee89826116e22929b0388ed5e3255d26ad50a608ed079d	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	CIE LCHuv	8919bced878557e81d286a4e80e3423962c1b777be264837fbbbc5cbec34295a	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	LMS (HPE)	13fb6530a830d57761b83ef38d374f5dd733288a701e60fe22b5dd560762afc4	derived inverse: LMS (HPE) (inverse), XYB (LMS and XYB inverses)
-convertRaw	XYB	LMS (HPE)	13fb6530a830d57761b83ef38d374f5dd733288a701e60fe22b5dd560762afc4	derived inverse: LMS (HPE) (inverse), XYB (LMS and XYB inverses)
-convert	XYB	IPT	903541aec728fed569645ac5b49e540f95b297d2d255f0d4cfa66b697b7ce19e	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43; then derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	IPT	323f34e6c18256a27afca41842c27cd6b5d22f083d42600dea3142d207c3549c	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43; then derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	IgPgTg	da7b53562fbcb5c7956146b8a32f6bb6e39d4a86c8cbb270a773f32d87ffd8e3	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427; then derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	IgPgTg	da7b53562fbcb5c7956146b8a32f6bb6e39d4a86c8cbb270a773f32d87ffd8e3	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427; then derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	OK Lab	60288664452d9543e8796cef992a80bba7fba7ef9cd8cebe9968e7cc82fcf185	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	OK Lab	a581e78720fa15cf90ffeffd500e7683264f2c1fe76c90ad0d13e245c62e6390	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	OK LCh	fa216ada43ec11fb476dd93b50de238c026a6400bbed4926d08e9b1a85088f2b	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	OK LCh	c4b990ab70676a2feada138146bd60cf701c0bda2c54031811e3a8ab17fbaa96	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	JzAzBz	b83b5fa6658819153775c74995122422b285fd2a3f6bfb97b592441868608bcc	derived inverse: JzAzBz (inverses on ColorMath.invert), XYB (LMS and XYB inverses)
-convertRaw	XYB	JzAzBz	7aee48956923c6927f939ee8e39780759e175d132ef8711cb7916987b207402c	derived inverse: JzAzBz (inverses on ColorMath.invert), XYB (LMS and XYB inverses)
-convert	XYB	JzCzHz	c548b5568a2713cddd9651da9ec292308f0bf701f973e1ed5cdf66ca4867eec7	derived inverse: JzAzBz (inverses on ColorMath.invert), XYB (LMS and XYB inverses)
-convertRaw	XYB	JzCzHz	8d177d111170902142deaf77055522558d13d17b115f4652ee8ebaceb28b4921	derived inverse: JzAzBz (inverses on ColorMath.invert), XYB (LMS and XYB inverses)
-convert	XYB	ICtCp	88acd56880631ffd3f186078bf221a4cf88e6db9458e44ab6979b64f9f986b81	derived inverse: ICtCp (LMS and ICtCp inverses), XYB (LMS and XYB inverses)
-convertRaw	XYB	ICtCp	865423fa0e31c42ba8b46a37b8fe5e6d4318f97da16276f40e233190257f51a0	derived inverse: ICtCp (LMS and ICtCp inverses), XYB (LMS and XYB inverses)
-convert	XYB	MSH	7650de5a24d8ea1456b41c2eba702ad8f5ebaf2fbc9d08db8aba6165b68bed18	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	MSH	5217cfbeca3b3ec3765c84b306bac256af10d7c0fdb301c9b5be801aba52e7a0	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	ACES 2065-1	82b3796e9bc176254f01959956a331d4aa2f3894c094057cf743030bdf92a5ec	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	ACES 2065-1	82b3796e9bc176254f01959956a331d4aa2f3894c094057cf743030bdf92a5ec	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	ACEScg	81a9029367ce365263a95df4be3fd0faf256936f83136c938f4118acc743a188	derived inverse: XYB (LMS and XYB inverses)
-convertRaw	XYB	ACEScg	81a9029367ce365263a95df4be3fd0faf256936f83136c938f4118acc743a188	derived inverse: XYB (LMS and XYB inverses)
-convert	XYB	CAM16	f4fbe0286439179e65a1f247319ed3126ac9ad595b49159bfcfe78e9a5aa8dfc	derived inverse: CAM16 (M16 inverse), XYB (LMS and XYB inverses)
-convertRaw	XYB	CAM16	ecf048b9ccfa4e4390675acd72a35d0927f8d587dcf632f0561a70e9da0e05e1	derived inverse: CAM16 (M16 inverse), XYB (LMS and XYB inverses)
-convert	XYB	CAM16 UCS	0c6474f3127cad8b6deda85686fc99ef5952f62d1faf3d808f376a5f5d6d471d	derived inverse: CAM16 (M16 inverse), XYB (LMS and XYB inverses)
-convertRaw	XYB	CAM16 UCS	f85bbb677bdc7da2400761ab6cc6c7784869d16321dfd3cf2183988855ac8943	derived inverse: CAM16 (M16 inverse), XYB (LMS and XYB inverses)
-convert	XYB	CAM02	3eea8b6ffe3a7f1916d4dc96f881b10ff08b9376903064a613a734453dd9e32f	derived inverse: CAM02 (MCAT02 and MHPE inverses), XYB (LMS and XYB inverses)
-convertRaw	XYB	CAM02	be58732054a7e74be8ab748881194fd37fe377548fd03ed4e62a9b9ef5fb6878	derived inverse: CAM02 (MCAT02 and MHPE inverses), XYB (LMS and XYB inverses)
-convert	XYB	CAM02 UCS	217ffab2144feccb9e1c46fe2b9f00877bf74eb080fe6840b2beee44562e3052	derived inverse: CAM02 (MCAT02 and MHPE inverses), XYB (LMS and XYB inverses)
-convertRaw	XYB	CAM02 UCS	e8da1d705cf85ce737b42dfd7f680c538148bbe60de873e43d86209e5757173e	derived inverse: CAM02 (MCAT02 and MHPE inverses), XYB (LMS and XYB inverses)
-convert	XYB	HCT	eb1d0145e77b9ea53d1d7805b3aa5d0404ab06a826438f52435d31de00c4372e	derived inverse: HCT (M16 inverse), XYB (LMS and XYB inverses)
-convertRaw	XYB	HCT	587910e08607881a3ff3838b633d3c3064719d732392b684b46b7015746f35d8	derived inverse: HCT (M16 inverse), XYB (LMS and XYB inverses)
-convert	XYB	ZCAM	b57c0782649ab716beee594a70fd7050caeb420bf9627962cb7af7fe2fc8fe05	derived inverse: XYB (LMS and XYB inverses), ZCAM (LMS and IzAzBz inverses)
-convertRaw	XYB	ZCAM	c11724ffc06a6750d04f37bb77b7e79a70e906cd4988203bc7e5d25e40501f80	derived inverse: XYB (LMS and XYB inverses), ZCAM (LMS and IzAzBz inverses)
-toParent	XYB	CIE XYZ D65	79ac223b88c2b8d8bb02c134539ba09340eda34a62c4e9c2a43cc025e2059a6e	derived inverse: XYB (LMS and XYB inverses)
+samples	XYB	-	f3dbff49833531da9194b7a491a344a4f72baf45ca3b5c767d99e408f5639bd3	XYB samples and range-dependent values: libjxl definition, B nominal range 0..0.85
+metadata	XYB	-	30594e2c6c1a5688d08844db45eaeb4b380e0ec62baaefce5819eebf38269f9c	XYB parent BT.709 Linear instead of CIE XYZ D65 (libjxl); B nominal range 0..0.85 (B, not B - Y)
+normalize	XYB	-	6c1ef51d7fee0004602330fcee12c4a334fe5ccf9b041285e07469a013342366	XYB samples and range-dependent values: libjxl definition, B nominal range 0..0.85
+denormalize	XYB	-	3d223c209c09ed96f9506631933385cdaf16eb3766786ef1da1e7e0f93dfe555	XYB samples and range-dependent values: libjxl definition, B nominal range 0..0.85
+denormalizeOfNormalize	XYB	-	035587708b7b7d1830beccbc0524da38b536d4d6ad3a086b615c32bbee421b53	XYB samples and range-dependent values: libjxl definition, B nominal range 0..0.85
+formatRaw	XYB	-	8dce7c7c89d97a8b446e706533bcd45ce79b3ea893f4ecf4779b78a1bf7a20d9	XYB samples and range-dependent values: libjxl definition, B nominal range 0..0.85
+convert	XYB	CIE XYZ D65	5eac7d4188b58962ef3a7497201297d58942f9d3efa5569cff6d74c9bc8c8349	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	CIE XYZ D65	94e5f8deb2871b026a1b178183e5f1cedd0712818f93716ceb9638d5f7274c37	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	CIE XYZ D50	6effe3e095b3377d2c9130fadd967c58583da527acc99c76a5bfaf5cd458508e	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	CIE XYZ D50	340a57c31112c77a656e26aa3aeb71182ed0b434944ea66892b541c095e417cf	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	CIE XYZ D60	565230e41d85cbc422cea6bda51a604aef4de1855bf2544cf38b79d72909b7f0	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	CIE XYZ D60	c72eeb292dd01dde7a8046911f78d6cc50671b438c7495d49c934cf012768b3f	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	CIE XYZ DCI	0104c1deda5aded9e4a6ef473d4dedd11a12524e8f8d2c9bbb01727c53e98f92	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	CIE XYZ DCI	d74672e68c0a2085c5af36352f302078204b57722a9a9b27ababab1aabd27a67	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	xyY	6eb7b9a2f19c58a2a5df0e6b66a15ec45d284f5a21c62cd8ec53a6f116ae3190	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	xyY	38afb5cc473db24835f7b9a5d0a56d7103042c37949bb439372a0d892c523c8b	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	BT.709 Linear	37b88e5870a305b49bcd75025f988dfad5095aabd1b5f5bf5afa314630e2570f	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	BT.709 Linear	2b86f8b26d007b39e10e0e803ff05442e41820fd7352e34d97fddd7b681c29cb	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	BT.709 Gamma	142d9a56ce5a19d1de176e6df99eb0eb1f15b4ce9914aaf1cec7a1d87f652ae2	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	BT.709 Gamma	1eb329557b2bb3a7939d6924e3a6fe835063f4b77f1dc1fd5d6a7cf0a40f7d86	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	BT.601 Linear	26035b6b4d7d48d8db0cbe04545c33da4a3e5a01169308b45b6b2a3251c20ce2	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	BT.601 Linear	26417f78721cea1819229b5b97266511eb9f5391facadaa1fce851d1a001451e	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	BT.601 Gamma	7a5016e3d1dd5f4167962239c36c23749f1bd8f2c533cae877375616d6418894	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	BT.601 Gamma	a7bcd2777ca5160a493222ac7887076a9d10a281d0dd967fa318652fd7a2163e	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	BT.2020 Linear	709cc45f9213cb24bc557a84f0abeabd37345e0850bcc894432449b0468248a7	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	BT.2020 Linear	a5af0a9f306aa54ac698a619513ce4c390fed203be3d0d0913061e247bddd67d	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	BT.2020 Gamma	fbf462d9613bd08d91e4bdc41e744a7ca98a9ec1a671b147b31fd69fb1b0d5f4	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	BT.2020 Gamma	4f8b0ffd16b6959f1ba023f24d90a7d88ebcfc34c5c7b5d5e39732072e88a953	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	Display P3 Linear	8a50ab726b05246efe8c92b6715125839a3e57adced80c625bc6c00f47edfd7d	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	Display P3 Linear	2ed602697c4e1bf2e75403bd1726fd46c6ddcaec4f35a0960981112f81ffe9fd	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	Display P3 Gamma	cd0a905a23c60f1b14a14aca9498b0141eab699dba8e4ff9899db63d84d2e67f	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	Display P3 Gamma	43c56829eda07738c63597aaaf28de2f604d90651af7755670d2829987f016da	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	Adobe RGB Linear	c9203364a04a00a9013dfd088a7ce7ff0a56c118e7aa461539a6654d59df1f62	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	Adobe RGB Linear	b9505069a7b288c12061fd868ed88b563bc46d123ddb541377df91f5359a6e52	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	Adobe RGB Gamma	33efefb6ac531f26b40c44c7ca21152eb3e0c3fdb33543310d369033858e77d6	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	Adobe RGB Gamma	901d2e117c8be9d84b3fc70a7a7b2415ecfc25aefc261685baa699a88e5307d8	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	ProPhoto RGB Linear	d29ffd24740a18d4fea7817a3cddb250507305a203b5a6298c5d6e47b7d5691e	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	ProPhoto RGB Linear	a88f821b5fb0cb154223caafe63a690747e8d3a30f011cf66114dd1990da8645	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	ProPhoto RGB Gamma	cd01e94e95c1bdc6c8be67b36230604dc87a21e9d5459ab638cf34b17a3375e9	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	ProPhoto RGB Gamma	4eb4095b22544c6a0ae0aad162e90956f6191813ae5c406c8899c6667c8aba06	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	DCI-P3 Linear	fc96c9f4e64b03e75c2d80dcce1b9c213f883d2c0a1f2ca4b79e95c3f6eec81e	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	DCI-P3 Linear	c9f2b057b6f21334be7e775297f0cc75a29ccdf4e01030e30efb339468ca94b1	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	DCI-P3 Gamma	5c17cab35c0ca27508f679562889505aeb3601aee1583e1f48fe2e244566d1cb	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	DCI-P3 Gamma	7f356d6c503142f2c327f7bc45c67c9913041859315d8790d0c5e44374c3daee	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	EBU Tech 3213 Linear	7319a982c2945106ace7943b41a868e9143a49b3d24215b0c2befc1e1fc1854c	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	EBU Tech 3213 Linear	609d1d3476ba684c892b8107c12bbe5fc458446cf983b8048ef63e9c136b5e58	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	EBU Tech 3213 Gamma	112a1822e4bc3cf617d6a006fa0045815be5bf5d6f4ae3d447ee86f5f82afff0	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	EBU Tech 3213 Gamma	189d5f6641a9c3c53f35105098eabacac239bec287f1bf1a5c29423ae81962d0	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	SMPTE C Linear	26035b6b4d7d48d8db0cbe04545c33da4a3e5a01169308b45b6b2a3251c20ce2	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	SMPTE C Linear	26417f78721cea1819229b5b97266511eb9f5391facadaa1fce851d1a001451e	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	SMPTE C Gamma	58c84f758a9e91e94ea363674e385f04ad8a6772bea12447c72bea7636f36f3a	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	SMPTE C Gamma	225dd1482f0b4efd0475dde147f8866b13620eaef06f4a8a8c7c3b0aeaeaeeef	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	SMPTE 240M	784bb3856b612278dbe39370ea73c044666a3cbd013f68850c14f1bde2f34eda	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	SMPTE 240M	e51fa555cd1db168ffd1fabfa4cade27e9540ca9cc5ee62b0f2c11c9c269c871	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	DaVinci Wide Gamut	1c1a44b7d060a3f82a57b6c42ee18dc57fade86e2eb6ffa5cdc91c7d477bfc90	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	DaVinci Wide Gamut	60fdebfe36a18f44c8bbd9e5d3eb0de9397413db17bac9ae15feee9307156130	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	CMY	67f43e54a1842140b92cf437a143032ccc35859f18885800a79bd0186cbcf411	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	CMY	a719eeec8ac1499be88527f52e8b6d5cbed51f1e37fcc5ab376fa163f1c723c0	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	CMYK	1be409fd6ef0e417ff1e3dd89740965d00bc44eb8b331fb25ec8982a2d4d1648	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	CMYK	038eb95022d58e48a6cb83263ad1b2a0680b7b97a2256f9f855c072d78ec020d	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	RYB	0fa6c341b33f9e7702bfba314f475f687635f7524d8fd750be31a9bfa830c0ac	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	RYB	ef9fee6f6b30e569484ad4793f26f6a9fb4b6abc205ddbac626f8c9ffac01db9	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	HSB	c2e35d8d8a730c4b703a269f134dea728aa9f039ace8368cb9a84d2019c9b8cd	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	HSB	6624ade76c8b9382f25c4cf1810bdffb00defdda048dac3a537f7776df4b065b	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	HSL	784416b57c234ca4bedf5fcfa29f5772bc8323c651d7e288ae059d5d87d05754	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	HSL	7649b36a2d1b5d0f9e4b532c7c2d3df32d690bd721f91cb08456149437111f98	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	HSI	5c88e678f83c449d7998f48d5b46e8caf49de354655ec11047328d2bb23ffc4e	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	HSI	1d0729d4676adc7ec7a1d3543efcd1e2bb4c50a16dc3f94362ba443d1b80c345	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	HCB	09767d3e83aa2b2a10dd647cc75e85a59f0db45b27ff894983f7a3c0433a4818	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	HCB	c34e80231d0b48c5a0c4af4e6dc348663b2b4eb0571c9f7193d325f4e4ab1b5a	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	HCL	16716e5cd5fe940aa36524f24f35953e7ce86639ed340f13ca4240535f5af5d4	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	HCL	9921ed8808b6549da4cf45fe4b0558a8dda5fb4efb56eef5cd48f172bcedff64	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	HCY	889934aecfbec659a2666f2dac31946d2ec260c74466e0b64234816e2652ebb5	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	HCY	8f21ac8d00b1c99357e0824e9e7e368008d99ae04b392b6bee0fe43b1f50a041	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	HwB	ad04fa0e69ca30d2ac52dc870e162fed3840a965695ee3da1b933a856348933e	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	HwB	af91d40e74c0f1cf4b8fe6beff2755b313267760c0466d55e0698f5f2ffebd74	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	HSP	7da46ee336989eb524d63e52e761172134a7352d09ae17df59ad6cac01ffa7f8	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	HSP	0eb02558ebdf15fbe826e44b7e9bc2b64b884f7881163735edf0e17d54a30f86	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	HSLuv	851d5610330dccc31896859af4cc377886c1b986f8ce228ec2b4b6c718cb9b3f	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	HSLuv	c1b5bd39f8960930734de0d37c44e3a197374c351b6a878ff170e705e530ea6e	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	HPLuv	3bc6008826a8e88a4334007f09f76ec64b44b8c1a859c59315625735efbc42c1	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	HPLuv	9468c42468aaf19f5cd18ef5e36774d6144d2fa16203f1f7d4c206afd0cd0488	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	Ok HSL	858b36dcc6731af80d19fd4beb51342d85edf9daf591d6341d266533a56f1915	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	Ok HSL	f8c628ab77a5df216c40d0d30128d665401d4ff987a8ad9a09122792ce78d165	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	Ok HSV	034cd70ee1a48d107bd7079c93f3419c85e35da66605c14e1f4fe6ae05f63c10	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	Ok HSV	7952686d2359ce666380792a940d8b1d810e1876baccea94fd4016bbb15f87f8	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	CIE Lab	19d3823538422b9ab7a9fa721a4112481e6e0ad5f94a2781691cc24bca5b8ade	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	CIE Lab	da963e7908563e16dd23c93cd29574fc6ef60a16f3fcb18fa577fcbd4ba52fae	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	CIE LCh	4e2cb8963072fb7b05a6e1c6affa62aa1e3e7fc680688f6941e2404f1724885b	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	CIE LCh	f802b7083a6a0d0c7ff2fddf7a89db7604f2177d765574532801bb5635fd3c9e	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	CIE Luv	e6795a9a51bc45b1eb5b65d73047b35a6020038cf361f7d07b51c1b3966c654a	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	CIE Luv	c414c5a889755ae287ad5f42361e78f345ecaa3c85c4812651641b50edb2e47e	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	CIE LCHuv	497b9837839c9ab0d08666ff44f7908fd68e92f92ab362193e1be0bc1da41e71	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	CIE LCHuv	d2e8c8cf363f37017549f3323a39c2c5613321781b0b29906c87cab353a50a32	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	LMS (HPE)	c75552586002b2572c075b98f3244a210adf6615262c37370f3c6ba812db6a5c	derived inverse: LMS (HPE) (inverse), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	LMS (HPE)	9c332139b9d97662c9ed1c4c945f18b70155633e0da08c53137ac86c9c7e608c	derived inverse: LMS (HPE) (inverse), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	IPT	8057a9f1035bcb4746482cead6a22ffc3b448ba972fbaaa4c31d9013ab85cf2d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43; then derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	IPT	301a8fda044104b689f5d037a23636f838e97d5bd0cdd8785f807af2ea0252ff	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43; then derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	IgPgTg	d3536be65e59f1458dcd0f654c351cce5babf21d0b1b0e987aaf16f72590bccb	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427; then derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	IgPgTg	fbc050810c5fa5242183a84dd632ff32f45463309596fae4193ec295d1cfc2ea	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427; then derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	OK Lab	a76285a8cdd1719c0d022a8374160a29dacdec1e66f56132cb100c5cbe7655d1	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	OK Lab	2585029563ed73ef8a3ae24763ba5e573b49c89ef36f330c65dacbd0ccf64a73	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	OK LCh	6d917352bf9af8f4238034c1da96fa8c59999a575dfd702015fee5b9427914a6	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	OK LCh	b9630dc19c7d797c90b6e6b75d99d965dd1e49a36eeea1173f7af53f9c545bf1	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	JzAzBz	18e09355837b879e72b54274ae269494bf2a952367b587d89f9caa7a5281cbb1	derived inverse: JzAzBz (inverses on ColorMath.invert), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	JzAzBz	c1a02fee8ebb9cb246a33f567aceb8b38ff7cb6935b8a6346b44b479e5896a99	derived inverse: JzAzBz (inverses on ColorMath.invert), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	JzCzHz	a4c36c431e655d81f6548bcfbb3d5de2221349b164a53dc2f9f12a44c4bfb51e	derived inverse: JzAzBz (inverses on ColorMath.invert), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	JzCzHz	befe0f01406d3e9efacf9b7ff3087e4e1ade47bfbd0cac0f2fd2820f0dc7452d	derived inverse: JzAzBz (inverses on ColorMath.invert), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	ICtCp	9d6e3d18568f6996da430dfe7c44bcab8a76ef5f9d0891f44a93ab2c586f9203	derived inverse: ICtCp (LMS and ICtCp inverses), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	ICtCp	736d2d6e20f0f22006608439100222eeddac97e71b6a24478e6ba83ff39865a3	derived inverse: ICtCp (LMS and ICtCp inverses), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	MSH	2a8ad311f73cde8bed0ecc1920268e75353d280b256d47b66d5dc85efbb9203f	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	MSH	5f3d9d9573951d5b13009b7d2bf5054f1e1573499ad7b68f8b7f95359a71e363	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	ACES 2065-1	55144ca6c1c3481decea77296ad7d5381022139524b8f0002576be3a22c54e59	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	ACES 2065-1	7873346f8befc302c967688ee7ec3d591fda760be70f7fffe6ed39f32d798ef5	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	ACEScg	cf454c7294c2bf86fee4e5d963ea6ae2c11c13f9fd9bc621498747cac5aedbb2	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	ACEScg	3f4137918913626143de35e20a739768d0f2fc8ef57357e2b5554c4288429cfd	derived inverse: XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	CAM16	7ec8faf32ad1827adb74301772f15b4e9eda8bf69a50fc48376b417e7141aaf3	derived inverse: CAM16 (M16 inverse), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	CAM16	31e449c024550acc16068221861bf018ac7d5871da533b08c59a40e0b68790f1	derived inverse: CAM16 (M16 inverse), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	CAM16 UCS	28b77454b04a02384bda367b50f978c718ef9366d07cf06e1162a402529ab485	derived inverse: CAM16 (M16 inverse), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	CAM16 UCS	aed33c751d444ed19c0e367d2a8848d4769b01f2a13302865d774b7a55ff9832	derived inverse: CAM16 (M16 inverse), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	CAM02	cf08b2edcd8808252abff4d91b09f8226fa8bf3c3a3ab1d56f97d6c8c372f182	derived inverse: CAM02 (MCAT02 and MHPE inverses), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	CAM02	ad88671398b837439d24773f3cc596f44ea7d54e2361c9806c695525b1fdbf1a	derived inverse: CAM02 (MCAT02 and MHPE inverses), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	CAM02 UCS	51364fa42034766415e5c1a164ddf051fc46b9a9b660d0a373bc9dd44919f4e5	derived inverse: CAM02 (MCAT02 and MHPE inverses), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	CAM02 UCS	0e39f565524558b83ba19e5aeba5a4dc3f4f322243aa6d4f07381f3bd68f258a	derived inverse: CAM02 (MCAT02 and MHPE inverses), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	HCT	cab68ad4b78f16cefafa673872a58fd6a1e6871b69e04b6c07a57f7e08a82022	derived inverse: HCT (M16 inverse), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	HCT	a2e56cd84916854272bb1da1398be9f489e5d46227b9d526fa7fac741a3cd839	derived inverse: HCT (M16 inverse), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	ZCAM	7a3f1695fe979904a8db7b42d272affe5509f9d8c2b7cde7a49f3227150fad95	derived inverse: XYB (LMS and XYB inverses), ZCAM (LMS and IzAzBz inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	XYB	ZCAM	4951d5ebeee9ddeb1f3a555b8758f7468b6f0df066494c6fbd1abd75f9b6574a	derived inverse: XYB (LMS and XYB inverses), ZCAM (LMS and IzAzBz inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	MSH	IPT	5a1de4bb388fbf42d7c0f1335bc50ec26be62e477eb6b6e95287cbcc5eca8eec	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	MSH	IPT	59d973d4da6fe7afa4653262d02c61f718bab68f9a68fd956f03e0352f075f5e	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	MSH	IgPgTg	1ce8d604c074f6801ba88f19848574e4fc4a7d489d2ec93b3d762e4a1e808103	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	MSH	IgPgTg	b538481458adb146a4819b7eb3339fdb2d5e582638b8e388d2cf93dbf7579b90	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	MSH	XYB	77fec8c71e444ad9795a4941f5a218483d0a39918e5b4b614d0f7a9285be566b	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	MSH	XYB	2022edbafb9f50eb92f30b23e427e357e3b236dd07af5e1e6f8c759d478d39cc	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	MSH	CAM02	59dc5fce50ca1853916f443a37d5d724cf4486dc292687a2b5d7def0d7f86ab0	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	MSH	CAM02	dfbeecd5524609414e50c6b9b64f326c0cecf2e3ae9df15eaa08fbdbee2733e0	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	MSH	CAM02 UCS	26815afb700e5d41d4f11295c77056935f8d9fc0d654c18012638650f230a916	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -1249,6 +1348,8 @@ convert	ACES 2065-1	IPT	2c629b22a31ab390fac7eb98f2e6be7c9e2423ea0a265b549d1cefe6
 convertRaw	ACES 2065-1	IPT	8a4051d51511de1cd4a62be19ba899e3435693824721cbba3a4dd560f5e5e016	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	ACES 2065-1	IgPgTg	c0b319e2103c00786aa00305829994641f7d2fb8e1b185255c05ab58871c1083	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	ACES 2065-1	IgPgTg	c0b319e2103c00786aa00305829994641f7d2fb8e1b185255c05ab58871c1083	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	ACES 2065-1	XYB	56e17b7a44131f0e72c2f656ba38e717bbc97fc7c7b6844bd71816a15b4a49f5	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	ACES 2065-1	XYB	d41797dd2fa99aeb100be81f13d09e0a7aa18f20bbbde5141a17f525fbdae4b0	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	ACES 2065-1	CAM02	0c668e6bdd0e20296521bbf8a6a5afa92b80349b2486382e41d914506b0eea68	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	ACES 2065-1	CAM02	f141f1db00a1154152042ed06f46fcc9fa7e86f37bcd04e344581e99da86affc	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	ACES 2065-1	CAM02 UCS	88b92a8632445c638482b4157830a7e783d45a25433cd725c0b951d738677749	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -1257,6 +1358,8 @@ convert	ACEScg	IPT	9508c6feba5ad3cec1ce8fc54573e2694a7faebe3980ca96329c4ebbcc979
 convertRaw	ACEScg	IPT	dd5c05d1564e0ae91f56ddfc9af68579b86bed35c0b9f988c708e0323075e536	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	ACEScg	IgPgTg	8e285960654b15c1e0a2878b283d50392522b6114ed2890970073d645865620e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	ACEScg	IgPgTg	8e285960654b15c1e0a2878b283d50392522b6114ed2890970073d645865620e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	ACEScg	XYB	5eee9c42bbd524cfaff9b4e7c5c0cfbb27627064135f11f49f18a21f55c35867	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	ACEScg	XYB	28e68e11c54da38b6da72a41697fe43137b414e8aa0673d4e49e31dae8d3a8f9	XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	ACEScg	CAM02	ba38c983d8acc4a6b3df04ab98205f221ceff5d35bdff1618c5aa972bd7f2a6e	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	ACEScg	CAM02	360774d8abb159d48efe7cc24ba5f47d8c7d7c024db1db97eaa215d9e75b70b6	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	ACEScg	CAM02 UCS	afc80905183e86835a0d6a5132b500cffbea67cfbcc77cf62953eb71e8a93fa8	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -1365,8 +1468,8 @@ convert	CAM16	JzCzHz	3159920203566006039d82e6861ffb23d277af2d1dd6218a6bc86cc5a5b
 convertRaw	CAM16	JzCzHz	b9d74e3e9aef7ad0a184c64c75d6d4c1216f6508734411371198a5b860df4dbf	derived inverse: CAM16 (M16 inverse), JzAzBz (inverses on ColorMath.invert)
 convert	CAM16	ICtCp	9e54f8e16a138918091913ff954126e7f0b6eae1fa0ebaab07898e2e9ba2e7f6	derived inverse: CAM16 (M16 inverse), ICtCp (LMS and ICtCp inverses)
 convertRaw	CAM16	ICtCp	3bcbc48937f1c842c3599eafd764cf1e17512ea39a1c9ba34da428baa81e2d93	derived inverse: CAM16 (M16 inverse), ICtCp (LMS and ICtCp inverses)
-convert	CAM16	XYB	505119f03bae8ddb475f78d11444178198d7dd531500a6093157015c8d80542d	derived inverse: CAM16 (M16 inverse), XYB (LMS and XYB inverses)
-convertRaw	CAM16	XYB	464ed7aff2d9fb5e1946404a826b6ce5388eec3a00bb0ac47816d4d189b8c0e8	derived inverse: CAM16 (M16 inverse), XYB (LMS and XYB inverses)
+convert	CAM16	XYB	74374303d41529009d0aac9fc86678d7c982823d9ad0a2dd2415c928df17b19c	derived inverse: CAM16 (M16 inverse), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	CAM16	XYB	1fc01a6215a9891608722ce20b4cbb16e1ab390921af8bfe8418d4b6a7ccebb6	derived inverse: CAM16 (M16 inverse), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	CAM16	MSH	b113995cfb26ad11c2c71dfd3e12045ff137b4d853d2df25729ebacbe5a8fd06	derived inverse: CAM16 (M16 inverse)
 convertRaw	CAM16	MSH	439018d6130f5cfc2628a63bb6b2de4a77e625cd0d384ee3dcd2f8e982f3895a	derived inverse: CAM16 (M16 inverse)
 convert	CAM16	ACES 2065-1	bc731533095efb7f189b78f9ce5fec78365620e69ba0637f72035c3324cf5cdb	derived inverse: CAM16 (M16 inverse)
@@ -1486,8 +1589,8 @@ convert	CAM16 UCS	JzCzHz	ad839c253eeaa572cd6233554b287ef46a1993e7d3fb648ca34847e
 convertRaw	CAM16 UCS	JzCzHz	eb7b7f475f1e24c9e705300c758e0cb4fe101240266c73340bb93bb6f4953f79	derived inverse: CAM16 (M16 inverse), JzAzBz (inverses on ColorMath.invert)
 convert	CAM16 UCS	ICtCp	19e019715c41fff820785952139f83832b21315e78c084e9d92ff104a07f9753	derived inverse: CAM16 (M16 inverse), ICtCp (LMS and ICtCp inverses)
 convertRaw	CAM16 UCS	ICtCp	3abb9cfe5148e05d5e9bbfcd2f787832a06450c6fd60b10365178c895605e2ce	derived inverse: CAM16 (M16 inverse), ICtCp (LMS and ICtCp inverses)
-convert	CAM16 UCS	XYB	d6ae65456b08b1822b36cd7385cb4d543b89d7a3453f55331574cba492bbfb36	derived inverse: CAM16 (M16 inverse), XYB (LMS and XYB inverses)
-convertRaw	CAM16 UCS	XYB	dc8ca67d19405a8d31de5cf91df579c24d94a6c837cd46eb1934dc50cc17a55c	derived inverse: CAM16 (M16 inverse), XYB (LMS and XYB inverses)
+convert	CAM16 UCS	XYB	f81ca42f96c080d90ba496d2baa0510c223c9ac6f77305ced40c76b129441c66	derived inverse: CAM16 (M16 inverse), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	CAM16 UCS	XYB	2f41b7f8d5a5403f6bea92b50d63b42568b0b5c6669b6fee27db1d460b8410da	derived inverse: CAM16 (M16 inverse), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	CAM16 UCS	MSH	1254b362901cbd37d74c8b27ed4dcc59f5756732ca5920f7cea1cc5add32008a	derived inverse: CAM16 (M16 inverse)
 convertRaw	CAM16 UCS	MSH	e35511c650799ef62c48b9c510527a0ec129430b5eac6b6c3044f56bb42831e7	derived inverse: CAM16 (M16 inverse)
 convert	CAM16 UCS	ACES 2065-1	653f2dd68310501c3fabc75c31312a8b26f99181d4b0cd67efc2aea7a4fc56f1	derived inverse: CAM16 (M16 inverse)
@@ -1611,8 +1714,8 @@ convert	CAM02	JzCzHz	7c134ec59d5c887a963fddc85fd2708f7cbdaa5f00dec8ca41b08e22113
 convertRaw	CAM02	JzCzHz	0bc0b6bba2634ccce088a0c1a37d13da607878eff749e98ef94e433f37d9398d	derived inverse: CAM02 (MCAT02 and MHPE inverses), JzAzBz (inverses on ColorMath.invert)
 convert	CAM02	ICtCp	0aaaa5f5ed4ef753b3b41eced87a1ed8106ec1c0026582723c70953205cd8c3c	derived inverse: CAM02 (MCAT02 and MHPE inverses), ICtCp (LMS and ICtCp inverses)
 convertRaw	CAM02	ICtCp	2315b9b89507c8f3eb10da8df65af5d55d3a6e272da396fd89a51a85720a2242	derived inverse: CAM02 (MCAT02 and MHPE inverses), ICtCp (LMS and ICtCp inverses)
-convert	CAM02	XYB	d15398871d2a14cb7eebe06b18ae4e38058f409a9f7f25d9d4dd247d44d83a39	derived inverse: CAM02 (MCAT02 and MHPE inverses), XYB (LMS and XYB inverses)
-convertRaw	CAM02	XYB	90c3c9ad654d7d4f78f9170c898e33acaf11af37773bf97ca77ee593ec4899be	derived inverse: CAM02 (MCAT02 and MHPE inverses), XYB (LMS and XYB inverses)
+convert	CAM02	XYB	6b921888c411b76c74c3d1df3035e96a7fbc24c18edc5b6c5bdb05f132e39fc9	derived inverse: CAM02 (MCAT02 and MHPE inverses), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	CAM02	XYB	3a8eff926dbf679d0b8de45e5c0a99103ee894c9d30bf60fc2474c7c9ed5cf63	derived inverse: CAM02 (MCAT02 and MHPE inverses), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	CAM02	MSH	dfa8cfe045ee1cbdd5bfcff2860eaab7e6ca98aa6ba3d2857f258401cb99e4bf	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CAM02	MSH	5a19a32321283716992d2af896347cfb2c91d3b0ba4ce73efbbea34d72bc5819	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CAM02	ACES 2065-1	defa85d664e6790995915233a2e8f62167dbafe6d6ccaa606fc5a19abca83291	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -1740,8 +1843,8 @@ convert	CAM02 UCS	JzCzHz	a796e56e35b050f2fbe9b0341202cce3727265bd0456018d558c894
 convertRaw	CAM02 UCS	JzCzHz	213004abbebf35157465c6dd4ab3e28f4e5f55ec1c66ab180179c9b4d6b051aa	derived inverse: CAM02 (MCAT02 and MHPE inverses), JzAzBz (inverses on ColorMath.invert)
 convert	CAM02 UCS	ICtCp	6078f6289b2df7d40c7e96a8874a38f3c7fe7a0002f9ecf7e117616f6c05c9d0	derived inverse: CAM02 (MCAT02 and MHPE inverses), ICtCp (LMS and ICtCp inverses)
 convertRaw	CAM02 UCS	ICtCp	17c5c0acd9446b16805f0b822735e39e8011538dbe400ba968552a97c27362c9	derived inverse: CAM02 (MCAT02 and MHPE inverses), ICtCp (LMS and ICtCp inverses)
-convert	CAM02 UCS	XYB	bac30525b323d5a22297c5c391fd465453785070a91987e4736aebe6b7394e36	derived inverse: CAM02 (MCAT02 and MHPE inverses), XYB (LMS and XYB inverses)
-convertRaw	CAM02 UCS	XYB	2fa0ac95f5b62c6378d005e4fcea9647cb6ff7e7b59839ea30fe8077e879d8da	derived inverse: CAM02 (MCAT02 and MHPE inverses), XYB (LMS and XYB inverses)
+convert	CAM02 UCS	XYB	0056a6425d43e8f34eb2cbf14c14195c578c348dccd4131206ec2feb12ed9b0b	derived inverse: CAM02 (MCAT02 and MHPE inverses), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	CAM02 UCS	XYB	c88130002c7f2366934395555832e257b38f8bdeaeb8aa9ffc4c0c0ec07092c5	derived inverse: CAM02 (MCAT02 and MHPE inverses), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	CAM02 UCS	MSH	35bd95dbb3fd977cacc5dd24009bf2f511234d74b3a859a0b28bd9e78806a3c4	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CAM02 UCS	MSH	52aaadd670e35e9a805eb69d51cfb4b64bdbd48609479975d4379c4161ad8333	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CAM02 UCS	ACES 2065-1	d16dfa26df6164eccb6351c1f0fb1462a4741946a6e01368e13d91a00c597e7c	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -1864,8 +1967,8 @@ convert	HCT	JzCzHz	eda9f556a3aa8fc39f9255d6fb0375e4e137d9846c90a14d929a92ae62c00
 convertRaw	HCT	JzCzHz	d8555e491f4a0869be4509b36f3aa82f914429919bfa933cd91b0f6fe9bbc980	derived inverse: HCT (M16 inverse), JzAzBz (inverses on ColorMath.invert)
 convert	HCT	ICtCp	c7ed86ab40aff2c9a250495d3feb612c082aec7f648af58ff3f732da56b23084	derived inverse: HCT (M16 inverse), ICtCp (LMS and ICtCp inverses)
 convertRaw	HCT	ICtCp	fd3ad2d74e1736302c2b53d7ff951956c31478e42917ccc6eb91e2fcf0de245f	derived inverse: HCT (M16 inverse), ICtCp (LMS and ICtCp inverses)
-convert	HCT	XYB	87bdaafed8dac3b0e77d3867f7ab1ef022a0bce358135a8c1744149991ba5a3f	derived inverse: HCT (M16 inverse), XYB (LMS and XYB inverses)
-convertRaw	HCT	XYB	7fd9e2c9b8bce3b8a8544ba974911232655f4cc38d9196555d13dcfa49a8a4c9	derived inverse: HCT (M16 inverse), XYB (LMS and XYB inverses)
+convert	HCT	XYB	9b1d91a597fe3c7c33fa85fd35b6975850aa7daa7455f47aa4b888aea20c626e	derived inverse: HCT (M16 inverse), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	HCT	XYB	16faa29e2570795e094cc9b13073e7122c0073bfb1bd89ef2be196af3a565ef3	derived inverse: HCT (M16 inverse), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	HCT	MSH	6a983a6f7ab9bdd3fc0cda76c78d1da6250d162c187f52362784b478ae804170	derived inverse: HCT (M16 inverse)
 convertRaw	HCT	MSH	83a43548e670057a83fd1b7d90f03deb00d66ada501ffb1e12b849610360c714	derived inverse: HCT (M16 inverse)
 convert	HCT	ACES 2065-1	d9aa25c032d31e2d0871f9682d8f6cb30e6540f22a26678b4dd6067e80ac9b70	derived inverse: HCT (M16 inverse)
@@ -1987,8 +2090,8 @@ convert	ZCAM	JzCzHz	d37f6591e907ceb7eab1efe093d0488e24d4301ce7096977da356456f7b6
 convertRaw	ZCAM	JzCzHz	7d0a30610e20f80134bc0bb7c8675cd9e2d4da39d4bc4e0f8339ec4864b2fb59	derived inverse: JzAzBz (inverses on ColorMath.invert), ZCAM (LMS and IzAzBz inverses)
 convert	ZCAM	ICtCp	1f559a095206165c1a429432c6fea25f88af12e1cc5854eac46a5b0b4d4c15db	derived inverse: ICtCp (LMS and ICtCp inverses), ZCAM (LMS and IzAzBz inverses)
 convertRaw	ZCAM	ICtCp	3e84bd9b1e9e70a3328921a5561bd308e7670c3e136fd1cea6e4895feeafe5fb	derived inverse: ICtCp (LMS and ICtCp inverses), ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	XYB	3c717c19ebc48ea8df4a71844dfd616b0208889d4c4985056916fab4c0ffe2fe	derived inverse: XYB (LMS and XYB inverses), ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	XYB	206b98854edff0c24c8736e0ea3d43faca45241c2fbcf9eacd3baa9fa501f8a3	derived inverse: XYB (LMS and XYB inverses), ZCAM (LMS and IzAzBz inverses)
+convert	ZCAM	XYB	b024b9e5c94d0d8d083bbf7d1a96d56645a64def1086c60a2bd1e615d7fb4512	derived inverse: XYB (LMS and XYB inverses), ZCAM (LMS and IzAzBz inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convertRaw	ZCAM	XYB	2eda3d899908bcc4b496789a8e281082ddb9402c4424eb85b88d931eda462cdf	derived inverse: XYB (LMS and XYB inverses), ZCAM (LMS and IzAzBz inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	ZCAM	MSH	8245a02323e90548901635e7f8a23d2aa11d73894cd03e2f7f33f646a7f36018	derived inverse: ZCAM (LMS and IzAzBz inverses)
 convertRaw	ZCAM	MSH	4946887d895fcbba32778296fe2b553e6abd467cdc3058bec46129aba43f870b	derived inverse: ZCAM (LMS and IzAzBz inverses)
 convert	ZCAM	ACES 2065-1	4fe81193223b5401e14e7ffeb665a6cea7a6cf4c31e670c81c924033e406cf05	derived inverse: ZCAM (LMS and IzAzBz inverses)
@@ -2057,8 +2160,12 @@ toParent	IPT	CIE XYZ D65	1b52999b740e766f1fb771dabcab4bf9c8c14d6089426a2f6e8baf6
 fromParent	IPT	CIE XYZ D65	739113f1d4482976ada36f2f8b69408ef9903aee676e12943ae7abf9c74c6911
 toParent	IgPgTg	CIE XYZ D65	e50593e6b2cf6cd99859078cf1ed935c65b211372067fafb1f39b8049bbe4029
 fromParent	IgPgTg	CIE XYZ D65	a29cd94c4bd933889ddd2bd103592615e1e8408fa9d96901ecdc9e8ecd32c8d4
+toParent	XYB	BT.709 Linear	2b86f8b26d007b39e10e0e803ff05442e41820fd7352e34d97fddd7b681c29cb
+fromParent	XYB	BT.709 Linear	bca4b70375af75e5b72b776aa9252af5fc811a64203a629b63163d285a5a9a81
 [REMOVED]
 toParent	IPT	LMS (HPE)	IPT parent changed from LMS (HPE) to CIE XYZ D65 (Ebner 1998, thesis p. 146)
 fromParent	IPT	LMS (HPE)	IPT parent changed from LMS (HPE) to CIE XYZ D65 (Ebner 1998, thesis p. 146)
 toParent	IgPgTg	LMS (HPE)	IgPgTg parent changed from LMS (HPE) to CIE XYZ D65 (Hellwig and Fairchild 2020)
 fromParent	IgPgTg	LMS (HPE)	IgPgTg parent changed from LMS (HPE) to CIE XYZ D65 (Hellwig and Fairchild 2020)
+toParent	XYB	CIE XYZ D65	XYB parent changed from CIE XYZ D65 to BT.709 Linear (libjxl defines XYB on linear sRGB)
+fromParent	XYB	CIE XYZ D65	XYB parent changed from CIE XYZ D65 to BT.709 Linear (libjxl defines XYB on linear sRGB)

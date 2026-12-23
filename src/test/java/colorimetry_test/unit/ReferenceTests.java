@@ -8,6 +8,7 @@ import colorimetry.spaces.hue.OkHsv;
 import colorimetry.spaces.perceptual.IgPgTg;
 import colorimetry.spaces.perceptual.Ipt;
 import colorimetry.spaces.perceptual.Oklab;
+import colorimetry.spaces.perceptual.Xyb;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD50;
 import colorimetry.value.ColorValue;
@@ -22,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Published reference values: white and grays are neutral, sRGB red matches
  * Lindbloom (CIE Lab, Luv) and Ottosson (Oklab, OkHSL), IgPgTg matches the
  * colour-science transcription of Hellwig and Fairchild (2020), IPT matches
- * the colour-science transcription of Ebner (1998), and CIE Lab
+ * the colour-science transcription of Ebner (1998), XYB follows libjxl, and CIE Lab
  * is continuous at its epsilon threshold, with no jump in the region around it.
  */
 class ReferenceTests {
@@ -134,6 +135,48 @@ class ReferenceTests {
         double[] actual = Ipt.INSTANCE.toParent(new double[] {0.38426191, 0.38487306, 0.18886838});
 
         assertTruncated(new double[] {0.2065400, 0.1219722, 0.0513695}, actual, 1e-7, "IPT_to_XYZ");
+    }
+
+    // Source: libjxl (BSD-3-Clause), lib/jxl/cms/opsin_params.h lines 20-36 (opsin matrix and bias)
+    // and lib/jxl/enc_xyb.cc lines 50-102 (absorbance plus bias, cube root minus the bias's cube root,
+    // X = (L' - M') / 2, Y = (L' + M') / 2, B = S'), on linear sRGB with the default intensity target.
+    private static final double XYB_BIAS = 0.0037930732552754493;
+
+    // libjxl opsin_image_test.cc VerifyZero (lines 111-120): black is (0, 0, 0)
+    @Test
+    void xybBlackIsZero() {
+        assertArrayEquals(new double[] {0.0, 0.0, 0.0}, Xyb.INSTANCE.fromParent(new double[] {0.0, 0.0, 0.0}), 1e-15);
+    }
+
+    // libjxl opsin_image_test.cc VerifyGray (lines 122-131): grays have X = 0 and B / Y = kYToBRatio = 1
+    @Test
+    void xybGraysHaveZeroXAndBEqualToY() {
+        for (int v = 1; v < 256; v++) {
+            double[] xyb = Xyb.INSTANCE.fromParent(new double[] {v, v, v});
+
+            assertEquals(0.0, xyb[0], 1e-15, "X gray " + v);
+            assertEquals(xyb[1], xyb[2], 1e-15, "B - Y gray " + v);
+        }
+    }
+
+    // Primaries from the libjxl constants: the absorbance of a primary is its matrix column plus the bias
+    @Test
+    void xybPrimariesFromLibjxlConstants() {
+        double[][] columns = {
+            {0.30, 0.23, 0.24342268924547819},
+            {1.0 - 0.078 - 0.30, 1.0 - 0.078 - 0.23, 0.20476744424496821},
+            {0.078, 0.078, 1.0 - 0.24342268924547819 - 0.20476744424496821}
+        };
+
+        for (int primary = 0; primary < 3; primary++) {
+            double[] rgb = new double[3];
+            rgb[primary] = 255.0;
+            double l = Math.cbrt(columns[primary][0] + XYB_BIAS) - Math.cbrt(XYB_BIAS);
+            double m = Math.cbrt(columns[primary][1] + XYB_BIAS) - Math.cbrt(XYB_BIAS);
+            double b = Math.cbrt(columns[primary][2] + XYB_BIAS) - Math.cbrt(XYB_BIAS);
+
+            assertArrayEquals(new double[] {(l - m) / 2.0, (l + m) / 2.0, b}, Xyb.INSTANCE.fromParent(rgb), 1e-15, "primary " + primary);
+        }
     }
 
     /**

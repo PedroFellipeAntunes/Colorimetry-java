@@ -1,60 +1,82 @@
 package colorimetry.spaces.perceptual;
 
 import colorimetry.math.ColorMath;
-import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.spaces.rgb.Bt709;
 import colorimetry.types.ChannelLayout;
 
 /**
  * XYB color space descriptor.
  *
- * Source: JPEG XL Image Coding System (ISO/IEC 18181).
- *         White paper: "JPEG XL White Paper", v2.0, 2023.
+ * Source: JPEG XL Image Coding System (ISO/IEC 18181), as defined by its
+ *         reference implementation libjxl (BSD-3-Clause):
+ *         lib/jxl/cms/opsin_params.h lines 20-42 (opsin absorbance matrix
+ *         and bias 0.0037930732552754493); lib/jxl/enc_xyb.cc lines 50-102
+ *         (matrix times linear sRGB plus bias, cube root minus the cube root
+ *         of the bias, X = (L' - M') / 2, Y = (L' + M') / 2, B = S') and
+ *         lines 214-228 (matrix scaled by intensity target / 255);
+ *         lib/jxl/base/common.h line 85 (default intensity target 255);
+ *         lib/jxl/dec_xyb-inl.h lines 39-85 (the decoder's inverse).
  *
- * An LMS-based color model for perceptually uniform quantization.
- * Uses a cube root (gamma 3) for computationally efficient decoding.
- * Y functions as lightness, X and B as opponent channels.
+ * XYB is defined on linear sRGB, nominally [0, 1]: the parent is BT.709
+ * Linear, whose raw [0, 255] is divided by 255. With the default intensity
+ * target of 255 the matrix scale intensity target / 255 is 1.
+ *
+ * libjxl's encoder clamps negative absorbances to 0 before the cube root
+ * (enc_xyb.cc line 93), which cannot be inverted; this descriptor takes the
+ * real cube root, the inverse of the decoder's cube (dec_xyb-inl.h line 65),
+ * so out-of-gamut colors round-trip. The inverse matrix is derived from the
+ * forward one; libjxl decodes with the inverse listed in opsin_params.h
+ * line 44 (opsin_params.cc line 13, INVERSE_OPSIN_FROM_SPEC).
  */
 public final class Xyb extends LmsOpponentSpace {
-    private static final double BIAS = 0.00379307;
+    // opsin_params.h line 36
+    private static final double BIAS = 0.0037930732552754493;
     private static final double BIAS_CBRT = Math.cbrt(BIAS);
 
-    // XYZ D65 -> LMS
-    private static final double[][] XYZ_TO_LMS = {
-        { 0.3739,  0.6896, -0.0413},
-        { 0.0792,  0.9286, -0.0035},
-        { 0.6212, -0.1027,  0.4704}
+    // Linear sRGB [0, 1] -> opsin absorbance, opsin_params.h lines 20-30; each row sums to 1
+    private static final double[][] OPSIN = {
+        {0.30, 1.0 - 0.078 - 0.30, 0.078},
+        {0.23, 1.0 - 0.078 - 0.23, 0.078},
+        {0.24342268924547819, 0.20476744424496821, 1.0 - 0.24342268924547819 - 0.20476744424496821}
     };
 
-    // LMS -> XYZ D65
-    private static final double[][] LMS_TO_XYZ = ColorMath.invert(XYZ_TO_LMS);
+    // Opsin absorbance -> linear sRGB [0, 1], derived
+    private static final double[][] OPSIN_INV = ColorMath.invert(OPSIN);
 
-    // LMS' -> XYB
+    // L'M'S' -> XYB: X = (L' - M') / 2, Y = (L' + M') / 2, B = S'
     private static final double[][] LMS_TO_XYB = {
-        { 0.5, -0.5, 0.0},
-        { 0.5,  0.5, 0.0},
-        { 0.0,  0.0, 1.0}
+        {0.5, -0.5, 0.0},
+        {0.5,  0.5, 0.0},
+        {0.0,  0.0, 1.0}
     };
 
-    // XYB -> LMS'
+    // XYB -> L'M'S', derived
     private static final double[][] XYB_TO_LMS = ColorMath.invert(LMS_TO_XYB);
 
     public static final Xyb INSTANCE = new Xyb();
 
+    private final double parentMax;
+
     private Xyb() {
-        super("XYB", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"X", "Y", "B"}, new double[] {-0.04, 0.0, -0.4}, new double[] {0.04, 0.85, 0.4}), LMS_TO_XYB, XYB_TO_LMS);
+        super("XYB", Bt709.INSTANCE, ChannelLayout.of(new String[] {"X", "Y", "B"}, new double[] {-0.04, 0.0, 0.0}, new double[] {0.04, 0.85, 0.85}).withBoundedChannels().withBounded(false), LMS_TO_XYB, XYB_TO_LMS);
+        this.parentMax = parentScale();
     }
 
     // ===== PARENT HIERARCHY =====
 
     @Override
     double[] lmsOf(double[] parentRaw) {
-        // XYZ -> LMS
-        return ColorMath.multiply(XYZ_TO_LMS, parentRaw);
+        // BT.709 linear raw [0, parentMax] -> [0, 1] -> opsin absorbance
+        double[] rgb = {parentRaw[0] / parentMax, parentRaw[1] / parentMax, parentRaw[2] / parentMax};
+
+        return ColorMath.multiply(OPSIN, rgb);
     }
 
     @Override
     double[] parentOf(double[] lms) {
-        return ColorMath.multiply(LMS_TO_XYZ, lms);
+        double[] rgb = ColorMath.multiply(OPSIN_INV, lms);
+
+        return new double[] {rgb[0] * parentMax, rgb[1] * parentMax, rgb[2] * parentMax};
     }
 
     @Override
@@ -77,18 +99,5 @@ public final class Xyb extends LmsOpponentSpace {
         };
     }
 
-    @Override
-    double[] opponentOf(double[] lmsP) {
-        // Subtract Y from B for achromatic alignment
-        double[] xyb = super.opponentOf(lmsP);
-        xyb[2] -= xyb[1];
-
-        return xyb;
-    }
-
-    @Override
-    double[] compressedOf(double[] raw) {
-        // Undo B -= Y
-        return super.compressedOf(new double[] {raw[0], raw[1], raw[2] + raw[1]});
-    }
+    // ===== COLORSPACE OVERRIDES =====
 }
