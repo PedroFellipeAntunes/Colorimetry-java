@@ -40,6 +40,9 @@ public final class Hsi extends RgbHueModel {
     private static final double FOUR_PI_THIRDS = 4.0 * Math.PI / 3.0; // 240°
     private static final double PI_THIRDS = Math.PI / 3.0;       // 60°
 
+    // sin 60°, weight of G - B in the second opponent axis
+    private static final double SIN_PI_THIRDS = Math.sqrt(3.0) / 2.0;
+
     /**
      * Converts HSI to RGB [0,1] using the Gonzalez-Woods cosine formula.
      * Unlike HSB/HSL sector arithmetic, HSI uses cos(h)/cos(60°-h) ratios
@@ -101,7 +104,11 @@ public final class Hsi extends RgbHueModel {
 
     /**
      * Converts RGB [0,1] to HSI.
-     * Hue is derived from the angle of the (R-G, R-B) projection via arccos.
+     * Hue is Gonzalez and Woods' angle theta = arccos(num / den), with
+     * num = ((R - G) + (R - B)) / 2 and den = sqrt((R - G)^2 + (R - B)(G - B)),
+     * mirrored to 360 - theta when B > G. Since den^2 = num^2 +
+     * (sqrt(3) / 2 (G - B))^2, that is the angle of (num, sqrt(3) / 2 (G - B)),
+     * taken here with atan2: arccos of a ratio near 1 loses half the digits.
      *
      * @param red red channel in [0, 1]
      * @param green green channel in [0, 1]
@@ -117,20 +124,22 @@ public final class Hsi extends RgbHueModel {
         double min = Math.min(red, Math.min(green, blue));
         double saturation = SaturationSingularity.relativeChroma(intensity - min, intensity);
 
-        // Hue via arccos of the projection of (R-G, R-B) onto the chroma axis
-        double numerator = 0.5 * ((red - green) + (red - blue));
-        double denominator = Math.sqrt((red - green) * (red - green) + (red - blue) * (green - blue));
+        // Hue: angle of the opponent vector (R - (G + B) / 2, sqrt(3) / 2 (G - B))
+        double x = 0.5 * ((red - green) + (red - blue));
+        double y = SIN_PI_THIRDS * (green - blue);
         double hue;
 
-        if (denominator == 0.0) {
+        if (x == 0.0 && y == 0.0) {
             hue = 0.0;
+        } else if (Double.isInfinite(x) || Double.isInfinite(y)) {
+            // An infinite channel has no angle (atan2 would give a multiple of 45 degrees)
+            hue = Double.NaN;
         } else {
-            // Clamp to [-1,1] to guard against floating-point drift in acos
-            hue = Math.acos(ColorMath.clamp(numerator / denominator, -1.0, 1.0));
+            hue = Math.atan2(y, x);
 
-            // arccos gives [0, π]; mirror to [π, 2π] when blue > green
-            if (blue > green) {
-                hue = TWO_PI - hue;
+            // atan2 gives (-π, π]; below 0 is the mirrored half (blue > green)
+            if (hue < 0.0) {
+                hue += TWO_PI;
             }
 
             hue = hue / TWO_PI;
