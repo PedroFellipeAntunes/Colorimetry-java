@@ -12,10 +12,15 @@ import colorimetry.types.LabLike;
  * Source: B. Ottosson, "A perceptual color space for image processing", 2020.
  *         https://bottosson.github.io/posts/oklab/
  *
- * Oklab is defined from linear sRGB (Ottosson's M1 for sRGB). The XYZ D65 to
- * LMS matrix is derived from it through this library's sRGB matrix, as CSS
- * Color 4 does, so sRGB white maps exactly to (1, 0, 0) and OkHSL/OkHSV see
- * the same sRGB gamut as the conversion pipeline.
+ * XYZ D65 to LMS is CSS Color 4's matrix (W3C Candidate Recommendation
+ * Draft, section 19, sample code XYZ_to_OKLab, "recalculated for 64bit
+ * precision"; references/w3c-css-color-4.html), with which D65 white maps to
+ * LMS (1, 1, 1) and so to (1, 0, 0) within rounding (a and b below 1e-15).
+ * Ottosson's 10-digit M1 (linear sRGB to LMS) leaves white at LMS
+ * (1, 0.9999999999, 1), chroma 8.5e-11. The linear sRGB to LMS matrix that
+ * OkHSL and OkHSV use for their gamut is the product of this library's
+ * linear sRGB to XYZ matrix and CSS's XYZ to LMS, so they see the same sRGB
+ * gamut as the conversion pipeline.
  */
 public final class Oklab extends LmsOpponentSpace implements LabLike {
     // ===== METADATA =====
@@ -24,11 +29,11 @@ public final class Oklab extends LmsOpponentSpace implements LabLike {
     static final double A_MAX = 0.2762;
     static final double B_MAX = 0.3118;
 
-    // Ottosson (2020): linear sRGB to LMS, the normative definition
-    private static final double[][] SRGB_TO_LMS = {
-        {0.4122214708, 0.5363325363, 0.0514459929},
-        {0.2119034982, 0.6806995451, 0.1073969566},
-        {0.0883024619, 0.2817188376, 0.6299787005}
+    // CSS Color 4 section 19 (XYZ_to_OKLab): XYZ D65 to LMS in double precision
+    private static final double[][] XYZ_TO_LMS = {
+        {0.8190224379967030, 0.3619062600528904, -0.1288737815209879},
+        {0.0329836539323885, 0.9292868615863434, 0.0361446663506424},
+        {0.0481771893596242, 0.2642395317527308, 0.6335478284694309}
     };
 
     // Cube-rooted LMS to Lab: Ottosson (2020) in the double precision of CSS
@@ -41,9 +46,11 @@ public final class Oklab extends LmsOpponentSpace implements LabLike {
     };
 
     private static final double[][] LAB_TO_LMS = ColorMath.invert(LMS_TO_LAB);
-    private static final double[][] LMS_TO_SRGB = ColorMath.invert(SRGB_TO_LMS);
-    private static final double[][] XYZ_TO_LMS = ColorMath.multiply(SRGB_TO_LMS, ColorMath.invert(linearSrgbToXyz()));
     private static final double[][] LMS_TO_XYZ = ColorMath.invert(XYZ_TO_LMS);
+
+    // Linear sRGB to LMS through the library's sRGB matrix, for the OkHSL/OkHSV gamut
+    private static final double[][] SRGB_TO_LMS = ColorMath.multiply(XYZ_TO_LMS, linearSrgbToXyz());
+    private static final double[][] LMS_TO_SRGB = ColorMath.invert(SRGB_TO_LMS);
 
     public static final Oklab INSTANCE = new Oklab();
 
