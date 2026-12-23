@@ -30,12 +30,8 @@ public final class Cam02 extends CieCamSpace {
         { 0.0030,  0.0136,  0.9834}
     };
 
-    // MCAT02 inverse matrix
-    private static final double[][] MCAT02_INV = {
-        { 1.096124, -0.278869,  0.182745},
-        { 0.454369,  0.473533,  0.072098},
-        {-0.009628, -0.005698,  1.015326}
-    };
+    // MCAT02 inverse matrix, derived
+    private static final double[][] MCAT02_INV = ColorMath.invert(MCAT02);
 
     // Hunt-Pointer-Estévez (HPE) matrix for post-adaptation
     private static final double[][] MHPE = {
@@ -44,12 +40,8 @@ public final class Cam02 extends CieCamSpace {
         { 0.00000, 0.00000,  1.00000}
     };
 
-    // HPE inverse matrix
-    private static final double[][] MHPE_INV = {
-        { 1.910197, -1.112124,  0.201908},
-        { 0.370950,  0.629054, -0.000008},
-        { 0.000000,  0.000000,  1.000000}
-    };
+    // HPE inverse matrix, derived
+    private static final double[][] MHPE_INV = ColorMath.invert(MHPE);
 
     public static final Cam02 INSTANCE = new Cam02(XyzD65.INSTANCE, ViewingConditions.DEFAULT);
 

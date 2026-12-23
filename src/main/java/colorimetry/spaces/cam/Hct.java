@@ -28,11 +28,7 @@ public final class Hct extends AbstractColorSpace {
         {-0.002079,  0.048952,  0.953127}
     };
 
-    private static final double[][] M16_INV = {
-        { 1.8620678551, -1.0112546305,  0.1491867754},
-        { 0.3875265432,  0.6214474419, -0.0089739852},
-        {-0.0158414988, -0.0341229380,  1.0499644369}
-    };
+    private static final double[][] M16_INV = ColorMath.invert(M16);
 
     private static final double FL = 0.683990384569650;
     private static final double N = 0.2;

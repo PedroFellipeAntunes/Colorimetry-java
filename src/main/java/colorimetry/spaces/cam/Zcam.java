@@ -49,12 +49,8 @@ public final class Zcam extends AbstractColorSpace {
         {-0.0166008,   0.264800,  0.6684799}
     };
 
-    // LMS -> XYZ' (precomputed inverse)
-    private static final double[][] LMS_TO_XYZ = {
-        { 1.9242264358, -1.0047923126,  0.0376514040},
-        { 0.3503167621,  0.7264811939, -0.0653844229},
-        {-0.0909828110, -0.3127282905,  1.5227665613}
-    };
+    // LMS -> XYZ', derived
+    private static final double[][] LMS_TO_XYZ = ColorMath.invert(XYZ_TO_LMS);
 
     // PQ-encoded LMS' -> IzAzBz
     private static final double[][] LMS_P_TO_IZAZBZ = {
@@ -63,12 +59,8 @@ public final class Zcam extends AbstractColorSpace {
         {0.199076,  1.096799, -1.295875}
     };
 
-    // IzAzBz -> PQ-encoded LMS' (precomputed inverse)
-    private static final double[][] IZAZBZ_TO_LMS_P = {
-        { 1.0000000000,  0.1386050433,  0.0580473162},
-        { 1.0000000000, -0.1386050433, -0.0580473162},
-        { 1.0000000000, -0.0960192420, -0.8118918961}
-    };
+    // IzAzBz -> PQ-encoded LMS', derived
+    private static final double[][] IZAZBZ_TO_LMS_P = ColorMath.invert(LMS_P_TO_IZAZBZ);
 
     private Zcam() {
         super("ZCAM", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Lightness", "Colorfulness", "Hue"}, new double[] {0.0, 0.0, 0.0}, new double[] {100.0, 65.0, 360.0})

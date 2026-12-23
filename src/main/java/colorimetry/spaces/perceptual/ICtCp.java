@@ -34,11 +34,7 @@ public final class ICtCp extends LmsOpponentSpace {
     };
 
     // LMS -> BT.2020 linear RGB inverse crosstalk matrix
-    private static final double[][] LMS_TO_RGB = {
-        { 3.4366066943, -2.5064521187,  0.0698454243},
-        {-0.7913295556,  1.9836004518, -0.1922708962},
-        {-0.0259498997, -0.0989137147,  1.1248636144}
-    };
+    private static final double[][] LMS_TO_RGB = ColorMath.invert(RGB_TO_LMS);
 
     // PQ-encoded L'M'S' -> ICtCp matrix (BT.2100 opponent matrix)
     private static final double[][] LMSP_TO_ICTCP = {
@@ -48,11 +44,7 @@ public final class ICtCp extends LmsOpponentSpace {
     };
 
     // ICtCp -> PQ-encoded L'M'S' matrix
-    private static final double[][] ICTCP_TO_LMSP = {
-        {1.0,  0.0086090370,  0.1110296250},
-        {1.0, -0.0086090370, -0.1110296250},
-        {1.0,  0.5600313357, -0.3206271749}
-    };
+    private static final double[][] ICTCP_TO_LMSP = ColorMath.invert(LMSP_TO_ICTCP);
 
     // Channel maximum of the parent RGB space, the scale of its raw values
     private final double parentMax;

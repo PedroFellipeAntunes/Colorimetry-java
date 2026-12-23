@@ -26,11 +26,7 @@ public final class Xyb extends LmsOpponentSpace {
     };
 
     // LMS -> XYZ D65
-    private static final double[][] LMS_TO_XYZ = {
-        { 2.7251296427, -1.9989283496,  0.2243869154},
-        {-0.2461921239,  1.2583628917, -0.0122522632},
-        {-3.6524967372,  2.9144731287,  1.8268548909}
-    };
+    private static final double[][] LMS_TO_XYZ = ColorMath.invert(XYZ_TO_LMS);
 
     // LMS' -> XYB
     private static final double[][] LMS_TO_XYB = {
@@ -40,11 +36,7 @@ public final class Xyb extends LmsOpponentSpace {
     };
 
     // XYB -> LMS'
-    private static final double[][] XYB_TO_LMS = {
-        { 1.0,  1.0, 0.0},
-        {-1.0,  1.0, 0.0},
-        { 0.0,  0.0, 1.0}
-    };
+    private static final double[][] XYB_TO_LMS = ColorMath.invert(LMS_TO_XYB);
 
     public static final Xyb INSTANCE = new Xyb();
 

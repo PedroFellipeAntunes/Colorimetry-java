@@ -47,8 +47,8 @@ public final class JzAzBz extends LmsOpponentSpace implements LabLike {
     };
 
     // Precomputed inverse matrices
-    private static final double[][] LMS_TO_XYZ = PerceptualCofactorInverse.invert(XYZ_TO_LMS);
-    private static final double[][] IZAZBZ_TO_LMS_P = PerceptualCofactorInverse.invert(LMS_P_TO_IZAZBZ);
+    private static final double[][] LMS_TO_XYZ = ColorMath.invert(XYZ_TO_LMS);
+    private static final double[][] IZAZBZ_TO_LMS_P = ColorMath.invert(LMS_P_TO_IZAZBZ);
 
     public static final JzAzBz INSTANCE = new JzAzBz();
 

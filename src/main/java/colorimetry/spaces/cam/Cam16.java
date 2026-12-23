@@ -27,12 +27,8 @@ public final class Cam16 extends CieCamSpace {
         {-0.002079,  0.048952,  0.953127}
     };
 
-    // CAT16 inverse matrix
-    private static final double[][] M16_INV = {
-        { 1.862068, -1.011255,  0.149187},
-        { 0.387527,  0.621447, -0.008974},
-        {-0.015841, -0.034123,  1.049964}
-    };
+    // CAT16 inverse matrix, derived
+    private static final double[][] M16_INV = ColorMath.invert(M16);
 
     public static final Cam16 INSTANCE = new Cam16(XyzD65.INSTANCE, ViewingConditions.DEFAULT);
 

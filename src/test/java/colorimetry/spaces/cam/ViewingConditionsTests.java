@@ -10,8 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * Viewing conditions as a value of CIECAM02 and CAM16. A model built with
  * D65 and {@link ViewingConditions#DEFAULT} gives the public instance's
- * results bit for bit. The published worked examples (CIE 159:2004 for
- * CIECAM02, a CAM16 example) are added here once read from their sources.
+ * results bit for bit. The worked examples under other conditions are in
+ * {@link CamReferenceTests}.
  */
 class ViewingConditionsTests {
     private static final int SAMPLES = 2000;

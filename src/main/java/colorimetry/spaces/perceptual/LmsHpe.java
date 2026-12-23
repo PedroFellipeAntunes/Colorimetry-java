@@ -26,11 +26,7 @@ public final class LmsHpe extends AbstractColorSpace {
     };
 
     // LMS -> XYZ D65
-    private static final double[][] LMS_TO_XYZ = {
-        { 1.8600666125, -1.1294800781,  0.2198983030},
-        { 0.3612229249,  0.6388043065, -0.0000071275},
-        { 0.0000000000,  0.0000000000,  1.0890873448}
-    };
+    private static final double[][] LMS_TO_XYZ = ColorMath.invert(XYZ_TO_LMS);
 
     private LmsHpe() {
         super("LMS (HPE)", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Long", "Medium", "Short"}, new double[] {0.0, 0.0, 0.0}, new double[] {1.0, 1.0, 1.0}));
