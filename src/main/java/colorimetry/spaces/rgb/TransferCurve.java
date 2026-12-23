@@ -15,11 +15,21 @@ package colorimetry.spaces.rgb;
  * finite and round-trip exactly instead of producing NaN.
  */
 final class TransferCurve {
-    /** sRGB curve (IEC 61966-2-1), also used by Display P3. */
+    /**
+     * sRGB curve (IEC 61966-2-1), also used by Display P3, with its published
+     * constants; at 0.0031308 the linear segment is 2.85e-8 above the power
+     * segment.
+     */
     static final TransferCurve SRGB = piecewise(1.055, 1.0 / 2.4, 0.0031308, 12.92);
 
-    /** BT.709 OETF (ITU-R BT.709-6), also used by BT.2020 (10-bit) and SMPTE 170M. */
-    static final TransferCurve BT709_OETF = piecewise(1.099, 0.45, 0.018, 4.5);
+    /**
+     * BT.709 OETF (ITU-R BT.709-6), also used by BT.2020 and SMPTE 170M, with
+     * the exact constants ITU-R BT.2020-2 publishes for this formula (Table 4,
+     * note 4, p. 6): alpha = 1.09929682680944 and beta = 0.018053968510807,
+     * the solutions of the conditions that the segments meet in value and
+     * slope. BT.709-6's 1.099 and 0.018 are their rounded values.
+     */
+    static final TransferCurve BT709_OETF = piecewise(1.09929682680944, 0.45, 0.018053968510807, 4.5);
 
     private final double alpha;
     private final double gamma;

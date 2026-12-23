@@ -30,7 +30,7 @@ public final class SmpteC extends RgbConversionSpace implements RgbLike {
     }
 
     private SmpteC(SmpteC linear) {
-        // Transfer function, BT.709 OETF: V = 4.5 * L below 0.018, V = 1.099 * L^0.45 - 0.099 above
+        // Transfer function, BT.709 OETF: BT.2020-2 exact constants, alpha 1.09929682680944, beta 0.018053968510807
         super("SMPTE C Gamma", linear, DisplayRgb.encoded(TransferCurve.BT709_OETF), DisplayRgb.LAYOUT);
     }
 

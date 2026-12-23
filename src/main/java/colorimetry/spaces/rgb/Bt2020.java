@@ -10,7 +10,7 @@ import colorimetry.types.RgbLike;
  * Source: ITU-R BT.2020-2 (2015), ultra-wide gamut for UHDTV.
  *         Primaries: R(0.708, 0.292), G(0.170, 0.797), B(0.131, 0.046).
  *         White point: D65.
- *         Gamma: BT.2020 OETF (10-bit precision constants).
+ *         Gamma: BT.2020 OETF, the exact alpha and beta of Table 4 note 4.
  *
  * Usage:
  *   ColorValue.of(Bt2020.INSTANCE, linearValues);
@@ -27,7 +27,7 @@ public final class Bt2020 extends RgbConversionSpace implements RgbLike {
     }
 
     private Bt2020(Bt2020 linear) {
-        // Transfer function, BT.709 OETF (10-bit constants): V = 4.5 * L below 0.018, V = 1.099 * L^0.45 - 0.099 above
+        // Transfer function, BT.709 OETF: BT.2020-2 exact constants, alpha 1.09929682680944, beta 0.018053968510807
         super("BT.2020 Gamma", linear, DisplayRgb.encoded(TransferCurve.BT709_OETF), DisplayRgb.LAYOUT);
     }
 
