@@ -16,11 +16,4 @@ final class ChainCache {
     List<ColorSpace> chainB;
     int lcaInA;
     int lcaInB;
-
-    // Gamut mapping anchor already verified for a step (see GamutMapper).
-    // up[i]: chain[i] to chain[i + 1] via toParent; down[i]: chain[i + 1] to chain[i] via fromParent
-    boolean[] anchorUpA;
-    boolean[] anchorDownA;
-    boolean[] anchorUpB;
-    boolean[] anchorDownB;
 }

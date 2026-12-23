@@ -41,6 +41,9 @@ public final class ColorConverter {
     // CHAIN CACHE
     private static final ThreadLocal<ChainCache> cache = new ThreadLocal<>();
 
+    // Steps whose gamut mapping anchor was verified, kept apart from the chain so a new pair keeps them
+    private static final ThreadLocal<VerifiedAnchors> anchors = ThreadLocal.withInitial(VerifiedAnchors::new);
+
     private ColorConverter() {}
 
     /**
@@ -68,10 +71,6 @@ public final class ColorConverter {
         c.spaceB = target;
         c.chainA = buildChain(source);
         c.chainB = buildChain(target);
-        c.anchorUpA = new boolean[c.chainA.size()];
-        c.anchorDownA = new boolean[c.chainA.size()];
-        c.anchorUpB = new boolean[c.chainB.size()];
-        c.anchorDownB = new boolean[c.chainB.size()];
 
         // Find the LCA: first space in chainB that also appears in chainA
         Set<ColorSpace> setA = new HashSet<>(c.chainA);
@@ -120,8 +119,6 @@ public final class ColorConverter {
         List<ColorSpace> srcChain = forward ? c.chainA : c.chainB;
         List<ColorSpace> tgtChain = forward ? c.chainB : c.chainA;
         int lcaIndex = forward ? c.lcaInB : c.lcaInA;
-        boolean[] anchorUp = forward ? c.anchorUpA : c.anchorUpB;
-        boolean[] anchorDown = forward ? c.anchorDownB : c.anchorDownA;
 
         double[] current = raw.clone();
         boolean finiteInput = isFinite(current);
@@ -151,8 +148,13 @@ public final class ColorConverter {
                 // Large overshoot on a fully bounded space: bisection gamut mapping
                 if (parent.isBounded() && !nearlyInGamut(parent, current)) {
                     // Anchor checked only the first time this step is mapped
-                    current = GamutMapper.map(childValues, cs, parent, !anchorUp[i]);
-                    anchorUp[i] = true;
+                    VerifiedAnchors verified = anchors.get();
+                    boolean known = verified.isUpVerified(cs);
+                    current = GamutMapper.map(childValues, cs, parent, !known);
+
+                    if (!known) {
+                        verified.markUp(cs);
+                    }
                 } else {
                     // Small overshoot or partially bounded: clamp/wrap
                     current = clip(parent, current);
@@ -175,8 +177,13 @@ public final class ColorConverter {
                 // Large overshoot on a fully bounded space: bisection gamut mapping
                 if (child.isBounded() && !nearlyInGamut(child, current)) {
                     // Anchor checked only the first time this step is mapped
-                    current = GamutMapper.map(parentValues, child.parentSpace(), child, !anchorDown[i]);
-                    anchorDown[i] = true;
+                    VerifiedAnchors verified = anchors.get();
+                    boolean known = verified.isDownVerified(child);
+                    current = GamutMapper.map(parentValues, child.parentSpace(), child, !known);
+
+                    if (!known) {
+                        verified.markDown(child);
+                    }
                 } else {
                     // Small overshoot or partially bounded: clamp/wrap
                     current = clip(child, current);

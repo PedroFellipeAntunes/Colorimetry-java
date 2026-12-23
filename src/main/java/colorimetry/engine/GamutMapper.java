@@ -19,8 +19,8 @@ import colorimetry.ColorSpace;
  *
  * Whether the anchor lies inside the destination's gamut depends only on
  * the (source, destination) pair. {@link ColorConverter} verifies it the
- * first time a step of a cached conversion chain is mapped and skips the
- * check afterwards; a direct call to {@link #map} always verifies.
+ * first time a thread maps a step, whatever pair is being converted, and
+ * skips the check afterwards; a direct call to {@link #map} always verifies.
  */
 public final class GamutMapper {
     /** Bracket width, in the source's normalized units, at which bisection stops. */
