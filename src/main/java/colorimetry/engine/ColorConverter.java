@@ -345,19 +345,7 @@ public final class ColorConverter {
      * @return true if all bounded channels are within [min, max]
      */
     public static boolean inGamut(ColorSpace space, double[] raw) {
-        for (int i = 0; i < space.componentCount(); i++) {
-            if (Double.isNaN(raw[i])) {
-                return false;
-            }
-
-            if (space.isChannelBounded(i)) {
-                if (raw[i] < space.componentMin(i) - GAMUT_EPSILON || raw[i] > space.componentMax(i) + GAMUT_EPSILON) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
+        return space.isWithinBounds(raw, GAMUT_EPSILON, 0.0);
     }
 
     /**
@@ -370,22 +358,7 @@ public final class ColorConverter {
      * @return true if all overshoots are below the clip threshold
      */
     private static boolean nearlyInGamut(ColorSpace space, double[] raw) {
-        for (int i = 0; i < space.componentCount(); i++) {
-            if (Double.isNaN(raw[i])) {
-                return false;
-            }
-
-            if (space.isChannelBounded(i)) {
-                double range = space.componentMax(i) - space.componentMin(i);
-                double tolerance = range * CLIP_THRESHOLD;
-
-                if (raw[i] < space.componentMin(i) - tolerance || raw[i] > space.componentMax(i) + tolerance) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
+        return space.isWithinBounds(raw, 0.0, CLIP_THRESHOLD);
     }
 
     /**
@@ -401,24 +374,7 @@ public final class ColorConverter {
      * @return constrained values
      */
     public static double[] clip(ColorSpace space, double[] raw) {
-        double[] result = raw.clone();
-        int hueIdx = space.isCylindrical() ? space.hueChannel() : -1;
-        int count = space.componentCount();
-
-        for (int i = 0; i < count; i++) {
-            if (!Double.isFinite(result[i])) {
-                continue;
-            }
-
-            if (i == hueIdx) {
-                // Hue is angular: wrap around instead of clamping, bounded or not
-                result[i] = ColorSpace.wrap(result[i], space.componentMax(i));
-            } else if (space.isChannelBounded(i)) {
-                result[i] = ColorSpace.clamp(result[i], space.componentMin(i), space.componentMax(i));
-            }
-        }
-
-        return result;
+        return space.clipToBounds(raw);
     }
 
     /**

@@ -176,6 +176,47 @@ public abstract class AbstractColorSpace implements ColorSpace {
         return layout.rounds() ? Math.round(value) : value;
     }
 
+    // ===== GAMUT =====
+
+    @Override
+    public final boolean isWithinBounds(double[] raw, double absoluteTolerance, double rangeTolerance) {
+        for (int i = 0; i < maxs.length; i++) {
+            if (Double.isNaN(raw[i])) {
+                return false;
+            }
+
+            if (channelBounded[i]) {
+                double tolerance = absoluteTolerance + rangeTolerance * ranges[i];
+
+                if (raw[i] < mins[i] - tolerance || raw[i] > maxs[i] + tolerance) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    @Override
+    public final double[] clipToBounds(double[] raw) {
+        double[] result = raw.clone();
+
+        for (int i = 0; i < maxs.length; i++) {
+            if (!Double.isFinite(result[i])) {
+                continue;
+            }
+
+            if (hue[i]) {
+                // Hue is angular: wrap around instead of clamping, bounded or not
+                result[i] = ColorSpace.wrap(result[i], maxs[i]);
+            } else if (channelBounded[i]) {
+                result[i] = ColorSpace.clamp(result[i], mins[i], maxs[i]);
+            }
+        }
+
+        return result;
+    }
+
     // ===== PARENT HIERARCHY =====
 
     @Override

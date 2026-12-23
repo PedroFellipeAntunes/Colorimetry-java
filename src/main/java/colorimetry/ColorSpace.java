@@ -112,6 +112,81 @@ public interface ColorSpace {
     }
 
     /**
+     * Tests whether raw values are within this space's channel bounds.
+     * A NaN value in any channel counts as outside. Only bounded channels
+     * (see {@link #isChannelBounded(int)}) are tested; each is inside when
+     * {@code min - tolerance <= value <= max + tolerance}, with
+     * {@code tolerance = absoluteTolerance + rangeTolerance * (max - min)}.
+     *
+     * In this default implementation a bounded channel with an infinite
+     * range makes the tolerance NaN, so that channel never counts as
+     * outside. {@link colorimetry.types.AbstractColorSpace} cannot have
+     * such a channel: its {@link colorimetry.types.ChannelLayout} rejects
+     * non-finite bounds.
+     *
+     * @param raw values in this space's native units
+     * @param absoluteTolerance margin added to every bound, in raw units
+     * @param rangeTolerance margin added to every bound, as a fraction of
+     *        the channel's range
+     * @return true if no channel is NaN and every bounded channel is within
+     *         its widened range
+     */
+    default boolean isWithinBounds(double[] raw, double absoluteTolerance, double rangeTolerance) {
+        int count = componentCount();
+
+        for (int i = 0; i < count; i++) {
+            if (Double.isNaN(raw[i])) {
+                return false;
+            }
+
+            if (isChannelBounded(i)) {
+                double min = componentMin(i);
+                double max = componentMax(i);
+                double tolerance = absoluteTolerance + rangeTolerance * (max - min);
+
+                if (raw[i] < min - tolerance || raw[i] > max + tolerance) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Constrains raw values to this space's channel bounds. Non-finite
+     * values (NaN, infinity) pass unchanged: there is no correct value to
+     * resolve them to. For cylindrical spaces the hue channel is wrapped
+     * into [0, max) with {@link #wrap(double, double)}, also when it is not
+     * declared bounded: a hue is an angle in every space. Every other
+     * bounded channel is clamped to [min, max]; unbounded channels pass
+     * unchanged.
+     *
+     * @param raw values in this space's native units
+     * @return new array of constrained values
+     */
+    default double[] clipToBounds(double[] raw) {
+        double[] result = raw.clone();
+        int hueIdx = isCylindrical() ? hueChannel() : -1;
+        int count = componentCount();
+
+        for (int i = 0; i < count; i++) {
+            if (!Double.isFinite(result[i])) {
+                continue;
+            }
+
+            if (i == hueIdx) {
+                // Hue is angular: wrap around instead of clamping, bounded or not
+                result[i] = wrap(result[i], componentMax(i));
+            } else if (isChannelBounded(i)) {
+                result[i] = clamp(result[i], componentMin(i), componentMax(i));
+            }
+        }
+
+        return result;
+    }
+
+    /**
      * Returns the midpoint of all channels, used as a guaranteed in-gamut
      * anchor point for gamut mapping bisection. Computed from
      * componentMin/componentMax, no override needed.
