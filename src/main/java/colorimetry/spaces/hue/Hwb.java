@@ -1,7 +1,8 @@
 package colorimetry.spaces.hue;
 
-import colorimetry.types.RgbLike;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.RgbLike;
 
 /**
  * HWB (Hue, Whiteness, Blackness) color space descriptor.
@@ -9,13 +10,13 @@ import colorimetry.spaces.rgb.Bt709;
  * Source: A. R. Smith, "HWB - A More Intuitive Hue-Based Color Model",
  *         Journal of Graphics Tools, Vol. 1, No. 1, 1996.
  */
-public final class Hwb extends RgbHueModelSpace {
+public final class Hwb extends AbstractColorSpace {
     public static final Hwb INSTANCE = new Hwb(Bt709.INSTANCE.gamma());
 
     // ===== METADATA =====
 
     private Hwb(RgbLike parent) {
-        super("HwB", Bt709.INSTANCE.gamma(), parent, new String[] {"Hue", "Whiteness", "Blackness"});
+        super("HwB", parent, Bt709.INSTANCE.gamma(), RgbLike.class, HueModelLayout.ofRgb(new String[] {"Hue", "Whiteness", "Blackness"}));
     }
 
     /**
@@ -93,13 +94,15 @@ public final class Hwb extends RgbHueModelSpace {
         // HWB → RGB [0,1] → Rgb raw [0, parentMax]
         double[] rgb = hwbToRgb(raw[0], raw[1], raw[2]);
 
-        return toParentRange(rgb);
+        return RgbUnitRange.toRaw(rgb, parentScale());
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
         // Rgb raw [0, parentMax] → RGB [0,1] → HWB
-        return rgbToHwb(unitOf(parentRaw[0]), unitOf(parentRaw[1]), unitOf(parentRaw[2]));
+        double max = parentScale();
+
+        return rgbToHwb(parentRaw[0] / max, parentRaw[1] / max, parentRaw[2] / max);
     }
 
     // ===== COLORSPACE OVERRIDES =====

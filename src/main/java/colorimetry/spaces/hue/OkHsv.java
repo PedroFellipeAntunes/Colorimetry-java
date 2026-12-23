@@ -3,6 +3,7 @@ package colorimetry.spaces.hue;
 import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.perceptual.Oklab;
+import colorimetry.types.AbstractColorSpace;
 
 /**
  * OkHSV color space descriptor.
@@ -16,11 +17,11 @@ import colorimetry.spaces.perceptual.Oklab;
  * traditional HSV but with perceptually uniform hue and lightness.
  * Includes toe compensation and gamut curvature scaling from the original.
  */
-public final class OkHsv extends HueModelSpace {
+public final class OkHsv extends AbstractColorSpace {
     public static final OkHsv INSTANCE = new OkHsv();
 
     private OkHsv() {
-        super("Ok HSV", Oklab.INSTANCE, Oklab.INSTANCE, new String[] {"Hue", "Saturation", "Value"}, new double[] {360.0, 1.0, 1.0});
+        super("Ok HSV", Oklab.INSTANCE, HueModelLayout.of(new String[] {"Hue", "Saturation", "Value"}, new double[] {360.0, 1.0, 1.0}));
     }
 
     // ===== PARENT HIERARCHY =====

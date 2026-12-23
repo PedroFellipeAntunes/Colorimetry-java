@@ -1,8 +1,9 @@
 package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
-import colorimetry.types.RgbLike;
 import colorimetry.spaces.rgb.Bt601;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.RgbLike;
 
 /**
  * HCY (Hue, Chroma, Luma) color space descriptor.
@@ -10,7 +11,7 @@ import colorimetry.spaces.rgb.Bt601;
  * Source: K. Shapran, "HCY Color Space", 2009.
  *         BT.601 luma coefficients (Wr=0.299, Wg=0.587, Wb=0.114).
  */
-public final class Hcy extends RgbHueModelSpace {
+public final class Hcy extends AbstractColorSpace {
     public static final Hcy INSTANCE = new Hcy(Bt601.INSTANCE.gamma());
 
     // ===== METADATA =====
@@ -21,7 +22,7 @@ public final class Hcy extends RgbHueModelSpace {
     private final double wb;
 
     private Hcy(RgbLike parent) {
-        super("HCY", Bt601.INSTANCE.gamma(), parent, new String[] {"Hue", "Chroma", "Luma"});
+        super("HCY", parent, Bt601.INSTANCE.gamma(), RgbLike.class, HueModelLayout.ofRgb(new String[] {"Hue", "Chroma", "Luma"}));
         double[] luma = parent.lumaCoefficients();
         this.wr = luma[0];
         this.wg = luma[1];
@@ -145,13 +146,15 @@ public final class Hcy extends RgbHueModelSpace {
         // HCY → RGB [0,1] → Rgb raw [0, parentMax]
         double[] rgb = hcyToRgb(raw[0], raw[1], raw[2]);
 
-        return toParentRange(rgb);
+        return RgbUnitRange.toRaw(rgb, parentScale());
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
         // Rgb raw [0, parentMax] → RGB [0,1] → HCY
-        return rgbToHcy(unitOf(parentRaw[0]), unitOf(parentRaw[1]), unitOf(parentRaw[2]));
+        double max = parentScale();
+
+        return rgbToHcy(parentRaw[0] / max, parentRaw[1] / max, parentRaw[2] / max);
     }
 
     // ===== COLORSPACE OVERRIDES =====

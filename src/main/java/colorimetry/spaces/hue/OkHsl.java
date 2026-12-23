@@ -3,6 +3,7 @@ package colorimetry.spaces.hue;
 import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.perceptual.Oklab;
+import colorimetry.types.AbstractColorSpace;
 
 /**
  * OkHSL color space descriptor.
@@ -15,11 +16,11 @@ import colorimetry.spaces.perceptual.Oklab;
  * Perceptual HSL based on Oklab. Saturation is normalized via a piecewise
  * spline through C_0, C_mid and C_max so the full sRGB gamut maps to S in [0,1].
  */
-public final class OkHsl extends HueModelSpace {
+public final class OkHsl extends AbstractColorSpace {
     public static final OkHsl INSTANCE = new OkHsl();
 
     private OkHsl() {
-        super("Ok HSL", Oklab.INSTANCE, Oklab.INSTANCE, new String[] {"Hue", "Saturation", "Lightness"}, new double[] {360.0, 1.0, 1.0});
+        super("Ok HSL", Oklab.INSTANCE, HueModelLayout.of(new String[] {"Hue", "Saturation", "Lightness"}, new double[] {360.0, 1.0, 1.0}));
     }
 
     /** Polynomial approximation of ST_mid for a given hue direction. */

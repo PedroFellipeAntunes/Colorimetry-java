@@ -1,8 +1,9 @@
 package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
-import colorimetry.types.RgbLike;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.RgbLike;
 
 /**
  * HSP (Hue, Saturation, Perceived brightness) color space descriptor.
@@ -14,7 +15,7 @@ import colorimetry.spaces.rgb.Bt709;
  * are part of the model and do not depend on the parent. The parent only
  * decides which RGB values the formula reads: BT.709 Gamma (sRGB) by default.
  */
-public final class Hsp extends RgbHueModelSpace {
+public final class Hsp extends AbstractColorSpace {
     public static final Hsp INSTANCE = new Hsp(Bt709.INSTANCE.gamma());
 
     // ===== METADATA =====
@@ -25,7 +26,7 @@ public final class Hsp extends RgbHueModelSpace {
     private static final double WB = 0.114;
 
     private Hsp(RgbLike parent) {
-        super("HSP", Bt709.INSTANCE.gamma(), parent, new String[] {"Hue", "Saturation", "Perceived Brightness"});
+        super("HSP", parent, Bt709.INSTANCE.gamma(), RgbLike.class, HueModelLayout.ofRgb(new String[] {"Hue", "Saturation", "Perceived Brightness"}));
     }
 
     /**
@@ -189,13 +190,15 @@ public final class Hsp extends RgbHueModelSpace {
         // HSP → RGB [0,1] → Rgb raw [0, parentMax]
         double[] rgb = hspToRgb(raw[0], raw[1], raw[2]);
 
-        return toParentRange(rgb);
+        return RgbUnitRange.toRaw(rgb, parentScale());
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
         // Rgb raw [0, parentMax] → RGB [0,1] → HSP
-        return rgbToHsp(unitOf(parentRaw[0]), unitOf(parentRaw[1]), unitOf(parentRaw[2]));
+        double max = parentScale();
+
+        return rgbToHsp(parentRaw[0] / max, parentRaw[1] / max, parentRaw[2] / max);
     }
 
     // ===== COLORSPACE OVERRIDES =====

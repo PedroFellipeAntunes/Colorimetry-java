@@ -1,8 +1,9 @@
 package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
-import colorimetry.types.RgbLike;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.RgbLike;
 
 /**
  * HCL (Hue, Chroma, Lightness) color space descriptor.
@@ -10,13 +11,13 @@ import colorimetry.spaces.rgb.Bt709;
  * Source: Derived from HSL (Joblove and Greenberg, SIGGRAPH 1978) by exposing
  *         the raw chroma instead of the relative saturation.
  */
-public final class Hcl extends RgbHueModelSpace {
+public final class Hcl extends AbstractColorSpace {
     public static final Hcl INSTANCE = new Hcl(Bt709.INSTANCE.gamma());
 
     // ===== METADATA =====
 
     private Hcl(RgbLike parent) {
-        super("HCL", Bt709.INSTANCE.gamma(), parent, new String[] {"Hue", "Chroma", "Lightness"});
+        super("HCL", parent, Bt709.INSTANCE.gamma(), RgbLike.class, HueModelLayout.ofRgb(new String[] {"Hue", "Chroma", "Lightness"}));
     }
 
     /**
@@ -85,13 +86,15 @@ public final class Hcl extends RgbHueModelSpace {
         // HCL → RGB [0,1] → raw [0, parentMax]
         double[] rgb = hclToRgb(raw[0], raw[1], raw[2]);
 
-        return toParentRange(rgb);
+        return RgbUnitRange.toRaw(rgb, parentScale());
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
         // RGB raw [0, parentMax] → [0,1] → HCL
-        return rgbToHcl(unitOf(parentRaw[0]), unitOf(parentRaw[1]), unitOf(parentRaw[2]));
+        double max = parentScale();
+
+        return rgbToHcl(parentRaw[0] / max, parentRaw[1] / max, parentRaw[2] / max);
     }
 
     // ===== COLORSPACE OVERRIDES =====

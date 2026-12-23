@@ -1,8 +1,9 @@
 package colorimetry.spaces.hue;
 
 import colorimetry.ColorSpace;
-import colorimetry.types.RgbLike;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.RgbLike;
 
 /**
  * HSI (Hue, Saturation, Intensity) color space descriptor.
@@ -10,13 +11,13 @@ import colorimetry.spaces.rgb.Bt709;
  * Source: R. Gonzalez and R. Woods, "Digital Image Processing",
  *         Addison-Wesley, 1992.
  */
-public final class Hsi extends RgbHueModelSpace {
+public final class Hsi extends AbstractColorSpace {
     public static final Hsi INSTANCE = new Hsi(Bt709.INSTANCE.gamma());
 
     // ===== METADATA =====
 
     private Hsi(RgbLike parent) {
-        super("HSI", Bt709.INSTANCE.gamma(), parent, new String[] {"Hue", "Saturation", "Intensity"});
+        super("HSI", parent, Bt709.INSTANCE.gamma(), RgbLike.class, HueModelLayout.ofRgb(new String[] {"Hue", "Saturation", "Intensity"}));
     }
 
     /**
@@ -144,13 +145,15 @@ public final class Hsi extends RgbHueModelSpace {
         // HSI → RGB [0,1] → Rgb raw [0, parentMax]
         double[] rgb = hsiToRgb(raw[0], raw[1], raw[2]);
 
-        return toParentRange(rgb);
+        return RgbUnitRange.toRaw(rgb, parentScale());
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
         // Rgb raw [0, parentMax] → RGB [0,1] → HSI
-        return rgbToHsi(unitOf(parentRaw[0]), unitOf(parentRaw[1]), unitOf(parentRaw[2]));
+        double max = parentScale();
+
+        return rgbToHsi(parentRaw[0] / max, parentRaw[1] / max, parentRaw[2] / max);
     }
 
     // ===== COLORSPACE OVERRIDES =====

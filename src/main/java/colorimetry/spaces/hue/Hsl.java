@@ -1,7 +1,8 @@
 package colorimetry.spaces.hue;
 
-import colorimetry.types.RgbLike;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.RgbLike;
 
 /**
  * HSL (Hue, Saturation, Lightness) color space descriptor.
@@ -10,13 +11,13 @@ import colorimetry.spaces.rgb.Bt709;
  *         G. H. Joblove and D. Greenberg, "Color Spaces for Computer
  *         Graphics", SIGGRAPH 1978.
  */
-public final class Hsl extends RgbHueModelSpace {
+public final class Hsl extends AbstractColorSpace {
     public static final Hsl INSTANCE = new Hsl(Bt709.INSTANCE.gamma());
 
     // ===== METADATA =====
 
     private Hsl(RgbLike parent) {
-        super("HSL", Bt709.INSTANCE.gamma(), parent, new String[] {"Hue", "Saturation", "Lightness"});
+        super("HSL", parent, Bt709.INSTANCE.gamma(), RgbLike.class, HueModelLayout.ofRgb(new String[] {"Hue", "Saturation", "Lightness"}));
     }
 
     /**
@@ -97,13 +98,15 @@ public final class Hsl extends RgbHueModelSpace {
         // HSL → RGB [0,1] → Rgb raw [0, parentMax]
         double[] rgb = hslToRgb(raw[0], raw[1], raw[2]);
 
-        return toParentRange(rgb);
+        return RgbUnitRange.toRaw(rgb, parentScale());
     }
 
     @Override
     public double[] fromParent(double[] parentRaw) {
         // Rgb raw [0, parentMax] → RGB [0,1] → HSL
-        return rgbToHsl(unitOf(parentRaw[0]), unitOf(parentRaw[1]), unitOf(parentRaw[2]));
+        double max = parentScale();
+
+        return rgbToHsl(parentRaw[0] / max, parentRaw[1] / max, parentRaw[2] / max);
     }
 
     // ===== COLORSPACE OVERRIDES =====
