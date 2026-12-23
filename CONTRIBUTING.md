@@ -50,10 +50,10 @@ Requires Java 11+.
 
 ## Adding a grayscale method
 
-1. Create a class in the appropriate subpackage under `colorimetry/grayscale/` (e.g. `grayscale/luma/`, `grayscale/perceptual/`, `grayscale/simple/`, `grayscale/channel/`). Implement `Grayscale`.
+1. Create a class in the appropriate subpackage under `colorimetry/grayscale/` (e.g. `grayscale/luma/`, `grayscale/perceptual/`, `grayscale/simple/`, `grayscale/channel/`). Extend `AbstractGrayscale` from `colorimetry.grayscale`, or `ChannelGrayscale` when the method keeps one channel of its native space.
 2. Add a `public static final INSTANCE` singleton.
-3. Implement `nativeSpace()` - return the color space where the method operates (e.g. `CieLab.INSTANCE`, `Oklab.INSTANCE`, `Bt709.INSTANCE.gamma()`).
-4. Implement `toGrayNative()` - receives raw values in the native space, returns achromatic values in the same space (e.g. zero chromatic channels). The `default toGray` in the interface handles conversion to/from the native space automatically.
+3. Pass the native space to the constructor - the color space where the method operates (e.g. `CieLab.INSTANCE`, `Oklab.INSTANCE`, `Bt709.INSTANCE.gamma()`).
+4. Implement `toGrayNative()` - receives raw values in the native space, returns achromatic values in the same space (e.g. zero chromatic channels). `AbstractGrayscale.toGray` handles conversion to/from the native space.
 5. For luma-weighted methods, extend `LumaGrayscale` in `colorimetry.grayscale.luma`, passing coefficients from the RGB space's `lumaCoefficients()`. Do not hardcode coefficients in the grayscale method: the default is the Y-row of the space's RGB-to-XYZ matrix, and an RGB space whose standard defines its own luma constants overrides `lumaCoefficients()` (as BT.601 does).
 6. Register in `GrayscaleRegistry` static block.
 7. Run `mvn test` to make sure nothing else broke.

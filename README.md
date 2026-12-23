@@ -61,8 +61,10 @@ Requires Java 11+.
 ## Usage
 
 ```java
-import colorimetry.ColorValue;
 import colorimetry.ValidationMode;
+import colorimetry.bridge.ColorAwt;
+import colorimetry.bridge.ColorHex;
+import colorimetry.value.ColorValue;
 import colorimetry.spaces.hue.Hsb;
 import colorimetry.spaces.cie.CieLab;
 import colorimetry.spaces.perceptual.Oklab;
@@ -84,12 +86,12 @@ ColorValue semi = ColorValue.of(Hsb.INSTANCE, new double[]{210, 80, 90}, 0.5);
 double alpha = semi.alpha(); // 0.5
 
 // Hex - from any space
-String hex = sky.toHex(); // "#2E8AE6"
-ColorValue fromHex = ColorValue.fromHex("#FF6600"); // always BT.709 Gamma
+String hex = ColorHex.toHex(sky); // "#2E8AE6"
+ColorValue fromHex = ColorHex.parse("#FF6600"); // always BT.709 Gamma
 
 // java.awt.Color bridge
-java.awt.Color awt = sky.toAWT();
-ColorValue back = ColorValue.fromAWT(awt);
+java.awt.Color awt = ColorAwt.toAWT(sky);
+ColorValue back = ColorAwt.fromAWT(awt);
 
 // Grayscale - result stays in the same space
 ColorValue gray = sky.toGrayscale(Bt709Luma.INSTANCE);
@@ -284,25 +286,19 @@ Each method uses the color space that natively represents its concept. BT.709 Lu
 
 ### Creating a grayscale method
 
-Implement `Grayscale` and register it:
+Extend `AbstractGrayscale` (package `colorimetry.grayscale`), which converts to and from the native space, and register it:
 
 ```java
-public final class MyGrayscale implements Grayscale {
+public final class MyGrayscale extends AbstractGrayscale {
     public static final MyGrayscale INSTANCE = new MyGrayscale();
 
-    @Override
-    public ColorSpace nativeSpace() {
-        return Oklab.INSTANCE;  // space where the operation is defined
+    private MyGrayscale() {
+        super(Oklab.INSTANCE, "My Method");  // space where the operation is defined
     }
 
     @Override
     public double[] toGrayNative(double[] raw) {
         return new double[] {raw[0], 0.0, 0.0};  // zero chromatic channels
-    }
-
-    @Override
-    public String displayName() {
-        return "My Method";
     }
 }
 

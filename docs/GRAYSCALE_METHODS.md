@@ -1,6 +1,6 @@
 # Grayscale Methods
 
-All grayscale methods in Colorimetry. Each method declares a native color space and a core operation that zeroes chromatic channels. The `Grayscale` interface provides a `default toGray` that handles conversion to/from the native space automatically. See the [grayscale pipeline](../README.md#grayscale) for how they work.
+All grayscale methods in Colorimetry. Each method declares a native color space and a core operation that zeroes chromatic channels. `AbstractGrayscale` (package `colorimetry.grayscale`) implements `toGray`, the conversion to and from the native space; a method that keeps one channel of its native space extends `ChannelGrayscale`. See the [grayscale pipeline](../README.md#grayscale) for how they work.
 
 ## Table of contents
 
