@@ -44,9 +44,21 @@ final class ViewingConditions {
         this.ncb = nbb;
         this.z = 1.48 + Math.sqrt(n);
 
-        // Degree of adaptation
+        this.d = degreeOfAdaptation(f, la);
+    }
+
+    /**
+     * Degree of adaptation D = F (1 - (1 / 3.6) e^(-(La + 42) / 92)), limited
+     * to [0, 1].
+     *
+     * @param f surround factor F
+     * @param la adapting luminance La in cd/m^2
+     * @return degree of adaptation D
+     */
+    static double degreeOfAdaptation(double f, double la) {
         double dRaw = f * (1.0 - (1.0 / 3.6) * Math.exp(-(la + 42.0) / 92.0));
-        this.d = Math.max(0.0, Math.min(1.0, dRaw));
+
+        return Math.max(0.0, Math.min(1.0, dRaw));
     }
 
     /**

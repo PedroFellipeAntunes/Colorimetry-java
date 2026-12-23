@@ -23,15 +23,15 @@ import colorimetry.types.XyzLike;
 public final class Cam02 extends CieCamSpace {
     // ===== ADAPTATION MATRICES =====
 
-    // MCAT02 forward matrix (XYZ → sharpened RGB)
-    private static final double[][] MCAT02 = {
+    // MCAT02 forward matrix (XYZ → sharpened RGB); also ZCAM's Step 0
+    static final double[][] MCAT02 = {
         { 0.7328,  0.4296, -0.1624},
         {-0.7036,  1.6975,  0.0061},
         { 0.0030,  0.0136,  0.9834}
     };
 
     // MCAT02 inverse matrix, derived
-    private static final double[][] MCAT02_INV = ColorMath.invert(MCAT02);
+    static final double[][] MCAT02_INV = ColorMath.invert(MCAT02);
 
     // Hunt-Pointer-Estévez (HPE) matrix for post-adaptation
     private static final double[][] MHPE = {

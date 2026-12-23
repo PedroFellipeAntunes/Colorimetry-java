@@ -13,6 +13,8 @@ convert	CIE XYZ D65	CAM02	2c7f84e326b4a9d5e8649de4fd6ffe3e3f7d0c373adb05394e8767
 convertRaw	CIE XYZ D65	CAM02	67e91dec7713f5a98ffec91738c6fdb405d281dd840cc677815bc7b17026ab1d	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CIE XYZ D65	CAM02 UCS	f3e64c2e37a6d48227138c40613ed89d6bcb3e793d327f574bdb845b7f86c0ba	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CIE XYZ D65	CAM02 UCS	5246e0bea3cfed02ec1121b749fb474cd5e7309deb2e51e70f0fe2c8960a3107	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	CIE XYZ D65	ZCAM	0d2cdacaf13572ceffbba1ae110eef64033ffac0c1c20a202b5cdc46d0289e73	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	CIE XYZ D65	ZCAM	ed9e104daf6ce79d0ab580055043b8e6f0bed01638b04eac624dd508926a193f	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	CIE XYZ D50	IPT	66c1e866bc223b8276c2d04eaecff8e6632f713f2a416ea1ccd02179a19b1531	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	CIE XYZ D50	IPT	317abd9c5937c09799d4bd7cc7e40dcd28cd7f32fa5b145132e99f9166250920	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE XYZ D50	IgPgTg	9148b8b080794cd2b7c5925be528480f3bf09497fb87ac243d1741341fe09175	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -23,6 +25,8 @@ convert	CIE XYZ D50	CAM02	3149b2fb4763b5018b500a30241fd5b7a276ca892e2eff243414e7
 convertRaw	CIE XYZ D50	CAM02	9999c83622493efcc572685d3050aa012a0cd53bd1d3d67d3c916d1527e5a7c3	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CIE XYZ D50	CAM02 UCS	15f2c196b0fbbce5dd0448d55bc34fea64824d3e6d3da48cc7e1bf8275a43081	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CIE XYZ D50	CAM02 UCS	eb3661bd1ce180be29297a8e24419f7dae3bae161353e4e5ec3d4538818d8566	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	CIE XYZ D50	ZCAM	fa534814c7338bab2baa970544107de70acb42937a4d71aab5bda7cea90c19aa	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	CIE XYZ D50	ZCAM	520a5552cc5db94939f0fd5c2dc5e74b7cd4c3bb6044d27cbef7736bbc99d229	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	CIE XYZ D60	IPT	4a17313de2e60dd281174c092f197567ee57b5ec3744dda3a2c0469b3875f704	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	CIE XYZ D60	IPT	b328da093660f4d7fd310fdde1f797e3c196bb64e73911afb87f2c50944f1487	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE XYZ D60	IgPgTg	94b090dde8bebaffcda0582b902610f6e70f3575de421f91afdbbbedb348c0b3	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -33,6 +37,8 @@ convert	CIE XYZ D60	CAM02	458d6cd1fd9da028a32a3b99e0aab44436f4c7298ae398800bf250
 convertRaw	CIE XYZ D60	CAM02	0756356ac8fb92f1d7648f30fb8df1bda91239e017aaed09fd55175e07064c0b	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CIE XYZ D60	CAM02 UCS	63b638d6743bf653d07837f29bf4eb528ba3cd5191e15d5e19fa778e19c9ec31	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CIE XYZ D60	CAM02 UCS	e696959b97e49704683c8f02fc82d4d4657a2938cd1dad29287eb710fc54769f	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	CIE XYZ D60	ZCAM	3f51d3eebba71a8249b790b1989cabb2526aa33a3f9259c993bbae37257e8a18	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	CIE XYZ D60	ZCAM	6f6e1b483255a8d097fb7e644e56dfaeab2dafb4fa238959d946d2dee9ec50dd	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	CIE XYZ DCI	IPT	ddc58253f00f6689e0f23e66b07ccb6b7a0652607d0e56bc528f59548132c8d6	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	CIE XYZ DCI	IPT	671561123795a11984eb95e90aeed05808e35fbdc8fd53b795e6f6695238395d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE XYZ DCI	IgPgTg	d720706ac1c8d0a6bd31eb8a2808c6e8fefb0a3a8e5ec8a187a9785cd61dd68c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -43,6 +49,8 @@ convert	CIE XYZ DCI	CAM02	b2bda0408c0a235fba45e0ba953dfb69642f991b8fffafbe1105c8
 convertRaw	CIE XYZ DCI	CAM02	1c787aa8f92054ac2e4ed8d33c979d79934177f7b2a7230e252a035274a4f9e0	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CIE XYZ DCI	CAM02 UCS	8f1a7402fc74af58141a09a33359931f833b577e092fc0583186d725c9325ee7	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CIE XYZ DCI	CAM02 UCS	beb0acb2c70687fe019e4f5e51e62b75da075236c0614e0f60dc0fb3a1242c17	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	CIE XYZ DCI	ZCAM	05413d21e684640ada5b7d6d2b110069ece2bcd4bc51b311df51e79ec7fcf237	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	CIE XYZ DCI	ZCAM	5dd80cca5521c40ebd3c534727e9f437cae94d5149f19538f79eb81ed623840b	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	xyY	IPT	3ee426fa1b0b7189cdc0c8d8b47177e51ae914472cac74916e673a8165b4bc49	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	xyY	IPT	83e4588f07da71fb74acbbe4453a246b4d2ab00dd1da1fac5969e3a8547f1573	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	xyY	IgPgTg	b33db7a53e6840f092e973eaeb28426fc7db205c397590162b6d9452f0c9bd24	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -53,6 +61,8 @@ convert	xyY	CAM02	621403a1300ab6d80f502f969b186dbaa6ba846c39bcfcf4a5fa766081d863
 convertRaw	xyY	CAM02	8a64d0943916867bf8e363f0d14e67eea796cb5ec19cc78173fc2af54e1710db	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	xyY	CAM02 UCS	c657e658ad0e48ec5480b705f2f69132ca728a9dfdd1f549699e4a674b0e25b8	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	xyY	CAM02 UCS	f9062669d3a5c5e07389fdea4c45c81921f111688dbb15d42b11d8c5eaa84810	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	xyY	ZCAM	8bd5686979f5b1bc76d85b8f659ad894588934e5f17abf227a42e73b63d784d2	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	xyY	ZCAM	62b76ea51322993680f7d6aa39d5dd20e828efbaf0625bded19f07d9c2ed88f3	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	BT.709 Linear	IPT	62a22305dbc453aee1e136c2b921fa99496acc5b1c34d24ddae37741ce668097	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	BT.709 Linear	IPT	ff79fa6024e1b2a31b63aad623158a6c3d8ba7685286620217b3d37a92dd8356	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	BT.709 Linear	IgPgTg	1953f5484b01f84399c723a57c3ea27e287c9eb414fd3616dbb9f38edb71d918	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -63,6 +73,8 @@ convert	BT.709 Linear	CAM02	130b8f0af767c80934a735bba4bc5dd89f85a348253092f42378
 convertRaw	BT.709 Linear	CAM02	8bed75bdc7d9008755aa5c2bb080c57c92402cb9d3e0a651900e95f71c0dd1c5	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	BT.709 Linear	CAM02 UCS	52add017a097dfd6ca15163699242385f079da672b73515a47400d0e33d3dd63	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	BT.709 Linear	CAM02 UCS	ffbd6e08d648f015bbb664760e0bd572989bbb25b2fa49bc1d955f9647ab52be	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	BT.709 Linear	ZCAM	92aed46c5daf7a39fe57146d141e9408d0e0d3986346c06e1a76a66f92ec2c97	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	BT.709 Linear	ZCAM	796fbf3eed87dd04e93d561d505d23a8b9ad9a1316534dd00f193f31ff39e0a5	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	BT.709 Gamma	IPT	a8683577b4308099fa03397099738ab53c0b2c414982e8eeacec059d2d4f8e35	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	BT.709 Gamma	IPT	2ff8cd932a7c4340058a710e4aa7db56d14df927d780c486aa0f4ddabb89777d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	BT.709 Gamma	IgPgTg	eaac0e86ac8f378bd9d31ab001379926cd935b3668b6d584f9bff0460d3dcd6d	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -73,6 +85,8 @@ convert	BT.709 Gamma	CAM02	a28a61f483564b036d2e62fd2b827b3648bb7d181850e892452c9
 convertRaw	BT.709 Gamma	CAM02	0d715185e02c46922c436db272ca26d96fc0e9b6d007125cddcde70182461c91	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	BT.709 Gamma	CAM02 UCS	8c87d38bbc43bb64274e4928af7c0104bf377fe130367156c04a463ae76a1357	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	BT.709 Gamma	CAM02 UCS	f5d21b964fa270d23561ac6e7105ccc6da271beb5e8e63abd0ce80c09ef98c6b	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	BT.709 Gamma	ZCAM	65e11f25bee1af6fb4edf519fec55a5fc274ed1b99c3fcd1c6c3ea58e58edb61	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	BT.709 Gamma	ZCAM	2edd4db158c6e4b2db9d8bb70c4a0f31fa1dca763b396fdd898aaf7892c1e268	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	BT.601 Linear	IPT	33136c04736b4daa76dc3aaf340016d3f3f08338ada0cefb24532289c8644481	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	BT.601 Linear	IPT	aa615d13ebdad3d7a82cb6fb8e94f2bdabcfdab426c1681ce2bca43bf7137854	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	BT.601 Linear	IgPgTg	bda5d7ec931937d32c1e38bb22db4c4945acfbca2dbdd7dc00f2f19bea07af6a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -83,6 +97,8 @@ convert	BT.601 Linear	CAM02	de4ffcd49c3d142a3ba708d5ff33a2764bcd8a9ed7fb0cbb3c77
 convertRaw	BT.601 Linear	CAM02	a2b16a331e4b071129b501d679caf118d69ebfef5052208dd854e938983bed3d	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	BT.601 Linear	CAM02 UCS	79f1cdd20e0559cd3cbeaa218fe90fb5b6109d49cf58909d33de9e253e7f51df	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	BT.601 Linear	CAM02 UCS	e74a8e88232628db99c18bb93f52460283f0002fb206a3f000fcf16ebf205137	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	BT.601 Linear	ZCAM	230dce6fe36c154a47e41d6b06faeae780de587dc5f4bc52499d4c331ad5f43e	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	BT.601 Linear	ZCAM	f86a9e17d3f96ba07859cbaeece7ca6ed00f23659c82dd748f1f0f2ce880b1bd	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	BT.601 Gamma	IPT	e56e94230ec72416d7772ab6def45259cc8361ed493ba4b95fd3c5d86c818054	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	BT.601 Gamma	IPT	f66102f4889d3ba0cd30e2df643fe9a62ed9415398b9d6ea08c206a5b6d26fbd	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	BT.601 Gamma	IgPgTg	46f79966f69584aa9dac666bd48a50368e0d860f70810b6e4d32167f7790fc5c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -93,6 +109,8 @@ convert	BT.601 Gamma	CAM02	3304f0bb42e74f55c08194a6cdcd5937229e8e6f2fe65356613e2
 convertRaw	BT.601 Gamma	CAM02	69dcb489345f581f8ec13c00df63b48ff4f523aedca63384646f8ee642cd0550	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	BT.601 Gamma	CAM02 UCS	e0f6c0489e6b3fe661e79bfff2bfc95fde9e84c1a71553dea61030bce1428117	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	BT.601 Gamma	CAM02 UCS	2c094a8d8de8506ddb4468a3bc256867d6e4e4d37753c3996b838c187b083c35	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	BT.601 Gamma	ZCAM	c48dfc5b983a3055f14231a4c92070aa5bb305992b77441488bc210d4f0c8052	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	BT.601 Gamma	ZCAM	225ef3c51462913bdfb4faeca2ad58afc053d197e050e9411a4b575c01b184f4	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	BT.2020 Linear	IPT	a5a1ad167f40b8ec8fb834a7fd609bc746d396f98727d8e1ee0770be36eef804	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	BT.2020 Linear	IPT	fefbccdbe2c913f53400eb5bebf2f55aff5512b49fca8a2c6082969a3e25ef19	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	BT.2020 Linear	IgPgTg	1bd19b7043165bf89e3527194e529be1d1827770cf4efcfa96767b53fcdc0aaf	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -103,6 +121,8 @@ convert	BT.2020 Linear	CAM02	815331c20238faae453dd2f59e8b835b280c5fd576d5e02922f
 convertRaw	BT.2020 Linear	CAM02	b9061c06683033a601a0eab840044d06a3a564fa27604f2a2a7291c7b4159671	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	BT.2020 Linear	CAM02 UCS	18d1f568fbfbe4697030a72c7817625c3f10bf81eca367edda1dc7487ca39e06	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	BT.2020 Linear	CAM02 UCS	bababd45a273041e50b930d762927cab4eb471936e621f32ecd33319db8a6831	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	BT.2020 Linear	ZCAM	c95178eb97e1f94361161015800daa57c13f8f01b520133878f2dabf8b9ba11f	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	BT.2020 Linear	ZCAM	931dcae1e25e97f041c691922d1865ca3a335427180bf4a413f25dd25f928fa8	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	BT.2020 Gamma	IPT	18490ae557f2fdb1d3c36a4d756d8701564b0cdbf0efa30ecbad7630288f7e2b	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	BT.2020 Gamma	IPT	1b85d88c416f5bf62c2b94082098714b63a9b67ed837755eb92a00aaebcbd175	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	BT.2020 Gamma	IgPgTg	9ca8958fd57e148a6582c00402aaf0a67f65fae66f72d34c342a607d10029a7a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -113,6 +133,8 @@ convert	BT.2020 Gamma	CAM02	70532bb32eaf95ac7075b1492ffc75340e70b6f1ac9a112fd424
 convertRaw	BT.2020 Gamma	CAM02	81ef7ce077c36fcaa29ca148b9cd6df90ea9efa24ca1ad8a2fd40eeecd0c9ffa	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	BT.2020 Gamma	CAM02 UCS	a37b6e4373ecf80cff68ed9d71c4e62076a8025e2d450b8da919d264455df273	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	BT.2020 Gamma	CAM02 UCS	1ef26c1dc20e93e5427c3c3f612f0e6b82c7e533d1f2665cad048bba02995cc8	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	BT.2020 Gamma	ZCAM	65f1cb9cab2ed9fc0b650d531407a8f233b6a9acb6e822ef06ad9bef9b020cd0	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	BT.2020 Gamma	ZCAM	122c0fe8b75d53ca9b08d49f8a937a7a5376a4738a6be45ba6ca85ff91ebedbf	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	Display P3 Linear	IPT	2372a32fd718c87a1035ecae18aa6ecc4587a38f237b8a7974aacfac7597605a	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	Display P3 Linear	IPT	44a5cd28f059446c3f040c51a74f94157c36b20cebd0de2206ace73f2eed5863	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	Display P3 Linear	IgPgTg	a14cf62dcc14c7767e35f47027d5cbec4d7358e0146fcecdd0f38b9833f5f43e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -123,6 +145,8 @@ convert	Display P3 Linear	CAM02	11d00b9838af409e2c3b7ed0164b3af375609907c2aa31cb
 convertRaw	Display P3 Linear	CAM02	d4906a5839cbdc3927204c89b2aed316946637975bc97c0677b0cbf4164eae09	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	Display P3 Linear	CAM02 UCS	f8bf4ebd16ea8f4a1583e7b9f8b2de6ab2b7ffa569c45e44d5e9aa94fbd31753	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	Display P3 Linear	CAM02 UCS	1ecd2eb310f5d3f9278c69993cafe57264835428a6286d61051cd0c1a177376c	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	Display P3 Linear	ZCAM	86f0314b926850d8ece40519d0bb6e1ebb9def97291c401a4cc357bc2378ce43	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	Display P3 Linear	ZCAM	c85c04256d8f1c66839e0dd1acac03bb40cd212112a80178d5863757c1b2af14	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	Display P3 Gamma	IPT	ad854e325533f0a63c18131a24e2768ecc3bdf9e860c0cded35a56d8ecaeabce	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	Display P3 Gamma	IPT	4144f8bd82d9a11ab4920c9e1e28a9f528d97318c7178809c28664647616d5cb	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	Display P3 Gamma	IgPgTg	ffe555d12dff5b338ad655c5ccf279cf3f703524e70e15cd69a6b27f55c3da92	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -133,6 +157,8 @@ convert	Display P3 Gamma	CAM02	2efbc80d2b998fbcf1f9126f63ecad3ffff15a52d7167e19f
 convertRaw	Display P3 Gamma	CAM02	465535a0dc541f247a99c206ac6128f424a386601be36686a37abec22bce0745	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	Display P3 Gamma	CAM02 UCS	24ad1ba4788cf54251e10ac89d1c967d0306d6f37d8118feec72dd298619c1e3	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	Display P3 Gamma	CAM02 UCS	f9a5d7cb6f69c1ab930d04ae59ff6e2e75b2fbd774ed6fe858182e9c5498453c	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	Display P3 Gamma	ZCAM	5ca77114141aa3ca48d51224cf4f6a542788606bebb9c693f82b7dee3b1b1c34	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	Display P3 Gamma	ZCAM	2713c0aa95383e09639db06d2fd097b98a8631214ed6e16177e5d502eef121d1	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	Adobe RGB Linear	IPT	1ef7b9b2c0de23d6c824518fcaab2209102e2d037c1a9faa104fb7392623d3c0	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	Adobe RGB Linear	IPT	725415a407f25bbb8646cf7c9e6380cfba8a023dc19d71c26f26123af808dfe0	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	Adobe RGB Linear	IgPgTg	96cb6f7b8605a2869ef439b1de5e5bfb50af2ff4e749cc64de72dd3b4c0a2232	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -143,6 +169,8 @@ convert	Adobe RGB Linear	CAM02	bb0b8f3a7df54d0b6ef411a37b0dc2dc0276d091336a5703d
 convertRaw	Adobe RGB Linear	CAM02	ef08ea2475704fa8da2414369fcdb0c600f27fbc15b282b2534bf6e3b11a8ddc	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	Adobe RGB Linear	CAM02 UCS	f5bd4304741e8385cc7343774d6c23c47f10b77a1f473db0720ed4393256202d	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	Adobe RGB Linear	CAM02 UCS	1b49c5db3b116483287ed93c8152a08c7075d8aee1d07f9152c310c9c90621c3	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	Adobe RGB Linear	ZCAM	97836fb641ee5821692029aa9cab81d738b022ee59b804478ab82b5efa7058e2	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	Adobe RGB Linear	ZCAM	5d9843a5abf1d2e4da29c2fbedd60905d7a80fe3f94a5d6b95ac01d4ba7ee57f	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	Adobe RGB Gamma	IPT	633c905fb92f684a769cc85e686191a28c11683a8f78c359a5fc519b89043d31	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	Adobe RGB Gamma	IPT	5fbf506f07fa00bb15a37f6acd455c50da5b38114c04427c9b866742f8dd51dc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	Adobe RGB Gamma	IgPgTg	8dbc87e1587e9a5142a64b463fe5ab78f347692fd75498a31035c747f5bcfa1f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -153,6 +181,8 @@ convert	Adobe RGB Gamma	CAM02	953f3cbf88d7dc531a5fe841cf08e74286785bbb80376cb151
 convertRaw	Adobe RGB Gamma	CAM02	bc388267a25ae16dbaa7a192cb96f481866511a7bf14d94a0f7cc2497a384c50	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	Adobe RGB Gamma	CAM02 UCS	b95e7dda57d8841c2fba740044973ad92347515a909832de3555f87c4db30c25	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	Adobe RGB Gamma	CAM02 UCS	1042515d33dd82a732c8709caf1b01078071f07d9a17e1529cae24c5c79b8162	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	Adobe RGB Gamma	ZCAM	6656182179d1757165ffdb5040f893f82e0adcb2e2e0e515afea12dcdf5588ac	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	Adobe RGB Gamma	ZCAM	31db8edf9f448a55527991d7555cc947d4d3848a14b7025e0780e58bc976fb40	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	ProPhoto RGB Linear	IPT	6b1437becd88a3c910077c82a020e9fe1474dd9828257b868404d2418a876827	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	ProPhoto RGB Linear	IPT	611c6b40cc96f2a9903b6809408acb33c6ac20efe64573788caaadda786bda0e	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	ProPhoto RGB Linear	IgPgTg	2cd7f06406f34ecf46f1461e54cd5de2798f0042133c722877d555a10cd00204	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -163,6 +193,8 @@ convert	ProPhoto RGB Linear	CAM02	1dda52820ccea17ca52216d694784a0feb8663b4e8326f
 convertRaw	ProPhoto RGB Linear	CAM02	b90612c0cccd71d6f6531b69fc418b80ed1dd2f6f2088160634f53d3317f2664	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	ProPhoto RGB Linear	CAM02 UCS	0d18b8682ca85048e9d3b5cd723aef2d6d6881c4127779f9eb1d971a93b7abd2	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	ProPhoto RGB Linear	CAM02 UCS	7276dd29d1cf9ac342a9880b9054fef37f2908b713476ad12a652a45f84d7a21	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	ProPhoto RGB Linear	ZCAM	59c5d994f3b875c3ea7d46b5ec3a98bcbab04b66a55524dcb704a60b21b48158	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ProPhoto RGB Linear	ZCAM	81fa64aa05fa5339fab539a0cbef5807396492ed9872f89d83d0905b529347f4	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	ProPhoto RGB Gamma	IPT	5bb29731e0eede8e427e97a7f75a6c13550ac6390fa80814af7ec39bb39f1328	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	ProPhoto RGB Gamma	IPT	6aaad693440d396bf1af1f02245ddedb8e3360e11073396cffe72c6748c0f2bc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	ProPhoto RGB Gamma	IgPgTg	463113180b7ab9039ef9608794edf979b2046891c499a98979db212bdea1748d	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -173,6 +205,8 @@ convert	ProPhoto RGB Gamma	CAM02	6720d6e68708b2610a684e51af3cc707cfa3aa4e6946c73
 convertRaw	ProPhoto RGB Gamma	CAM02	5eb84d81bca0e267ebec501179b167fe629a824f84af193a9575670286375e0e	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	ProPhoto RGB Gamma	CAM02 UCS	465cbdd79151a1cea5a8860a3470a0f8f21f4b52fdcf2405441e744091253c9f	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	ProPhoto RGB Gamma	CAM02 UCS	abdcc58747ca809ed5e38dac0c006b34a61e621fb10782a6d9af84064212db05	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	ProPhoto RGB Gamma	ZCAM	af616b06ce7a16842b5f763b46561fe95780110c7809d3ae2dcdac018782f3e8	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ProPhoto RGB Gamma	ZCAM	e7065abfa5b4a697925f379f6cc10649a98eba56f2631da98010e4dd3a050847	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	DCI-P3 Linear	IPT	445746afeb09837f5b3d5c6e57eb6742d2a92835f1a73cc62056dea18e8c4128	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	DCI-P3 Linear	IPT	a8247593e673dd8168b1fc634483377140277576c39af63f51d025a116895f82	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	DCI-P3 Linear	IgPgTg	ca2652129f11df242159d3c3fb3fc90358d24a1b3df86a791eca1984ac86f4e0	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -183,6 +217,8 @@ convert	DCI-P3 Linear	CAM02	8f1c85f36a54a495be00f8cde9e6414a2e8a9e2df5de7a0af19f
 convertRaw	DCI-P3 Linear	CAM02	0b250f86b0fbef265b3b983bf8cb167f014ec3612211549d2dae8495a9d3611c	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	DCI-P3 Linear	CAM02 UCS	041e8e9b38e050b1118cef7294e6771a9f1c56fb11ed54d145f798206bbff15c	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	DCI-P3 Linear	CAM02 UCS	55b2492e55ed10d4364307fb3b766f44a78b7d863c74ab98cf270c67963a6662	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	DCI-P3 Linear	ZCAM	53b381492f4bb7a09ad3e6eb92dd270692077efa015114e031676e6356945d79	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	DCI-P3 Linear	ZCAM	4b49b7f61c4ab7929a8cd8d48d9c0468805edce933f7cdd48887a0f8c827c95b	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	DCI-P3 Gamma	IPT	91c3b7ffbe2f3b434451e14549165f362090017a6c158c3f60bd9e4b1f9800f6	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	DCI-P3 Gamma	IPT	ee2f23661216d0852db999e50c540786a9de280ef5e104318f1b5ce6d65def43	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	DCI-P3 Gamma	IgPgTg	1f04d48940995a79c4dd328ceeacaa7d9b8b38e3e36b52ce3b53e85b205ce288	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -193,6 +229,8 @@ convert	DCI-P3 Gamma	CAM02	5696a1f20e81281dd0a0031e6c3e78c4956d10634c35465ce7b09
 convertRaw	DCI-P3 Gamma	CAM02	ee94b25853899275684e42667675ddcb18f8dcc6a01b0bc7d77f237e5a1dfadb	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	DCI-P3 Gamma	CAM02 UCS	641e8c6b504033c4bc553cd957325df6f1544765edf2f0675af73607fae28f57	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	DCI-P3 Gamma	CAM02 UCS	3b5a97c383e18959dcbbebd7f0b9348775e9d540e2a00808d17eb32d24b12e3d	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	DCI-P3 Gamma	ZCAM	24c66fb171dcb7f4ea68377c8cd314875289778badb2d6663a1995deb8c89b67	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	DCI-P3 Gamma	ZCAM	9b48f60b065f5e99ddcf21d10d78d85f4d0c5b84e9bba4cbaf0a0ea46559fa53	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	EBU Tech 3213 Linear	IPT	cd0b0df8b1ecff880c91ff7c29fc4413b5745cda871238972c433f130e0233a3	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	EBU Tech 3213 Linear	IPT	c7094fffa0c5f1c971a946fabcce8f476d7b5e88b2d19bcf9c48e4984dfd72a4	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	EBU Tech 3213 Linear	IgPgTg	6e4b38e345148149afda78926ec45cde87c305ea8f35462fff6bccf46b3ee2ba	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -203,6 +241,8 @@ convert	EBU Tech 3213 Linear	CAM02	00e8fe60e314b2b219c82cbf1a76ddae2c71eace3f007
 convertRaw	EBU Tech 3213 Linear	CAM02	4b145f8cd1147f05e132a5a7112bb0bd35b897878975151bff5ea6c8c6ade56e	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	EBU Tech 3213 Linear	CAM02 UCS	b02e94f351cbe8939d08cfff6c91927e56fcaf0cd2efc4471c0d8560192abedc	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	EBU Tech 3213 Linear	CAM02 UCS	15584fd499981933a05440939dcb21f40881451fa206310438b5b9ec78d66261	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	EBU Tech 3213 Linear	ZCAM	92ebfd66f2d3f0df02152aa2897cfdea9139ccfd8e9959e6054dce4e3964f034	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	EBU Tech 3213 Linear	ZCAM	79b5a15a8164c552309ab6f4e2a1536814f69a1b4ae3f16d1e1af18e2ad825a2	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	EBU Tech 3213 Gamma	IPT	6817981397835428e927e55f7d8e1513fb4b1d941b4fc443a559a65a314a5f91	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	EBU Tech 3213 Gamma	IPT	ccc64fe2158df130ad9f7676e4cef319419f61c3b1ade36d8b1df2adcc30ca4c	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	EBU Tech 3213 Gamma	IgPgTg	a8170f4474de9ec05d29a83541466755e4bf23c7cac8a2b71a0d620392772c7b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -213,6 +253,8 @@ convert	EBU Tech 3213 Gamma	CAM02	c07348681b93f5953ed1dc126a6a80503b7035df46960f
 convertRaw	EBU Tech 3213 Gamma	CAM02	3cf68266cc14aa8c4175af71c1f5cc4c7b5acb4d4ae77c8b49966fb189100809	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	EBU Tech 3213 Gamma	CAM02 UCS	43c211fd639aae05550cf84460e3f1c044bffc794479255c4f83f5439f93f87e	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	EBU Tech 3213 Gamma	CAM02 UCS	34f3d218eec72160111a3dfee1307ed0e5f9dc822ab4c3ba98bb086d72e2c8d1	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	EBU Tech 3213 Gamma	ZCAM	78329ee013151297ca8ea7adca8625475c0900493324c288f645bff74878e603	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	EBU Tech 3213 Gamma	ZCAM	dd573a1a5e5b0094bc90ec9b09608e794323f4f6203a226006a130e6a2dbc5d6	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	SMPTE C Linear	IPT	33136c04736b4daa76dc3aaf340016d3f3f08338ada0cefb24532289c8644481	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	SMPTE C Linear	IPT	aa615d13ebdad3d7a82cb6fb8e94f2bdabcfdab426c1681ce2bca43bf7137854	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	SMPTE C Linear	IgPgTg	bda5d7ec931937d32c1e38bb22db4c4945acfbca2dbdd7dc00f2f19bea07af6a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -223,6 +265,8 @@ convert	SMPTE C Linear	CAM02	adf0df7cb0a040c2a892d63cd6f0ed51ce7ad8666bc04454055
 convertRaw	SMPTE C Linear	CAM02	a2b16a331e4b071129b501d679caf118d69ebfef5052208dd854e938983bed3d	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	SMPTE C Linear	CAM02 UCS	fa5dc8949011b7bcf5e1c79bfc965309c652d7ca84ba3c4af0e5ff06d38a6317	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	SMPTE C Linear	CAM02 UCS	e74a8e88232628db99c18bb93f52460283f0002fb206a3f000fcf16ebf205137	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	SMPTE C Linear	ZCAM	230dce6fe36c154a47e41d6b06faeae780de587dc5f4bc52499d4c331ad5f43e	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	SMPTE C Linear	ZCAM	f86a9e17d3f96ba07859cbaeece7ca6ed00f23659c82dd748f1f0f2ce880b1bd	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	SMPTE C Gamma	IPT	ae27ec9184537777f84fbee5cb118476b6b74ba45b270169efafd8ee507c9d0a	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	SMPTE C Gamma	IPT	172213c0496e3d320ef2e2cb3c098a34b71a67c564b7a08fd34557dba6a93f71	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	SMPTE C Gamma	IgPgTg	1c74cb1fe6d55ae8a71770fece0874c12a1d5ac8be9c8bc71eb1c7745d7c3879	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -233,6 +277,8 @@ convert	SMPTE C Gamma	CAM02	f9f4ca85bd3430ef4ae44586a10248c5d6aabea65ad2a6ae5107
 convertRaw	SMPTE C Gamma	CAM02	6a6e88ac9b5af14689c057c9d98c6c4d87d7fc7b2e43d0dbde13fc4629f9f056	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	SMPTE C Gamma	CAM02 UCS	e17c2cec298ad7fd2acc80cb51b1f084c94f7da150afc1c61eef3f9aaab29dd6	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	SMPTE C Gamma	CAM02 UCS	532c1d048be889dc48edd0edf2388d396238ff53570e61c2672e659b5d5fe0d6	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	SMPTE C Gamma	ZCAM	15d081ea216643586a9f30936e5e321ae6da670412e2fd0098a91d4576c3a963	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	SMPTE C Gamma	ZCAM	34bee7743e76a376a55c06fd4880bc6537f7e4269449cea85e86eb46015ca14f	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	SMPTE 240M	IPT	7d79c9d61783eb18f542c1f1d775cba64a86f4458dad366a2467c4540e16fdc2	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	SMPTE 240M	IPT	b75ba365ef0388a96784a2f2430addd9a68c89d0ace554e6975469f6b2948312	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	SMPTE 240M	IgPgTg	0eb7b92a9c64886427649ca4b2f7496d2c3fa6be97af53d89668c8ab4dcd4369	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -243,6 +289,8 @@ convert	SMPTE 240M	CAM02	d6a3291e8a7e088e7a94a0045c8c8adaecb9f8861d439e83f66dfde
 convertRaw	SMPTE 240M	CAM02	9c9f081146ad6c02b01803a8f197f0c4aa434701f8a8846bb6a71112abfea2eb	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	SMPTE 240M	CAM02 UCS	8e6b8f99c18278c63faa9c32a355007d596c3a659a15d16e67236a8d3bfed048	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	SMPTE 240M	CAM02 UCS	59bbe61b7877dcc476da5f8b052b35a2590383ac9c38264c0c8634df48a0ecbc	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	SMPTE 240M	ZCAM	3c3bfd7738d41ac54e5c1bf9a4da0a5f4f668aa639db1f01dac8660678a85a27	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	SMPTE 240M	ZCAM	7205674fcbf5920f5e28b8743227c06c1ac83bf74e2f3f043b5e8c5cc02d621e	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	DaVinci Wide Gamut	IPT	e2d72faa74b9a7c594238203066fde1bc7f47c30a9b1f4448252f1b38df38b7b	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	DaVinci Wide Gamut	IPT	f3ad2856262d0fe90b1029f5366680ca9646fb37b08733e4995b1ef6a67cd55d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	DaVinci Wide Gamut	IgPgTg	aaf3c2ca894943dc4d142a947eddc56ee3585e7933b9fd69716e5fef92ab6f1d	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -253,6 +301,8 @@ convert	DaVinci Wide Gamut	CAM02	49e04b2e777ed70a9c6bcaf02a24902e3f7c2cce257acf7
 convertRaw	DaVinci Wide Gamut	CAM02	4e3015ed90f530d4ca4bcc8ec0e9cd35dff236b4e29dd000a5db9a3ffcc8dd66	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	DaVinci Wide Gamut	CAM02 UCS	8de0e355ff662418f6b9d827518317f538266e0761f489b36b8e61ca71186dcf	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	DaVinci Wide Gamut	CAM02 UCS	74aca90822862288d025e18a1ce5f999775253a2611742beb14aa85502789789	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	DaVinci Wide Gamut	ZCAM	b5c10b76d8fb5fa8ddb55b4bcb519e0806488227e0d3247904aba43d5d4c39a0	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	DaVinci Wide Gamut	ZCAM	f8938605ba4ae2493c07f440187f54d665debd8af1035ece44b175f4a5298f4c	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	CMY	IPT	031b8fa79167367bf256886d4c76ccbddfa9c44994774e1f1f9c5a6bf9afda3d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	CMY	IPT	c552065f540d6a1ac63c76135d8cae27b25e645d4598646667e2bdad6ac80be3	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CMY	IgPgTg	c417ef914b449a7832cbc28bc95f1ce213760d81c4c835ee175b8dbcdd2c14a2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -263,6 +313,8 @@ convert	CMY	CAM02	21fd89f80c87f67fce9552549d475dbd3588a46d3edb0da1c2bcabcce8310f
 convertRaw	CMY	CAM02	a1b3ec1b1655af514a6e411f68d0009aad1bb720398aa6c51ec4a0bf95c4951a	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CMY	CAM02 UCS	f56d2e016af686fcca4a5afd422ecd44b641c91213672d5ec86a594a3451e688	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CMY	CAM02 UCS	924cfd24f7897eec52baec3cf6bcbe480a0f426c72a2559d5af80b51ca3efd77	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	CMY	ZCAM	bdf91b15ecb944bd284e653b594aa55c32796f5a7b50c66134e96d9dfef88b06	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	CMY	ZCAM	492c5ae6ee63977004b42116d6b56983abec47b1addf775775a7081ced9fed37	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	CMYK	IPT	e5efb0aaa6ea8980d1714762ff559f78c6f3d1ed79b0237d8e5653a40b55abb4	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	CMYK	IPT	55e7c42bb8046ee1fc16fbfc597031611b4b7952208d3e3ad30f4e2e1aa494e7	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CMYK	IgPgTg	6ccbd4c9925b3483a94eb92e0b19d503d55407f1bee6ba5b83afbab27824a524	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -273,6 +325,8 @@ convert	CMYK	CAM02	1433e9a10244e0f3d1025a1b27c7e12f803bd888240fdbdf4aedcae0cb588
 convertRaw	CMYK	CAM02	9d75340dd44fac675c3ff3c307d3a54faa0a541c42f4eea1b2fa448f7586ecd0	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CMYK	CAM02 UCS	d42144338e7dffeeb7aac0f78588dc3fce716a41e67e7357e3a85961020d9505	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CMYK	CAM02 UCS	e02acff3c5aa4910c232265fa2cbf2bf616e912ca3567ecda03d777cb2f4b10c	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	CMYK	ZCAM	a644595429439757993c7d2b95535af56eab4aefc9ec683e2eb41ccf7986375a	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	CMYK	ZCAM	41dc52067213ca4b06efcd8c0544c107df4cf3ebba1f4fe6ad9534c6605075bb	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	RYB	IPT	25d498563f532f62ae128d43cf3b1efff13639063e090b795fdc2353aa08d092	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	RYB	IPT	fde17ba59a3970b32d27ed6d7c6ddcd92451407afa18287a582cc3dfb53dc3cc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	RYB	IgPgTg	2600925cd11c5f41982075783cca8dc7003168a5bf731d88caaa842bddcb0697	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -283,6 +337,8 @@ convert	RYB	CAM02	624c75b5ec7b4533c3b2acb7ea29df51844a9fb1b70d00c10d16369dfc75dc
 convertRaw	RYB	CAM02	996d5320aad4073eafa5742051126c0522fb1e93743cf8f90487951c7a423d42	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	RYB	CAM02 UCS	a361531e91548adfcd888ada137ce21cb241913065ac057c767e543334608b39	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	RYB	CAM02 UCS	2de07b84eb90bfd7f0560361bd49f2c7f88c16be6018c7d661f19fb8e6a61337	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	RYB	ZCAM	06757cceb91751ad4cc81691211fbbdfb7b1ee681a78da17cf3c3251f27ec241	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	RYB	ZCAM	2ed52f5e63e3898b2bdadbdd1b04ae04ce0a40f64a44300774d9a4ba7ff287e3	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	HSB	IPT	5d3f45dae0c0261f64f6134d30072edce84536d543ecd18a862c1ebec5223cab	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	HSB	IPT	6fd9da6f104d6d72f231dae063070d6fc96dae84ea0657f21f700587aec2e0b7	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HSB	IgPgTg	f33f80a72b96806d51240c81526def21ff80a4f56a2d084f5aeb3673efbfc95b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -293,6 +349,8 @@ convert	HSB	CAM02	cf807a9f99e44849b9bb56faf22ef8a0df1297e8a05c082ef3a837e6759548
 convertRaw	HSB	CAM02	be79b9aa87c427d53857ff4736c968d61bd21a87b944b89ccbf3693c8ad35fb5	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HSB	CAM02 UCS	d0a38fb56205763cebdb24bd76eccf8addafe4ce31b07925c00575ebc73fe0be	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HSB	CAM02 UCS	384b96ccca1953d46cfe7c32c8ba79e53b30c7eb56af4129833ad6abbe345376	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	HSB	ZCAM	ed046245b847e7a57ff0adc8da5bc1b29432c65f6c79e489b4bc720233154f04	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	HSB	ZCAM	fb7fcbd47c9c2b797143bbc51f00f54d34a527cc45e771c9cf232696a75e7181	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	HSL	IPT	5d1920272f272fcaa367bd869684ba30a68b223feeacf7b1ab23037eb731a62c	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	HSL	IPT	a088ee7d79128b7e42c087a48611e64a692a870164ef5ce53e3973d59012fcfc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HSL	IgPgTg	18834abf2b6bffd114bc47b9c55889aabb6c954963ec58eed488db1da3ebd200	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -303,6 +361,8 @@ convert	HSL	CAM02	5f1ca90b8e1c65a9760f9e6fcbf1795850f818715c4ff203cd6ccc564e25c9
 convertRaw	HSL	CAM02	0f47f62b8b50cc68c0a33131f53a3acb56bfb23649ddcd55337307c85adcfa84	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HSL	CAM02 UCS	7b5e12b882212c1dfcf7b21aa420e53eddd2127aea7b457179bc1178448e7558	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HSL	CAM02 UCS	1d5c5e2a886cde57e9664f224da3bbe23a885c503cf04dd67180ee9e504101ac	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	HSL	ZCAM	b8928d48a78606cb40be8a0aa9630a81992e36f1c423a842d749e2c393ac03a2	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	HSL	ZCAM	6a607bf88f10105c2535e8d4debf109cf64130eb5ae99b2ce00184dbb41b7c83	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	HSI	IPT	3e40a68a218fbf1481b2f9700a592c80016b965548d2f7dcf8dce1f535201938	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	HSI	IPT	eeecdafdd44cbefdd336733fe3dc48b9f98e148eee2bd6fb6420f41652a28331	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HSI	IgPgTg	1e902fa5a638ac735ea20b6cf610094275afb348d7390d9bf7b58682aea4e4db	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -313,6 +373,8 @@ convert	HSI	CAM02	08d15f4bfbb8cc5e3b8c727a48d1a68c7f65a062c7360d9e183b26e275ee79
 convertRaw	HSI	CAM02	08d15f4bfbb8cc5e3b8c727a48d1a68c7f65a062c7360d9e183b26e275ee7913	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HSI	CAM02 UCS	b93864ae9286fe5f65ec1467e8a4be69dbefd40d1513cdbcc1f614966a091d3a	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HSI	CAM02 UCS	b93864ae9286fe5f65ec1467e8a4be69dbefd40d1513cdbcc1f614966a091d3a	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	HSI	ZCAM	93534a3cfa61647c0bf2d80e98ace1aa7e9a730542c96d37d13e8b0972e78fde	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	HSI	ZCAM	93534a3cfa61647c0bf2d80e98ace1aa7e9a730542c96d37d13e8b0972e78fde	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	HCB	IPT	20dc7e14bfb831d44e39f93c0067d1083f2787e0a4c13a200a12c21571dc23a9	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	HCB	IPT	58d66ea1c282576b40959c8828ac56912e6b0f592c3142619d42ef5004cef35a	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HCB	IgPgTg	0ba06a808a4858d39f64542e6645bfcc7cfb6cab6dc19afac8945890f75179f7	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -323,6 +385,8 @@ convert	HCB	CAM02	6f89019e28ce124813e322ba7d0280d0f29bf1dcd372068348a680da81cf89
 convertRaw	HCB	CAM02	c52a24f7a4eb0ad092daafa9830edb30414961da81ad4a81a02401022633fca1	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HCB	CAM02 UCS	3df04054d2ad5a2da5d1d2d708c45dfafed1a9a693a25ded1c544b9c082e2730	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HCB	CAM02 UCS	24fda445e891c505bf446da462ffc3a1be77fb9b3b75a1813603c6791eec7a3a	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	HCB	ZCAM	e1ba3dcd902c252fb7d96623e3b780603034676d703888fc7779d817b494ab23	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	HCB	ZCAM	5996261bab2d891ac93fed6625bc015a5fade56b8b4763609d5ffd8ef379a5b5	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	HCL	IPT	829b14dda9e46eedb3197be697eaf97d108ec3b7d35b27e35245cf5778a18d17	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	HCL	IPT	b1d31bf6e08838346c906f24532e0562d6ea816dd3872f1841b11685f89d8b36	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HCL	IgPgTg	d753dc2e5f05145bcdc1618c0afda092d2e292bbad031d44788f03f5599d72c8	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -333,6 +397,8 @@ convert	HCL	CAM02	dd5a491b03da8685814856356375cfdf3d9975d46f994b35d8eb103f09f96a
 convertRaw	HCL	CAM02	dd5a491b03da8685814856356375cfdf3d9975d46f994b35d8eb103f09f96a5f	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HCL	CAM02 UCS	83023a3e564c6b416c771038a5aa97eb5d5645773dc322b8a5f5c18a7d40d94d	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HCL	CAM02 UCS	83023a3e564c6b416c771038a5aa97eb5d5645773dc322b8a5f5c18a7d40d94d	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	HCL	ZCAM	e74d7428a863795afd5c6ea676420f19cee49e9d5fe0a0884b273481aa5e909b	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	HCL	ZCAM	e74d7428a863795afd5c6ea676420f19cee49e9d5fe0a0884b273481aa5e909b	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	HCY	IPT	05455d3b0148b867d99522411671d9f0e7a52dcf78df8dcc3eb275fe4a54f6a2	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	HCY	IPT	707e5e755bb75507983773885a2378f590145615447fca5d968ec7de8385db0c	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HCY	IgPgTg	ac348e01e565fdc243e27d29d744d7bec5a85b0ccee4398a280514bce212694b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -343,6 +409,8 @@ convert	HCY	CAM02	3f4d659bac1ad2c233b78f6f0f23eb34c7dc57ff6cfce102dee45c15e646bf
 convertRaw	HCY	CAM02	3f4d659bac1ad2c233b78f6f0f23eb34c7dc57ff6cfce102dee45c15e646bf17	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HCY	CAM02 UCS	8613a744ee2201db67c58caf05cc2019ca4b3634af1194549bdfe46a4e82f34a	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HCY	CAM02 UCS	8613a744ee2201db67c58caf05cc2019ca4b3634af1194549bdfe46a4e82f34a	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	HCY	ZCAM	ff134924fde6e33ca1e7d410f0c27360e5047266a5a9807dbc957fc45c53f74d	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	HCY	ZCAM	ff134924fde6e33ca1e7d410f0c27360e5047266a5a9807dbc957fc45c53f74d	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	HwB	IPT	38d0a93a5d7423a2d43a17fa407478056ec093c2382f3bcb4426782953c4ffb9	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	HwB	IPT	f6ac7ef97814acbcda8e1b7b5a321572bf401a3c928623f4047f9a791b436859	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HwB	IgPgTg	4d54ee5cc36484a690f1b75250cbe6bcf4e3a0697718eb252e5fdcce0586236c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -353,6 +421,8 @@ convert	HwB	CAM02	ad57038104530c46191c186b8f90a6e86edc30a7430f3b78f4e92e3c0e0f4d
 convertRaw	HwB	CAM02	719c95298104adf3fe6e9efc90952ef7c26cbae405cd69a072c4a4423af6e0f5	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HwB	CAM02 UCS	84ddd1da1f894185b47b14580001a8a03272d13d95f335035d244bbd3419b16e	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HwB	CAM02 UCS	508248199a9f26cd98771c53ae63658c760690ced5b3e116314221787d26887f	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	HwB	ZCAM	13b701a44df9faca8a1beb1a95e4d4218ee75d35866dd8b76e454ddec1e8c9e5	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	HwB	ZCAM	6b3df79e28fb0306424e1232015a43fb7bc5372837092fda6f6a848e2a1fb40d	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	HSP	IPT	6000073ea0f0caa02bb64ce9e7d285537062372d84f6429eddccb5d1cc93ea25	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	HSP	IPT	284083ddb24a6cf617ee26020c80744ba12e2dd7aed8520aab07074121235110	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HSP	IgPgTg	b33292a6ae540249fb4e348b0b0f4390b453a037f06890c5f24d5310937bc6a4	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -363,6 +433,8 @@ convert	HSP	CAM02	81138301379b259c37b3a4219ebac609b2963129c9be3771d0efac97ddd4f2
 convertRaw	HSP	CAM02	81138301379b259c37b3a4219ebac609b2963129c9be3771d0efac97ddd4f2bc	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HSP	CAM02 UCS	cd45271644fb0915f522f317eca82bfa6dfbe75ecc5fd870108edd8e49f5ca07	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HSP	CAM02 UCS	cd45271644fb0915f522f317eca82bfa6dfbe75ecc5fd870108edd8e49f5ca07	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	HSP	ZCAM	f25f098782dd874958b8a96f3cc7c71ce56675a8853991cbd5bea09812510f9a	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	HSP	ZCAM	f25f098782dd874958b8a96f3cc7c71ce56675a8853991cbd5bea09812510f9a	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	HSLuv	IPT	b2a976f0708c0c0fb0ec3ccb91efd904649cb706cd011b2c16e26ab0f81c8cc6	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	HSLuv	IPT	7bc75653fe20acec09b3ada3565fa878a2e50dcddfd09f739a90672d4d4eb170	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HSLuv	IgPgTg	b1ed7163d2f9721ba61914e2f11901c49c30d9142add2befcf9a4cb0a19559fd	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -373,6 +445,8 @@ convert	HSLuv	CAM02	eb8299e19bb47586cb7f77a049e97560be5b806a5dd3d18e9e8deb2808a3
 convertRaw	HSLuv	CAM02	eb8299e19bb47586cb7f77a049e97560be5b806a5dd3d18e9e8deb2808a31aae	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HSLuv	CAM02 UCS	b66257a05c8ead37ce95d8a6e23ff2d645f7ecafce5bf2e41d82252899e37a13	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HSLuv	CAM02 UCS	b66257a05c8ead37ce95d8a6e23ff2d645f7ecafce5bf2e41d82252899e37a13	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	HSLuv	ZCAM	066b919fac375422fb7f6b56c0eda050ead806c9c6bcffdd3887e7f884846e97	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	HSLuv	ZCAM	066b919fac375422fb7f6b56c0eda050ead806c9c6bcffdd3887e7f884846e97	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	HPLuv	IPT	5eee3e04cdc26a5a1408953b4e3e0e48bf7a098b43e0792b230903c1674bde56	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	HPLuv	IPT	0898c17c92cdea27c7780cfb06c6add7ef3da156144a3c45f0ecaaca2bda3149	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	HPLuv	IgPgTg	b3184ba52a4f2f2dcf3f4847c336318fab971d51eb4589fde825453baeb3ea1a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -383,6 +457,8 @@ convert	HPLuv	CAM02	3fa7c2d5d618be041c1d15c137f8fb99a627b54302ca264916629c51a9aa
 convertRaw	HPLuv	CAM02	3fa7c2d5d618be041c1d15c137f8fb99a627b54302ca264916629c51a9aa291e	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HPLuv	CAM02 UCS	c225a52d3df7454052b674dea0881480cf6957cbc438ec3b0cff2a26d75b444a	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	HPLuv	CAM02 UCS	c225a52d3df7454052b674dea0881480cf6957cbc438ec3b0cff2a26d75b444a	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	HPLuv	ZCAM	78d022312a39f602b6218e0c17339f38847bed2b36db7e5d34df533f750055c5	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	HPLuv	ZCAM	78d022312a39f602b6218e0c17339f38847bed2b36db7e5d34df533f750055c5	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	Ok HSL	IPT	e1b627eea4e996dab5da365f7769359db3fa91ed05efb7d95a37430adc868bd5	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	Ok HSL	IPT	b7a4dc8656392577e17d47153ddfef7f8a1ec377466a4812b73c4b5ee10ae023	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	Ok HSL	IgPgTg	ccdcc4cb2aff5e20bf41f90944d0529fd95ba56d02c397313c38f7d480f78505	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -393,6 +469,8 @@ convert	Ok HSL	CAM02	696fefc2ae3944ed82970c939fb68262798413224b756dd54f8769e490c
 convertRaw	Ok HSL	CAM02	696fefc2ae3944ed82970c939fb68262798413224b756dd54f8769e490ccb56c	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	Ok HSL	CAM02 UCS	4f7526b6e2857ea9d48c255f7e8f5fcfe1b0e4487bc34798aa8edb30e2ffa277	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	Ok HSL	CAM02 UCS	4f7526b6e2857ea9d48c255f7e8f5fcfe1b0e4487bc34798aa8edb30e2ffa277	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	Ok HSL	ZCAM	890b98bed91f5fdf41eec2e87d95f04a7035d1e23d66f1fb857ef4a8d586f866	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	Ok HSL	ZCAM	890b98bed91f5fdf41eec2e87d95f04a7035d1e23d66f1fb857ef4a8d586f866	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	Ok HSV	IPT	ecb366fecfcca60cd14a0cdc09c2e96bf7c7d86ef07a767259998db098dbb73c	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	Ok HSV	IPT	80f124a44fb12438bb3b6b63bb0a7d9c07b600b2b51e8ada2e470e8fe2d0ddfd	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	Ok HSV	IgPgTg	1b68d82da308d8faafe1463ef72b48de46877cdfb34947b79d9ceab788d05de6	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -403,6 +481,8 @@ convert	Ok HSV	CAM02	bf6a49a7fec665159c4e97802381d1f1bdbf3b8f5031c4394b8541dcb2f
 convertRaw	Ok HSV	CAM02	1f5fc9b6a0020426061b117c84e3bc90f23216d6750c8d2de202f29b942a3f0d	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	Ok HSV	CAM02 UCS	50093f616908789e6c5e56a304c9dffb1b7d4e7d6152c61dae8e6bb0e0bb5c94	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	Ok HSV	CAM02 UCS	06aa5cf9fa743b6e3e5fa76d29545a8b9ff29f00e0042e97dad20b277fa67a62	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	Ok HSV	ZCAM	d19e64967d7fa47fe9326028503be97e28c9687ac285f5becd0fa2c164136760	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	Ok HSV	ZCAM	24c4b197062ac0ce5cb8f905aad262c7be4a06f01007981263bf44a87ec705a4	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	CIE Lab	IPT	bc43749a072b2982f2c9bdac384aa0b79846acb43d488bafe594bb43a09f1fa9	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	CIE Lab	IPT	3387bb00c1e87626193911ecec6495e6c22b4807af4e7cdbce48ab360378fb90	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE Lab	IgPgTg	57d29d3b67c3f24068ee224c91c8ff76f341bce9b858390eb669758f5b129d98	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -413,6 +493,8 @@ convert	CIE Lab	CAM02	35b68ab1e05be807d826a57c393cfca468149ed5aad70a9376d0fa0e57
 convertRaw	CIE Lab	CAM02	e635b3db4424870f18ebc0193e76a4b378f452bf3c81c19f1c956f38f3b54e3f	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CIE Lab	CAM02 UCS	6faf72a3d1ac8f6d20058e21f5b3cd534b09dda47b9f5ad6607602cc608b612c	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CIE Lab	CAM02 UCS	669890af0b96a2d4b99a73bf84735b931e2a66770c284262cdbcec34242dc4fc	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	CIE Lab	ZCAM	8966f45475775e86e8a92ec2898e1b1f6012c061d23d66fd9e5f8f1d1f1c7a76	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	CIE Lab	ZCAM	d5b0cf680576b3347cddd93f31ec85adf9af3e42fef4dcd899f68b09be1b2b30	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	CIE LCh	IPT	a8d07912f6a54a2c1c0962f774feced8c84f347fe0cd32fe12e18bd8cff0256b	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	CIE LCh	IPT	9980b704a101911b921d6cef9ee38d5219dbe1dbfd39e50136095afe385a3d12	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE LCh	IgPgTg	b216dda208ae96b08a497e131f61dfa24311d500b1dc7531e356df58d82e40ba	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -423,6 +505,8 @@ convert	CIE LCh	CAM02	6bae86f480d40831130098250ca6fb51bbb880d5edee2e002279116946
 convertRaw	CIE LCh	CAM02	4c02d0f798bf56f201a97600d1ba64810f5f4a886aea7addb1e9e63230afd38b	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CIE LCh	CAM02 UCS	9d204929f338a0bfdc058a1263c3f93f3dcf7837000edf841f7a07798aab4e6e	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CIE LCh	CAM02 UCS	05e7ed7f3cc42d760da1cc43b6a1717fb09dae2e6a9618665af4e30d0b733377	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	CIE LCh	ZCAM	341e03d3623d550f90a455ce5e49fc18baabff096f54df82c9e6e381bec26286	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	CIE LCh	ZCAM	f4bf03767cf70190b084a4245167d17a27fa2ee040f8cf0021a4dbf122d15fb6	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	CIE Luv	IPT	d25e51ad195a5ed61bda11a97a0d775937eef3dbfd49c0b635bfba65c1b0bacc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	CIE Luv	IPT	8afbb38037ef45cf70e47d41403bcb92d91dc41f0a8894e9eb56d17a469e624b	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE Luv	IgPgTg	db91d91f68ed0907b4c0b7dbd92a3ceab61b76f178a1292fdf1a4e3e4f8db62a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -433,6 +517,8 @@ convert	CIE Luv	CAM02	15cd16002360666b0d433efb18af275f5c08bef418f5f9fc8f61ac413e
 convertRaw	CIE Luv	CAM02	128982d7d5f085d0f2888aa107ede8868f0bdb87c80491321f216d46f321b971	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CIE Luv	CAM02 UCS	d50ced206eec304b3410657c37554528e575ff400c76765056fa6b9709c8d54c	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CIE Luv	CAM02 UCS	9127e4d9815a9b00fb1287aef94c1ff8de82a3d7387ce05530e98c59260ae25d	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	CIE Luv	ZCAM	789030d28dc0ad442e910be2e245fa709e4357d2d1d1b0efe2d6d9305ad1bc9a	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	CIE Luv	ZCAM	8b0f9c648dcbfb0c24b75a0baa03b1a701a75c39d935db81802ec8ef7dbb20fb	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	CIE LCHuv	IPT	ca1a6de5cbfb2929727da85498ecb12fa0c71c5a76bbe28ffba31738d5a02264	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	CIE LCHuv	IPT	b6d38382160610b029d1765250bde221a00901f47dc22cd412cee02777de416c	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	CIE LCHuv	IgPgTg	e8ea29eafdf58994c6a259d99ca71bae3dd06c2d149f46f18df6f263942b88ff	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -443,6 +529,8 @@ convert	CIE LCHuv	CAM02	2e4a84acc8f2f1f7ad7e1063b73fe07a0b3023bc88fc30abc5ffe0dd
 convertRaw	CIE LCHuv	CAM02	0b2e7fabd39a3bb1f75b2ef727789820d2d1fbd267cf85a9dbec38ab2be3ccd6	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CIE LCHuv	CAM02 UCS	5d9bad75abc7ecf1782c206f7a6b6bd80f3893581c6b467bf057b9e5b2d11d03	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	CIE LCHuv	CAM02 UCS	69ed57dc164b1c85a44bf9f5f0f09f0517bd5d4c5c5e4681212a895ed738b9b6	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	CIE LCHuv	ZCAM	6aacba333b9baffa2ccd039b68b262e9916e69f535bee497e5b60f30294c485e	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	CIE LCHuv	ZCAM	3cd16625de57dbe41029b6d8f228a98b9eb253905aca862bb9e80239851e0c0e	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	LMS (HPE)	CIE XYZ D65	410a8eb3fa86a60c0642adc3a35eba59cb359c10f40b1643f42921610c38235e	derived inverse: LMS (HPE) (inverse)
 convertRaw	LMS (HPE)	CIE XYZ D65	410a8eb3fa86a60c0642adc3a35eba59cb359c10f40b1643f42921610c38235e	derived inverse: LMS (HPE) (inverse)
 convert	LMS (HPE)	CIE XYZ D50	1b4707aba957f86766719baaadaceaa50125a73303271d01581e99540c2aeb65	derived inverse: LMS (HPE) (inverse)
@@ -563,8 +651,8 @@ convert	LMS (HPE)	CAM02 UCS	d04a8d2e584c6e4324e85aab9b65cf4f1d6f58038594c65bc1d0
 convertRaw	LMS (HPE)	CAM02 UCS	3a1129518efd9e4d8b57f17d2d518c11f3c4db119ef1b9043e33de8d96a2a5c8	derived inverse: CAM02 (MCAT02 and MHPE inverses), LMS (HPE) (inverse)
 convert	LMS (HPE)	HCT	1ff9a113bf5c708c75d5958a0abeafd9b5efb2d489cbd9b3470e06c0437c8a36	derived inverse: HCT (M16 inverse), LMS (HPE) (inverse)
 convertRaw	LMS (HPE)	HCT	b622cdf3bff7ba5a572236b89d09d0b6eab4539b5fe16b261e42261a48cdd753	derived inverse: HCT (M16 inverse), LMS (HPE) (inverse)
-convert	LMS (HPE)	ZCAM	dc4adb8d0c9cf70ffca5947a50583c6991b06c598376ea7dede45b137c4cf993	derived inverse: LMS (HPE) (inverse), ZCAM (LMS and IzAzBz inverses)
-convertRaw	LMS (HPE)	ZCAM	f8e37bd323231aae29b33a6f04d2d0b8c042a8a6df4f6493333705909af48159	derived inverse: LMS (HPE) (inverse), ZCAM (LMS and IzAzBz inverses)
+convert	LMS (HPE)	ZCAM	d069aeaf2ed5870fd5e7a5f884d197f9894c3003483133bea2ac0676dbc7f3c4	derived inverse: LMS (HPE) (inverse), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	LMS (HPE)	ZCAM	56f10ef9762aa50878eceb8b048fbb0285d484f42dbe3b6ca1a5a586ce5b499d	derived inverse: LMS (HPE) (inverse), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 toParent	LMS (HPE)	CIE XYZ D65	410a8eb3fa86a60c0642adc3a35eba59cb359c10f40b1643f42921610c38235e	derived inverse: LMS (HPE) (inverse)
 samples	IPT	-	6d0968b5223c484106c8b72d1890d0d222df8b890c3746ddb22d37505eecee73	IPT samples include sRGB colors converted to IPT, which follow Ebner 1998 (thesis p. 146)
 metadata	IPT	-	2dcde14a233bab86fb140846037f0c343fd11b6678ff44c06d133b0914bfed6e	IPT parent CIE XYZ D65 instead of LMS (HPE) (Ebner 1998, thesis p. 146)
@@ -692,8 +780,8 @@ convert	IPT	CAM02 UCS	be86fe59682574c76903d0480166a9d1ef9ece40b485fe09d512a19545
 convertRaw	IPT	CAM02 UCS	140905684115f19fcc6fb4f4be55ae31bbcc4022b1bfc17f5b98587df4239901	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43; then derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	IPT	HCT	138bcccfbf9464fff5f9770829fb03c1cd8d3f8f936b4b8d3f767206887c65e2	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	IPT	HCT	f3ced88b2b36b170944abc1e514cbe3b896c7b95787e34b269a2eb5d81c0d2f0	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
-convert	IPT	ZCAM	ce4df092c3e6b02d640380859c17137f965c6e5ba30c117cffb6e57b136d4e1b	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
-convertRaw	IPT	ZCAM	5f8d3f41c562047bc7bd682675c0df73fe68d2891a215153c2ff3c1c79d2eb31	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
+convert	IPT	ZCAM	15cc7683f20213b7f79808887ab39650277d5b96dc7c76d47986a0725f46318a	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43; then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	IPT	ZCAM	72e01750db6f6c578bc99e47cb42ce4281c2106f365c04b0900f54bcd687f47f	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43; then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 samples	IgPgTg	-	710f8eaef593a1f8d881a7588f4847e3c87a618748c32be99914fd307d89d8f5	IgPgTg nominal ranges from the 8-bit sRGB cube extent (Ig 0..0.9742, Pg +-0.394, Tg +-0.4368), no channel bounded
 metadata	IgPgTg	-	7d5bc16b265c6d00af57c65e862d2aa8c823e87591162db9a43d01a027caf69d	IgPgTg parent CIE XYZ D65 instead of LMS (HPE) (Hellwig and Fairchild 2020); nominal ranges from the 8-bit sRGB cube extent, no channel bounded
 normalize	IgPgTg	-	4f58d22d433facde39e7072d35650bf605ff0822850869ec9adf6a7b1a4b9149	IgPgTg nominal ranges from the 8-bit sRGB cube extent (Ig 0..0.9742, Pg +-0.394, Tg +-0.4368), no channel bounded
@@ -820,8 +908,8 @@ convert	IgPgTg	CAM02 UCS	968e099267629f95267db8238ef69d1345274bd7c6779bbad142e1a
 convertRaw	IgPgTg	CAM02 UCS	bf18a45de2f0d0ea8deb81272cb2adcd2eed5206bb0de1c1724af8c5b850e4c0	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427; then derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	IgPgTg	HCT	a50017160b9d906a028cb6a57f238d418943c88c19e43d5a43f01fb8638a4abd	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 convertRaw	IgPgTg	HCT	09116ed9560505ac5d0b7e752c0b907fad0d2a608e01d6124da1e2d518b98d21	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
-convert	IgPgTg	ZCAM	d75015ac3c3045e49a782d954f1b3269ed77222922ce943d408184baf412b865	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
-convertRaw	IgPgTg	ZCAM	a3a16e1471ea79983d0008386c6af45eec4f8eda5f56c1718e233384c4f53fc0	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	ZCAM	649932e0804b6ff6024af2c8896e89728d28f7179a7e046adce12009de192ced	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427; then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	IgPgTg	ZCAM	474c728523f49493bd5c2aa3257f5396ae683088ea0c32dfe4949cb054aff78c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427; then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	OK Lab	IPT	b5811a3e1435bae89a257eb0ef48343b089f64a2f2e4ab60a1a66abe44658fb3	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	OK Lab	IPT	8691c4086f28b5de94e6a5b3a6a2eaa1c3fb8e5e1d62b3d05475282379f2b7cc	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	OK Lab	IgPgTg	3920bca45727cc347ee743a961b7b7d8f81e63d217f2c84aa1b81344d46e958f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -832,6 +920,8 @@ convert	OK Lab	CAM02	74a70a2d3e3fb38eba77d9ebe6e03fb6fa8e6ee7ede6626e2979ae32827
 convertRaw	OK Lab	CAM02	c3490b494d5e0f4828229f6535f8481a0889cfbc78c4900363ef7abd1876950a	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	OK Lab	CAM02 UCS	03458d127ee27b5fb4e021864f85813376dca0e9870878c8c528f4bee346aec7	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	OK Lab	CAM02 UCS	8d2c769941a30a42c25c986e6127d96e3eb3669521105b5e2c31586bd6290af8	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	OK Lab	ZCAM	93dace86daf60b0c69f52c4fc90be808efe6b6c2de97b49b4e2ec76bbc6a997d	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	OK Lab	ZCAM	f9e96ef668a0e49d04be968e743ddbcf4b5d685123348be78984f8fffbb486b1	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	OK LCh	IPT	a795afda2396eac784f4b07724ffde5d8f353ddcda3b5f431a684fdbe0ae4955	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	OK LCh	IPT	f8cb4bee72469f4359c71db329336f6fd944376438f45929504030ef48dd9a22	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	OK LCh	IgPgTg	85db4e4183e075b8979ff3724cc4f20f2c107d80c843abb2839af2458a57ef19	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -842,6 +932,8 @@ convert	OK LCh	CAM02	90b6ad17936eb53f41a4a4a9ea4adafe9ab12c9a35d6ad6469ed2df307d
 convertRaw	OK LCh	CAM02	2e1ffef7ed83f667d44f35e8cc7e730c297f29004a0b99ec2f8b5ea4317a555f	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	OK LCh	CAM02 UCS	a54d42d7c27e63b3e6f1afbc941bbc29c18bd5bc9a1a2c474a56f6ab21cf51a4	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	OK LCh	CAM02 UCS	93863473a666ff27f3af5859497705884548859af6f732d9dd103ccfce0eabd3	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	OK LCh	ZCAM	82adbbf1c3a28d636b50c2cda79646ecb7209f694bfaf4964dbb7137a08541d1	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	OK LCh	ZCAM	c4a279b8de99345ae5f6931df2a984c381b6e7123b1f2fc917c6619f4e09a55e	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	JzAzBz	CIE XYZ D65	bc6a7446d86a39ba41f5251986c4bb8b294034dad672ac1403ada4c6a1882ab5	derived inverse: JzAzBz (inverses on ColorMath.invert)
 convertRaw	JzAzBz	CIE XYZ D65	bc6a7446d86a39ba41f5251986c4bb8b294034dad672ac1403ada4c6a1882ab5	derived inverse: JzAzBz (inverses on ColorMath.invert)
 convert	JzAzBz	CIE XYZ D50	6950c02467f1e737dbf65abee1ca848bfbc57c89484a99127d88e2c9dc16d515	derived inverse: JzAzBz (inverses on ColorMath.invert)
@@ -960,8 +1052,8 @@ convert	JzAzBz	CAM02 UCS	2c6b609e1bee5496dcb41029d9dee184f84fe3d4fd92f95bc8408da
 convertRaw	JzAzBz	CAM02 UCS	ddca57f73e3ac08f1772e9d4ad6abe038750bf1381ad35f11b99a89847e2468c	derived inverse: CAM02 (MCAT02 and MHPE inverses), JzAzBz (inverses on ColorMath.invert)
 convert	JzAzBz	HCT	2b973e06bfc03906afce6cf7a0b817b01c561fd8097a1ebe82d08956fea6ec75	derived inverse: HCT (M16 inverse), JzAzBz (inverses on ColorMath.invert)
 convertRaw	JzAzBz	HCT	05252be686d67cfbd38acd254af035734afaaf562764e6841365a4ed547ca00d	derived inverse: HCT (M16 inverse), JzAzBz (inverses on ColorMath.invert)
-convert	JzAzBz	ZCAM	3c9bf9b019ef6fb454ccdfe66655cc9341b82876ed411925ab934289c89521e4	derived inverse: JzAzBz (inverses on ColorMath.invert), ZCAM (LMS and IzAzBz inverses)
-convertRaw	JzAzBz	ZCAM	8881b6915f3702d74c4a04f0411bd32f298e1c479b34a0003a06d53cf7bce290	derived inverse: JzAzBz (inverses on ColorMath.invert), ZCAM (LMS and IzAzBz inverses)
+convert	JzAzBz	ZCAM	5e4d22594a84ba71c3b54810d84441f408be4d819f2b21cb4b5e3b017d74711b	derived inverse: JzAzBz (inverses on ColorMath.invert), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	JzAzBz	ZCAM	17f214baf08e143c53bb8d43f305b82dd4ddaec11140d3a4c2c9d62f3862b52d	derived inverse: JzAzBz (inverses on ColorMath.invert), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 toParent	JzAzBz	CIE XYZ D65	bc6a7446d86a39ba41f5251986c4bb8b294034dad672ac1403ada4c6a1882ab5	derived inverse: JzAzBz (inverses on ColorMath.invert)
 convert	JzCzHz	CIE XYZ D65	d639de296eab2e9e16c5bc7b780d1aa69e34981c784a7617f2236fb751bebc70	derived inverse: JzAzBz (inverses on ColorMath.invert)
 convertRaw	JzCzHz	CIE XYZ D65	b0150eab889d6c03bdcd0aa0ea47b65b88e0047d4d634ed9ecae8d6c2aea16b0	derived inverse: JzAzBz (inverses on ColorMath.invert)
@@ -1081,8 +1173,8 @@ convert	JzCzHz	CAM02 UCS	e9d2b1ff6f1db00dbbefef588283ee1a1363e495a764f9952c9f25a
 convertRaw	JzCzHz	CAM02 UCS	c1931ba5432f73594f9970e2877f28b56487bb9f3b55734bee6b3505927f2b93	derived inverse: CAM02 (MCAT02 and MHPE inverses), JzAzBz (inverses on ColorMath.invert)
 convert	JzCzHz	HCT	5a69fd28b1a385cf2c923444a17b2afd9463adc62054595f907f843c8d215f8d	derived inverse: HCT (M16 inverse), JzAzBz (inverses on ColorMath.invert)
 convertRaw	JzCzHz	HCT	775616d5ec7c7e10b8f04c929cd64bf9843dd4055c2826a7d52f069eb6953492	derived inverse: HCT (M16 inverse), JzAzBz (inverses on ColorMath.invert)
-convert	JzCzHz	ZCAM	c36debb1d668c2d8fed99a8f0233e2c09ffc48b55b83506182f4356eb4982f07	derived inverse: JzAzBz (inverses on ColorMath.invert), ZCAM (LMS and IzAzBz inverses)
-convertRaw	JzCzHz	ZCAM	67f179ab87aba898f47a6f48e5a1c6739f026a8536d150a7c49e9f218941a32a	derived inverse: JzAzBz (inverses on ColorMath.invert), ZCAM (LMS and IzAzBz inverses)
+convert	JzCzHz	ZCAM	3c9dc58b747cb1788804a8f19c47c58b61b5509084ba3e57cdec351756900745	derived inverse: JzAzBz (inverses on ColorMath.invert), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	JzCzHz	ZCAM	df614febb2d245c1c1459bfdcedea94af1ad887685f7964bc21f7f640309c66c	derived inverse: JzAzBz (inverses on ColorMath.invert), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	ICtCp	CIE XYZ D65	b09c885a3ed65db4abc19b97e3809401eeabdb7b1e7dafd1a2631b8f751d98fe	derived inverse: ICtCp (LMS and ICtCp inverses)
 convertRaw	ICtCp	CIE XYZ D65	09b2a3340a678daec7760e1a53d14d124ab5b92a287349f9f7da454bac521940	derived inverse: ICtCp (LMS and ICtCp inverses)
 convert	ICtCp	CIE XYZ D50	1cc5fa4b4b2becc4669ea5a3368722860a2abb5f639956ace1e7afcca1f3aa2e	derived inverse: ICtCp (LMS and ICtCp inverses)
@@ -1203,8 +1295,8 @@ convert	ICtCp	CAM02 UCS	a4390d7a57e8e08e5ed512fbb78faf86076521f446f8ead90d2138d1
 convertRaw	ICtCp	CAM02 UCS	17bedd39a60ab1d08f051deff54c941f2e1a469bf9d5bc3f12c6da936afd0ff7	derived inverse: CAM02 (MCAT02 and MHPE inverses), ICtCp (LMS and ICtCp inverses)
 convert	ICtCp	HCT	784f3f1863dc82bf3643e3619fa9850a6d2bc282b7523341058cae4f992b581c	derived inverse: HCT (M16 inverse), ICtCp (LMS and ICtCp inverses)
 convertRaw	ICtCp	HCT	082a5b65bbaf05be48eed0231400bfed2d0a75ccd67d22bc08b81b78ec41e86a	derived inverse: HCT (M16 inverse), ICtCp (LMS and ICtCp inverses)
-convert	ICtCp	ZCAM	d0591ed1eda8cca70bd46bda3074d0015b59e97284fd61ae1e4e1c8577d86a87	derived inverse: ICtCp (LMS and ICtCp inverses), ZCAM (LMS and IzAzBz inverses)
-convertRaw	ICtCp	ZCAM	60712be9a0e59133948cef476eef0833a0a40d2e42699aca578c37321e04e646	derived inverse: ICtCp (LMS and ICtCp inverses), ZCAM (LMS and IzAzBz inverses)
+convert	ICtCp	ZCAM	33e4b65b48c29362645e45f25edf59769844b6121d876f4cf7de7a1be21a52b5	derived inverse: ICtCp (LMS and ICtCp inverses), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ICtCp	ZCAM	87843cefa89f5e8a098dedd73c54a6fa660bcfb845453cebc436233222f9f90e	derived inverse: ICtCp (LMS and ICtCp inverses), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 toParent	ICtCp	BT.2020 Linear	925d9ddd01fcbc531fb755f04df94adb5a077167025ce82f67a57284d0c78015	derived inverse: ICtCp (LMS and ICtCp inverses)
 samples	XYB	-	f3dbff49833531da9194b7a491a344a4f72baf45ca3b5c767d99e408f5639bd3	XYB samples and range-dependent values: libjxl definition, B nominal range 0..0.85
 metadata	XYB	-	30594e2c6c1a5688d08844db45eaeb4b380e0ec62baaefce5819eebf38269f9c	XYB parent BT.709 Linear instead of CIE XYZ D65 (libjxl); B nominal range 0..0.85 (B, not B - Y)
@@ -1332,8 +1424,8 @@ convert	XYB	CAM02 UCS	51364fa42034766415e5c1a164ddf051fc46b9a9b660d0a373bc9dd449
 convertRaw	XYB	CAM02 UCS	0e39f565524558b83ba19e5aeba5a4dc3f4f322243aa6d4f07381f3bd68f258a	derived inverse: CAM02 (MCAT02 and MHPE inverses), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convert	XYB	HCT	cab68ad4b78f16cefafa673872a58fd6a1e6871b69e04b6c07a57f7e08a82022	derived inverse: HCT (M16 inverse), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
 convertRaw	XYB	HCT	a2e56cd84916854272bb1da1398be9f489e5d46227b9d526fa7fac741a3cd839	derived inverse: HCT (M16 inverse), XYB (LMS and XYB inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
-convert	XYB	ZCAM	7a3f1695fe979904a8db7b42d272affe5509f9d8c2b7cde7a49f3227150fad95	derived inverse: XYB (LMS and XYB inverses), ZCAM (LMS and IzAzBz inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
-convertRaw	XYB	ZCAM	4951d5ebeee9ddeb1f3a555b8758f7468b6f0df066494c6fbd1abd75f9b6574a	derived inverse: XYB (LMS and XYB inverses), ZCAM (LMS and IzAzBz inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
+convert	XYB	ZCAM	3381a19c748d8c9ea792f0bb875890867489e98eb827dfcf33121798713a21f9	derived inverse: XYB (LMS and XYB inverses), ZCAM (LMS and IzAzBz inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B; then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	XYB	ZCAM	ea74e1a9df6c6651eb81c07542547a01580013c58c7b2d19653bb0c7fb6a63f5	derived inverse: XYB (LMS and XYB inverses), ZCAM (LMS and IzAzBz inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B; then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	MSH	IPT	5a1de4bb388fbf42d7c0f1335bc50ec26be62e477eb6b6e95287cbcc5eca8eec	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	MSH	IPT	59d973d4da6fe7afa4653262d02c61f718bab68f9a68fd956f03e0352f075f5e	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	MSH	IgPgTg	1ce8d604c074f6801ba88f19848574e4fc4a7d489d2ec93b3d762e4a1e808103	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -1344,6 +1436,8 @@ convert	MSH	CAM02	59dc5fce50ca1853916f443a37d5d724cf4486dc292687a2b5d7def0d7f86a
 convertRaw	MSH	CAM02	dfbeecd5524609414e50c6b9b64f326c0cecf2e3ae9df15eaa08fbdbee2733e0	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	MSH	CAM02 UCS	26815afb700e5d41d4f11295c77056935f8d9fc0d654c18012638650f230a916	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	MSH	CAM02 UCS	0b4a0edd607126f79b346411a27cfdecef6c392f5718de3d2d65f91544dc3674	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	MSH	ZCAM	589941a3be5ec70f000d9fd4666950ffd8e3a790626d542b9362511c231fd7fe	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	MSH	ZCAM	bc2b5dd21a5712edfc57da1e5254f019da7423b744a84074f7cba9d46d38e324	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	ACES 2065-1	IPT	2c629b22a31ab390fac7eb98f2e6be7c9e2423ea0a265b549d1cefe644b8d722	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	ACES 2065-1	IPT	8a4051d51511de1cd4a62be19ba899e3435693824721cbba3a4dd560f5e5e016	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	ACES 2065-1	IgPgTg	c0b319e2103c00786aa00305829994641f7d2fb8e1b185255c05ab58871c1083	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -1354,6 +1448,8 @@ convert	ACES 2065-1	CAM02	0c668e6bdd0e20296521bbf8a6a5afa92b80349b2486382e41d914
 convertRaw	ACES 2065-1	CAM02	f141f1db00a1154152042ed06f46fcc9fa7e86f37bcd04e344581e99da86affc	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	ACES 2065-1	CAM02 UCS	88b92a8632445c638482b4157830a7e783d45a25433cd725c0b951d738677749	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	ACES 2065-1	CAM02 UCS	67e8c35adc2f341eec07648b9c4806af9a6d8bf1ba71a2450bc54b25f7cb8209	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	ACES 2065-1	ZCAM	bdffa40735eb6c7b2d9c3d567046b342d1906a6b3ba9773d22dab95f89483ad9	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ACES 2065-1	ZCAM	f32083a1667f415dba9faa0735aa075751530043c2a65174661e9c766223b163	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	ACEScg	IPT	9508c6feba5ad3cec1ce8fc54573e2694a7faebe3980ca96329c4ebbcc9792aa	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convertRaw	ACEScg	IPT	dd5c05d1564e0ae91f56ddfc9af68579b86bed35c0b9f988c708e0323075e536	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43
 convert	ACEScg	IgPgTg	8e285960654b15c1e0a2878b283d50392522b6114ed2890970073d645865620e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
@@ -1364,6 +1460,8 @@ convert	ACEScg	CAM02	ba38c983d8acc4a6b3df04ab98205f221ceff5d35bdff1618c5aa972bd7
 convertRaw	ACEScg	CAM02	360774d8abb159d48efe7cc24ba5f47d8c7d7c024db1db97eaa215d9e75b70b6	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	ACEScg	CAM02 UCS	afc80905183e86835a0d6a5132b500cffbea67cfbcc77cf62953eb71e8a93fa8	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convertRaw	ACEScg	CAM02 UCS	3eb8b329d12402241a6a49cf0626f7fa7690dae1bb40b49302bcf6194a75ee88	derived inverse: CAM02 (MCAT02 and MHPE inverses)
+convert	ACEScg	ZCAM	1a4668c9e4a5e48abb0ff8c9324ec8d291137aa769083d430967f28544588132	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ACEScg	ZCAM	0d081960d839da2ade953251a14945bf5c643052d2534fda4f0f3873abc87707	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	CAM16	CIE XYZ D65	3c52fbd72daa4f0a0438bfd56511c204c59bfe37f163f5df3832f7323249f756	derived inverse: CAM16 (M16 inverse)
 convertRaw	CAM16	CIE XYZ D65	79980bf747e9465cd2efb2335dfaab98896de7f4b860271a8dd82e36fe53c7b7	derived inverse: CAM16 (M16 inverse)
 convert	CAM16	CIE XYZ D50	de4b8e9dc3cdbc679b766e7c5dddfad7e5f0e103457ac5f63a49e06695d7dbc7	derived inverse: CAM16 (M16 inverse)
@@ -1482,8 +1580,8 @@ convert	CAM16	CAM02 UCS	e97662159e0cbd2f68c7c9b5547378f6db80f61b98d7ae627f3481cd
 convertRaw	CAM16	CAM02 UCS	fb3149b665186c5fb96cd6590ac4390561a83e26f573013a1d968b684b3bf68d	derived inverse: CAM02 (MCAT02 and MHPE inverses), CAM16 (M16 inverse)
 convert	CAM16	HCT	9e5797a22c2d11c14ef45dd5ce45f4f6aa50d1a352fdf300d121db46322a2d9a	derived inverse: CAM16 (M16 inverse), HCT (M16 inverse)
 convertRaw	CAM16	HCT	91f1d5769bdaa3cae656039bdb5d2659aae4753c218760d64ea5393c1c9ec808	derived inverse: CAM16 (M16 inverse), HCT (M16 inverse)
-convert	CAM16	ZCAM	5f9b8028923c98103a829440ff1ee39bdd0fb86456f11e70433cf118b5f1f4a2	derived inverse: CAM16 (M16 inverse), ZCAM (LMS and IzAzBz inverses)
-convertRaw	CAM16	ZCAM	c8695bba872ee15b462c7eeec2d35ced50efe714db66fa0494b3b4b2e7aed640	derived inverse: CAM16 (M16 inverse), ZCAM (LMS and IzAzBz inverses)
+convert	CAM16	ZCAM	6d20dd428b2bc07508960b2826b46ce4396b7776b8b12d5b175b805541d3aaa6	derived inverse: CAM16 (M16 inverse), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	CAM16	ZCAM	7b3a146c556025cc103295cb703b1dcc485f86957195f28fd85d18af218d4ab3	derived inverse: CAM16 (M16 inverse), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 toParent	CAM16	CIE XYZ D65	79980bf747e9465cd2efb2335dfaab98896de7f4b860271a8dd82e36fe53c7b7	derived inverse: CAM16 (M16 inverse)
 convert	CAM16 UCS	CIE XYZ D65	809e3f413d5d54ad0cf3c0f86baa6ebd31d0198248d44d9f214ce695588ab618	derived inverse: CAM16 (M16 inverse)
 convertRaw	CAM16 UCS	CIE XYZ D65	b7259784e3041c5dde034ff7e457f4e9be806c2946c4b3624b68257c57852ffa	derived inverse: CAM16 (M16 inverse)
@@ -1603,8 +1701,8 @@ convert	CAM16 UCS	CAM02 UCS	0aedd32a2a33f7c5bf16c108e675072025e1baf7f5d5f9221c4e
 convertRaw	CAM16 UCS	CAM02 UCS	492eb99cd11248bf228e8a41dc9d37b426d7960d8679a09ddb7e0a5dc9b1669a	derived inverse: CAM02 (MCAT02 and MHPE inverses), CAM16 (M16 inverse)
 convert	CAM16 UCS	HCT	01c89d70c7f693704edec0cbae70ad469f09c07e6b6e584ecffe3a5b0ad99021	derived inverse: CAM16 (M16 inverse), HCT (M16 inverse)
 convertRaw	CAM16 UCS	HCT	732ddfab7cb4a8a454dbd1e10c12286d321b263f907f7dacad4c71c439d11506	derived inverse: CAM16 (M16 inverse), HCT (M16 inverse)
-convert	CAM16 UCS	ZCAM	aa1310301c9b8514521ec1b67c87ccdd71b2dfa71a9dc2bb7d4a4549a744d448	derived inverse: CAM16 (M16 inverse), ZCAM (LMS and IzAzBz inverses)
-convertRaw	CAM16 UCS	ZCAM	c8d70630496c6897e78cb3af296d99ef0114f32cb2f08b59f916c20dbf00d730	derived inverse: CAM16 (M16 inverse), ZCAM (LMS and IzAzBz inverses)
+convert	CAM16 UCS	ZCAM	e28cc5df2db34f444f0539479aabf0a3a8fddd3e4f0c88f5607b79c92c1d4e77	derived inverse: CAM16 (M16 inverse), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	CAM16 UCS	ZCAM	236941ea720fa1a5e0362b30f09f06fa75402b8ca0d17d0f6d1f1c4c879b3856	derived inverse: CAM16 (M16 inverse), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 samples	CAM02	-	a111c861c3f14d0eb8d53609dea8c63c1f601aafcc0297da319c19088baf4bfd	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 normalize	CAM02	-	9c5ad11ac9f902251ab4b3d5580a11c073cc962248c944eebdd80d2ebb3de917	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 denormalize	CAM02	-	7522763d79f5d39c41c4d9e73634619e1af30b588eb67f5993794743ee7e604c	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -1730,8 +1828,8 @@ convert	CAM02	CAM02 UCS	6826055228e31d75791b3b38a652c2c33966a3dd594eac6a74ccd0cf
 convertRaw	CAM02	CAM02 UCS	9078c65e53ee36dba64b0df1b8ad34d6a8d21bcbd36e9081d2a061ba7f623f9f	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CAM02	HCT	4e32605d3b54eb94cf5a50ef9892d54670c6dc252c8155c0766ce592fbe50f5a	derived inverse: CAM02 (MCAT02 and MHPE inverses), HCT (M16 inverse)
 convertRaw	CAM02	HCT	dcb8ae48dd8c84ac211c8d66ae24b998c2ff77f38dcebd8207319f63d67a6767	derived inverse: CAM02 (MCAT02 and MHPE inverses), HCT (M16 inverse)
-convert	CAM02	ZCAM	e92cbf4ad419b529b3caa519ab85f2d485724dc09c6e15bd03f839f14d4b8ec4	derived inverse: CAM02 (MCAT02 and MHPE inverses), ZCAM (LMS and IzAzBz inverses)
-convertRaw	CAM02	ZCAM	bbbce9c0900eebbb77d7813d802f04b3ed3f5b8a587875bcd3dcfae9de0a46c4	derived inverse: CAM02 (MCAT02 and MHPE inverses), ZCAM (LMS and IzAzBz inverses)
+convert	CAM02	ZCAM	fe85771168893eb3440aaae10953b070a1aacf89c7ebded630d37c2f4a47a053	derived inverse: CAM02 (MCAT02 and MHPE inverses), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	CAM02	ZCAM	30af5794f5a6f5428b50b8cd2d141eb0692588a6b7f8bde8822b405f2a90a46b	derived inverse: CAM02 (MCAT02 and MHPE inverses), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 toParent	CAM02	CIE XYZ D65	347394240d3caa9184c59c9f17b906e4f62995c965a0a2e4466e6e1252626290	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 fromParent	CAM02	CIE XYZ D65	67e91dec7713f5a98ffec91738c6fdb405d281dd840cc677815bc7b17026ab1d	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 samples	CAM02 UCS	-	624922c6c7c803dd711e7d7d39f50ef335c7b1b6aa7f464c10617e79e597e949	derived inverse: CAM02 (MCAT02 and MHPE inverses)
@@ -1859,8 +1957,8 @@ convert	CAM02 UCS	CAM02	8181f41284cc13d49cf3ff9fe8ed225029c8e454830b16c65aac8888
 convertRaw	CAM02 UCS	CAM02	94dd194675c8190b3ee3266903aaaa90eb63864f0f24b84394301dc2c58c1c04	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	CAM02 UCS	HCT	7fd43f67c9522bd1b08fcc6aae5c41618ed7cd55b7a2f6a32de82008a1149531	derived inverse: CAM02 (MCAT02 and MHPE inverses), HCT (M16 inverse)
 convertRaw	CAM02 UCS	HCT	9c924fcaac61a64ba59f8f0300fe0bb3b8fd0968ba50b036f5230f72e4dff1d1	derived inverse: CAM02 (MCAT02 and MHPE inverses), HCT (M16 inverse)
-convert	CAM02 UCS	ZCAM	6ce0e27d83151440e2dedf65f8488383a66f33c053f83833efc35504bc18e279	derived inverse: CAM02 (MCAT02 and MHPE inverses), ZCAM (LMS and IzAzBz inverses)
-convertRaw	CAM02 UCS	ZCAM	ddb6831b924e65f1432691f64027d640def1390841d5f567369a8d0469002f2b	derived inverse: CAM02 (MCAT02 and MHPE inverses), ZCAM (LMS and IzAzBz inverses)
+convert	CAM02 UCS	ZCAM	29a63b1fd68b289f8246c7801f9b3284beb64b3d87978dc5476b7cdf26eb12f3	derived inverse: CAM02 (MCAT02 and MHPE inverses), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	CAM02 UCS	ZCAM	8480e0584c7e7db5bcdc58820e97bf74c6b323b06419a597e0cc4e393389ab68	derived inverse: CAM02 (MCAT02 and MHPE inverses), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 toParent	CAM02 UCS	CAM02	94dd194675c8190b3ee3266903aaaa90eb63864f0f24b84394301dc2c58c1c04	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 fromParent	CAM02 UCS	CAM02	9078c65e53ee36dba64b0df1b8ad34d6a8d21bcbd36e9081d2a061ba7f623f9f	derived inverse: CAM02 (MCAT02 and MHPE inverses)
 convert	HCT	CIE XYZ D65	fd4750fa643963c671946242f0a4f9469e8982b45b7d9780bee19031c8233ecc	derived inverse: HCT (M16 inverse)
@@ -1983,132 +2081,138 @@ convert	HCT	CAM02	48c76629e587db34597aef64d8fc3623b0660d2abb08df0019b78d3027ac74
 convertRaw	HCT	CAM02	c1dc7ebab956f7881a375114c46c93de29ff10ca43e376f0784b8a045297c25f	derived inverse: CAM02 (MCAT02 and MHPE inverses), HCT (M16 inverse)
 convert	HCT	CAM02 UCS	f33adcd4eb438a61e1c25d86d485a8cd571497af345f0d70645f96adfa540549	derived inverse: CAM02 (MCAT02 and MHPE inverses), HCT (M16 inverse)
 convertRaw	HCT	CAM02 UCS	c815ca33a38a3337bfa662011e6500e5b8072c69d5ebbfc2d6e69b31ece829f8	derived inverse: CAM02 (MCAT02 and MHPE inverses), HCT (M16 inverse)
-convert	HCT	ZCAM	9abda095faced57a9a7b81c382096dc6b44c0338f3e8d871907551058022d81c	derived inverse: HCT (M16 inverse), ZCAM (LMS and IzAzBz inverses)
-convertRaw	HCT	ZCAM	c95004c7d6862fa4a112c5e23e0e14b96b5eab494eacf4981156c2478d66b629	derived inverse: HCT (M16 inverse), ZCAM (LMS and IzAzBz inverses)
+convert	HCT	ZCAM	c8d173472eb79f10df1ed518a446a1a882f004d15c7974bf740be3f4d40bd189	derived inverse: HCT (M16 inverse), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	HCT	ZCAM	f2c5e9deebae97fd427f519ad3b11bac7afbaf9b5f57fff4ecbe40c8a5c050ac	derived inverse: HCT (M16 inverse), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 toParent	HCT	CIE XYZ D65	fc2045590675a404ec18a5d82a873efc2e01e948e7f6a2444713b99effa5081e	derived inverse: HCT (M16 inverse)
-convert	ZCAM	CIE XYZ D65	29305162d9a911143d8b91508380a6a9d1fbdda18d048814a87861984d20919b	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	CIE XYZ D65	11b64b6eab09278fec0716913c33630a240e964181693af8dc1f6e2dca1c7318	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	CIE XYZ D50	be3653ac571424015745511733c2e29f6930aed49135dfb5fba0da0c799fa2dd	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	CIE XYZ D50	b545d5f38cae7b0a235a884312fbfb90a4f023d613f6a1410b13d05526e1caa6	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	CIE XYZ D60	525ae6293a22b0a0c0271b46bf91858eb8fb2f3c60c3a088974a697a94ad8998	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	CIE XYZ D60	0857a3dd0097008039f7194ae9a5510fbeef797a4ee65aad52521ba76118f4c8	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	CIE XYZ DCI	d654f0a133195d11ae12233797638fb9f0377cb299fc73c662cd79571305f68b	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	CIE XYZ DCI	c9b9bd209a23a00847c351dd631b03b5ec4924f10052848c40455def502c6d0b	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	xyY	0a25a2f4447e5be829d05ff4be6bb99bf0e990c2ace5830e0da782db218e102a	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	xyY	e0cbe3fed468f332edc6ef4682fcdd7c8a718523aa57a08c52d6031a72e51ae9	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	BT.709 Linear	937012d085b5b37a123475c1e8b03550fbdb3ab0b6d640a92ce43b4038dabef3	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	BT.709 Linear	908cca8876d03868ae19f63b6fbbff82ce5bb30902d637be2f6c64bdc4d499a8	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	BT.709 Gamma	26e9d5ddc763be2617c78a671e484c754f350af8c2f2af6333802e6df0d97641	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	BT.709 Gamma	4868fc91c8fdd434184d124a3d303afff8b599f90e0868bb02465a089c7dffb8	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	BT.601 Linear	a1aebdc80450da370c1132d8faf8eac44460717754f82a8354880326266877cf	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	BT.601 Linear	9383a245878adfa3af1fc260b99069721c6099bb5c38add5ae04012c5b874e7b	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	BT.601 Gamma	d7f26ab1847aed0fffb736bc4011e5b0eb30d0d9c229e50f4b92f35aa4353157	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	BT.601 Gamma	baea662a2b21ab38505a033843290bc21a10264afd428ed8c04c12628bfb8f5c	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	BT.2020 Linear	8daf7df22ac83a1c8c4ab0d8c165e6e91cfe47901796e86707ec66cb11b6368c	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	BT.2020 Linear	45d4ea1b37322f975b737f37e53a3de1c866beec0a31f495f2f445a5d2be826f	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	BT.2020 Gamma	d0a5e2464e347be39bc8335c2dc0257a72d6dcfc17c2054e45f910c2cd8865d3	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	BT.2020 Gamma	d6d4bcd609d3b2dd9eca4dcd127b70e0f0f075ea80db6c5eb7b289907da200a2	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	Display P3 Linear	2b5b5da750a6e42446318116d0edf91103a2befcf8f85dc3b41679b7d74b4b97	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	Display P3 Linear	18d602a89a9967a433b0001c4d80e64490ed93d5635c70c8d6f4d206789f5a8c	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	Display P3 Gamma	403691dac6bf1b8c80e60532939cf1407b0b06b59e98ee6bd88c7c2e352346fb	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	Display P3 Gamma	595baad62aecadd7a9ab5ffb9353e7c41753e498eff395e006d7758f8bc9479c	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	Adobe RGB Linear	b3f814eef2da06585261d14f9b2ac44f2c3f6a7122c92c7fc9404519e8ce3556	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	Adobe RGB Linear	4eafb5ddf6e43e4c58f61bbfb997e1492a7497ac3ac91b2456620bf4d18811bb	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	Adobe RGB Gamma	2136a285b8d40e70497be6bb3d0e84b731bbc6a2e31030e8678a6379fd2a36b7	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	Adobe RGB Gamma	5c0264d908a7aa937d3b7f0ae47176b7b9484bf624fa06d90a0d75e2c5e4f3ed	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	ProPhoto RGB Linear	900bd1baed2b8c74b660b234b5746f2c2389fb0514cf92c946381386d728ebfd	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	ProPhoto RGB Linear	3b0bd5088f346b1898a45c94870a01d020c49f1050b50c9549c4fcd1001b0d45	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	ProPhoto RGB Gamma	23bc0d5a674d8ee48ca404acd68a985c777c5c3cced400399aad310a576c6244	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	ProPhoto RGB Gamma	9e30d8391d5cba2bbfe3558b4933ea05c7a5ac866b0eec3adf02bf75b45c7cfe	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	DCI-P3 Linear	622ea50cd834176b596864bc820f08666c5dcd6b8a8489e41a8ebfd968397634	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	DCI-P3 Linear	0fd3d3c7a71e2851315bb1605255ad6205f0116732397d6acb8388826c703b1d	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	DCI-P3 Gamma	ace09aecc3815f68e095f44d54249b0d35ea6e2dc500f76d6e0a7edc6c9f7dd6	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	DCI-P3 Gamma	d2529fff21af9d4f0cbe7ef1369b321101e20e5afa64f4d8e0583e821bc57c8d	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	EBU Tech 3213 Linear	0a5bd82627a452277d04f88c059b6ce552e1acfa5e87f66ed212d193d45ac4b6	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	EBU Tech 3213 Linear	316d772982638528d0e4f20b413444c8e9531a56a4f70a782f4894c19cac4d33	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	EBU Tech 3213 Gamma	dd2a8b99d0baae9c16c8f49ea1e70bd19b9cb994fd5b44fe31fcbab1c1034fe8	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	EBU Tech 3213 Gamma	d7e8a4e9b52ddbae6f55de3ad3ff9c825a44aa70cfd6bbedb6fc876bcffe034f	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	SMPTE C Linear	41656e5c01de243659bec45070cc4e5b8e6b677ab3fff70912e8d41f350b31e3	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	SMPTE C Linear	9383a245878adfa3af1fc260b99069721c6099bb5c38add5ae04012c5b874e7b	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	SMPTE C Gamma	0a339e856914743f6702deababed1b15a85ae9cc17fb901cf087dfd307d07597	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	SMPTE C Gamma	34f2e3e0e09c85195f7150bf80f12c31f5d429c92f3c623e9b347f98af46ac38	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	SMPTE 240M	a0ed991a14dd3877eaedeff00c7ea271f9aa11c0712908510995e48708aa47b3	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	SMPTE 240M	38cecdb977f4a150e6348ab7ff450305b95bea647fa9fbecc12788ce47ca57f6	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	DaVinci Wide Gamut	514defaf57db7067af6c0bb668e2596f3092d474738d6d3559003c7785a55f09	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	DaVinci Wide Gamut	4950af6d74f1f1d9b6e9256a6023c76371bee34f4f581b85c25bdebf13131abe	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	CMY	4186b506a579984d6d9e5b0052c852826bed530b9446ce8ac234dd59b3c2dd70	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	CMY	3908dc003ebf0961f177483e577a0016098e77dad0aa25c71748e70c0f35c393	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	CMYK	0d749109d83dddee73bdf03d03ec7d46099f3646559a76cd661b8660167dfba2	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	CMYK	d2891e9c42fe09f2cf03f6906e65affb4458a69628c0d8511c6a6c3ae726f6f6	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	RYB	06076966ee9a8ce56442242f757f774b00d0e58763775baa040b5a0a6f20cad4	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	RYB	1055ad2477a2b859f196dc3aa2efd44cead5b99f55a6ac8b02f9e621c75b14af	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	HSB	ea57527fdd799faf17616aa4f05227730d7783a364435752d2823d1c1193c529	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	HSB	49035b390def9dca193cbe65091465444b47315201c1f2b8a55666c5ebfcffbe	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	HSL	13daca32f59d55e005a867459d1ea8d5e2afbeb411d78f4454c16312e9b96597	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	HSL	c681899d4859c8a9003a94c48b04eb918e054f295e121a4920f020fbab2a5634	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	HSI	eb779086a91d3305babb4a98b53444e1d039b9ae1ff85de39084c0e70c7ba14b	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	HSI	7bb20c4e4d3ed477bc048fe3a4b9b87abdb9173a4b4ef471f781b62108d2add2	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	HCB	dcc00bda5b18f0af20bc2c7f65c72b199ad186f0ebbeae4bc6b19577edebe647	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	HCB	f5201eb8574a11a9051fbee2692076e6ad1c5d51986be2ac24eb0156cd50c2e1	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	HCL	84416abe48818065711264a1871ff622318469c2b27e133d717250163c0ca40f	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	HCL	0de55e9bcd605db8dad19314056f21a21032ef2e9381faa1eb618fffe58064bd	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	HCY	a0dc2abb011fd0a0b1ffd04cb36ee631a2e5b30acd88ed628c0736a4cde71b4e	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	HCY	a94ee8ae2b1b4e410051e1e9b51122f2fba3069c3e03a2481f36ad698aa44157	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	HwB	3ce5a5f1018444cba34b2bff0c9ec0189a92e1b45c24ff5232b8b3efa6681b25	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	HwB	b92a8c0ca5f7953efb8516db7168054e0895cccf838b42944679ac906b12d224	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	HSP	7307698814dd4d69381125e92d623721fef349bcaa409b235a6307a6f7f26626	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	HSP	2f56a9e4328054498e42af77c4c0af804142c31119c57075006806b39117b84f	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	HSLuv	a3588b708b894b8413d01f43cec8049fa9f74deb7e8006e74cae2ef58f0f8892	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	HSLuv	21a4bf9535bcce6eaf3ac16919537c18291e07bd01215a4a43dab088e1bfd6cf	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	HPLuv	13e341dc82e14b95264a45281311c4752063fcc9459f3c3e7686a4d6842d1e81	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	HPLuv	2bcbdb0410d37ffdcc1cee1fa6257afef1b45e7a5cee0728554ac9144eff4bca	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	Ok HSL	412ad8b9da5792d68d91031bc1dc9770f941f1e5f09d68ed427779a9a67ed2c3	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	Ok HSL	26f7aee29d9bf2cfab69971ca901bf74cfdd76e7104cce905c1aebfaa2394448	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	Ok HSV	f57cf4a975ae07399a28e3c65df8b809fb189d44283d2e4b69f91a8e1c080703	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	Ok HSV	987405963527015ffbb683f2ffe0dec135014eeb84845ab67ac916fb4e37b8a9	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	CIE Lab	94673b3003788fef0e06938ef84bdf5d7c5d597ac0dd4aae4eae556e205b903d	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	CIE Lab	5e1470897595c427d3bcabd38c8ecf3e07cfa4b591e11060ca91ca8bcf041de2	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	CIE LCh	b7c870ed6d8c5c32067bc828a95934add6b63859cf3c0c7faaab2098000c19ff	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	CIE LCh	df16aefa50e2e98af91475db094d2de5c25479a6d69ed1a8641746f1603c57dd	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	CIE Luv	69074735b0b726e0f140bd0b294ba627d7acc1e47e03a863c58c704173738f55	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	CIE Luv	9d3d2263444069f84c9f2fa99a2613d26a2356a1037d9522d9597e1e52621a91	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	CIE LCHuv	2e273b7896ed12ae628e58b1fc4d04b2c6b3a5d161baea711e2727d91afe89ae	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	CIE LCHuv	8497c6de0a6289be45e407fc01717ed9628eeca6694939238e493307bccd1539	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	LMS (HPE)	7285f2edc30e10b7a91cb5a4e42ae2886b5fc859819ac225d45de955c15c810f	derived inverse: LMS (HPE) (inverse), ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	LMS (HPE)	9d3cb7e14fa33136d987c47edc8513e5136cae1917ced6644d55aa2ee2990224	derived inverse: LMS (HPE) (inverse), ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	IPT	dce965fc2cdaba67677ba380ec38b18c8222743d81fc6a893e21b555c49a07d9	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43; then derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	IPT	03646023f08e0830bfef7ca63c58a4368cadf3c82a229bcd85e298bd41ab5a1d	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43; then derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	IgPgTg	d02f4471b01ae9559660f9d407975999a03f5a2b8df4ead6f26200b6a75bf14c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427; then derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	IgPgTg	2a33e1750a40e0417dca20e08eb03cb448ecedba9887a1c26383d41fd7900d17	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427; then derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	OK Lab	13441ea3ba503895af90cfab85183a3ca5c5b0fab102b3128b44be93387fdc78	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	OK Lab	c9ecaf4e19bf92de40ee21049084e72c94314034c508c65c7c5b18176c86ec5d	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	OK LCh	38cf17b2c3d509cc53182335d1d32812e71eded513967a883b2bab36b6a8f04e	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	OK LCh	4a4cb9b0327dcbb7c6356840568360b04c972fd1bde7e79cf10231645b1ad96d	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	JzAzBz	75c745f17e06c41ffcf1fdaa08a3d29b71af02862ba885666e6f0d5a7d2c7ec6	derived inverse: JzAzBz (inverses on ColorMath.invert), ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	JzAzBz	067061e2931314fed406342c06e473361082abf06a8be931beb6287df1d3ce0b	derived inverse: JzAzBz (inverses on ColorMath.invert), ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	JzCzHz	d37f6591e907ceb7eab1efe093d0488e24d4301ce7096977da356456f7b6f52a	derived inverse: JzAzBz (inverses on ColorMath.invert), ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	JzCzHz	7d0a30610e20f80134bc0bb7c8675cd9e2d4da39d4bc4e0f8339ec4864b2fb59	derived inverse: JzAzBz (inverses on ColorMath.invert), ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	ICtCp	1f559a095206165c1a429432c6fea25f88af12e1cc5854eac46a5b0b4d4c15db	derived inverse: ICtCp (LMS and ICtCp inverses), ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	ICtCp	3e84bd9b1e9e70a3328921a5561bd308e7670c3e136fd1cea6e4895feeafe5fb	derived inverse: ICtCp (LMS and ICtCp inverses), ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	XYB	b024b9e5c94d0d8d083bbf7d1a96d56645a64def1086c60a2bd1e615d7fb4512	derived inverse: XYB (LMS and XYB inverses), ZCAM (LMS and IzAzBz inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
-convertRaw	ZCAM	XYB	2eda3d899908bcc4b496789a8e281082ddb9402c4424eb85b88d931eda462cdf	derived inverse: XYB (LMS and XYB inverses), ZCAM (LMS and IzAzBz inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B
-convert	ZCAM	MSH	8245a02323e90548901635e7f8a23d2aa11d73894cd03e2f7f33f646a7f36018	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	MSH	4946887d895fcbba32778296fe2b553e6abd467cdc3058bec46129aba43f870b	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	ACES 2065-1	4fe81193223b5401e14e7ffeb665a6cea7a6cf4c31e670c81c924033e406cf05	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	ACES 2065-1	013177b3bff966525110ed377e8de3c33a960475471745ba1a461eab07d4a5bc	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	ACEScg	8439a29cee18fd74fdbe9a3156e2224d72fbf273c551de5dc79f9774b15eca52	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	ACEScg	1a99dcfa93373791c91f7a0c27f7419ac043127ec6fa660df9af6424e4ad5428	derived inverse: ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	CAM16	1fd34265b68ccce1de0f55207bd4dfa26516c6a07ec1e6616d9aa36f38e15634	derived inverse: CAM16 (M16 inverse), ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	CAM16	5d80097cde834566651ec70ce7b741480cafb5a12addcc15cb0096b32f141634	derived inverse: CAM16 (M16 inverse), ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	CAM16 UCS	faf3774ca0756ecdfb5c851df40f34f56501f0fed6ba87faf814f2c2cf2f0d95	derived inverse: CAM16 (M16 inverse), ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	CAM16 UCS	b3ed02ea212b7f681f8d9b5ecbb98a963fd2cd3f80be7c6a6e738d87c0e850f1	derived inverse: CAM16 (M16 inverse), ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	CAM02	cd09c4c99bb04c33ceeda304d871e2249d8b475e0e5d59117e4d6a21bb6cdf35	derived inverse: CAM02 (MCAT02 and MHPE inverses), ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	CAM02	d322dfa77340b29a7f1674889c5e8d7bfd83cbf1f4c26bf8e0858b4bdba8dabd	derived inverse: CAM02 (MCAT02 and MHPE inverses), ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	CAM02 UCS	4f07aa592971035a9108f2f36f66828713322c0f001c7b6cb9d558d2e5f173cf	derived inverse: CAM02 (MCAT02 and MHPE inverses), ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	CAM02 UCS	deac92052703c31a4c4e3f13ed1dbc3dcf0f4144b7c448b515a7afd3ccf790ce	derived inverse: CAM02 (MCAT02 and MHPE inverses), ZCAM (LMS and IzAzBz inverses)
-convert	ZCAM	HCT	5b98db614b03005c2d787007eafc382f4870b9c28ff93edbc54f45a555cd45ce	derived inverse: HCT (M16 inverse), ZCAM (LMS and IzAzBz inverses)
-convertRaw	ZCAM	HCT	713c428570bb98dd09a2adc782632fc38d020c2f84f2f7f207952d4d78f0f41f	derived inverse: HCT (M16 inverse), ZCAM (LMS and IzAzBz inverses)
-toParent	ZCAM	CIE XYZ D65	11b64b6eab09278fec0716913c33630a240e964181693af8dc1f6e2dca1c7318	derived inverse: ZCAM (LMS and IzAzBz inverses)
+samples	ZCAM	-	5b743723ee8caaa117a44783ac2b329cd162f48fa7464a449bef38857f01e1c5	ZCAM samples and range-dependent values: Iz = G' - epsilon, La 40.6, white from the library D65
+normalize	ZCAM	-	58e3e77ec00256749ab2b5dfeff1abdfa09fc47e3f1dae624bb426be75255f5b	ZCAM samples and range-dependent values: Iz = G' - epsilon, La 40.6, white from the library D65
+denormalize	ZCAM	-	6d86d9b2d886f07e0e54a8e0f89b360fa0c204101b7bb9316314cb231e68a351	ZCAM samples and range-dependent values: Iz = G' - epsilon, La 40.6, white from the library D65
+denormalizeOfNormalize	ZCAM	-	0ae2e9b66be1bda330a59e32d17d62c52a0c897f3374ca797062d26f1634c7f3	ZCAM samples and range-dependent values: Iz = G' - epsilon, La 40.6, white from the library D65
+formatRaw	ZCAM	-	27a23d0321b7e9ae391ca19bf284094027c962a7a205bb31866a88d8eed44ad3	ZCAM samples and range-dependent values: Iz = G' - epsilon, La 40.6, white from the library D65
+convert	ZCAM	CIE XYZ D65	f4736bf5c708fe2f1455a09b451d5d488f3a9796f3836dcd63dd5b1ae43befb1	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	CIE XYZ D65	59d9890b6d221b5af055df8adb377e4e0b11bc3f17d3d14c4107bafe6ce722d8	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	CIE XYZ D50	3f55686856a5af5d7a051d7714e536deea8a7b43ee5894c938212ac542826e2c	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	CIE XYZ D50	497564d673784ec2a414ac1f3dd17f46650f586c348800eba4db492804c96112	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	CIE XYZ D60	6989a5ef3e0b05e23802668cd123bd6f6d7e1cca3af1e4a80e1e3586fb098e7b	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	CIE XYZ D60	bb6cde7d9a77eb6299855c244fee8dc4774e6a69d6af4769d0056f2f07df9113	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	CIE XYZ DCI	3dd49dbce5f598080e730d52cee4eab34592dcb9258ca739f5e201e9d9b99807	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	CIE XYZ DCI	ed61efea0d9c2fdb8395157e8e4bc5f209df620abac7bd521f7263b834d6930e	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	xyY	f39aac5495bf0ff4c26cf38f99dadb716dfa7f347397f097a805f137412698b6	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	xyY	190803258ef8d95bcb94296e398a2cc3c295110c32569ff629565c1e2e955427	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	BT.709 Linear	43b603c03ff7478016339ace06590bc755c078b3b9dcaba374a76682300a45dd	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	BT.709 Linear	b27a844af8d9013b1005bd4d874bfcdbcd07b2434cdd26fe930a315d40cc6902	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	BT.709 Gamma	e6ce1e72be196fd384dedf2235e3c72826b7d98f27047419cd0e73fdc84017a0	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	BT.709 Gamma	3b672060f32540279e553328e7b85c7d49dea98c58197a077e44260e08db42ae	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	BT.601 Linear	58dfffee586b9d250b87ad01b58b87a246a299c4ac1020a160f727bb0303a929	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	BT.601 Linear	35076b308deeb4329d70e35d347babdacf8e5b3a679bd8f7d38178f16e40c831	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	BT.601 Gamma	6edf08112a3ebf596ad0c9eaa55cd50b59da8e4b0c7b149962515a48c5b690a4	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	BT.601 Gamma	56d538009268806b2359bc691aa6546608a46b04c6a4c4264a62677e7c8491d2	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	BT.2020 Linear	f7165f15c8f37349e15058a805b3863c61c394f638c5a8c470c366a53b01590e	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	BT.2020 Linear	57b71184a91fdfd20fc62b367798fb817cec8b733a9519802c2b60a0ea9883af	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	BT.2020 Gamma	8d92bf763d5283cdd630dac50dfcc6ea168dd3ba6c92f2fd3fd7c9e3bd586f7c	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	BT.2020 Gamma	630109dfcc065e5ccca7411e776ccf39ef471932823f21a341eac23943f5abf5	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	Display P3 Linear	fe3cc3a783d27a4751816ab814bd2d20f4c84cc03a8589d56f649e9ab8da4cff	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	Display P3 Linear	4daaba29acff3d1eabb321a9e7b62198277e9355f3bf5870c6b39cdd5179e0e1	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	Display P3 Gamma	7f4dabba19309dc98eb3368ca164ada1e8342c587f94519a9dbba545ffc805e3	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	Display P3 Gamma	6791fc17c29c323f40100ac91ece7c3ad2734477f8be95493c0306981390ca70	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	Adobe RGB Linear	411f5f768e504ab9494bedafabcb69e6fd6f8d9cd5f683bb15d4cac5608239d4	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	Adobe RGB Linear	6d62c3b853df2cb436a8c04d9cfc1d7a2b0b426fe18dcb5d8635993019be29d2	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	Adobe RGB Gamma	bf7f418ba6841ca50ee2ebed6a8c0e2769bcd02f32d48896f786c73e33e24271	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	Adobe RGB Gamma	73ff7abbfd7cbf99f05c2889bad6c00e69d4a2f44de6b2475eea48f39884e52c	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	ProPhoto RGB Linear	c5006594d10b01259552fbd618c691fb75f7e7dcc16cea4638eeca68a59db519	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	ProPhoto RGB Linear	f1945b23720da8a60e47bf82d12e09789d42596e8ef66499add7d317b8e30014	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	ProPhoto RGB Gamma	33c9b38d6f5dd15f3cf49dadce0c625ee0b66805df42252e68f649638b06d49b	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	ProPhoto RGB Gamma	a1f28d6251f4a0efa22cd6723c6fc727cda37e4a7ccc4232c1be7f245898f341	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	DCI-P3 Linear	d4a5f08d2641b70d27d3cf81b4435399780dacbeae800a6c470b24bf01e31ad7	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	DCI-P3 Linear	0402d71f43125ad3c08f629d052bae614bdff6f84860562b3fb56e0bff1f9202	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	DCI-P3 Gamma	4a648e573f38598dda42a0395390f056640bb444778f59a9f806cf6b8fb4292b	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	DCI-P3 Gamma	1e8d3d6d921b3a158c05cd8d4c50088d120d0958ab7b05da3d1174faaae9897d	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	EBU Tech 3213 Linear	2ffa762453eb217fdb5727d8a69dc76e2a35c5c2a2ab664faf5da9ba64aeb0f2	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	EBU Tech 3213 Linear	28f4f713b317fcd1bcc99e424bd010808cae7cdb82d36c0295efd65669ddf0a7	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	EBU Tech 3213 Gamma	c40d50e7f0c65be4c3cf4ad12adf7eff7d85a99c79ed89841a19550625a7f14f	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	EBU Tech 3213 Gamma	103dcd5db5745d057a14f00416feaf364cc4175e0f3219e6f650deb587dae7e2	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	SMPTE C Linear	f24fc7fd0a86838f342e06b81c60f01a43727907aa5a2e09fe36148791311973	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	SMPTE C Linear	35076b308deeb4329d70e35d347babdacf8e5b3a679bd8f7d38178f16e40c831	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	SMPTE C Gamma	c4504929efafc37851401eb824accfa7d56b276879e83275e0efaf0927960333	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	SMPTE C Gamma	571c7150de0f25c9215886ddbc89b89898aef934f682ed5a0b7e9debbb4e8b7b	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	SMPTE 240M	12e2006cc96a895c0684fbd37b51589b7fd88a243295feea3511d12e9ef9f284	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	SMPTE 240M	6927fbf9bd51af5751a8563e3fe806faa4cecdec48f18f9de24fd4489a26fd36	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	DaVinci Wide Gamut	9fc6db48f6e5f8a328f074babc308dd0998b5b01f487656041092b43f5d56122	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	DaVinci Wide Gamut	32630d53031c5fcd5143de2261284f7dd555319ae083180e5c34713cd59f996e	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	CMY	0da39907d4d685c6c7a62a3a0073c04a5d803e0ac1f2b181709db6ad7fc11e0b	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	CMY	322b9045400031fb2d72d811427d3cfe3644e6cfe0d985b576b7c38feb926a03	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	CMYK	bf060d44568d42b322c1408fe1b88f1fac2843e7ddd46a821190704b49ed5d6e	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	CMYK	25e1102cfa36a3325b0f895a773503332c506b63d12177761d5b04429d9cbd00	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	RYB	ef1e9e91cc4b8e31cea7272c3d6910153faf744ede2f805ba747f7fe000441e1	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	RYB	d8e67efab68cc3974eb7292636b2d9ddda742c48195a1f6ccef029b243c384ea	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	HSB	75f468704c22bf16a4d0b6e106715fd45f2aa71a3bba18bec7ce3930a79c8281	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	HSB	f6518690182528195eb93fcd0ca6ac9777d964c31990ce48f8a372974205c46d	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	HSL	c28ae55880292f8916d9638fe9fa442d0aa4ee9e8fc127b1bde5d83de0783ea2	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	HSL	10a2910d5ce196c8b2cd63118c37946325739d408b1caeeb5d1568a4749e7670	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	HSI	9ffbb25d6f8aaa771c007f3656e751f74fd7a2c7f0e7c10f46c89834c01efc47	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	HSI	06ee7981a224eb83c08c81a3e3aaa4f8f38f2d05ffe7229e22eaa4dd4563784c	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	HCB	56c3adfa3ef932297104621f4c9d092a72387cf155f85bc0a533635dd4b406dc	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	HCB	096c8725232b1ba5661a110dd3541b0d09df6c6e6b41649a3500e57736e26b8f	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	HCL	2ebffe35a07fafa0e8c759c4faef83118ed831f444acc76f04471c8bf7cf19a5	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	HCL	6d0704b04ed3dcf0b0c638404abf88719748735250ec26435c23abdc50a718e7	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	HCY	555c97dcc275ef47b150f91f7b220d590c5e379228abab3ca08e19e8ef45030f	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	HCY	7622deb9953f0d35a6a164a7a9e8304859f9259f94253f6fcc06ba4ff83fc75c	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	HwB	75baf0b9d1ef54fb5e3fee0a4b5d129a657933e50817ac78bde8698e135efa87	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	HwB	326fc57417931d2206d5ef42e700e1dc4d5882f31dafdd049d1347ef29b503d8	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	HSP	f0dcd2661b7ccb1ee70df0e62be8b4b542685c2cf659b05baac3c6bab915843d	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	HSP	f1ab04ac882d763c917c88f75d3b967552985c573fd690a8a4f15e3466210eda	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	HSLuv	d89d972a43093e274e49f4e98cdcf51d569bcb4f265b5d8831efdb48a7968975	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	HSLuv	59123ee77a4f98686d3b1558e0041498d588d9f5c686fa0b70d5f181d52c718e	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	HPLuv	01fabd88278bc7b5f153460e030b845fcbc69b974cdaf3bc87fc065318c631bd	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	HPLuv	649222fe1f4d2baf82e10df02d763dd5d29cb89146f55a588a93b6f28996854b	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	Ok HSL	6c111bba0651445a6bd96ebdc87a908c42463539947ce9700d04fdcb60147201	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	Ok HSL	99dd758adf3265987a95a78e0a5915f37b6abad98c5c48beeb6c9b4def1e6fb9	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	Ok HSV	b6c52022edb34c69d2f30b10f8159ad69ab8e08ba1c7123c6d88d322c793ccf2	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	Ok HSV	8840e26109b55b0d342aeb3a35883d16a2db2c8f790db55044ff04f46051b003	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	CIE Lab	9a8890c0493cb2738e13ff3e7c511eb7d83ab1dfa91c7de0288c12576266bdf2	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	CIE Lab	96eb29f4767c278ca1cd9fbebacc7dd1d18423fa65644d83d089def09562d462	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	CIE LCh	6dd2194a6efadad36042bc33c6958393aaa870d95966be2315555de7c91d5b9b	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	CIE LCh	c954133bc1c2e00e70f4ae60ad0d3651192ad9b6689e8ae50eee88c14f2340e8	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	CIE Luv	d8c236cf0b0d627a7256edcfd9a9f0eaed1468a4674c1d24c672ec7cbb2ee244	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	CIE Luv	e0a5a14aabccda9de652d2fc6676c03e9fa9b8b96cb4089308c00f7b2ebf195e	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	CIE LCHuv	40ef1b9dcc5d8ca530be180f660ce33affb9089826c8124909701c641351b60b	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	CIE LCHuv	7ce0590854f1aec7ba9734b658c889e41a255a91970120c05dd005e38c343612	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	LMS (HPE)	62ab938f32ba55d558f3fec06ca915c0efe2d1eac09c6bd9a37e1627141630cf	derived inverse: LMS (HPE) (inverse), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	LMS (HPE)	1e78fafceff79434fbdf3412a237d1ab6c413e20963d86021611ab2e07219d1f	derived inverse: LMS (HPE) (inverse), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	IPT	8821e35ad30f24aa208a53e420da0535c3b254fd1d3a5ed1dc71e5f0a927eb68	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43; then derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	IPT	9d5fe6ec21d2dddc1ef9611294b17b2c40d35c346e33bab36388f0a81ac267a9	IPT as defined by Ebner 1998 (thesis p. 146): CIE XYZ D65 parent with its own LMS matrix, power 0.43; then derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	IgPgTg	b91c9eaa0b848ec5147431145906e7b01ad8ef7d4d1c81db8b4bdc4b33a8d79f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427; then derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	IgPgTg	6bc9d2fb64a78d6369d5be054776df648dd68dd675e36ef6771bede2209afe4c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427; then derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	OK Lab	90838ee8a9c3f32c78288960282c7ac2bf7b0cbe8d5f72766c73834efa112d93	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	OK Lab	8ef613d1d675fdefa907cd8c655b327a19fac285ae90abf9da6d21710cd173b9	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	OK LCh	7e6477bf1d13b56d6eadb2cb6837ff63ff17378ae26aa7a3336fca8434c6345f	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	OK LCh	fc59870d247bdf3ea04919e8c45373283bb4273358cfcf4591dd871a98ab589a	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	JzAzBz	735f29d4f49564d82a7d87f4451a834a466d9d97c39ed72204e1045c57964e75	derived inverse: JzAzBz (inverses on ColorMath.invert), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	JzAzBz	8d420dcb7c2d7a4454cc40720c8bcc845e343b079dda81adac520dd0e5941829	derived inverse: JzAzBz (inverses on ColorMath.invert), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	JzCzHz	7030a5828956c4bd46c4a3604604dddc256285d8bf55abc98d0fc343fece0e81	derived inverse: JzAzBz (inverses on ColorMath.invert), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	JzCzHz	1ffb266b83be9bd5899d3b30bcd625e177c3550f63133fbda18c0277411be683	derived inverse: JzAzBz (inverses on ColorMath.invert), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	ICtCp	cd3d909c8ccd2460db19e88cf3ad71c0463f21b0808727b5fdabca2f103d3c2d	derived inverse: ICtCp (LMS and ICtCp inverses), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	ICtCp	d04202cf87828db9106bc46991dcc30945fd7b5d5c304d5561c5e440855fed6d	derived inverse: ICtCp (LMS and ICtCp inverses), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	XYB	d12ecc632c13f1edbb77fda48ad968b9a5b7544f957bcb21ea9f1493d1e9bbc5	derived inverse: XYB (LMS and XYB inverses), ZCAM (LMS and IzAzBz inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B; then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	XYB	7b671a5dfb325fbbebe07a63f99ba99fc8f6b904a95b311022e25ca4b7383e32	derived inverse: XYB (LMS and XYB inverses), ZCAM (LMS and IzAzBz inverses); then XYB as defined by libjxl: opsin matrix on linear sRGB (BT.709 Linear parent), exact bias, third channel B; then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	MSH	a613fac229c6b0244f20cbeabe9581885368b19bd401edb31a35f0d6b76af932	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	MSH	1cd1e6b909ba97266bc0c8fa9e6da83e50f2248f4e4d7cf8498d665269d88f72	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	ACES 2065-1	c06329a28c6dd098a0bafdae91932fcf88f40a9096c1d09d855f2eff7b02a5c0	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	ACES 2065-1	af5a7ff7c1fc7f45124ce0716f5f79490f5acf77175cf62638bd1066433add8b	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	ACEScg	d04b4363e7c73d7159724c62dd86e84a5f94a3b2a13f39197ee2dbc54eb30cba	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	ACEScg	9cb3558392295f077b5dff9dda94e2aaa880fff24f1184832a3c8d8acb8c2763	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	CAM16	a52abc9e3c5a7c2695c6f13dc235db7b52ae9e8d7772ac6d943389b9a94df550	derived inverse: CAM16 (M16 inverse), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	CAM16	e798dffb9f24b1d6cb40b7d304ed21cdae807ae7f3b87523f044540441ff27fe	derived inverse: CAM16 (M16 inverse), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	CAM16 UCS	0288e7d9426e70f5d01426e665fd42547b31033c23b22405924746b59fe63018	derived inverse: CAM16 (M16 inverse), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	CAM16 UCS	0a11fd0ef8b1094f8755c096abafc167bc52476149966ac7a750423a78329c81	derived inverse: CAM16 (M16 inverse), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	CAM02	7928f2541d9c2f0ca9d3c05da5c40572874251af8bb929cbf50c806077f14303	derived inverse: CAM02 (MCAT02 and MHPE inverses), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	CAM02	52a050981411c9a1319b401009ad27d94c187b8360fe228099ee1a123db7b2b0	derived inverse: CAM02 (MCAT02 and MHPE inverses), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	CAM02 UCS	e79495e3771db0caeaf09946c10059b7b82eca0b54f2979890785e8740c0c636	derived inverse: CAM02 (MCAT02 and MHPE inverses), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	CAM02 UCS	f8c3d7c7ff17e02bec50e166174ef74c5052a41d87899387397f05d33f9efd95	derived inverse: CAM02 (MCAT02 and MHPE inverses), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convert	ZCAM	HCT	9624594f8db933c5d54dbfd154402bf9ce5873a58d640a52cdb2c8fe795ec3d6	derived inverse: HCT (M16 inverse), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+convertRaw	ZCAM	HCT	d719f4de05ee9f8e796ded049f3f58063cf949442fa7ceaa07ef61543f5bc7aa	derived inverse: HCT (M16 inverse), ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+toParent	ZCAM	CIE XYZ D65	59d9890b6d221b5af055df8adb377e4e0b11bc3f17d3d14c4107bafe6ce722d8	derived inverse: ZCAM (LMS and IzAzBz inverses); then ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
+fromParent	ZCAM	CIE XYZ D65	ed9e104daf6ce79d0ab580055043b8e6f0bed01638b04eac624dd508926a193f	ZCAM as published: Iz = G' - epsilon (Eq. 8), La = Lw Yb / 100 = 40.6, factors from the viewing conditions, white from the library D65
 convert	JzAzBz	CIE LCh (CIE Luv)	59922e69f889ea480c87105c426bc9a775092a337b40e21f855d0346da40b64e	derived inverse: JzAzBz (inverses on ColorMath.invert)
 convertRaw	JzAzBz	CIE LCh (CIE Luv)	c94eb4138ab8ba99c3ea578bd1ca0ebc76524421e47f23c05a554c32d3f700b9	derived inverse: JzAzBz (inverses on ColorMath.invert)
 convert	JzAzBz	CIE LCh (OK Lab)	c6cff6aef004096f72a32514b8b37220de4a0eeff9f9865bea7ecc6ac848601f	derived inverse: JzAzBz (inverses on ColorMath.invert)

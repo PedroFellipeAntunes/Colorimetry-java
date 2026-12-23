@@ -74,11 +74,7 @@ abstract class CieCamSpace extends AbstractColorSpace {
         // White point in [0, 100] scale
         double[] white = parent.referenceWhite();
         double[] rgbW = ColorMath.multiply(adaptation, new double[] {white[0] * yw, white[1] * yw, white[2] * yw});
-        this.dRgb = new double[] {
-            d * yw / rgbW[0] + 1.0 - d,
-            d * yw / rgbW[1] + 1.0 - d,
-            d * yw / rgbW[2] + 1.0 - d
-        };
+        this.dRgb = vonKriesFactors(rgbW, yw, d);
 
         // White point achromatic response
         double[] rgbCw = new double[] {
@@ -91,6 +87,22 @@ abstract class CieCamSpace extends AbstractColorSpace {
     }
 
     // ===== MATH =====
+
+    /**
+     * Von Kries factors D Yw / Rw + 1 - D of each cone signal of a white.
+     *
+     * @param rgbW cone signals of the white
+     * @param yw luminance of the white, on the scale of rgbW
+     * @param d degree of adaptation D
+     * @return the three factors, in a new array
+     */
+    static double[] vonKriesFactors(double[] rgbW, double yw, double d) {
+        return new double[] {
+            d * yw / rgbW[0] + 1.0 - d,
+            d * yw / rgbW[1] + 1.0 - d,
+            d * yw / rgbW[2] + 1.0 - d
+        };
+    }
 
     /**
      * Nonlinear post-adaptation compression. Applies a sigmoidal response

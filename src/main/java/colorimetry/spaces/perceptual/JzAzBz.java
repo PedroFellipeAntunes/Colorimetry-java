@@ -20,34 +20,17 @@ import colorimetry.types.LabLike;
  * ITU-R BT.2408 before PQ encoding.
  */
 public final class JzAzBz extends LmsOpponentSpace implements LabLike {
-    // JzAzBz-specific constants
-    private static final double B = 1.15;
-    private static final double G = 0.66;
+    // Jz adjustment constants, Eq. (12)
     private static final double D = -0.56;
     private static final double D0 = 1.6295499532821566e-11;
 
     // SDR reference white luminance (BT.2408)
     private static final double SDR_WHITE = 203.0;
 
-    // PQ (ST 2084) exponent m2, re-optimized for JzAzBz
-    private static final double PQ_M2 = 1.7 * 2523.0 / 32.0;
+    // PQ-encoded L'M'S' -> IzAzBz, Eq. (11): Iz = (L' + M') / 2
+    private static final double[][] LMS_P_TO_IZAZBZ = Safdar2017PqLms.opponentMatrix(new double[] {0.5, 0.5, 0.0});
 
-    // XYZ' → LMS matrix
-    private static final double[][] XYZ_TO_LMS = {
-        { 0.41478972,  0.579999,  0.0146480},
-        {-0.2015100,   1.120649,  0.0531008},
-        {-0.0166008,   0.264800,  0.6684799}
-    };
-
-    // PQ-encoded LMS' → IzAzBz matrix
-    private static final double[][] LMS_P_TO_IZAZBZ = {
-        {0.500000,  0.500000,  0.000000},
-        {3.524000, -4.066708,  0.542708},
-        {0.199076,  1.096799, -1.295875}
-    };
-
-    // Precomputed inverse matrices
-    private static final double[][] LMS_TO_XYZ = ColorMath.invert(XYZ_TO_LMS);
+    // IzAzBz -> PQ-encoded L'M'S', derived
     private static final double[][] IZAZBZ_TO_LMS_P = ColorMath.invert(LMS_P_TO_IZAZBZ);
 
     public static final JzAzBz INSTANCE = new JzAzBz();
@@ -60,38 +43,26 @@ public final class JzAzBz extends LmsOpponentSpace implements LabLike {
 
     @Override
     double[] lmsOf(double[] parentRaw) {
-        // Scale from library XYZ [0,1] to absolute nits (BT.2408)
-        double X = parentRaw[0] * SDR_WHITE;
-        double Y = parentRaw[1] * SDR_WHITE;
-        double Z = parentRaw[2] * SDR_WHITE;
-        // Pre-modify XYZ to enhance blue accuracy
-        double Xp = B * X - (B - 1.0) * Z;
-        double Yp = G * Y - (G - 1.0) * X;
-
-        // Modified XYZ' → LMS
-        return ColorMath.multiply(XYZ_TO_LMS, new double[] {Xp, Yp, Z});
+        // Library XYZ [0, 1] to absolute cd/m^2 (BT.2408), then cone responses
+        return Safdar2017PqLms.lmsOf(new double[] {parentRaw[0] * SDR_WHITE, parentRaw[1] * SDR_WHITE, parentRaw[2] * SDR_WHITE});
     }
 
     @Override
     double[] parentOf(double[] lms) {
-        // LMS → modified XYZ'
-        double[] xyzP = ColorMath.multiply(LMS_TO_XYZ, lms);
-        // Undo the XYZ pre-modification to recover D65 XYZ
-        double X = (xyzP[0] + (B - 1.0) * xyzP[2]) / B;
-        double Y = (xyzP[1] + (G - 1.0) * X) / G;
+        double[] xyz = Safdar2017PqLms.xyzOf(lms);
 
         // Remove SDR scaling
-        return new double[] {X / SDR_WHITE, Y / SDR_WHITE, xyzP[2] / SDR_WHITE};
+        return new double[] {xyz[0] / SDR_WHITE, xyz[1] / SDR_WHITE, xyz[2] / SDR_WHITE};
     }
 
     @Override
     double[] compress(double[] lms) {
-        return ColorMath.pqEncode(lms, PQ_M2);
+        return Safdar2017PqLms.encode(lms);
     }
 
     @Override
     double[] expand(double[] lmsP) {
-        return ColorMath.pqDecode(lmsP, PQ_M2);
+        return Safdar2017PqLms.decode(lmsP);
     }
 
     @Override
