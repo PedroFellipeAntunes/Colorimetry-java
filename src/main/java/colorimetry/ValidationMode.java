@@ -3,7 +3,7 @@ package colorimetry;
 /**
  * Controls how the library handles invalid or incompatible input.
  *
- * Set globally via ColorValue.setValidationMode(ValidationMode).
+ * Chosen per value at creation: ColorValue.of(mode, space, values).
  *
  * NONE    - no validation, values pass through unchanged (default).
  * RESOLVE - silently resolves issues (clamps out-of-range bounded

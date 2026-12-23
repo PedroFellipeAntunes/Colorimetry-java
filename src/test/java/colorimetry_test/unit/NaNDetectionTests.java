@@ -10,7 +10,6 @@ import colorimetry_test.utils.ColorTestUtil;
 import colorimetry_test.utils.BrokenSpace;
 import colorimetry_test.utils.TestSpaces;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -52,11 +51,6 @@ class NaNDetectionTests {
         return TestSpaces.registered();
     }
 
-    @AfterEach
-    void restoreMode() {
-        ColorValue.setValidationMode(ValidationMode.NONE);
-    }
-
     /**
      * Converts colors of a source space with one non-finite channel to every
      * registered space, through {@link ColorValue#to(ColorSpace)} and
@@ -67,7 +61,7 @@ class NaNDetectionTests {
      *
      * @param source source space
      */
-    private static void assertPropagatesFrom(ColorSpace source) {
+    private static void assertPropagatesFrom(ValidationMode mode, ColorSpace source) {
         int n = source.componentCount();
 
         for (double fraction : new double[] {0.0, 0.5, 1.0}) {
@@ -82,7 +76,7 @@ class NaNDetectionTests {
                     input[channel] = bad;
 
                     for (ColorSpace target : ColorSpaceRegistry.INSTANCE.getEntries()) {
-                        ColorValue converted = ColorValue.of(source, input, ALPHA).to(target);
+                        ColorValue converted = ColorValue.of(mode, source, input, ALPHA).to(target);
                         double[] viaTo = converted.get();
                         double[] viaRaw = ColorConverter.convertRaw(source, target, input);
                         String label = source.displayName() + " " + Arrays.toString(input) + " -> " + target.displayName();
@@ -99,14 +93,13 @@ class NaNDetectionTests {
     @ParameterizedTest(name = "{0}")
     @MethodSource("spaces")
     void nonFiniteInputPropagatesFromEverySpaceInNone(ColorSpace source) {
-        assertPropagatesFrom(source);
+        assertPropagatesFrom(ValidationMode.NONE, source);
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("spaces")
     void nonFiniteInputPropagatesFromEverySpaceInResolve(ColorSpace source) {
-        ColorValue.setValidationMode(ValidationMode.RESOLVE);
-        assertPropagatesFrom(source);
+        assertPropagatesFrom(ValidationMode.RESOLVE, source);
     }
 
     @Test
@@ -308,13 +301,11 @@ class NaNDetectionTests {
     @ParameterizedTest(name = "{0}")
     @MethodSource("spaces")
     void resolveKeepsNonFiniteValues(ColorSpace space) {
-        ColorValue.setValidationMode(ValidationMode.RESOLVE);
-
         for (int channel = 0; channel < space.componentCount(); channel++) {
             for (double bad : BAD) {
                 double[] input = space.getMidPoint();
                 input[channel] = bad;
-                double kept = ColorValue.of(space, input).get(channel);
+                double kept = ColorValue.of(ValidationMode.RESOLVE, space, input).get(channel);
                 String label = space.displayName() + " " + Arrays.toString(input);
 
                 assertEquals(Double.doubleToLongBits(bad), Double.doubleToLongBits(kept), () -> label + " resolved to " + kept);
@@ -322,7 +313,7 @@ class NaNDetectionTests {
         }
 
         for (double bad : BAD) {
-            double alpha = ColorValue.of(space, space.getMidPoint(), bad).alpha();
+            double alpha = ColorValue.of(ValidationMode.RESOLVE, space, space.getMidPoint(), bad).alpha();
 
             assertEquals(Double.doubleToLongBits(bad), Double.doubleToLongBits(alpha), () -> space.displayName() + " alpha " + bad + " resolved to " + alpha);
         }
@@ -331,17 +322,15 @@ class NaNDetectionTests {
     @ParameterizedTest(name = "{0}")
     @MethodSource("spaces")
     void errorRejectsNonFiniteValues(ColorSpace space) {
-        ColorValue.setValidationMode(ValidationMode.ERROR);
-
         for (double bad : BAD) {
             for (int channel = 0; channel < space.componentCount(); channel++) {
                 double[] input = space.getMidPoint();
                 input[channel] = bad;
 
-                assertThrows(IllegalArgumentException.class, () -> ColorValue.of(space, input), () -> space.displayName() + " " + Arrays.toString(input));
+                assertThrows(IllegalArgumentException.class, () -> ColorValue.of(ValidationMode.ERROR, space, input), () -> space.displayName() + " " + Arrays.toString(input));
             }
 
-            assertThrows(IllegalArgumentException.class, () -> ColorValue.of(space, space.getMidPoint(), bad), () -> space.displayName() + " alpha " + bad);
+            assertThrows(IllegalArgumentException.class, () -> ColorValue.of(ValidationMode.ERROR, space, space.getMidPoint(), bad), () -> space.displayName() + " alpha " + bad);
         }
     }
 

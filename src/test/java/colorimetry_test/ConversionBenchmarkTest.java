@@ -194,9 +194,7 @@ public final class ConversionBenchmarkTest {
     }
 
     /**
-     * Creates a color in RESOLVE mode and reads its hue. The mode is set and
-     * restored around the call, so it does not reach the other cases of the
-     * same run.
+     * Creates a color in RESOLVE mode and reads its hue.
      *
      * @param space cylindrical space
      * @param raw raw values, hue out of range
@@ -204,13 +202,7 @@ public final class ConversionBenchmarkTest {
      * @return resolved hue
      */
     private static double resolvedHue(ColorSpace space, double[] raw, int hue) {
-        ColorValue.setValidationMode(ValidationMode.RESOLVE);
-
-        try {
-            return ColorValue.of(space, raw).get(hue);
-        } finally {
-            ColorValue.setValidationMode(ValidationMode.NONE);
-        }
+        return ColorValue.of(ValidationMode.RESOLVE, space, raw).get(hue);
     }
 
     /**

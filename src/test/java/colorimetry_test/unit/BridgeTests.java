@@ -9,7 +9,6 @@ import colorimetry.spaces.rgb.Bt709;
 import colorimetry.value.ColorValue;
 import colorimetry_test.utils.TestSpaces;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -41,11 +40,6 @@ class BridgeTests {
     private static final String HEX_FORMAT = "^#[0-9A-F]{6}([0-9A-F]{2})?$";
     private static final double[] BAD = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY};
 
-    @AfterEach
-    void restoreMode() {
-        ColorValue.setValidationMode(ValidationMode.NONE);
-    }
-
     /**
      * Supplies every registered color space.
      *
@@ -57,23 +51,24 @@ class BridgeTests {
 
     /**
      * Builds colors of a space with one non-finite value: in each channel of
-     * the midpoint, and in the alpha. Built in NONE mode, since ERROR rejects
-     * them at construction.
+     * the midpoint, and in the alpha. Only NONE and RESOLVE can hold them:
+     * ERROR rejects them at construction.
      *
+     * @param mode validation mode of the colors
      * @param space color space
      * @param bad non-finite value
      * @return colors carrying the value
      */
-    private static List<ColorValue> nonFiniteColors(ColorSpace space, double bad) {
+    private static List<ColorValue> nonFiniteColors(ValidationMode mode, ColorSpace space, double bad) {
         List<ColorValue> colors = new ArrayList<>();
 
         for (int channel = 0; channel < space.componentCount(); channel++) {
             double[] raw = space.getMidPoint();
             raw[channel] = bad;
-            colors.add(ColorValue.of(space, raw));
+            colors.add(ColorValue.of(mode, space, raw));
         }
 
-        colors.add(ColorValue.of(space, space.getMidPoint(), bad));
+        colors.add(ColorValue.of(mode, space, space.getMidPoint(), bad));
 
         return colors;
     }
@@ -81,11 +76,9 @@ class BridgeTests {
     @ParameterizedTest(name = "{0}")
     @MethodSource("registeredSpaces")
     void nonFiniteValuesThrow(ColorSpace space) {
-        for (ValidationMode mode : ValidationMode.values()) {
+        for (ValidationMode mode : new ValidationMode[] {ValidationMode.NONE, ValidationMode.RESOLVE}) {
             for (double bad : BAD) {
-                ColorValue.setValidationMode(ValidationMode.NONE);
-                List<ColorValue> colors = nonFiniteColors(space, bad);
-                ColorValue.setValidationMode(mode);
+                List<ColorValue> colors = nonFiniteColors(mode, space, bad);
 
                 for (ColorValue color : colors) {
                     String label = mode + ": " + space.displayName() + " " + Arrays.toString(color.get()) + " alpha " + color.alpha();

@@ -39,7 +39,10 @@ import colorimetry.math.ColorMath;
  * Hex strings and java.awt.Color go through colorimetry.bridge (ColorHex,
  * ColorAwt).
  *
- * All factory methods are affected by {@link ValidationMode}.
+ * Each value carries a {@link ValidationMode}, chosen at creation (NONE
+ * unless given). The factories validate the values with it; to, lerp and
+ * toGrayscale pass it to their result, and distance and lerp use it to
+ * resolve a color of another space.
  */
 public final class ColorValue {
     // Basic metadata for alpha channel used in all colorspaces
@@ -47,50 +50,33 @@ public final class ColorValue {
     public static final double ALPHA_MIN = 0.0;
     public static final double ALPHA_MAX = 1.0;
 
-    private static volatile ValidationMode validationMode = ValidationMode.NONE;
-
     private final double[] raw;
     private final ColorSpace space;
     private final double alpha;
+    private final ValidationMode mode;
 
     /**
      * Internal constructor. Clones the array to preserve immutability.
-     * Alpha is validated according to the current {@link ValidationMode}.
+     * Alpha is validated with the given mode.
      *
      * @param raw channel values in native units
      * @param space color space descriptor
      * @param alpha opacity in [0.0, 1.0]
+     * @param mode validation mode of the value
      */
-    private ColorValue(double[] raw, ColorSpace space, double alpha) {
+    private ColorValue(double[] raw, ColorSpace space, double alpha, ValidationMode mode) {
         this.raw = raw.clone();
         this.space = space;
-        this.alpha = validateBounded(alpha, ALPHA_MIN, ALPHA_MAX, ALPHA_LABEL);
+        this.mode = mode;
+        this.alpha = validateBounded(mode, alpha, ALPHA_MIN, ALPHA_MAX, ALPHA_LABEL);
     }
 
     // ===== VALIDATION =====
 
     /**
-     * Sets the global validation mode for all factory methods.
-     *
-     * @param mode validation mode to apply
-     */
-    public static void setValidationMode(ValidationMode mode) {
-        validationMode = mode;
-    }
-
-    /**
-     * Returns the current global validation mode.
-     *
-     * @return current validation mode
-     */
-    public static ValidationMode getValidationMode() {
-        return validationMode;
-    }
-
-    /**
      * Validates a single value against a bounded range.
-     * Affected by the current {@link ValidationMode}.
      *
+     * @param mode validation mode
      * @param value input value
      * @param min range minimum
      * @param max range maximum
@@ -99,9 +85,7 @@ public final class ColorValue {
      * @throws IllegalArgumentException in ERROR mode if not finite or
      *         outside [min, max]
      */
-    private static double validateBounded(double value, double min, double max, String label) {
-        ValidationMode mode = validationMode;
-
+    private static double validateBounded(ValidationMode mode, double value, double min, double max, String label) {
         if (mode == ValidationMode.NONE) {
             return value;
         }
@@ -130,15 +114,14 @@ public final class ColorValue {
      * The channel label of the error message is built only when a check
      * fails.
      *
+     * @param mode validation mode
      * @param space color space descriptor
      * @param values raw channel values
      * @return validated values (a new array unless the mode is NONE)
      * @throws IllegalArgumentException in ERROR mode if a value is not
      *         finite or a bounded channel is outside its range
      */
-    private static double[] validate(ColorSpace space, double[] values) {
-        ValidationMode mode = validationMode;
-
+    private static double[] validate(ValidationMode mode, ColorSpace space, double[] values) {
         if (mode == ValidationMode.NONE) {
             return values;
         }
@@ -199,20 +182,18 @@ public final class ColorValue {
     // ===== FACTORIES =====
 
     /**
-     * Creates a ColorValue from raw values with alpha=1.0.
-     * Affected by {@link ValidationMode}.
+     * Creates a ColorValue from raw values with alpha=1.0 and mode NONE.
      *
      * @param space color space descriptor
      * @param values channel values in native units
      * @return new ColorValue
      */
     public static ColorValue of(ColorSpace space, double... values) {
-        return new ColorValue(validate(space, values), space, ALPHA_MAX);
+        return of(ValidationMode.NONE, space, values, ALPHA_MAX);
     }
 
     /**
-     * Creates a ColorValue from raw values with explicit alpha.
-     * Affected by {@link ValidationMode}.
+     * Creates a ColorValue from raw values with explicit alpha and mode NONE.
      *
      * @param space color space descriptor
      * @param values channel values in native units
@@ -220,26 +201,59 @@ public final class ColorValue {
      * @return new ColorValue
      */
     public static ColorValue of(ColorSpace space, double[] values, double alpha) {
-        return new ColorValue(validate(space, values), space, alpha);
+        return of(ValidationMode.NONE, space, values, alpha);
     }
 
     /**
-     * Creates a ColorValue from [0,1] normalized values with alpha=1.0.
-     * Values are denormalized to native units via the space's denormalize().
-     * Affected by {@link ValidationMode}.
+     * Creates a ColorValue from raw values with alpha=1.0, validated with
+     * the given mode, which the value keeps.
+     *
+     * @param mode validation mode of the value
+     * @param space color space descriptor
+     * @param values channel values in native units
+     * @return new ColorValue
+     * @throws IllegalArgumentException if mode is null, or in ERROR mode
+     *         if a value is not finite or out of range
+     */
+    public static ColorValue of(ValidationMode mode, ColorSpace space, double... values) {
+        return of(mode, space, values, ALPHA_MAX);
+    }
+
+    /**
+     * Creates a ColorValue from raw values with explicit alpha, validated
+     * with the given mode, which the value keeps.
+     *
+     * @param mode validation mode of the value
+     * @param space color space descriptor
+     * @param values channel values in native units
+     * @param alpha opacity in [0.0, 1.0]
+     * @return new ColorValue
+     * @throws IllegalArgumentException if mode is null, or in ERROR mode
+     *         if a value is not finite or out of range
+     */
+    public static ColorValue of(ValidationMode mode, ColorSpace space, double[] values, double alpha) {
+        requireMode(mode);
+
+        return new ColorValue(validate(mode, space, values), space, alpha, mode);
+    }
+
+    /**
+     * Creates a ColorValue from [0,1] normalized values with alpha=1.0 and
+     * mode NONE. Values are denormalized to native units via the space's
+     * denormalize().
      *
      * @param space color space descriptor
      * @param values normalized channel values in [0, 1]
      * @return new ColorValue
      */
     public static ColorValue ofNormalized(ColorSpace space, double... values) {
-        return new ColorValue(validate(space, space.denormalize(values)), space, ALPHA_MAX);
+        return ofNormalized(ValidationMode.NONE, space, values, ALPHA_MAX);
     }
 
     /**
-     * Creates a ColorValue from [0,1] normalized values with explicit alpha.
-     * Values are denormalized to native units via the space's denormalize().
-     * Affected by {@link ValidationMode}.
+     * Creates a ColorValue from [0,1] normalized values with explicit alpha
+     * and mode NONE. Values are denormalized to native units via the
+     * space's denormalize().
      *
      * @param space color space descriptor
      * @param values normalized channel values in [0, 1]
@@ -247,7 +261,64 @@ public final class ColorValue {
      * @return new ColorValue
      */
     public static ColorValue ofNormalized(ColorSpace space, double[] values, double alpha) {
-        return new ColorValue(validate(space, space.denormalize(values)), space, alpha);
+        return ofNormalized(ValidationMode.NONE, space, values, alpha);
+    }
+
+    /**
+     * Creates a ColorValue from [0,1] normalized values with alpha=1.0,
+     * validated with the given mode, which the value keeps.
+     *
+     * @param mode validation mode of the value
+     * @param space color space descriptor
+     * @param values normalized channel values in [0, 1]
+     * @return new ColorValue
+     * @throws IllegalArgumentException if mode is null, or in ERROR mode
+     *         if a value is not finite or out of range
+     */
+    public static ColorValue ofNormalized(ValidationMode mode, ColorSpace space, double... values) {
+        return ofNormalized(mode, space, values, ALPHA_MAX);
+    }
+
+    /**
+     * Creates a ColorValue from [0,1] normalized values with explicit alpha,
+     * validated with the given mode, which the value keeps.
+     *
+     * @param mode validation mode of the value
+     * @param space color space descriptor
+     * @param values normalized channel values in [0, 1]
+     * @param alpha opacity in [0.0, 1.0]
+     * @return new ColorValue
+     * @throws IllegalArgumentException if mode is null, or in ERROR mode
+     *         if a value is not finite or out of range
+     */
+    public static ColorValue ofNormalized(ValidationMode mode, ColorSpace space, double[] values, double alpha) {
+        requireMode(mode);
+
+        return new ColorValue(validate(mode, space, space.denormalize(values)), space, alpha, mode);
+    }
+
+    /**
+     * @param mode validation mode given to a factory
+     * @throws IllegalArgumentException if mode is null
+     */
+    private static void requireMode(ValidationMode mode) {
+        if (mode == null) {
+            throw new IllegalArgumentException("A validation mode is required");
+        }
+    }
+
+    /**
+     * Returns this color with another validation mode: the raw values and
+     * alpha are validated with it, as {@link #of(ValidationMode, ColorSpace,
+     * double[], double)} does.
+     *
+     * @param mode validation mode of the result
+     * @return new ColorValue with the given mode
+     * @throws IllegalArgumentException if mode is null, or in ERROR mode
+     *         if a value is not finite or out of range
+     */
+    public ColorValue withMode(ValidationMode mode) {
+        return of(mode, space, raw, alpha);
     }
 
     // ===== CONVERSION =====
@@ -258,14 +329,14 @@ public final class ColorValue {
      * when possible, falling back to the XYZ hub otherwise.
      *
      * @param target destination color space
-     * @return new ColorValue in the target space, alpha preserved
+     * @return new ColorValue in the target space, alpha and mode preserved
      */
     public ColorValue to(ColorSpace target) {
         if (space == target) {
-            return new ColorValue(raw, space, alpha);
+            return new ColorValue(raw, space, alpha, mode);
         }
 
-        return new ColorValue(ColorConverter.convert(space, target, raw), target, alpha);
+        return new ColorValue(ColorConverter.convert(space, target, raw), target, alpha, mode);
     }
 
     /**
@@ -274,17 +345,17 @@ public final class ColorValue {
      * Delegates entirely to {@link Grayscale#toGray(ColorSpace, double[])}.
      *
      * @param method grayscale conversion strategy
-     * @return new ColorValue with the gray equivalent, alpha preserved
+     * @return new ColorValue with the gray equivalent, alpha and mode preserved
      */
     public ColorValue toGrayscale(Grayscale method) {
-        return new ColorValue(method.toGray(space, raw), space, alpha);
+        return new ColorValue(method.toGray(space, raw), space, alpha, mode);
     }
 
     // ===== COMPARISON =====
 
     /**
      * Computes the distance between this color and another using the given metric.
-     * Affected by {@link ValidationMode}.
+     * Another space is resolved with this color's {@link ValidationMode}.
      *
      * @param other color to compare against
      * @param metric distance metric to use
@@ -302,7 +373,8 @@ public final class ColorValue {
      * For cylindrical spaces, the hue channel is interpolated along the shortest
      * arc using the space's {@link ColorSpace#isCylindrical()} and
      * {@link ColorSpace#hueChannel()} metadata.
-     * Affected by {@link ValidationMode}.
+     * Another space is resolved with this color's {@link ValidationMode},
+     * which the result keeps.
      *
      * @param other target color
      * @param t interpolation factor in [0.0, 1.0]
@@ -325,7 +397,7 @@ public final class ColorValue {
 
         double lerpAlpha = alpha + (other.alpha - alpha) * t;
 
-        return new ColorValue(result, space, lerpAlpha);
+        return new ColorValue(result, space, lerpAlpha, mode);
     }
 
     /**
@@ -353,7 +425,7 @@ public final class ColorValue {
     /**
      * Resolves the raw values of another color for comparison or interpolation.
      * If both colors share the same space, returns the other's raw values directly.
-     * Otherwise, behavior depends on the current {@link ValidationMode}.
+     * Otherwise, behavior depends on this color's {@link ValidationMode}.
      *
      * @param other the other color
      * @return raw values in this color's space
@@ -364,14 +436,14 @@ public final class ColorValue {
             return other.raw;
         }
 
-        if (validationMode == ValidationMode.ERROR) {
+        if (mode == ValidationMode.ERROR) {
             throw new IllegalArgumentException(
                 "Color space mismatch: "
                 + space.displayName() + " and " + other.space.displayName()
             );
         }
 
-        if (validationMode == ValidationMode.RESOLVE) {
+        if (mode == ValidationMode.RESOLVE) {
             return ColorConverter.convert(other.space, space, other.raw);
         }
 
@@ -445,6 +517,15 @@ public final class ColorValue {
      */
     public double alpha() {
         return alpha;
+    }
+
+    /**
+     * Returns the validation mode of this value.
+     *
+     * @return validation mode
+     */
+    public ValidationMode mode() {
+        return mode;
     }
 
     /**
