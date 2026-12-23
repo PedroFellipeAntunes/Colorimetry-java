@@ -245,6 +245,17 @@ abstract class CieCamSpace extends AbstractColorSpace {
     /**
      * Appearance correlates of compressed responses.
      *
+     * Outside the model's domain (Gao, Melgosa, Xiao, Pointer and Li,
+     * "Domain and range of the CIECAM16 forward transformation", Optics
+     * Express 31(14), 2023: the cone responses of real colours are not
+     * negative), the achromatic response A or the base t of the chroma can
+     * be negative, and their powers have no real value. Neither the model
+     * nor Gao et al. nor Schlomer ("Algorithmic improvements for the
+     * CIECAM02 and CAM16 color appearance models", arXiv:1802.06067v2, 2021)
+     * defines a result there; this library defines one: A &lt; 0 gives
+     * J = 0, C = 0 and hue 0, and t &lt; 0 gives C = 0 and hue 0. NaN
+     * responses still give NaN.
+     *
      * @param rgbA compressed responses
      * @return {J, C, h}: lightness, chroma, hue in degrees
      */
@@ -260,12 +271,20 @@ abstract class CieCamSpace extends AbstractColorSpace {
         // Eccentricity factor
         double et = eccentricity(hRad);
 
-        // Lightness
+        // Lightness; A < 0 is outside the domain: black
         double A = achromaticResponse(rgbA);
+        if (A < 0.0) {
+            return new double[] {0.0, 0.0, 0.0};
+        }
         double J = 100.0 * Math.pow(A / aW, cSur * z);
 
         // Chroma
         double t = 50000.0 / 13.0 * nc * ncb * et * ColorMath.chroma(a, b) / (rgbA[0] + rgbA[1] + 21.0 * rgbA[2] / 20.0);
+
+        // t < 0 is outside the domain: achromatic
+        if (t < 0.0) {
+            return new double[] {J, 0.0, 0.0};
+        }
         double n073 = chromaScale();
         double chroma = Math.pow(t, 0.9) * Math.sqrt(J / 100.0) * n073;
 
