@@ -3,6 +3,7 @@ package colorimetry.spaces.cie;
 import colorimetry.spaces.xyz.XyzD65;
 import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.ChannelLayout;
+import colorimetry.types.LabLike;
 import colorimetry.types.XyzLike;
 
 /**
@@ -16,7 +17,7 @@ import colorimetry.types.XyzLike;
  * CIELUV projects XYZ through u'v' chromaticity coordinates. This makes additive
  * color mixing linear in the u'v' plane.
  */
-public final class CieLuv extends AbstractColorSpace {
+public final class CieLuv extends AbstractColorSpace implements LabLike {
     public static final CieLuv INSTANCE = new CieLuv(XyzD65.INSTANCE);
 
     // White point u'v' chromaticity (derived from parent)
@@ -140,7 +141,4 @@ public final class CieLuv extends AbstractColorSpace {
 
         return new double[] {L, u, v};
     }
-
-    // ===== COLORSPACE OVERRIDES =====
-
 }

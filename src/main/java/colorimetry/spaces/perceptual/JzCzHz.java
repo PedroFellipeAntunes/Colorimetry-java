@@ -1,5 +1,6 @@
 package colorimetry.spaces.perceptual;
 
+import colorimetry.types.LabLike;
 import colorimetry.types.PolarLabSpace;
 
 /**
@@ -9,9 +10,21 @@ import colorimetry.types.PolarLabSpace;
  *         from neutral axis), Hz is hue angle in degrees.
  */
 public final class JzCzHz extends PolarLabSpace {
-    public static final JzCzHz INSTANCE = new JzCzHz();
+    public static final JzCzHz INSTANCE = new JzCzHz(JzAzBz.INSTANCE);
 
-    private JzCzHz() {
-        super("JzCzHz", JzAzBz.INSTANCE, JzAzBz.INSTANCE, new String[] {"Jz", "Chroma", "Hue"}, 0.22);
+    private JzCzHz(LabLike parent) {
+        super("JzCzHz", parent, JzAzBz.INSTANCE, new String[] {"Jz", "Chroma", "Hue"}, 0.22);
+    }
+
+    /**
+     * Creates an instance whose parent is the given Lab-like space. The
+     * lightness range is the parent's.
+     *
+     * @param parent the Lab-like space this JzCzHz derives from
+     * @return a new JzCzHz descriptor parented to the given space
+     * @throws IllegalArgumentException if parent is null
+     */
+    public static JzCzHz of(LabLike parent) {
+        return new JzCzHz(parent);
     }
 }

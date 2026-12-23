@@ -53,14 +53,27 @@ import java.util.function.Supplier;
  * so 0.0 and -0.0 stay different, and every exception as its class and
  * message. Lines are "operation TAB source TAB target TAB hash".
  *
+ * Entries of 3.1.0 ({@link #ENTRIES_RESOURCE}) sit next to the v3.0.1
+ * snapshot, which stays untouched: section CHANGED holds lines whose key is
+ * in the v3.0.1 snapshot with another hash, each with a one-line reason;
+ * section ADDED holds lines whose key is not in the v3.0.1 snapshot.
+ *
  * Usage (test classpath):
  *   GoldenConversionSnapshot write FILE                write the snapshot
+ *   GoldenConversionSnapshot entries FILE              write the 3.1.0 entries; every changed key
+ *                                                       needs a reason in the current entries
  *   GoldenConversionSnapshot dump OPERATION SOURCE TARGET  print the raw results of one line
  *                                                       (metadata: the metadata text)
  */
 public final class GoldenConversionSnapshot {
     /** Classpath resource the tests compare against. */
     public static final String RESOURCE = "/golden/conversions-3.0.1.txt";
+
+    /** Classpath resource of the 3.1.0 entries: changed and added lines. */
+    public static final String ENTRIES_RESOURCE = "/golden/entries-3.1.0.txt";
+
+    private static final String CHANGED_SECTION = "[CHANGED]";
+    private static final String ADDED_SECTION = "[ADDED]";
 
     private static final String NONE = "-";
     private static final String SAMPLES = "samples";
@@ -332,19 +345,43 @@ public final class GoldenConversionSnapshot {
     public static Map<String, String> readResource() throws IOException {
         Map<String, String> lines = new LinkedHashMap<>();
 
-        try (InputStream in = GoldenConversionSnapshot.class.getResourceAsStream(RESOURCE)) {
-            if (in == null) {
-                throw new IOException("Missing resource " + RESOURCE);
-            }
+        for (String line : contentLines(RESOURCE)) {
+            int last = line.lastIndexOf('\t');
+            lines.put(line.substring(0, last), line.substring(last + 1));
+        }
 
-            for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\n")) {
-                if (line.isEmpty() || line.startsWith("#")) {
-                    continue;
-                }
+        return lines;
+    }
 
-                int last = line.lastIndexOf('\t');
-                lines.put(line.substring(0, last), line.substring(last + 1));
-            }
+    /**
+     * Reads section CHANGED of the 3.1.0 entries.
+     *
+     * @return hash per key, in file order
+     * @throws IOException if the resource is missing, unreadable, or an
+     *         entry has no reason
+     */
+    public static Map<String, String> readChanged() throws IOException {
+        Map<String, String> hashes = new LinkedHashMap<>();
+
+        for (Map.Entry<String, String[]> entry : changedEntries().entrySet()) {
+            hashes.put(entry.getKey(), entry.getValue()[0]);
+        }
+
+        return hashes;
+    }
+
+    /**
+     * Reads section ADDED of the 3.1.0 entries.
+     *
+     * @return hash per key, in file order
+     * @throws IOException if the resource is missing or unreadable
+     */
+    public static Map<String, String> readAdded() throws IOException {
+        Map<String, String> lines = new LinkedHashMap<>();
+
+        for (String line : section(ADDED_SECTION)) {
+            int last = line.lastIndexOf('\t');
+            lines.put(line.substring(0, last), line.substring(last + 1));
         }
 
         return lines;
@@ -368,12 +405,17 @@ public final class GoldenConversionSnapshot {
             return;
         }
 
+        if (args.length == 2 && args[0].equals("entries")) {
+            writeEntries(Paths.get(args[1]));
+            return;
+        }
+
         if (args.length == 4 && args[0].equals("dump")) {
             dump(args[1], args[2], args[3], System.out);
             return;
         }
 
-        System.err.println("usage: write FILE | dump OPERATION SOURCE TARGET");
+        System.err.println("usage: write FILE | entries FILE | dump OPERATION SOURCE TARGET");
         System.exit(2);
     }
 
@@ -388,6 +430,100 @@ public final class GoldenConversionSnapshot {
 
         Files.createDirectories(file.toAbsolutePath().getParent());
         Files.write(file, out.toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static void writeEntries(Path file) throws IOException {
+        Map<String, String> v301 = readResource();
+        Map<String, String[]> current = changedEntries();
+        StringBuilder changed = new StringBuilder();
+        StringBuilder added = new StringBuilder();
+        List<String> unexplained = new ArrayList<>();
+
+        for (Map.Entry<String, String> line : allLines().entrySet()) {
+            String key = line.getKey();
+            String hash = line.getValue();
+
+            if (!v301.containsKey(key)) {
+                added.append(key).append('\t').append(hash).append('\n');
+            } else if (!v301.get(key).equals(hash)) {
+                if (current.containsKey(key)) {
+                    changed.append(key).append('\t').append(hash).append('\t').append(current.get(key)[1]).append('\n');
+                } else {
+                    unexplained.add(key.replace('\t', ' '));
+                }
+            }
+        }
+
+        if (!unexplained.isEmpty()) {
+            throw new IllegalStateException("Changed lines without a reason in " + ENTRIES_RESOURCE + ": " + unexplained);
+        }
+
+        StringBuilder out = new StringBuilder();
+        out.append("# Golden entries of 3.1.0, generated by GoldenConversionSnapshot entries; v3.0.1 lines stay in ").append(RESOURCE).append('\n');
+        out.append("# CHANGED: key in the v3.0.1 snapshot, new hash: operation\tsource\ttarget\thash\treason\n");
+        out.append("# ADDED: key not in the v3.0.1 snapshot: operation\tsource\ttarget\thash\n");
+        out.append(CHANGED_SECTION).append('\n').append(changed);
+        out.append(ADDED_SECTION).append('\n').append(added);
+
+        Files.createDirectories(file.toAbsolutePath().getParent());
+        Files.write(file, out.toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    // Hash and reason per key of section CHANGED
+    private static Map<String, String[]> changedEntries() throws IOException {
+        Map<String, String[]> entries = new LinkedHashMap<>();
+
+        for (String line : section(CHANGED_SECTION)) {
+            int reasonStart = line.lastIndexOf('\t');
+            String reason = line.substring(reasonStart + 1);
+            String rest = line.substring(0, reasonStart);
+            int hashStart = rest.lastIndexOf('\t');
+
+            if (reason.trim().isEmpty() || rest.split("\t").length != 4) {
+                throw new IOException("Changed entry needs operation, source, target, hash and reason: " + line);
+            }
+
+            entries.put(rest.substring(0, hashStart), new String[] {rest.substring(hashStart + 1), reason});
+        }
+
+        return entries;
+    }
+
+    // Lines of one section of the 3.1.0 entries, comments and blank lines left out
+    private static List<String> section(String name) throws IOException {
+        List<String> lines = new ArrayList<>();
+        String current = null;
+
+        for (String line : contentLines(ENTRIES_RESOURCE)) {
+            if (line.equals(CHANGED_SECTION) || line.equals(ADDED_SECTION)) {
+                current = line;
+            } else if (name.equals(current)) {
+                lines.add(line);
+            } else if (current == null) {
+                throw new IOException("Entry before any section in " + ENTRIES_RESOURCE + ": " + line);
+            }
+        }
+
+        return lines;
+    }
+
+    // Lines of a classpath resource, comments and blank lines left out
+    private static List<String> contentLines(String resource) throws IOException {
+        List<String> lines = new ArrayList<>();
+
+        try (InputStream in = GoldenConversionSnapshot.class.getResourceAsStream(resource)) {
+            if (in == null) {
+                throw new IOException("Missing resource " + resource);
+            }
+
+            for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\n")) {
+                if (!line.isEmpty() && !line.startsWith("#")) {
+                    lines.add(line);
+                }
+            }
+        }
+
+        return lines;
     }
 
     private static void dump(String operation, String sourceName, String targetName, PrintStream out) {
