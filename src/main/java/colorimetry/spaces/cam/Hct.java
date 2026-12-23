@@ -4,6 +4,8 @@ import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.cie.CieLab;
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
 
 /**
  * HCT (Hue, Chroma, Tone) color space descriptor.
@@ -17,12 +19,8 @@ import colorimetry.spaces.xyz.XyzD65;
  * Forward: XYZ to CAM16 (H, C) + Lab L* (T)
  * Inverse: (H, C, T) to binary search on CAM16 J to match target Y from T.
  */
-public final class Hct implements ColorSpace {
+public final class Hct extends AbstractColorSpace {
     public static final Hct INSTANCE = new Hct();
-
-    private static final String[] NAMES = {"Hue", "Chroma", "Tone"};
-    private static final double[] MINS = {0.0, 0.0, 0.0};
-    private static final double[] MAXS = {360.0, 120.0, 100.0};
 
     // CAM16 viewing conditions (precomputed for La=64, Yb=20, average surround)
     private static final double[][] M16 = {
@@ -52,36 +50,11 @@ public final class Hct implements ColorSpace {
         0.928713331845570
     };
 
-    private Hct() {}
-
-    @Override
-    public String displayName() {
-        return "HCT";
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return MINS[i];
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAXS[i];
-    }
-
-    @Override
-    public boolean isChannelBounded(int i) {
-        return i == 0 || i == 2;
+    private Hct() {
+        // Hue [0, 360) and tone [0, 100] bounded; chroma [0, 120] not
+        super("HCT", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Hue", "Chroma", "Tone"}, new double[] {0.0, 0.0, 0.0}, new double[] {360.0, 120.0, 100.0})
+            .withBoundedChannels(0, 2)
+            .withHue(0, 1));
     }
 
     // ===== MATH =====
@@ -187,11 +160,6 @@ public final class Hct implements ColorSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    public ColorSpace parentSpace() {
-        return XyzD65.INSTANCE;
-    }
-
-    @Override
     public double[] toParent(double[] raw) {
         double H = raw[0];
         double C = raw[1];
@@ -236,40 +204,5 @@ public final class Hct implements ColorSpace {
         double T = CieLab.lightnessOf(parentRaw[1]);
 
         return new double[] {jch[2], jch[1], T};
-    }
-
-    // ===== COLORSPACE OVERRIDES =====
-
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {
-            ColorSpace.wrap(raw[0], MAXS[0]) / MAXS[0],
-            raw[1] / MAXS[1],
-            raw[2] / MAXS[2]
-        };
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * MAXS[0],
-            normalized[1] * MAXS[1],
-            normalized[2] * MAXS[2]
-        };
-    }
-
-    @Override
-    public boolean isCylindrical() {
-        return true;
-    }
-
-    @Override
-    public int hueChannel() {
-        return 0;
-    }
-
-    @Override
-    public int radialChannel() {
-        return 1;
     }
 }

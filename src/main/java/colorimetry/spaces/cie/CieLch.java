@@ -16,6 +16,6 @@ public final class CieLch extends PolarLabSpace {
     private static final double C_MAX = 150.0;
 
     private CieLch() {
-        super("CIE LCh", CieLab.INSTANCE, new String[] {"Lightness", "Chroma", "Hue"}, new double[] {100.0, C_MAX, 360.0});
+        super("CIE LCh", CieLab.INSTANCE, CieLab.INSTANCE, new String[] {"Lightness", "Chroma", "Hue"}, C_MAX);
     }
 }

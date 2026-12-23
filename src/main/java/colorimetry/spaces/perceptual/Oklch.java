@@ -16,6 +16,6 @@ public final class Oklch extends PolarLabSpace {
     static final double C_MAX = 0.3296;
 
     private Oklch() {
-        super("OK LCh", Oklab.INSTANCE, new String[] {"Lightness", "Chroma", "Hue"}, new double[] {1.0, C_MAX, 360.0});
+        super("OK LCh", Oklab.INSTANCE, Oklab.INSTANCE, new String[] {"Lightness", "Chroma", "Hue"}, C_MAX);
     }
 }

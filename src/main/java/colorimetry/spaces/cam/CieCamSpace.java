@@ -2,6 +2,8 @@ package colorimetry.spaces.cam;
 
 import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
 import colorimetry.types.XyzLike;
 
 import java.util.function.UnaryOperator;
@@ -21,7 +23,12 @@ import java.util.function.UnaryOperator;
  * Internally works in XYZ scale [0, 100], as both papers specify; the
  * library's XYZ uses [0, 1].
  */
-abstract class CieCamSpace extends CamPolarSpace {
+abstract class CieCamSpace extends AbstractColorSpace {
+    // Lightness [0, 100] and hue [0, 360) bounded; chroma [0, 120] not
+    private static final ChannelLayout LAYOUT = ChannelLayout.of(new String[] {"Lightness", "Chroma", "Hue"}, new double[] {0.0, 0.0, 0.0}, new double[] {100.0, 120.0, 360.0})
+        .withBoundedChannels(0, 2)
+        .withHue(2, 1);
+
     // Surround: average
     private static final double C_SUR = 0.69;
     private static final double NC = 1.0;
@@ -69,7 +76,7 @@ abstract class CieCamSpace extends CamPolarSpace {
      * @throws IllegalArgumentException if an argument is null
      */
     CieCamSpace(String displayName, XyzLike parent, double[][] adaptation, UnaryOperator<double[]> compressionDomainOf) {
-        super(displayName, parent, new String[] {"Lightness", "Chroma", "Hue"}, new String[] {"L", "C", "H"}, new double[] {100.0, 120.0, 360.0});
+        super(displayName, parent, LAYOUT);
 
         if (adaptation == null || compressionDomainOf == null) {
             throw new IllegalArgumentException("Adaptation and compression domain must not be null");

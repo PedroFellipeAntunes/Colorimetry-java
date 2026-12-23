@@ -2,8 +2,10 @@ package colorimetry.spaces.perceptual;
 
 import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
-import colorimetry.types.LabLike;
 import colorimetry.spaces.cie.CieLab;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
+import colorimetry.types.LabLike;
 
 /**
  * MSH color space descriptor. Spherical coordinates of a Lab space.
@@ -15,20 +17,12 @@ import colorimetry.spaces.cie.CieLab;
  * s (saturation angle) is the inclination from the L axis,
  * h (hue) is the azimuth in the ab plane.
  */
-public final class Msh implements ColorSpace {
+public final class Msh extends AbstractColorSpace {
     public static final Msh INSTANCE = new Msh(CieLab.INSTANCE);
-
-    private final LabLike parent;
-    private final String displayName;
-
-    private static final String[] NAMES = {"Magnitude", "Saturation", "Hue"};
-    private static final double[] MINS = {0.0, 0.0, 0.0};
-    private static final double[] MAXS = {180.0, 180.0, 360.0};
 
     private Msh(LabLike parent) {
         // Rejects a null parent with IllegalArgumentException
-        this.displayName = ColorSpace.nameWithParent("MSH", parent, CieLab.INSTANCE);
-        this.parent = parent;
+        super("MSH", parent, CieLab.INSTANCE, LabLike.class, channels());
     }
 
     /**
@@ -42,42 +36,18 @@ public final class Msh implements ColorSpace {
         return new Msh(parent);
     }
 
-    @Override
-    public String displayName() {
-        return displayName;
-    }
-
-    @Override
-    public int componentCount() {
-        return NAMES.length;
-    }
-
-    @Override
-    public String componentName(int i, boolean full) {
-        return full ? NAMES[i] : ColorSpace.shortOf(NAMES[i]);
-    }
-
-    @Override
-    public double componentMin(int i) {
-        return MINS[i];
-    }
-
-    @Override
-    public double componentMax(int i) {
-        return MAXS[i];
-    }
-
-    @Override
-    public boolean isChannelBounded(int i) {
-        return i == 2;
+    /**
+     * Magnitude and saturation in [0, 180], unbounded; hue in [0, 360),
+     * bounded. Saturation is the radial channel: the chroma analog, 0 on the
+     * L axis (Moreland 2009).
+     */
+    private static ChannelLayout channels() {
+        return ChannelLayout.of(new String[] {"Magnitude", "Saturation", "Hue"}, new double[] {0.0, 0.0, 0.0}, new double[] {180.0, 180.0, 360.0})
+            .withBoundedChannels(2)
+            .withHue(2, 1);
     }
 
     // ===== PARENT HIERARCHY =====
-
-    @Override
-    public ColorSpace parentSpace() {
-        return parent;
-    }
 
     @Override
     public double[] toParent(double[] raw) {
@@ -103,46 +73,5 @@ public final class Msh implements ColorSpace {
         double h = ColorMath.hueDegrees(a, b);
 
         return new double[] {M, s, h};
-    }
-
-    // ===== COLORSPACE OVERRIDES =====
-
-    @Override
-    public double[] normalize(double[] raw) {
-        return new double[] {
-            raw[0] / MAXS[0],
-            raw[1] / MAXS[1],
-            ColorSpace.wrap(raw[2], MAXS[2]) / MAXS[2]
-        };
-    }
-
-    @Override
-    public double[] denormalize(double[] normalized) {
-        return new double[] {
-            normalized[0] * MAXS[0],
-            normalized[1] * MAXS[1],
-            normalized[2] * MAXS[2]
-        };
-    }
-
-    @Override
-    public boolean isCylindrical() {
-        return true;
-    }
-
-    @Override
-    public int hueChannel() {
-        return 2;
-    }
-
-    @Override
-    public int radialChannel() {
-        // Saturation: the chroma analog, 0 on the L axis (Moreland 2009)
-        return 1;
-    }
-
-    @Override
-    public Class<? extends ColorSpace> acceptedParentType() {
-        return LabLike.class;
     }
 }

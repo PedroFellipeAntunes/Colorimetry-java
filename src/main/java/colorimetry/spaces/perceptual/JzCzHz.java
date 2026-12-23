@@ -12,6 +12,6 @@ public final class JzCzHz extends PolarLabSpace {
     public static final JzCzHz INSTANCE = new JzCzHz();
 
     private JzCzHz() {
-        super("JzCzHz", JzAzBz.INSTANCE, new String[] {"Jz", "Chroma", "Hue"}, new double[] {0.25, 0.22, 360.0});
+        super("JzCzHz", JzAzBz.INSTANCE, JzAzBz.INSTANCE, new String[] {"Jz", "Chroma", "Hue"}, 0.22);
     }
 }

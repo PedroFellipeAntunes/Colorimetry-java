@@ -3,6 +3,8 @@ package colorimetry.spaces.cam;
 import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.ChannelLayout;
 
 /**
  * ZCAM color appearance model descriptor (JMH form).
@@ -17,7 +19,7 @@ import colorimetry.spaces.xyz.XyzD65;
  *
  * Channels: Jz (lightness 0-100), Mz (colorfulness), hz (hue 0-360).
  */
-public final class Zcam extends CamPolarSpace {
+public final class Zcam extends AbstractColorSpace {
     public static final Zcam INSTANCE = new Zcam();
 
     // SDR reference white luminance (BT.2408)
@@ -70,7 +72,9 @@ public final class Zcam extends CamPolarSpace {
     };
 
     private Zcam() {
-        super("ZCAM", XyzD65.INSTANCE, new String[] {"Lightness", "Colorfulness", "Hue"}, new String[] {"L", "C", "H"}, new double[] {100.0, 65.0, 360.0});
+        super("ZCAM", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Lightness", "Colorfulness", "Hue"}, new double[] {0.0, 0.0, 0.0}, new double[] {100.0, 65.0, 360.0})
+            .withBoundedChannels(0, 2)
+            .withHue(2, 1));
     }
 
     // ===== MATH =====
