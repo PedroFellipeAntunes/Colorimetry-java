@@ -20,6 +20,7 @@ import colorimetry.value.ColorValue;
 import colorimetry_test.utils.BenchmarkLauncher;
 import colorimetry_test.utils.BenchmarkRunner;
 import colorimetry_test.utils.BenchmarkSamples;
+import colorimetry_test.utils.RoundTrip;
 import colorimetry_test.utils.TreeUtil;
 
 import java.util.LinkedHashMap;
@@ -315,7 +316,7 @@ public final class ConversionBenchmarkTest {
         for (double[] sample : samples) {
             double[] raw = ColorConverter.convertRaw(source, target, sample);
 
-            if (!ColorConverter.inGamut(target, raw)) {
+            if (!target.isWithinBounds(raw, RoundTrip.GAMUT_EPSILON, 0.0)) {
                 out++;
             }
 

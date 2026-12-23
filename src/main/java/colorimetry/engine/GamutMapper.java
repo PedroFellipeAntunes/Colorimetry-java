@@ -70,7 +70,7 @@ public final class GamutMapper {
         double[] inside = source.getMidPoint();
 
         // Checked before anything else, so a call that returns has verified the pair
-        if (verifyAnchor && !ColorConverter.inGamut(destination, step(inside, source, destination, descending))) {
+        if (verifyAnchor && !destination.isWithinBounds(step(inside, source, destination, descending), ColorConverter.GAMUT_EPSILON, 0.0)) {
             throw new IllegalStateException("Gamut mapping anchor (midpoint of " + source.displayName()
                 + ") is outside the gamut of " + destination.displayName());
         }
@@ -95,7 +95,7 @@ public final class GamutMapper {
 
             double[] replaced;
 
-            if (ColorConverter.inGamut(destination, step(mid, source, destination, descending))) {
+            if (destination.isWithinBounds(step(mid, source, destination, descending), ColorConverter.GAMUT_EPSILON, 0.0)) {
                 replaced = inside;
                 inside = mid;
             } else {

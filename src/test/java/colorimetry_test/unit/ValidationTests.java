@@ -2,7 +2,6 @@ package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
 import colorimetry.ValidationMode;
-import colorimetry.engine.ColorConverter;
 import colorimetry.spaces.hue.Hsb;
 import colorimetry.value.ColorValue;
 import colorimetry_test.utils.TestSpaces;
@@ -21,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * ValidationMode: RESOLVE gives the same result as ColorConverter.clip
+ * ValidationMode: RESOLVE gives the same result as ColorSpace.clipToBounds
  * (clamp, hue wrapped), ERROR throws for out-of-range bounded channels.
  */
 class ValidationTests {
@@ -67,7 +66,7 @@ class ValidationTests {
         for (boolean low : new boolean[] {true, false}) {
             double[] raw = outOfRange(space, low);
             double[] resolved = ColorValue.of(space, raw).get();
-            double[] clipped = ColorConverter.clip(space, raw);
+            double[] clipped = space.clipToBounds(raw);
 
             assertArrayEquals(clipped, resolved, 1e-12, () -> Arrays.toString(raw));
         }

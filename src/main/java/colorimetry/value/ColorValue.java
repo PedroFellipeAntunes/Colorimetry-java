@@ -124,7 +124,7 @@ public final class ColorValue {
      * Validates raw channel values against the space's bounds.
      * ERROR throws for a non-finite value in any channel and for a bounded
      * channel ({@link ColorSpace#isChannelBounded(int)}) out of range.
-     * RESOLVE resolves through {@link ColorConverter#clip(ColorSpace, double[])},
+     * RESOLVE resolves through {@link ColorSpace#clipToBounds(double[])},
      * which clamps linear channels, wraps the hue channel and leaves
      * non-finite values as they are (they propagate through conversions).
      * The channel label of the error message is built only when a check
@@ -158,7 +158,7 @@ public final class ColorValue {
             }
         }
 
-        return ColorConverter.clip(space, values);
+        return space.clipToBounds(values);
     }
 
     /**

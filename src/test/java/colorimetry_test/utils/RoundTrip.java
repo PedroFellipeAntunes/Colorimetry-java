@@ -25,6 +25,9 @@ public final class RoundTrip {
     /** Max channel error (0-255) above which a space is considered FAIL. */
     public static final int FAIL_THRESHOLD = 4;
 
+    /** The engine's in-gamut tolerance (ColorConverter.GAMUT_EPSILON, package-private). */
+    public static final double GAMUT_EPSILON = 1e-6;
+
     /** Per-sample error (0-255) above which the sample counts as an error. */
     private static final double SAMPLE_ERROR = 0.5;
 
@@ -113,7 +116,7 @@ public final class RoundTrip {
      * Checks whether a source color would be clipped at any space in the
      * target's ancestor chain. Walks from target up to root, converting the
      * source raw values to each space via {@link ColorConverter#convertRaw}
-     * and checking gamut via {@link ColorConverter#inGamut}.
+     * and checking gamut with {@link ColorSpace#isWithinBounds} at {@link #GAMUT_EPSILON}.
      *
      * @param sourceSpace source color space
      * @param target target color space
@@ -126,7 +129,7 @@ public final class RoundTrip {
         while (cs != null) {
             double[] rawAtCs = ColorConverter.convertRaw(sourceSpace, cs, sourceRaw);
 
-            if (!ColorConverter.inGamut(cs, rawAtCs)) {
+            if (!cs.isWithinBounds(rawAtCs, GAMUT_EPSILON, 0.0)) {
                 return true;
             }
 
