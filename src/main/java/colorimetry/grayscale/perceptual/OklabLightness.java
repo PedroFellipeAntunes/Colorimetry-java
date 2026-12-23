@@ -1,7 +1,7 @@
 package colorimetry.grayscale.perceptual;
 
-import colorimetry.ColorSpace;
-import colorimetry.Grayscale;
+import colorimetry.grayscale.ChannelGrayscale;
+import colorimetry.grayscale.ChannelGrayscaleFill;
 import colorimetry.spaces.perceptual.Oklab;
 
 /**
@@ -13,23 +13,10 @@ import colorimetry.spaces.perceptual.Oklab;
  * Extracts L from Oklab and zeroes the chromatic channels.
  * More perceptually uniform than CIE L*, especially in saturated tones.
  */
-public final class OklabLightness implements Grayscale {
+public final class OklabLightness extends ChannelGrayscale {
     public static final OklabLightness INSTANCE = new OklabLightness();
 
-    private OklabLightness() {}
-
-    @Override
-    public ColorSpace nativeSpace() {
-        return Oklab.INSTANCE;
-    }
-
-    @Override
-    public double[] toGrayNative(double[] raw) {
-        return new double[] {raw[0], 0.0, 0.0};
-    }
-
-    @Override
-    public String displayName() {
-        return "Oklab L Lightness";
+    private OklabLightness() {
+        super(Oklab.INSTANCE, 0, ChannelGrayscaleFill.ZERO_OTHERS, "Oklab L Lightness");
     }
 }

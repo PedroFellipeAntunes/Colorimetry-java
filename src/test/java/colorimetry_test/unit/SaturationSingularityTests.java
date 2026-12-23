@@ -1,7 +1,6 @@
 package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
-import colorimetry.ColorValue;
 import colorimetry.engine.ColorConverter;
 import colorimetry.spaces.cie.CieLab;
 import colorimetry.spaces.hue.Hcb;
@@ -18,6 +17,7 @@ import colorimetry.spaces.hue.OkHsv;
 import colorimetry.spaces.rgb.Bt2020;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.value.ColorValue;
 import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.Named;

@@ -1,7 +1,9 @@
 package colorimetry_test;
 
 import colorimetry.*;
+import colorimetry.bridge.ColorAwt;
 import colorimetry.registry.ColorSpaceRegistry;
+import colorimetry.value.ColorValue;
 import colorimetry_test.utils.*;
 
 import javax.imageio.ImageIO;
@@ -171,7 +173,7 @@ public final class ParentAtlasTest {
 
                     try {
                         ColorValue color = ColorValue.ofNormalized(space, normalized);
-                        pixels[globalY * ATLAS_SIZE + globalX] = color.toAWT().getRGB();
+                        pixels[globalY * ATLAS_SIZE + globalX] = ColorAwt.toAWT(color).getRGB();
                     } catch (Exception e) {
                         String context = String.format("norm=[%.3f, %.3f, %.3f]", normalized[0], normalized[1], normalized[2]);
                         log.log(context, e);

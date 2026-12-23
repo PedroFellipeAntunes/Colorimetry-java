@@ -1,5 +1,7 @@
 package colorimetry_test;
 
+import colorimetry.bridge.ColorHex;
+import colorimetry.value.ColorValue;
 import colorimetry_test.utils.ColorTestUtil;
 import colorimetry.*;
 
@@ -33,8 +35,8 @@ public final class DistanceTest {
         String filterSpace = args.length > 2 ? args[2] : FILTER_SPACE;
         String filterMetric = args.length > 3 ? args[3] : FILTER_METRIC;
 
-        ColorValue color1 = ColorValue.fromHex(hex1);
-        ColorValue color2 = ColorValue.fromHex(hex2);
+        ColorValue color1 = ColorHex.parse(hex1);
+        ColorValue color2 = ColorHex.parse(hex2);
 
         if (color1 == null || color2 == null) {
             System.err.println("Invalid hex input: " + hex1 + " or " + hex2);

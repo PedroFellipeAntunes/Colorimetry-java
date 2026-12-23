@@ -1,5 +1,7 @@
 package colorimetry_test;
 
+import colorimetry.bridge.ColorAwt;
+import colorimetry.value.ColorValue;
 import colorimetry_test.utils.ColorTestUtil;
 import colorimetry.*;
 import colorimetry_test.utils.ErrorLog;
@@ -116,7 +118,7 @@ public final class GrayscaleGradientTest {
                 try {
                     ColorValue color = ColorValue.of(gradientSpace, raw);
                     reference[x][y] = color;
-                    refPixels[y * WIDTH + x] = color.toAWT().getRGB();
+                    refPixels[y * WIDTH + x] = ColorAwt.toAWT(color).getRGB();
                 } catch (Exception e) {
                     String context = String.format("raw=[%.1f, %.1f, %.1f]", raw[0], raw[1], raw[2]);
                     refLog.log(context, e);

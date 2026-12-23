@@ -1,8 +1,8 @@
 package colorimetry_test;
 
 import colorimetry.ColorSpace;
-import colorimetry.ColorValue;
 import colorimetry.ValidationMode;
+import colorimetry.bridge.ColorHex;
 import colorimetry.engine.ColorConverter;
 import colorimetry.math.ColorMath;
 import colorimetry.registry.ColorSpaceRegistry;
@@ -16,6 +16,7 @@ import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.rgb.Cmyk;
 import colorimetry.spaces.rgb.DisplayP3;
 import colorimetry.spaces.rgb.ProPhotoRgb;
+import colorimetry.value.ColorValue;
 import colorimetry_test.utils.BenchmarkLauncher;
 import colorimetry_test.utils.BenchmarkRunner;
 import colorimetry_test.utils.BenchmarkSamples;
@@ -146,8 +147,8 @@ public final class ConversionBenchmarkTest {
             hex[k] = String.format(Locale.ROOT, "#%02X%02X%02X", (int) srgbRaw[k][0], (int) srgbRaw[k][1], (int) srgbRaw[k][2]);
         }
 
-        cases.put("fromHex (ColorHex.parse)", i -> ColorValue.fromHex(hex[i & MASK]).get(0));
-        cases.put("toHex", i -> srgbColors[i & MASK].toHex().charAt(1));
+        cases.put("fromHex (ColorHex.parse)", i -> ColorHex.parse(hex[i & MASK]).get(0));
+        cases.put("toHex", i -> ColorHex.toHex(srgbColors[i & MASK]).charAt(1));
 
         // Every registered space other than sRGB, both ways, in registry order
         for (ColorSpace space : ColorSpaceRegistry.INSTANCE.getEntries()) {

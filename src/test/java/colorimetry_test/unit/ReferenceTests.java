@@ -1,6 +1,5 @@
 package colorimetry_test.unit;
 
-import colorimetry.ColorValue;
 import colorimetry.spaces.cie.CieLab;
 import colorimetry.spaces.cie.CieLuv;
 import colorimetry.spaces.hue.Hsluv;
@@ -9,6 +8,7 @@ import colorimetry.spaces.hue.OkHsv;
 import colorimetry.spaces.perceptual.Oklab;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD50;
+import colorimetry.value.ColorValue;
 
 import org.junit.jupiter.api.Test;
 

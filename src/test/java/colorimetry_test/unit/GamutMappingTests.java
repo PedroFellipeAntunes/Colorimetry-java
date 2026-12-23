@@ -1,11 +1,11 @@
 package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
-import colorimetry.ColorValue;
 import colorimetry.engine.ColorConverter;
 import colorimetry.spaces.cie.CieLab;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.value.ColorValue;
 import colorimetry_test.utils.ColorTestUtil;
 import colorimetry_test.utils.OffsetSpace;
 

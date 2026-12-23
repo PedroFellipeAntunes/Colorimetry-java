@@ -1,7 +1,7 @@
 package colorimetry.grayscale.perceptual;
 
-import colorimetry.ColorSpace;
-import colorimetry.Grayscale;
+import colorimetry.grayscale.ChannelGrayscale;
+import colorimetry.grayscale.ChannelGrayscaleFill;
 import colorimetry.spaces.hue.Hsp;
 
 /**
@@ -14,23 +14,10 @@ import colorimetry.spaces.hue.Hsp;
  * and saturation. P = sqrt(0.299 R^2 + 0.587 G^2 + 0.114 B^2) over the sRGB
  * values, with Finley's weights.
  */
-public final class HspBrightness implements Grayscale {
+public final class HspBrightness extends ChannelGrayscale {
     public static final HspBrightness INSTANCE = new HspBrightness();
 
-    private HspBrightness() {}
-
-    @Override
-    public ColorSpace nativeSpace() {
-        return Hsp.INSTANCE;
-    }
-
-    @Override
-    public double[] toGrayNative(double[] raw) {
-        return new double[] {0.0, 0.0, raw[2]};
-    }
-
-    @Override
-    public String displayName() {
-        return "HSP Perceived Brightness";
+    private HspBrightness() {
+        super(Hsp.INSTANCE, 2, ChannelGrayscaleFill.ZERO_OTHERS, "HSP Perceived Brightness");
     }
 }

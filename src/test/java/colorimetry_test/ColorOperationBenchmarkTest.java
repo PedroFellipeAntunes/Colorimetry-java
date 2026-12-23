@@ -1,6 +1,5 @@
 package colorimetry_test;
 
-import colorimetry.ColorValue;
 import colorimetry.grayscale.luma.Bt709Luma;
 import colorimetry.grayscale.perceptual.CieLightness;
 import colorimetry.grayscale.perceptual.OklabLightness;
@@ -9,6 +8,7 @@ import colorimetry.metric.Euclidean;
 import colorimetry.spaces.perceptual.Oklab;
 import colorimetry.spaces.perceptual.Oklch;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry.value.ColorValue;
 import colorimetry_test.utils.BenchmarkLauncher;
 import colorimetry_test.utils.BenchmarkRunner;
 import colorimetry_test.utils.BenchmarkSamples;

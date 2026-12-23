@@ -2,6 +2,7 @@ package colorimetry.bridge;
 
 import colorimetry.*;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry.value.ColorValue;
 
 /**
  * Hex string conversion utilities for colors.

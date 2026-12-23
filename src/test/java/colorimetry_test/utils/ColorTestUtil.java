@@ -6,6 +6,8 @@ import colorimetry.registry.GrayscaleRegistry;
 import colorimetry.registry.MetricRegistry;
 import colorimetry.spaces.rgb.Bt709;
 
+import colorimetry.value.ColorValue;
+import colorimetry.bridge.ColorAwt;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -178,7 +180,7 @@ public final class ColorTestUtil {
     // ===== SAFE PIXEL CONVERSION =====
 
     /**
-     * Converts a ColorValue to an ARGB pixel via toAWT().
+     * Converts a ColorValue to an ARGB pixel via ColorAwt.toAWT.
      * Returns magenta on error and logs the failure.
      *
      * @param color source color
@@ -188,7 +190,7 @@ public final class ColorTestUtil {
      */
     public static int toPixel(ColorValue color, ErrorLog log, String context) {
         try {
-            return color.toAWT().getRGB();
+            return ColorAwt.toAWT(color).getRGB();
         } catch (Exception e) {
             log.log(context, e);
 
@@ -210,7 +212,7 @@ public final class ColorTestUtil {
         try {
             ColorValue gray = source.toGrayscale(method);
 
-            return gray.toAWT().getRGB();
+            return ColorAwt.toAWT(gray).getRGB();
         } catch (Exception e) {
             log.log(context, e);
 

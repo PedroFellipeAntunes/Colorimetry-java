@@ -1,15 +1,14 @@
 package colorimetry;
 
-import colorimetry.engine.ColorConverter;
-
 /**
  * A grayscale conversion method. Each implementation converts a color
  * to its achromatic equivalent using a specific luminance/brightness model.
  *
  * Implementations define a native color space and a core operation
  * ({@link #toGrayNative}) that zeroes chromatic channels in that space.
- * The default {@link #toGray} handles conversion to/from the native space
- * automatically, so implementations never need to manage conversions.
+ * {@link #toGray} applies it to a color in any space;
+ * {@link colorimetry.grayscale.AbstractGrayscale} implements that conversion to
+ * and from the native space.
  *
  * The raw arrays passed to {@link #toGrayNative} and {@link #toGray} may be
  * a color's internal storage, not a copy (copying would allocate on every
@@ -46,22 +45,12 @@ public interface Grayscale {
     String displayName();
 
     /**
-     * Converts a color to its achromatic equivalent.
-     * If the input is already in the native space, applies the core operation
-     * directly. Otherwise, converts to the native space, applies, and converts back.
+     * Converts a color to its achromatic equivalent, through the native
+     * space when the input is in another space.
      *
      * @param space color space of the input values
-     * @param raw values in the input space's raw units
+     * @param raw values in the input space's raw units (must not be modified)
      * @return achromatic values in the input space's raw units
      */
-    default double[] toGray(ColorSpace space, double[] raw) {
-        if (space == nativeSpace()) {
-            return toGrayNative(raw);
-        }
-
-        double[] converted = ColorConverter.convert(space, nativeSpace(), raw);
-        double[] gray = toGrayNative(converted);
-
-        return ColorConverter.convert(nativeSpace(), space, gray);
-    }
+    double[] toGray(ColorSpace space, double[] raw);
 }

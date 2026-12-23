@@ -1,7 +1,7 @@
 package colorimetry.grayscale.perceptual;
 
-import colorimetry.ColorSpace;
-import colorimetry.Grayscale;
+import colorimetry.grayscale.ChannelGrayscale;
+import colorimetry.grayscale.ChannelGrayscaleFill;
 import colorimetry.spaces.cie.CieLab;
 
 /**
@@ -13,23 +13,10 @@ import colorimetry.spaces.cie.CieLab;
  * Extracts L* from CIE Lab and zeroes the chromatic channels.
  * Perceptually uniform: L*=50 appears visually half as bright as L*=100.
  */
-public final class CieLightness implements Grayscale {
+public final class CieLightness extends ChannelGrayscale {
     public static final CieLightness INSTANCE = new CieLightness();
 
-    private CieLightness() {}
-
-    @Override
-    public ColorSpace nativeSpace() {
-        return CieLab.INSTANCE;
-    }
-
-    @Override
-    public double[] toGrayNative(double[] raw) {
-        return new double[] {raw[0], 0.0, 0.0};
-    }
-
-    @Override
-    public String displayName() {
-        return "CIE L* Lightness";
+    private CieLightness() {
+        super(CieLab.INSTANCE, 0, ChannelGrayscaleFill.ZERO_OTHERS, "CIE L* Lightness");
     }
 }

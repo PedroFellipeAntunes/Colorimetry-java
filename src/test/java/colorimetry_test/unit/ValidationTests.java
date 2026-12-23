@@ -1,10 +1,10 @@
 package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
-import colorimetry.ColorValue;
 import colorimetry.ValidationMode;
 import colorimetry.engine.ColorConverter;
 import colorimetry.spaces.hue.Hsb;
+import colorimetry.value.ColorValue;
 import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.AfterEach;

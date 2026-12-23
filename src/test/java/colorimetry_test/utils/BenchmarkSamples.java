@@ -1,8 +1,8 @@
 package colorimetry_test.utils;
 
 import colorimetry.ColorSpace;
-import colorimetry.ColorValue;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry.value.ColorValue;
 
 /**
  * Fixed sample colors for the benchmarks: {@link #COUNT} sRGB colors spread

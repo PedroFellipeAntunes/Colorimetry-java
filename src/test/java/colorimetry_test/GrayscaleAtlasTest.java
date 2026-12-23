@@ -1,5 +1,7 @@
 package colorimetry_test;
 
+import colorimetry.bridge.ColorAwt;
+import colorimetry.value.ColorValue;
 import colorimetry_test.utils.ColorTestUtil;
 import colorimetry.*;
 import colorimetry_test.utils.*;
@@ -131,7 +133,7 @@ public final class GrayscaleAtlasTest {
                 try {
                     ColorValue source = ColorTestUtil.pixelToColor(sourcePixels[i]);
                     ColorValue gray = source.toGrayscale(method);
-                    outPixels[i] = gray.toAWT().getRGB();
+                    outPixels[i] = ColorAwt.toAWT(gray).getRGB();
                 } catch (Exception e) {
                     int x = i % width;
                     int y = i / width;

@@ -1,8 +1,8 @@
 package colorimetry_test.utils;
 
 import colorimetry.ColorSpace;
-import colorimetry.ColorValue;
 import colorimetry.engine.ColorConverter;
+import colorimetry.value.ColorValue;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;

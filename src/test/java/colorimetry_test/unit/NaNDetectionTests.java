@@ -1,11 +1,11 @@
 package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
-import colorimetry.ColorValue;
 import colorimetry.ValidationMode;
 import colorimetry.engine.ColorConverter;
 import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry.value.ColorValue;
 import colorimetry_test.utils.ColorTestUtil;
 import colorimetry_test.utils.BrokenSpace;
 import colorimetry_test.utils.TestSpaces;

@@ -1,5 +1,7 @@
 package colorimetry_test;
 
+import colorimetry.bridge.ColorAwt;
+import colorimetry.value.ColorValue;
 import colorimetry_test.utils.ColorTestUtil;
 import colorimetry.*;
 import colorimetry_test.utils.*;
@@ -20,7 +22,7 @@ import java.util.stream.IntStream;
  *   - Remaining channel varies across Y (top = 1.0, bottom = 0.0)
  *
  * All values are generated via ofNormalized (0-1 range) and converted to AWT Color
- * via toAWT().
+ * via ColorAwt.toAWT.
  *
  * Output: color_tests/color_spaces/atlas_{spaceName}.png
  */
@@ -137,7 +139,7 @@ public final class ColorSpaceAtlasTest {
 
                     try {
                         ColorValue color = ColorValue.ofNormalized(space, normalized);
-                        pixels[globalY * ATLAS_SIZE + globalX] = color.toAWT().getRGB();
+                        pixels[globalY * ATLAS_SIZE + globalX] = ColorAwt.toAWT(color).getRGB();
                     } catch (Exception e) {
                         String context = String.format("norm=[%.3f, %.3f, %.3f]", normalized[0], normalized[1], normalized[2]);
                         log.log(context, e);

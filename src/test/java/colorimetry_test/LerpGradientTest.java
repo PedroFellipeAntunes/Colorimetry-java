@@ -1,5 +1,8 @@
 package colorimetry_test;
 
+import colorimetry.bridge.ColorAwt;
+import colorimetry.bridge.ColorHex;
+import colorimetry.value.ColorValue;
 import colorimetry_test.utils.ColorTestUtil;
 import colorimetry.*;
 import colorimetry_test.utils.ErrorLog;
@@ -43,8 +46,8 @@ public final class LerpGradientTest {
         String filterSpace = args.length > 2 ? args[2] : FILTER_SPACE;
         int steps = args.length > 3 ? Integer.parseInt(args[3]) : DEFAULT_STEPS;
 
-        ColorValue color1 = ColorValue.fromHex(hex1);
-        ColorValue color2 = ColorValue.fromHex(hex2);
+        ColorValue color1 = ColorHex.parse(hex1);
+        ColorValue color2 = ColorHex.parse(hex2);
 
         if (color1 == null || color2 == null) {
             System.err.println("Invalid hex input: " + hex1 + " or " + hex2);
@@ -112,7 +115,7 @@ public final class LerpGradientTest {
 
             try {
                 ColorValue lerped = c1.lerp(c2, t);
-                pixel = lerped.toAWT().getRGB();
+                pixel = ColorAwt.toAWT(lerped).getRGB();
             } catch (Exception e) {
                 String context = String.format("t=%.4f", t);
                 log.log(context, e);

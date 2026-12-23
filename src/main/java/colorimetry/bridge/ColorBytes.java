@@ -1,8 +1,8 @@
 package colorimetry.bridge;
 
-import colorimetry.ColorValue;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry.value.ColorValue;
 
 import java.util.Arrays;
 

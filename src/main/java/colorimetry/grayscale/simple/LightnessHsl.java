@@ -1,7 +1,7 @@
 package colorimetry.grayscale.simple;
 
-import colorimetry.ColorSpace;
-import colorimetry.Grayscale;
+import colorimetry.grayscale.ChannelGrayscale;
+import colorimetry.grayscale.ChannelGrayscaleFill;
 import colorimetry.spaces.hue.Hsl;
 
 /**
@@ -12,23 +12,10 @@ import colorimetry.spaces.hue.Hsl;
  *
  * Uses the Lightness channel of HSL: (max + min) / 2.
  */
-public final class LightnessHsl implements Grayscale {
+public final class LightnessHsl extends ChannelGrayscale {
     public static final LightnessHsl INSTANCE = new LightnessHsl();
 
-    private LightnessHsl() {}
-
-    @Override
-    public ColorSpace nativeSpace() {
-        return Hsl.INSTANCE;
-    }
-
-    @Override
-    public double[] toGrayNative(double[] raw) {
-        return new double[] {0.0, 0.0, raw[2]};
-    }
-
-    @Override
-    public String displayName() {
-        return "Lightness (HSL)";
+    private LightnessHsl() {
+        super(Hsl.INSTANCE, 2, ChannelGrayscaleFill.ZERO_OTHERS, "Lightness (HSL)");
     }
 }

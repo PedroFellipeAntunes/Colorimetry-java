@@ -1,12 +1,12 @@
 package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
-import colorimetry.ColorValue;
 import colorimetry.ValidationMode;
 import colorimetry.bridge.ColorAwt;
 import colorimetry.bridge.ColorHex;
 import colorimetry.spaces.hue.Hsb;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry.value.ColorValue;
 import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.AfterEach;
@@ -100,13 +100,13 @@ class BridgeTests {
     @Test
     void readmeExample() {
         // HSB(210, 80, 90) = RGB(45.9, 137.7, 229.5), rounded to (46, 138, 230)
-        assertEquals("#2E8AE6", ColorValue.of(Hsb.INSTANCE, 210, 80, 90).toHex());
+        assertEquals("#2E8AE6", ColorHex.toHex(ColorValue.of(Hsb.INSTANCE, 210, 80, 90)));
     }
 
     @ParameterizedTest(name = "\"{0}\"")
     @ValueSource(strings = {"#FF6600", "FF6600", "#ff6600", " #FF6600 ", "#FF660080", "ff660080"})
     void parseAcceptsDocumentedFormats(String hex) {
-        ColorValue color = ColorValue.fromHex(hex);
+        ColorValue color = ColorHex.parse(hex);
 
         assertNotNull(color, () -> "Rejected valid hex \"" + hex + "\"");
         assertArrayEquals(new double[] {255, 102, 0}, color.get(), 0.0);
@@ -115,23 +115,23 @@ class BridgeTests {
     @ParameterizedTest(name = "\"{0}\"")
     @ValueSource(strings = {"", "#", "#F60", "#FF660", "#FF6600A", "#FF660080FF", "#-1-1-1", "+F+F+F", "FF#66#00", "#GG6600", "##FF6600"})
     void parseRejectsEverythingElse(String hex) {
-        assertNull(ColorValue.fromHex(hex), () -> "Accepted invalid hex \"" + hex + "\"");
+        assertNull(ColorHex.parse(hex), () -> "Accepted invalid hex \"" + hex + "\"");
     }
 
     @Test
     void parseNullReturnsNull() {
-        assertNull(ColorValue.fromHex(null));
+        assertNull(ColorHex.parse(null));
     }
 
     @Test
     void parseReadsAlpha() {
-        assertEquals(128.0 / 255.0, ColorValue.fromHex("#FF660080").alpha(), 1e-12);
+        assertEquals(128.0 / 255.0, ColorHex.parse("#FF660080").alpha(), 1e-12);
     }
 
     @ParameterizedTest(name = "alpha = {0}")
     @ValueSource(doubles = {-0.5, -0.04, 0.0, 0.5, 1.0, 1.5})
     void toHexIsAlwaysWellFormed(double alpha) {
-        String hex = ColorValue.of(Bt709.INSTANCE.gamma(), new double[] {255, 0, 0}, alpha).toHex();
+        String hex = ColorHex.toHex(ColorValue.of(Bt709.INSTANCE.gamma(), new double[] {255, 0, 0}, alpha));
 
         assertTrue(hex.matches(HEX_FORMAT), () -> "Malformed hex for alpha " + alpha + ": " + hex);
     }
@@ -199,7 +199,7 @@ class BridgeTests {
                 String expected = rgba[3] < 255
                     ? String.format("#%02X%02X%02X%02X", rgba[0], rgba[1], rgba[2], rgba[3])
                     : String.format("#%02X%02X%02X", rgba[0], rgba[1], rgba[2]);
-                String actual = ColorValue.of(srgb, new double[] {rgba[0], rgba[1], rgba[2]}, rgba[3] / 255.0).toHex();
+                String actual = ColorHex.toHex(ColorValue.of(srgb, new double[] {rgba[0], rgba[1], rgba[2]}, rgba[3] / 255.0));
 
                 assertEquals(expected, actual, () -> "Bytes " + Arrays.toString(rgba) + " under " + tag);
             }
@@ -213,7 +213,7 @@ class BridgeTests {
     @ParameterizedTest(name = "alpha = {0}")
     @ValueSource(doubles = {-0.1, 0.0, 0.5, 1.0, 1.5})
     void toAwtClampsAlpha(double alpha) {
-        Color awt = ColorValue.of(Bt709.INSTANCE.gamma(), new double[] {255, 0, 0}, alpha).toAWT();
+        Color awt = ColorAwt.toAWT(ColorValue.of(Bt709.INSTANCE.gamma(), new double[] {255, 0, 0}, alpha));
         int expected = (int) Math.round(Math.max(0.0, Math.min(1.0, alpha)) * 255.0);
 
         assertEquals(expected, awt.getAlpha());

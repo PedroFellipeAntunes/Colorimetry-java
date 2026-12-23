@@ -1,7 +1,10 @@
-package colorimetry;
+package colorimetry.value;
 
-import colorimetry.bridge.*;
-import colorimetry.engine.*;
+import colorimetry.ColorSpace;
+import colorimetry.DistanceMetric;
+import colorimetry.Grayscale;
+import colorimetry.ValidationMode;
+import colorimetry.engine.ColorConverter;
 import colorimetry.math.ColorMath;
 
 /**
@@ -16,8 +19,6 @@ import colorimetry.math.ColorMath;
  *   of(space, values, alpha)           -- from raw values with explicit alpha
  *   ofNormalized(space, values...)     -- from normalized values
  *   ofNormalized(space, values, alpha) -- from normalized values with explicit alpha
- *   fromHex(hex)                       -- from hex string, returns sRGB
- *   fromAWT(color)                     -- from java.awt.Color, returns sRGB
  *
  * Reading:
  *   get(i)            -- raw value for component i
@@ -30,12 +31,13 @@ import colorimetry.math.ColorMath;
  * Conversion:
  *   to(target)          -- converts via parent hierarchy
  *   toGrayscale(method) -- achromatic equivalent, stays in same space
- *   toHex()             -- hex string via ColorHex
- *   toAWT()             -- java.awt.Color via ColorAwt
  *
  * Comparison:
  *   distance(other, metric) -- distance using a DistanceMetric
  *   lerp(other, t)          -- linear interpolation by factor t
+ *
+ * Hex strings and java.awt.Color go through colorimetry.bridge (ColorHex,
+ * ColorAwt).
  *
  * All factory methods are affected by {@link ValidationMode}.
  */
@@ -474,49 +476,5 @@ public final class ColorValue {
         sb.append("] alpha=").append(alpha);
 
         return sb.append(']').toString();
-    }
-
-    // ===== CONVENIENCE DELEGATES =====
-
-    /**
-     * Returns the hex string for this color (e.g. "#FF8000").
-     * Delegates to {@link ColorHex#toHex(ColorValue)}.
-     *
-     * @return uppercase hex string with leading '#'
-     */
-    public String toHex() {
-        return ColorHex.toHex(this);
-    }
-
-    /**
-     * Parses a hex string into a ColorValue in sRGB.
-     * Delegates to {@link ColorHex#parse(String)}.
-     *
-     * @param hex hex string (e.g. "#FF8000" or "FF8000")
-     * @return new ColorValue in sRGB, or null if parsing fails
-     */
-    public static ColorValue fromHex(String hex) {
-        return ColorHex.parse(hex);
-    }
-
-    /**
-     * Converts this color to a java.awt.Color.
-     * Delegates to {@link ColorAwt#toAWT(ColorValue)}.
-     *
-     * @return AWT Color with alpha
-     */
-    public java.awt.Color toAWT() {
-        return ColorAwt.toAWT(this);
-    }
-
-    /**
-     * Creates a ColorValue in sRGB from a java.awt.Color.
-     * Delegates to {@link ColorAwt#fromAWT(java.awt.Color)}.
-     *
-     * @param color AWT Color source
-     * @return new ColorValue in sRGB with normalized alpha
-     */
-    public static ColorValue fromAWT(java.awt.Color color) {
-        return ColorAwt.fromAWT(color);
     }
 }

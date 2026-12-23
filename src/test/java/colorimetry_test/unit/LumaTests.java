@@ -1,6 +1,5 @@
 package colorimetry_test.unit;
 
-import colorimetry.ColorValue;
 import colorimetry.grayscale.luma.Bt601Luma;
 import colorimetry.grayscale.luma.Smpte240mLuma;
 import colorimetry.spaces.hue.Hcy;
@@ -10,6 +9,7 @@ import colorimetry.spaces.rgb.Bt601;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.rgb.Smpte240m;
 import colorimetry.types.RgbLike;
+import colorimetry.value.ColorValue;
 import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.Named;
