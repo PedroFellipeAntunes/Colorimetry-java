@@ -3,5 +3,259 @@
 # ADDED: key not in that state: operation	source	target	hash
 # REMOVED: key of that state no longer produced: operation	source	target	reason
 [CHANGED]
+convert	CIE XYZ D65	IgPgTg	a29cd94c4bd933889ddd2bd103592615e1e8408fa9d96901ecdc9e8ecd32c8d4	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	CIE XYZ D65	IgPgTg	a29cd94c4bd933889ddd2bd103592615e1e8408fa9d96901ecdc9e8ecd32c8d4	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE XYZ D50	IgPgTg	9148b8b080794cd2b7c5925be528480f3bf09497fb87ac243d1741341fe09175	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	CIE XYZ D50	IgPgTg	9148b8b080794cd2b7c5925be528480f3bf09497fb87ac243d1741341fe09175	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE XYZ D60	IgPgTg	94b090dde8bebaffcda0582b902610f6e70f3575de421f91afdbbbedb348c0b3	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	CIE XYZ D60	IgPgTg	94b090dde8bebaffcda0582b902610f6e70f3575de421f91afdbbbedb348c0b3	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE XYZ DCI	IgPgTg	d720706ac1c8d0a6bd31eb8a2808c6e8fefb0a3a8e5ec8a187a9785cd61dd68c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	CIE XYZ DCI	IgPgTg	d720706ac1c8d0a6bd31eb8a2808c6e8fefb0a3a8e5ec8a187a9785cd61dd68c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	xyY	IgPgTg	b33db7a53e6840f092e973eaeb28426fc7db205c397590162b6d9452f0c9bd24	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	xyY	IgPgTg	b33db7a53e6840f092e973eaeb28426fc7db205c397590162b6d9452f0c9bd24	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	BT.709 Linear	IgPgTg	1953f5484b01f84399c723a57c3ea27e287c9eb414fd3616dbb9f38edb71d918	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	BT.709 Linear	IgPgTg	1953f5484b01f84399c723a57c3ea27e287c9eb414fd3616dbb9f38edb71d918	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	BT.709 Gamma	IgPgTg	eaac0e86ac8f378bd9d31ab001379926cd935b3668b6d584f9bff0460d3dcd6d	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	BT.709 Gamma	IgPgTg	38d13d7cb827902d2f96ee2bac469dbbd5ad9b852d3b9db57e214938edf3c09e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	BT.601 Linear	IgPgTg	bda5d7ec931937d32c1e38bb22db4c4945acfbca2dbdd7dc00f2f19bea07af6a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	BT.601 Linear	IgPgTg	bda5d7ec931937d32c1e38bb22db4c4945acfbca2dbdd7dc00f2f19bea07af6a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	BT.601 Gamma	IgPgTg	46f79966f69584aa9dac666bd48a50368e0d860f70810b6e4d32167f7790fc5c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	BT.601 Gamma	IgPgTg	f55838231feade3d89137e32fbe18610252c95cd9133c46a106f9f6ab52f52c5	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	BT.2020 Linear	IgPgTg	1bd19b7043165bf89e3527194e529be1d1827770cf4efcfa96767b53fcdc0aaf	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	BT.2020 Linear	IgPgTg	1bd19b7043165bf89e3527194e529be1d1827770cf4efcfa96767b53fcdc0aaf	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	BT.2020 Gamma	IgPgTg	9ca8958fd57e148a6582c00402aaf0a67f65fae66f72d34c342a607d10029a7a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	BT.2020 Gamma	IgPgTg	5092501da508f89026e552c2b46893ef8ef799d3df382560dc15436c348f35c6	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	Display P3 Linear	IgPgTg	a14cf62dcc14c7767e35f47027d5cbec4d7358e0146fcecdd0f38b9833f5f43e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	Display P3 Linear	IgPgTg	a14cf62dcc14c7767e35f47027d5cbec4d7358e0146fcecdd0f38b9833f5f43e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	Display P3 Gamma	IgPgTg	ffe555d12dff5b338ad655c5ccf279cf3f703524e70e15cd69a6b27f55c3da92	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	Display P3 Gamma	IgPgTg	07173ec45512cf106ff8cb6f8149a39e535986fd4281b8fab7e332c4878cb3b1	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	Adobe RGB Linear	IgPgTg	96cb6f7b8605a2869ef439b1de5e5bfb50af2ff4e749cc64de72dd3b4c0a2232	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	Adobe RGB Linear	IgPgTg	96cb6f7b8605a2869ef439b1de5e5bfb50af2ff4e749cc64de72dd3b4c0a2232	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	Adobe RGB Gamma	IgPgTg	8dbc87e1587e9a5142a64b463fe5ab78f347692fd75498a31035c747f5bcfa1f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	Adobe RGB Gamma	IgPgTg	935fe216095d2748d586931b235c30fcf2e4e7b6598c99d14000cad974491c9a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	ProPhoto RGB Linear	IgPgTg	2cd7f06406f34ecf46f1461e54cd5de2798f0042133c722877d555a10cd00204	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	ProPhoto RGB Linear	IgPgTg	2cd7f06406f34ecf46f1461e54cd5de2798f0042133c722877d555a10cd00204	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	ProPhoto RGB Gamma	IgPgTg	463113180b7ab9039ef9608794edf979b2046891c499a98979db212bdea1748d	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	ProPhoto RGB Gamma	IgPgTg	dcc2c58ea4fdb62a1afcf4d787fbd08ca4ed576b82de235a07bc0328e668d687	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	DCI-P3 Linear	IgPgTg	ca2652129f11df242159d3c3fb3fc90358d24a1b3df86a791eca1984ac86f4e0	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	DCI-P3 Linear	IgPgTg	ca2652129f11df242159d3c3fb3fc90358d24a1b3df86a791eca1984ac86f4e0	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	DCI-P3 Gamma	IgPgTg	1f04d48940995a79c4dd328ceeacaa7d9b8b38e3e36b52ce3b53e85b205ce288	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	DCI-P3 Gamma	IgPgTg	9ab148bea24488b6f655f23b460472243a2b45010b3819b6d36d81f1dd9a7599	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	EBU Tech 3213 Linear	IgPgTg	6e4b38e345148149afda78926ec45cde87c305ea8f35462fff6bccf46b3ee2ba	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	EBU Tech 3213 Linear	IgPgTg	6e4b38e345148149afda78926ec45cde87c305ea8f35462fff6bccf46b3ee2ba	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	EBU Tech 3213 Gamma	IgPgTg	a8170f4474de9ec05d29a83541466755e4bf23c7cac8a2b71a0d620392772c7b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	EBU Tech 3213 Gamma	IgPgTg	c124dae377dfc1bb4950c7bf18553a52d61d18316cd5a525c3805a84e8238a90	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	SMPTE C Linear	IgPgTg	bda5d7ec931937d32c1e38bb22db4c4945acfbca2dbdd7dc00f2f19bea07af6a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	SMPTE C Linear	IgPgTg	bda5d7ec931937d32c1e38bb22db4c4945acfbca2dbdd7dc00f2f19bea07af6a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	SMPTE C Gamma	IgPgTg	1c74cb1fe6d55ae8a71770fece0874c12a1d5ac8be9c8bc71eb1c7745d7c3879	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	SMPTE C Gamma	IgPgTg	4ef67ca16dd954c3bdb78cb3099f857d8dafec9e7ad9ad473528355a8c923a8c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	SMPTE 240M	IgPgTg	0eb7b92a9c64886427649ca4b2f7496d2c3fa6be97af53d89668c8ab4dcd4369	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	SMPTE 240M	IgPgTg	85b4b4700f6eb6d55fc838f04352aff125e141afb90d3c36b7ce1a2a81811894	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	DaVinci Wide Gamut	IgPgTg	aaf3c2ca894943dc4d142a947eddc56ee3585e7933b9fd69716e5fef92ab6f1d	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	DaVinci Wide Gamut	IgPgTg	aaf3c2ca894943dc4d142a947eddc56ee3585e7933b9fd69716e5fef92ab6f1d	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CMY	IgPgTg	c417ef914b449a7832cbc28bc95f1ce213760d81c4c835ee175b8dbcdd2c14a2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	CMY	IgPgTg	1c641b32e7ea05ec04de848b7ff45b54b2e1d153933cb5616cde112a66ab3319	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CMYK	IgPgTg	6ccbd4c9925b3483a94eb92e0b19d503d55407f1bee6ba5b83afbab27824a524	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	CMYK	IgPgTg	05a614780c60498ade90c6daddfdd8213a3f8cef5c268f8d24c66298a427de8f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	RYB	IgPgTg	2600925cd11c5f41982075783cca8dc7003168a5bf731d88caaa842bddcb0697	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	RYB	IgPgTg	e4706393e6f2d2b41c8a733140dbd4ab41a90592181ba7a1357c335d7cf7ebbe	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HSB	IgPgTg	f33f80a72b96806d51240c81526def21ff80a4f56a2d084f5aeb3673efbfc95b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	HSB	IgPgTg	c610abcfa71c68bfaefdb48bbf2220bcab9d3723596a573a08495177b33db2df	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HSL	IgPgTg	18834abf2b6bffd114bc47b9c55889aabb6c954963ec58eed488db1da3ebd200	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	HSL	IgPgTg	2121aaf62d0cf2f188abfc2587a77e97293119728ad86e4497d273f0cb37db35	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HSI	IgPgTg	1e902fa5a638ac735ea20b6cf610094275afb348d7390d9bf7b58682aea4e4db	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	HSI	IgPgTg	1e902fa5a638ac735ea20b6cf610094275afb348d7390d9bf7b58682aea4e4db	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HCB	IgPgTg	0ba06a808a4858d39f64542e6645bfcc7cfb6cab6dc19afac8945890f75179f7	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	HCB	IgPgTg	fba443a3014b4a4d8b5e94032a19b9ceb5c5ef6118f0a03d7806f7c1d9924f50	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HCL	IgPgTg	d753dc2e5f05145bcdc1618c0afda092d2e292bbad031d44788f03f5599d72c8	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	HCL	IgPgTg	d753dc2e5f05145bcdc1618c0afda092d2e292bbad031d44788f03f5599d72c8	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HCY	IgPgTg	ac348e01e565fdc243e27d29d744d7bec5a85b0ccee4398a280514bce212694b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	HCY	IgPgTg	ac348e01e565fdc243e27d29d744d7bec5a85b0ccee4398a280514bce212694b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HwB	IgPgTg	4d54ee5cc36484a690f1b75250cbe6bcf4e3a0697718eb252e5fdcce0586236c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	HwB	IgPgTg	11b39536d2dfea17ee3f48d6dfc46a0acbcd774472fd011feb3a4c773b7496f2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HSP	IgPgTg	b33292a6ae540249fb4e348b0b0f4390b453a037f06890c5f24d5310937bc6a4	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	HSP	IgPgTg	b33292a6ae540249fb4e348b0b0f4390b453a037f06890c5f24d5310937bc6a4	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HSLuv	IgPgTg	b1ed7163d2f9721ba61914e2f11901c49c30d9142add2befcf9a4cb0a19559fd	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	HSLuv	IgPgTg	b1ed7163d2f9721ba61914e2f11901c49c30d9142add2befcf9a4cb0a19559fd	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HPLuv	IgPgTg	b3184ba52a4f2f2dcf3f4847c336318fab971d51eb4589fde825453baeb3ea1a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	HPLuv	IgPgTg	b3184ba52a4f2f2dcf3f4847c336318fab971d51eb4589fde825453baeb3ea1a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	Ok HSL	IgPgTg	ccdcc4cb2aff5e20bf41f90944d0529fd95ba56d02c397313c38f7d480f78505	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	Ok HSL	IgPgTg	ccdcc4cb2aff5e20bf41f90944d0529fd95ba56d02c397313c38f7d480f78505	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	Ok HSV	IgPgTg	1b68d82da308d8faafe1463ef72b48de46877cdfb34947b79d9ceab788d05de6	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	Ok HSV	IgPgTg	26f1e43a43d838ff2bdcab596036a894b479f7327e326b9f97fdb8d0c93afc80	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE Lab	IgPgTg	57d29d3b67c3f24068ee224c91c8ff76f341bce9b858390eb669758f5b129d98	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	CIE Lab	IgPgTg	57d29d3b67c3f24068ee224c91c8ff76f341bce9b858390eb669758f5b129d98	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE LCh	IgPgTg	b216dda208ae96b08a497e131f61dfa24311d500b1dc7531e356df58d82e40ba	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	CIE LCh	IgPgTg	c7dd579f229d0d1ebc7217f0460861d8262a38cfac19c6706ef370fd4bae4881	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE Luv	IgPgTg	db91d91f68ed0907b4c0b7dbd92a3ceab61b76f178a1292fdf1a4e3e4f8db62a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	CIE Luv	IgPgTg	db91d91f68ed0907b4c0b7dbd92a3ceab61b76f178a1292fdf1a4e3e4f8db62a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CIE LCHuv	IgPgTg	e8ea29eafdf58994c6a259d99ca71bae3dd06c2d149f46f18df6f263942b88ff	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	CIE LCHuv	IgPgTg	933f0ad6bd9241e26fcd1c9b97439d73bee7471f2b2bff5c7154949d7aa3e601	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	LMS (HPE)	IgPgTg	ecc47e12b90fa4bca09a154d1cc9806f8fcb5c9829e20fa6e4725e0e14ab14ef	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	LMS (HPE)	IgPgTg	ecc47e12b90fa4bca09a154d1cc9806f8fcb5c9829e20fa6e4725e0e14ab14ef	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IPT	IgPgTg	530d2f9de176d0162e032849332db497c4f4cd49f01a712aa9defa1312683082	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IPT	IgPgTg	530d2f9de176d0162e032849332db497c4f4cd49f01a712aa9defa1312683082	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+samples	IgPgTg	-	710f8eaef593a1f8d881a7588f4847e3c87a618748c32be99914fd307d89d8f5	IgPgTg nominal ranges from the 8-bit sRGB cube extent (Ig 0..0.9742, Pg +-0.394, Tg +-0.4368), no channel bounded
+metadata	IgPgTg	-	7d5bc16b265c6d00af57c65e862d2aa8c823e87591162db9a43d01a027caf69d	IgPgTg parent CIE XYZ D65 instead of LMS (HPE) (Hellwig and Fairchild 2020); nominal ranges from the 8-bit sRGB cube extent, no channel bounded
+normalize	IgPgTg	-	4f58d22d433facde39e7072d35650bf605ff0822850869ec9adf6a7b1a4b9149	IgPgTg nominal ranges from the 8-bit sRGB cube extent (Ig 0..0.9742, Pg +-0.394, Tg +-0.4368), no channel bounded
+denormalize	IgPgTg	-	732200255f64771245d24f88668926df6041b9be4f9858dae1503a452693f5ce	IgPgTg nominal ranges from the 8-bit sRGB cube extent (Ig 0..0.9742, Pg +-0.394, Tg +-0.4368), no channel bounded
+denormalizeOfNormalize	IgPgTg	-	ec3ac518099e25e54348f0a6f426e64f13d85d5e44116a9d46d397204d612769	IgPgTg nominal ranges from the 8-bit sRGB cube extent (Ig 0..0.9742, Pg +-0.394, Tg +-0.4368), no channel bounded
+formatRaw	IgPgTg	-	8e7a04a72af26f07275050445af078783e7973398502aa27426cb63e41a90886	IgPgTg nominal ranges from the 8-bit sRGB cube extent (Ig 0..0.9742, Pg +-0.394, Tg +-0.4368), no channel bounded
+convert	IgPgTg	CIE XYZ D65	e50593e6b2cf6cd99859078cf1ed935c65b211372067fafb1f39b8049bbe4029	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	CIE XYZ D65	e50593e6b2cf6cd99859078cf1ed935c65b211372067fafb1f39b8049bbe4029	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	CIE XYZ D50	f1b86f003fab4b6f53be4b7b39337f8405d24a2c42418f2c37809fb444623600	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	CIE XYZ D50	f1b86f003fab4b6f53be4b7b39337f8405d24a2c42418f2c37809fb444623600	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	CIE XYZ D60	41e7bfef768f83c7abb5487d049eb7ed69553142a207441b1db670f8f00ddf34	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	CIE XYZ D60	41e7bfef768f83c7abb5487d049eb7ed69553142a207441b1db670f8f00ddf34	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	CIE XYZ DCI	4e896b516886a781f90e172947aed18f5eee3b1ab4df5405ccba9d8ab750b50e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	CIE XYZ DCI	4e896b516886a781f90e172947aed18f5eee3b1ab4df5405ccba9d8ab750b50e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	xyY	15d4c40bfb53aa1c36b42008f8d059573d21bca53de3353d9c6a61e2b3f438f2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	xyY	15d4c40bfb53aa1c36b42008f8d059573d21bca53de3353d9c6a61e2b3f438f2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	BT.709 Linear	3cf12c7502aea92767a8c0038717b65174e53698b88053585e2e42d3a2e14d93	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	BT.709 Linear	6f86e490dd56d809b5ebbcbfe9013b4e20a205e89e53ee8ace2fe3c3d07db3b4	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	BT.709 Gamma	04275d424748d2a2a556a65848e19e73c7ee416f55bae21a9ea917448f967e84	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	BT.709 Gamma	02ce9ea9e5089a17d32d0d014cdf2775f9f1b42ee099e7fc20d8d0bee198bf94	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	BT.601 Linear	96ed14104d0afacd17dfbc4c59e5833efb412e9d62bece97dd0b53f32f27a3e2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	BT.601 Linear	4d5724626e9d9d8c44f5bf6c604fe58b685a15025cdaeeaefdbc674131ea2944	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	BT.601 Gamma	7655168627cb7eccc300d10c08e49c8dab9aee24d40967603742cbb54a1efd24	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	BT.601 Gamma	580981fba8bfa321ffa9960899c05beb179376030feeec35360c285b762d5650	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	BT.2020 Linear	3cf7b93826346b3dedc2c0883ed42bb0bf723caf8df6a77208ca6ef7f0a41a67	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	BT.2020 Linear	821832564ee65403f22c8957ed2b66d382dbbd57f33a17a93896f25439342b5e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	BT.2020 Gamma	0a29ae29f0b423f3f826667ce8edc65d480dac50092c2dd122f301ee20d8b667	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	BT.2020 Gamma	f420d92c3a19f70a305e7683d3761db5a83b3feecbaf85f1e3a8a0d95f0649a0	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	Display P3 Linear	b4a56b530bc0add2074416faf2263a4de8aa939175f0d8b5406f5f53a6f97fbd	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	Display P3 Linear	7989044377f55311290b062fb39c744daf5b54cf2960bbde6c05426783f417b3	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	Display P3 Gamma	6e1567253a7baa4f705c1b1841b3ca9fb97a33a473e313c682728e2de5f72330	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	Display P3 Gamma	c24243ccf471cd1ed5a70b58241ed7dd7ebbfc545d0ffe0a864c34efb8006225	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	Adobe RGB Linear	7ed18f6f06846203b8ca6c7f20dcc0318c4fff07e1986d2b17cb839d09c94d28	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	Adobe RGB Linear	c60d50898575306c0f1dacb7a34a229f221746db28dc5df60ee045d41221bb32	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	Adobe RGB Gamma	1175827265ac5a979797618de2a898d6327986a8e4bbbd052f45fd3094abe48f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	Adobe RGB Gamma	6d29e6acdccc522c427a4c339257eea1d07c7bd31221dcc62670d4c741b6e842	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	ProPhoto RGB Linear	238abdd10a780914a2399870af389838f2463c9f416c616e6c2a9dafd5c3e4b8	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	ProPhoto RGB Linear	3991ef20fe6a6fdc9ea7b079dcb14e6ebbcbe3e1efeceda4cf83c2ce3d2ead5b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	ProPhoto RGB Gamma	6e4743cedb117eaee6af6c266ff03944f5589f7223e549301159da98eed1a545	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	ProPhoto RGB Gamma	3672f27cc4392862ca824c48dd178cf75d4a69d7c08f0472ae19e5634be35b68	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	DCI-P3 Linear	cd2eebefb8baa6305d3f194f4f4947f0df877309a2eb75fc56a7c7ee0eab4f06	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	DCI-P3 Linear	fcd355b803c96347717f16dc7e4cc3c925d0860411362336280e36ecbd134727	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	DCI-P3 Gamma	170887c7bdddd360e14e41c8fa03ba165d5583f0b3f71efed2ebb051519554bf	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	DCI-P3 Gamma	6d0bc9c1e96596028e982f066ab24edf43303dbd92071c19280fe608ef7014c9	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	EBU Tech 3213 Linear	dfc7c141d536d9a502b9bd00e046371b1698f959f7e3ce46d616e15a13c347fa	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	EBU Tech 3213 Linear	04945889b03124f5ac2aebcb804894558087f20082c83c8dafd2003f53867702	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	EBU Tech 3213 Gamma	fc237b988f558dcbd16cbc21d00fcd6de462098c6ac68f501ae57c0f0fc36c69	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	EBU Tech 3213 Gamma	a99b29402caf52e3482401f5f33136ab7673fdcea93ad9c4e499a979394c4073	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	SMPTE C Linear	96ed14104d0afacd17dfbc4c59e5833efb412e9d62bece97dd0b53f32f27a3e2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	SMPTE C Linear	4d5724626e9d9d8c44f5bf6c604fe58b685a15025cdaeeaefdbc674131ea2944	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	SMPTE C Gamma	56445c4e03af019e41cc2be802b7144928078abd9f6be7d05a003a9ddf25aa2c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	SMPTE C Gamma	3f781bdb8cb9436e5c02c0a8bdc5b36bc0f60cca4c97ff0826a11ee0aef351c6	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	SMPTE 240M	57ece4ceeb7e4dd77bd0247efc1770a790e1ac9a877210e7b6ec2a2b4fc51c3e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	SMPTE 240M	fdf2cfca6e660a6adcf2f366ca9a8f8a72a1355455f117285ec135a1ed913dff	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	DaVinci Wide Gamut	6cbebf6ede4437a27bdeb40f38e8adbe4752142325824d31dc58674f86793590	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	DaVinci Wide Gamut	6cbebf6ede4437a27bdeb40f38e8adbe4752142325824d31dc58674f86793590	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	CMY	31e929cb81ef528c66df8af543dc5b14fda38f5e528162bc773461ed7cdbc6b2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	CMY	4586fbe8c5b40de8cf60371db10b0c79585f9647571a93cf0f46f38c911e4b10	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	CMYK	6904e5552da6f9d9c1375453cc00264918ba0d9ac20b6de4d60ec96138fbd6ee	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	CMYK	182a942f2fdc32c44abd25d9addef7190ac018ccf0c6f9227f2dde8aa3bc303a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	RYB	136f1113fb017da1d255964452c989a7be3d21854d1ccc78799e3b98b7f19d9f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	RYB	2144a98499fd2feafc3dcf137d22265e465ce818947b451f5444ed14256b6f70	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	HSB	420af37844f0e0e939ab9c938d1ffe217346e676783e98c8b9b938ddf1b2b34b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	HSB	3befc1981442ee0802e04cedcef61c2fd445b08ebc1f9bcc046f6cfe63ed4ef5	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	HSL	a1cee564ca059657236ca40f739bdaa81800039210b360c40be415fcb76cb53b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	HSL	746d8d84b08a0fc2ba8b3175e37a34c1d1a4cc5ac47f0b72e9450f61f843c752	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	HSI	3c726e46f26bae771403453ebbd5124a99dfcc463861e0539cc123bbae8c61dd	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	HSI	db9e7953ab575f492677d9c497a6c583f8e4311001a3b283cfeac24a1ddaf0e1	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	HCB	8ba906fc933ee61b2cfc2f80d028f32932aa7686e0f5cd3074fe2823bfbd4793	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	HCB	4ac6c32aa2230968465e064bb4043fc16acacd5cbc1526e4a7164b2618f4da80	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	HCL	17f574341dc863debfd013cd16e9b4a12c3bb007c3f84c2f12089bac82f0f30f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	HCL	c8a11a945ecb69f367fb4975de0ebd5d7d98f18b87581efc7126e4abe003b4a3	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	HCY	27180876bfa5877f703d50d2f01b8e056f8e86201714eaca249b24fb657e63c5	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	HCY	94fb7d0d4b63844070a378291425a255e04db7845a36dc7389433fbb823eaf6e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	HwB	af5cdb5016d57e3b0c25afbfc6892c19dcb07287c6b6f20fbc375ae7d7afc0a1	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	HwB	23ffdcdcdc58f07532ce034fa0c9187f57f60ca257d41df7bcf1c412d00965a3	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	HSP	f79984770bf2e315c9c0675b6dde0612f6ab9a3681fcde9d7283143ac28ef3a1	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	HSP	f0bc50e17e8181689d8420ffad8ce3d1eb564b0781f48ffcf8e8462dcda94328	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	HSLuv	3fed9b842893b0d329992da20b2429eead7356664bcb79f5958e0ab6170a811a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	HSLuv	3fed9b842893b0d329992da20b2429eead7356664bcb79f5958e0ab6170a811a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	HPLuv	01ae718c0073cd4ffaed5496b1ba990b55bd5124aac4f9e6bc8b168c0c91af53	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	HPLuv	01ae718c0073cd4ffaed5496b1ba990b55bd5124aac4f9e6bc8b168c0c91af53	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	Ok HSL	8f0e5c4a07a04eb363db7f2824c2cb8e7d7173033e218ef91f14660faae22eaf	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	Ok HSL	8f0e5c4a07a04eb363db7f2824c2cb8e7d7173033e218ef91f14660faae22eaf	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	Ok HSV	ff34373dbeaa8804ed0c858727987dab6f1415e708a18a829780c542cfa21d2b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	Ok HSV	7b83bcdecf422c8f9e1120f78abd48ba888a1a43de395a110d22b58b8194ddbd	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	CIE Lab	a2ecd4de85d2556e182010dda2b48acb69a77e23cd24e9a5f99c54bc8386c7c9	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	CIE Lab	1965bcab10059f02ba085a7454d68651f26f073461ea05f760617a4c9a38f3f7	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	CIE LCh	375b5ca4289141f650f6ebd57400401c6040eed5c48c481b2b07c8ea1a8da53b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	CIE LCh	1ab723db8426892c84e384be164221971f823cfc95511b9ee5a6ecc1d189a70e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	CIE Luv	db3fcfd94e8f870c4288c4909d254cf3f0cf88c308ce727a75a7ad2da36e6b20	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	CIE Luv	49ebb93163e81969665e0638a123cc3c6b413260d8d338a45f3cb81da6d25792	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	CIE LCHuv	1a544bc0f4b42143713a92102f7bdc123bca6b3139efb595806e5d4f97390329	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	CIE LCHuv	d2cfbfa11027bd33d83f33a89e55d3b06c4751e6c3f8c261884efaf62346d3af	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	LMS (HPE)	e78053be8a0ed473dd6ff2fdf825c2d2b95ef75b930f9444f7565f676b7b1ba2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	LMS (HPE)	e78053be8a0ed473dd6ff2fdf825c2d2b95ef75b930f9444f7565f676b7b1ba2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	IPT	97edc612eae6aee8a71957fbaa535e9be7e5c85f1a0ad0bb5aef379f6da1b5d6	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	IPT	48ee8379e7d22cc9a23e1e9fa49697317475f18e738dcbabe86dd8af11c22a69	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	OK Lab	31f7bcf8f50da0172b64f271c883d8dd0c8a1b554cc62674151bc95805a7fceb	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	OK Lab	bd52b14b91d0852991f44420fefc74d9c7b6aae3a875f901339d489753e44d52	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	OK LCh	0dbb219d623b0af2dfb100d717e5a56dc7b355e301e7d2747269f1bdc5a7f865	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	OK LCh	c0098a3f20da00d885d1be074ccad8c37f4fc4bd9ac89e3165e069964b7197e6	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	JzAzBz	903f77fe8e152697fd6775e3e63297d29e4aab514318516df1385a5c549ffcce	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	JzAzBz	98c5ad73b16e40a5398624a702b514a33f13254d3c422160af5a381d26d9e897	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	JzCzHz	d3908612ed795447dc50528f6a7d8dcbad6df51b21b714deeb426f5223beb428	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	JzCzHz	aa8855742d5537bbb5db0eaa1a4f5c6ba730cc0f0c676acaa9e326e19539c386	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	ICtCp	00e33140626742dc04042ac48e9ac78920bafbee3fad3d1944088430f930ce56	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	ICtCp	2eff424ed62981084152a44a5b39ac786124c2493b52e7ca5f065dfdea5bd4fd	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	XYB	9f26451731c1be59198de605cefe23b24bc46ee612620fdb99ae9ae0c15003ff	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	XYB	9f26451731c1be59198de605cefe23b24bc46ee612620fdb99ae9ae0c15003ff	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	MSH	9378d49d6cd2e713b959627c5c77cf50248b841e5452da80f88ffa31f6e5f755	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	MSH	eea08c89ead38ee8c10426fd9141f5d9a5ef458c3cd26fffa60fbf1c74f4cf2e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	ACES 2065-1	a0b95835ca8f29d5e903eab511dbb713ba6196794b64e40ac2edf4e127477028	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	ACES 2065-1	a0b95835ca8f29d5e903eab511dbb713ba6196794b64e40ac2edf4e127477028	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	ACEScg	635d97b80432bd981d50e7d5400dd391329a5bf4d5de90b3681880c4310dffc6	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	ACEScg	635d97b80432bd981d50e7d5400dd391329a5bf4d5de90b3681880c4310dffc6	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	CAM16	055ee671d42a9e6c2322cfd93dc9500ec66c8104a24b3f4040f31cfc1fc1d025	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	CAM16	7a4dccf3b124e44615de3bb2c4299685830c0e0ea34ac5290a076f384bdf520f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	CAM16 UCS	936a3242f4647b4bf9c36ab81a85339d5f56665d62da4bf156736ef21a9d401a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	CAM16 UCS	2e57e402bfdb10443f1079b55a592b22bddd37ed3864638b106d877313466bdd	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	CAM02	5f2b995a1d493f0b58894ff22aa2e8458a1224622667168f0ad1cd68f738db59	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	CAM02	d4e5affc3896ec7a40fad2f43ad1ce796a67ac5e876808826356a46ff5ebc313	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	CAM02 UCS	d278627242149f232caaf6e830d0a37ea9c89526cf8214b0915418f819d2437a	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	CAM02 UCS	634689a412a3da55d24675b97eda0bc10a60c3b873de8dae3cd473152b3fd091	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	HCT	a50017160b9d906a028cb6a57f238d418943c88c19e43d5a43f01fb8638a4abd	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	HCT	09116ed9560505ac5d0b7e752c0b907fad0d2a608e01d6124da1e2d518b98d21	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	IgPgTg	ZCAM	d75015ac3c3045e49a782d954f1b3269ed77222922ce943d408184baf412b865	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	IgPgTg	ZCAM	a3a16e1471ea79983d0008386c6af45eec4f8eda5f56c1718e233384c4f53fc0	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	OK Lab	IgPgTg	3920bca45727cc347ee743a961b7b7d8f81e63d217f2c84aa1b81344d46e958f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	OK Lab	IgPgTg	3920bca45727cc347ee743a961b7b7d8f81e63d217f2c84aa1b81344d46e958f	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	OK LCh	IgPgTg	85db4e4183e075b8979ff3724cc4f20f2c107d80c843abb2839af2458a57ef19	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	OK LCh	IgPgTg	6bd9464336dd45d5353240eb235332e1e7ac4e9480168505ee35efc737fc444b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	JzAzBz	IgPgTg	e6a9f2881fcb18d2061d678c8f05fae485374a37074cc06cb2f11f7c26f8f3e0	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	JzAzBz	IgPgTg	e6a9f2881fcb18d2061d678c8f05fae485374a37074cc06cb2f11f7c26f8f3e0	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	JzCzHz	IgPgTg	8897c16a6ba19189b250b4a4adc1ff652c7783c2c42e011b03d1e49c02d323a3	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	JzCzHz	IgPgTg	679c673a814211c110c2c239cc58ef2e258673c55d0df5fd5c615f0763fd8f01	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	ICtCp	IgPgTg	cbf942fcaeab5db66077730ed997e1e652914ac6f29000fddd09b665cadff2e4	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	ICtCp	IgPgTg	0f8de5644f8322a32247463ca1ad694a24682d102330f2262f8affb316dbf698	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	XYB	IgPgTg	463dcb8bf5db5fd7b9d99a2243bc4e97d22cdde2e1b01bf2ad90f61617af6466	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	XYB	IgPgTg	463dcb8bf5db5fd7b9d99a2243bc4e97d22cdde2e1b01bf2ad90f61617af6466	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	MSH	IgPgTg	1ce8d604c074f6801ba88f19848574e4fc4a7d489d2ec93b3d762e4a1e808103	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	MSH	IgPgTg	b538481458adb146a4819b7eb3339fdb2d5e582638b8e388d2cf93dbf7579b90	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	ACES 2065-1	IgPgTg	c0b319e2103c00786aa00305829994641f7d2fb8e1b185255c05ab58871c1083	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	ACES 2065-1	IgPgTg	c0b319e2103c00786aa00305829994641f7d2fb8e1b185255c05ab58871c1083	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	ACEScg	IgPgTg	8e285960654b15c1e0a2878b283d50392522b6114ed2890970073d645865620e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	ACEScg	IgPgTg	8e285960654b15c1e0a2878b283d50392522b6114ed2890970073d645865620e	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CAM16	IgPgTg	5adb624f58effd7363e3a31186dd4720f4683b33cbcc374853f07aff8ad0abc4	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	CAM16	IgPgTg	dd36c407128865f0d311a27038963f3678453fcebc60583c691a49640760b3bf	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CAM16 UCS	IgPgTg	cf3db65236c58163b75d9065783256b8727b9a9a01548cec8171b9f8e49e5e09	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	CAM16 UCS	IgPgTg	7da38d2b09a54471077ed5c5b3f54797909a972cf35f894db5cfe799ddb3917d	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CAM02	IgPgTg	f849e64b0d088f63da6f18386499f751d37dca6ae4caf3754554964f09bf41af	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	CAM02	IgPgTg	480040d3e751fa2a61b3d81d71970641f1c5452b60048bb8d9e6b462cfa8166c	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	CAM02 UCS	IgPgTg	022a72f234dbe5469c6076cd12964d68443c649922a8911f3703e3ac862a04b2	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	CAM02 UCS	IgPgTg	044286ee524c55ceae49031e878ab44c61955b8b4775e69a295cd208fcfd0a9b	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	HCT	IgPgTg	5f8ebd042b0903a47d46442b3ed8267c2b6e5c6b276119f4b7db73c8be2d4dcc	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	HCT	IgPgTg	69da15415c74ce4e3ef39d4454574919765369e2bcb7df23957412a233b42108	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convert	ZCAM	IgPgTg	8f3bc4c059f339cd85e6a1b43b28e2f6335164aa85a5739ba3f0a21c3b8ea095	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
+convertRaw	ZCAM	IgPgTg	631a5f74317a997e05639e717186ca12c4e94c80b6ebe0423a8a13d631b5e011	IgPgTg as published by Hellwig and Fairchild 2020: CIE XYZ D65 parent, their matrices and power 0.427
 [ADDED]
+toParent	IgPgTg	CIE XYZ D65	e50593e6b2cf6cd99859078cf1ed935c65b211372067fafb1f39b8049bbe4029
+fromParent	IgPgTg	CIE XYZ D65	a29cd94c4bd933889ddd2bd103592615e1e8408fa9d96901ecdc9e8ecd32c8d4
 [REMOVED]
+toParent	IgPgTg	LMS (HPE)	IgPgTg parent changed from LMS (HPE) to CIE XYZ D65 (Hellwig and Fairchild 2020)
+fromParent	IgPgTg	LMS (HPE)	IgPgTg parent changed from LMS (HPE) to CIE XYZ D65 (Hellwig and Fairchild 2020)

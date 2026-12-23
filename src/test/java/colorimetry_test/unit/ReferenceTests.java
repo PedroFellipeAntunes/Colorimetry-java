@@ -5,6 +5,7 @@ import colorimetry.spaces.cie.CieLuv;
 import colorimetry.spaces.hue.Hsluv;
 import colorimetry.spaces.hue.OkHsl;
 import colorimetry.spaces.hue.OkHsv;
+import colorimetry.spaces.perceptual.IgPgTg;
 import colorimetry.spaces.perceptual.Oklab;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD50;
@@ -18,8 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Published reference values: white and grays are neutral, sRGB red matches
- * Lindbloom (CIE Lab, Luv) and Ottosson (Oklab, OkHSL), and CIE Lab is
- * continuous at its epsilon threshold, with no jump in the region around it.
+ * Lindbloom (CIE Lab, Luv) and Ottosson (Oklab, OkHSL), IgPgTg matches the
+ * colour-science transcription of Hellwig and Fairchild (2020), and CIE Lab
+ * is continuous at its epsilon threshold, with no jump in the region around it.
  */
 class ReferenceTests {
     // CIE 15:2004 exact constants of L*: epsilon (6/29)^3 and kappa (29/3)^3
@@ -93,6 +95,43 @@ class ReferenceTests {
     void redHsluv() {
         // hsluv.org reference implementation
         assertArrayEquals(new double[] {12.1770506301, 100.0, 53.2371155954}, RED.to(Hsluv.INSTANCE).get(), 1e-6);
+    }
+
+    // Definition: L. Hellwig and M. D. Fairchild, "Using Gaussian Spectra to Derive a Hue-linear Color
+    // Space", Journal of Perceptual Imaging 3(2), 2020, doi:10.2352/J.Percept.Imaging.2020.3.2.020401,
+    // equations (1) to (5), verified. The article has no worked example; these values are the doctests
+    // of XYZ_to_IgPgTg and IgPgTg_to_XYZ in its transcription, colour-science colour/models/igpgtg.py
+    // (develop). The doctests print 7 decimals followed by an ellipsis: the digits are truncated.
+    @Test
+    void igPgTgForward() {
+        double[] actual = IgPgTg.INSTANCE.fromParent(new double[] {0.20654008, 0.12197225, 0.05136952});
+
+        assertTruncated(new double[] {0.4242125, 0.1863249, 0.1068922}, actual, 1e-7, "XYZ_to_IgPgTg");
+    }
+
+    @Test
+    void igPgTgInverse() {
+        double[] actual = IgPgTg.INSTANCE.toParent(new double[] {0.42421258, 0.18632491, 0.10689223});
+
+        assertTruncated(new double[] {0.2065400, 0.1219722, 0.0513695}, actual, 1e-7, "IgPgTg_to_XYZ");
+    }
+
+    /**
+     * Asserts that each value starts with the published truncated digits:
+     * published <= actual < published + unit, for non-negative values.
+     *
+     * @param published truncated published values
+     * @param actual computed values
+     * @param unit value of the last published digit
+     * @param label name of the published example
+     */
+    private static void assertTruncated(double[] published, double[] actual, double unit, String label) {
+        for (int i = 0; i < published.length; i++) {
+            int channel = i;
+
+            assertTrue(actual[i] >= published[i] && actual[i] < published[i] + unit,
+                () -> label + " channel " + channel + ": " + actual[channel] + " does not start with " + published[channel]);
+        }
     }
 
     @Test

@@ -46,25 +46,6 @@ public final class Ipt extends LmsOpponentSpace {
         return signedPow(x, INV_GAMMA);
     }
 
-    /**
-     * Sign-preserving power: returns -(|v|^exponent) for negative v.
-     *
-     * Fractional exponents of negative numbers are NaN in Math.pow. The IPT
-     * compression uses this odd extension so out-of-range values stay finite
-     * and invert exactly.
-     *
-     * @param v base, any sign
-     * @param exponent exponent
-     * @return sign(v) * |v|^exponent
-     */
-    private static double signedPow(double v, double exponent) {
-        if (v < 0.0) {
-            return -Math.pow(-v, exponent);
-        }
-
-        return Math.pow(v, exponent);
-    }
-
     // ===== PARENT HIERARCHY =====
 
     @Override

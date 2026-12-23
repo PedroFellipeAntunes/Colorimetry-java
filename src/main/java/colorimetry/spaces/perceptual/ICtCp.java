@@ -21,7 +21,7 @@ public final class ICtCp extends LmsOpponentSpace {
     // ===== METADATA =====
 
     // PQ (ST 2084) exponent m2
-    static final double PQ_M2 = 2523.0 / 4096.0 * 128.0;
+    private static final double PQ_M2 = 2523.0 / 4096.0 * 128.0;
 
     // SDR reference white luminance (BT.2408)
     private static final double SDR_WHITE = 203.0;
@@ -40,8 +40,8 @@ public final class ICtCp extends LmsOpponentSpace {
         {-0.0259498997, -0.0989137147,  1.1248636144}
     };
 
-    // PQ-encoded L'M'S' -> ICtCp matrix (BT.2100 opponent matrix, also used by IgPgTg)
-    static final double[][] LMSP_TO_ICTCP = {
+    // PQ-encoded L'M'S' -> ICtCp matrix (BT.2100 opponent matrix)
+    private static final double[][] LMSP_TO_ICTCP = {
         {2048.0 / 4096.0,   2048.0 / 4096.0,     0.0 / 4096.0},
         {6610.0 / 4096.0, -13613.0 / 4096.0,  7003.0 / 4096.0},
         {17933.0 / 4096.0, -17390.0 / 4096.0,  -543.0 / 4096.0}

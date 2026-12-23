@@ -72,6 +72,25 @@ abstract class LmsOpponentSpace extends AbstractColorSpace {
      */
     abstract double[] expand(double[] lmsP);
 
+    /**
+     * Sign-preserving power: returns -(|v|^exponent) for negative v.
+     *
+     * Fractional exponents of negative numbers are NaN in Math.pow. The power
+     * compressions (IPT, IgPgTg) use this odd extension so out-of-range
+     * values stay finite and invert exactly.
+     *
+     * @param v base, any sign
+     * @param exponent exponent
+     * @return sign(v) * |v|^exponent
+     */
+    static double signedPow(double v, double exponent) {
+        if (v < 0.0) {
+            return -Math.pow(-v, exponent);
+        }
+
+        return Math.pow(v, exponent);
+    }
+
     // ===== OPPONENT STEP =====
 
     /**
