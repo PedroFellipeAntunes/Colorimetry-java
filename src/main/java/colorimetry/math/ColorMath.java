@@ -51,13 +51,19 @@ public final class ColorMath {
 
     /**
      * Wraps a value into [0, max) using modular arithmetic.
-     * Handles negative inputs correctly.
+     * Handles negative inputs correctly. A value already in (0, max) is
+     * returned unchanged: the modular form adds max, which would round it
+     * at the magnitude of value + max. Zero of either sign gives +0.0.
      *
      * @param value input value
      * @param max exclusive upper bound
      * @return wrapped value in [0, max)
      */
     public static double wrap(double value, double max) {
+        if (value > 0.0 && value < max) {
+            return value;
+        }
+
         return ((value % max) + max) % max;
     }
 

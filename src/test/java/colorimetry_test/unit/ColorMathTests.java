@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Generic matrix and chromaticity helpers of ColorMath: inversion,
  * the matrix of a linear map, xy to XYZ, polar coordinates, the PQ curve,
- * and clamping.
+ * clamping and wrapping.
  */
 class ColorMathTests {
     // m2 of SMPTE ST 2084 and the re-optimized m2 of JzAzBz and ZCAM
@@ -208,5 +208,29 @@ class ColorMathTests {
      */
     private static void assertBits(double expected, double actual) {
         assertEquals(Double.doubleToRawLongBits(expected), Double.doubleToRawLongBits(actual), expected + " vs " + actual);
+    }
+
+    @Test
+    void wrapKeepsAValueAlreadyInRange() {
+        // The modular form gives 85.6216382387604 for 85.62163823876037, two ulps away
+        double hue = 85.62163823876037;
+
+        assertEquals(Double.doubleToLongBits(hue), Double.doubleToLongBits(ColorMath.wrap(hue, 360.0)));
+        assertEquals(Double.doubleToLongBits(Double.MIN_VALUE), Double.doubleToLongBits(ColorMath.wrap(Double.MIN_VALUE, 360.0)));
+        assertEquals(Double.doubleToLongBits(Math.nextDown(360.0)), Double.doubleToLongBits(ColorMath.wrap(Math.nextDown(360.0), 360.0)));
+    }
+
+    @Test
+    void wrapMovesValuesOutsideTheRange() {
+        assertEquals(10.0, ColorMath.wrap(370.0, 360.0));
+        assertEquals(350.0, ColorMath.wrap(-10.0, 360.0));
+        assertEquals(0.0, ColorMath.wrap(360.0, 360.0));
+        assertEquals(0.0, ColorMath.wrap(-1e-20, 360.0));
+
+        // Both zeros give +0.0, as before
+        assertEquals(Double.doubleToLongBits(0.0), Double.doubleToLongBits(ColorMath.wrap(-0.0, 360.0)));
+        assertEquals(Double.doubleToLongBits(0.0), Double.doubleToLongBits(ColorMath.wrap(0.0, 360.0)));
+        assertTrue(Double.isNaN(ColorMath.wrap(Double.NaN, 360.0)));
+        assertTrue(Double.isNaN(ColorMath.wrap(Double.POSITIVE_INFINITY, 360.0)));
     }
 }
