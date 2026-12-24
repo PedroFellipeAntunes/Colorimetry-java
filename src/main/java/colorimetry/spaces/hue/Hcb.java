@@ -1,7 +1,6 @@
 package colorimetry.spaces.hue;
 
 import colorimetry.ChannelRole;
-import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.types.RgbLike;
 
@@ -37,28 +36,29 @@ public final class Hcb extends RgbHueModel {
     // ===== MATH =====
 
     /**
-     * Converts HCB to RGB [0,1].
-     * Internally recovers saturation as chroma/brightness, then applies
-     * standard HSB sector logic.
+     * Converts HCB to RGB [0,1]: the largest channel is the brightness and
+     * the smallest is brightness minus chroma, the inverse of
+     * {@link #fromUnitRgb}. Internally recovers saturation as
+     * chroma/brightness, then applies standard HSB sector logic. A chroma
+     * above the brightness gives a negative channel: the input is outside
+     * the gamut, which the engine maps.
      *
      * @param hue hue in degrees [0, 360)
      * @param chroma raw chroma percentage [0, 100]
      * @param brightness brightness percentage [0, 100]
-     * @return RGB in [0, 1]
+     * @return unit RGB, outside [0, 1] for an input outside the gamut
      */
     @Override
     double[] toUnitRgb(double hue, double chroma, double brightness) {
         double v = brightness / 100.0;
+        double c = chroma / 100.0;
 
         if (v == 0.0) {
-            return new double[] {0.0, 0.0, 0.0};
+            // No saturation at brightness 0: the channels lie from -chroma to 0
+            return c == 0.0 ? new double[] {0.0, 0.0, 0.0} : Hexcone.rgbBetween(hue, -c, 0.0);
         }
 
-        // Recover relative saturation from raw chroma; clamp to 1.0 since C can't exceed V
-        double c = chroma / 100.0;
-        double s = ColorMath.clamp(c / v, 0.0, 1.0);
-
-        return Hexcone.toRgb(hue, s, v);
+        return Hexcone.toRgb(hue, c / v, v);
     }
 
     /**

@@ -1,7 +1,6 @@
 package colorimetry.spaces.hue;
 
 import colorimetry.ChannelRole;
-import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.types.RgbLike;
 
@@ -38,12 +37,13 @@ public final class Hcl extends RgbHueModel {
     /**
      * Converts HCL to RGB [0,1].
      * From chroma and lightness: upper = L + C/2, lower = L - C/2,
-     * then piecewise hue interpolation identical to HSL.
+     * then piecewise hue interpolation identical to HSL. Channels outside
+     * [0, 1] mean the input is outside the gamut, which the engine maps.
      *
      * @param hue hue in degrees [0, 360)
      * @param chroma raw chroma percentage [0, 100]
      * @param lightness lightness percentage [0, 100]
-     * @return RGB in [0, 1]
+     * @return unit RGB, outside [0, 1] for an input outside the gamut
      */
     @Override
     double[] toUnitRgb(double hue, double chroma, double lightness) {
@@ -54,10 +54,7 @@ public final class Hcl extends RgbHueModel {
             return new double[] {l, l, l};
         }
 
-        double upper = ColorMath.clamp(l + c / 2.0, 0.0, 1.0);
-        double lower = ColorMath.clamp(l - c / 2.0, 0.0, 1.0);
-
-        return Hexcone.rgbBetween(hue, lower, upper);
+        return Hexcone.rgbBetween(hue, l - c / 2.0, l + c / 2.0);
     }
 
     /**
