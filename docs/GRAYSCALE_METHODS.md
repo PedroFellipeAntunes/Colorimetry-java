@@ -1,6 +1,12 @@
 # Grayscale Methods
 
-All grayscale methods in Colorimetry. Each method declares a native color space and a core operation that zeroes chromatic channels. `AbstractGrayscale` (package `colorimetry.grayscale`) implements `toGray`, the conversion to and from the native space; a method that keeps one channel of its native space extends `ChannelGrayscale`. See the [grayscale pipeline](../README.md#grayscale) for how they work.
+All grayscale methods in Colorimetry. Each method declares a native color space and a core operation that zeroes chromatic channels. The method converts to and from the native space itself, so the result stays in the original color space:
+
+```
+ColorValue ──toGray(space, raw)──▷ Gray ColorValue (same space)
+```
+
+Each method uses the color space that natively represents its concept. [Extending](EXTENDING.md#creating-a-grayscale-method) shows how to add one.
 
 ## Table of contents
 
@@ -66,7 +72,7 @@ Methods that use perceptual color spaces (package `colorimetry.grayscale.percept
 | Name | Native space | Formula | Source |
 |------|--------------|---------|--------|
 | CIE L\* Lightness | CIE Lab | L\* from CIE Lab | CIE 015:2018 |
-| Oklab L Lightness | Oklab | L from Oklab | B. Ottosson, 2020 |
-| HSP Perceived Brightness | HSP | √(0.299R² + 0.587G² + 0.114B²) on sRGB channels | D. R. Finley |
+| Oklab L Lightness | Oklab | L from Oklab | Ottosson, 2020 |
+| HSP Perceived Brightness | HSP | √(0.299R² + 0.587G² + 0.114B²) on sRGB channels | Finley |
 
 </div>

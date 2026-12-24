@@ -1,11 +1,15 @@
 # Color Spaces
 
-Full catalog of all color spaces in Colorimetry, grouped by family. See the [hierarchy tree](../README.md#hierarchy) for how they connect.
+Full catalog of all color spaces in Colorimetry: the hierarchy tree, display names, configurable parents, nominal ranges, then the spaces grouped by family.
 
-Ranges are the raw ranges of each channel. A range marked with \* is nominal: it is the extent of the 8-bit sRGB cube in that space, symmetric at its largest magnitude for opponent channels and rounded outward to 4 decimals, not a range the model defines, and the channel is not bounded (`isRangeNominal(i)` is true). A hue is in degrees, in [0, 360). "Bounded" means the space has a gamut that conversions map into: every channel is limited to its range.
+The Channels column shows each channel's short name as the library returns it (`componentName(i, false)`); where the source uses another symbol, the note under the table gives it. Ranges are the raw ranges of each channel; a range marked with \* is nominal (see [Nominal ranges](#nominal-ranges)). A hue is in degrees, in [0, 360). "Bounded" means the space has a gamut that conversions map into: every channel is limited to its range.
 
 ## Table of contents
 
+- [Hierarchy](#hierarchy)
+- [Display names](#display-names)
+- [Configurable parents](#configurable-parents)
+- [Nominal ranges](#nominal-ranges)
 - [XYZ](#xyz)
 - [RGB](#rgb)
 - [Subtractive and artistic](#subtractive-and-artistic)
@@ -14,10 +18,115 @@ Ranges are the raw ranges of each channel. A range marked with \* is nominal: it
 - [LMS and derivatives](#lms-and-derivatives)
 - [Modern perceptual](#modern-perceptual)
 - [Color Appearance Models](#color-appearance-models)
-- [Display names](#display-names)
 - [Library-defined models](#library-defined-models)
 - [Errata and divergences from the sources](#errata-and-divergences-from-the-sources)
 - [Choices of the library](#choices-of-the-library)
+
+## Hierarchy
+
+```
+CIE XYZ E
+├── CIE XYZ D65
+│   ├── xyY
+│   ├── BT.709 Linear  [bounded]
+│   │   ├── sRGB  [bounded]
+│   │   │   ├── CMY  [bounded]
+│   │   │   │   └── CMYK  [bounded]
+│   │   │   ├── RYB  [bounded]
+│   │   │   ├── HSB  [bounded, cylindrical]
+│   │   │   ├── HSL  [bounded, cylindrical]
+│   │   │   ├── HSI  [bounded, cylindrical]
+│   │   │   ├── HCB  [bounded, cylindrical]
+│   │   │   ├── HCL  [bounded, cylindrical]
+│   │   │   ├── HWB  [bounded, cylindrical]
+│   │   │   └── HSP  [bounded, cylindrical]
+│   │   └── XYB
+│   ├── BT.601 Linear  [bounded]
+│   │   └── BT.601 Gamma  [bounded]
+│   │       └── HCY  [bounded, cylindrical]
+│   ├── BT.2020 Linear  [bounded]
+│   │   ├── BT.2020 Gamma  [bounded]
+│   │   └── ICtCp
+│   ├── Display P3 Linear  [bounded]
+│   │   └── Display P3 Gamma  [bounded]
+│   ├── Adobe RGB (1998) Linear  [bounded]
+│   │   └── Adobe RGB (1998) Gamma  [bounded]
+│   ├── EBU Tech. 3213 Linear  [bounded]
+│   │   └── EBU Tech. 3213 Gamma  [bounded]
+│   ├── SMPTE C Linear  [bounded]
+│   │   ├── SMPTE C Gamma  [bounded]
+│   │   └── SMPTE 240M  [bounded]
+│   ├── DaVinci Wide Gamut
+│   ├── CIE Luv
+│   │   └── CIE LCHuv  [cylindrical]
+│   │       ├── HSLuv  [bounded, cylindrical]
+│   │       └── HPLuv  [cylindrical]
+│   ├── LMS HPE D65
+│   ├── IPT
+│   ├── IgPgTg
+│   ├── Oklab
+│   │   ├── Okhsl  [cylindrical]
+│   │   ├── Okhsv  [cylindrical]
+│   │   └── OkLCh  [cylindrical]
+│   ├── Jzazbz
+│   │   └── JzCzHz  [cylindrical]
+│   ├── CAM16  [cylindrical]
+│   │   └── CAM16-UCS
+│   ├── CIECAM02  [cylindrical]
+│   │   └── CAM02-UCS
+│   ├── HCT  [cylindrical]
+│   └── ZCAM  [cylindrical]
+├── CIE XYZ D50
+│   ├── ROMM RGB Linear  [bounded]
+│   │   └── ROMM RGB Gamma  [bounded]
+│   └── CIE Lab
+│       ├── CIE LCh  [cylindrical]
+│       └── MSH  [cylindrical]
+├── CIE XYZ D60
+│   ├── ACES 2065-1
+│   └── ACEScg
+└── CIE XYZ DCI
+    └── DCI-P3 Linear  [bounded]
+        └── DCI-P3 Gamma  [bounded]
+```
+
+## Display names
+
+A space's display name is the form its defining source prints, so lookups by name and `toString` use it: Oklab, OkLCh, Okhsl, Okhsv, Jzazbz, CIECAM02, CAM16-UCS, Adobe RGB (1998), ROMM RGB, EBU Tech. 3213, HWB. A subscript in the source is written as a lowercase letter (ICtCp, IgPgTg, Jzazbz). Names keep the library's form where no saved source names the space: CIE Lab, CIE Luv, CIE LCh and CIE LCHuv (CIE 015), MSH (Moreland 2009), HSB (Smith 1978 calls it HSV), HSL (Joblove and Greenberg 1978), CAM02-UCS (Luo et al. 2006) and Display P3 (Apple); JzCzHz (Safdar 2017 gives no name to the polar form) and DCI-P3 (RP 431-2 does not use the name); the library-defined models keep the library's name. A name says what the space holds: "sRGB" is the BT.709 primaries with the sRGB curve (`Bt709.INSTANCE.gamma()`), "CIE XYZ E" the root, "LMS HPE D65" the Hunt-Pointer-Estevez cone space normalized to D65. Class names do not follow the display names (`Oklab`, `OkHsl`, `JzAzBz`, `Cam02`, `AdobeRgb`, `ProPhotoRgb`, `Hwb`).
+
+## Configurable parents
+
+Many spaces accept different parents via a static `of()` factory. This lets you attach the same model to different RGB primaries, XYZ illuminants, or Lab definitions:
+
+```java
+import colorimetry.spaces.cie.CieLch;
+import colorimetry.spaces.hue.Hsb;
+import colorimetry.spaces.perceptual.Oklab;
+import colorimetry.spaces.rgb.Bt2020;
+
+// HSB using BT.2020 primaries instead of the default BT.709
+ColorSpace hsb2020 = Hsb.of(Bt2020.INSTANCE.gamma());
+ColorValue color = ColorValue.of(hsb2020, 120, 80, 90);
+
+// The CIE LCh polar form computed from Oklab instead of CIE Lab
+ColorSpace lchOfOklab = CieLch.of(Oklab.INSTANCE);
+```
+
+The accepted parent type is enforced at compile time via marker interfaces:
+
+| Parent type | Implemented by | Factories |
+|-------------|----------------|-----------|
+| `RgbLike` | the linear and gamma variants of BT.709 (sRGB), BT.601, BT.2020, Display P3, DCI-P3, Adobe RGB (1998), EBU Tech. 3213, SMPTE C and ROMM RGB; SMPTE 240M; ACES 2065-1, ACEScg and DaVinci Wide Gamut | `Hsb`, `Hsl`, `Hsi`, `Hcb`, `Hcl`, `Hcy`, `Hsp`, `Hwb`, `Cmy` |
+| `XyzLike` | the adapted XYZ spaces (CIE XYZ D65, D50, D60 and DCI) | `CieLab`, `CieLuv`, `Xyy` |
+| `LabLike` | CIE Lab, CIE Luv, Oklab, Jzazbz | `CieLch`, `CieLchuv`, `Oklch`, `JzCzHz`, `Msh` |
+
+`RgbLike` gives `linear()`, `gamma()`, `linearMatrix()` (linear RGB to the parent XYZ) and `lumaCoefficients()`: the luma weights a standard publishes (BT.601, BT.709, BT.2020, SMPTE C, SMPTE 240M), otherwise the Y row of `linearMatrix()`. A scene-linear space returns itself from both `linear()` and `gamma()`; SMPTE 240M's `linear()` is SMPTE C Linear. `XyzLike` gives `referenceWhite()` and `whiteChromaticity()`, the white's x and y (the literal values of the standard for the adapted spaces). `LabLike` gives `chromaExtent()` and `magnitudeExtent()`, the largest chroma and magnitude of the 8-bit sRGB cube in the space, which set the chroma range of its polar forms and the magnitude range of MSH.
+
+A space built on its default parent has the plain display name; on any other parent the parent's name follows in parentheses, as `ColorSpace.nameWithParent` gives it: `Hsb.of(Bt2020.INSTANCE.gamma())` is "HSB (BT.2020 Gamma)", `CieLch.of(Oklab.INSTANCE)` is "CIE LCh (Oklab)". Every factory throws `IllegalArgumentException` for a null parent.
+
+## Nominal ranges
+
+Some ranges are not defined by the model: the opponent and chroma channels of the perceptual spaces (CIE Lab a\*, b\* and C, Oklab, Jzazbz, ICtCp, IPT, IgPgTg, XYB, the CAMs and their UCS forms, MSH's magnitude) span the extent of the 8-bit sRGB cube in that space, symmetric at its largest magnitude for opponent channels and rounded outward to 4 decimals. The tables mark these ranges with \*. `isRangeNominal(i)` is true for these channels; they are never bounded. A wider-gamut color can lie outside a nominal range: it sets `normalize`, not a limit.
 
 ## XYZ
 
@@ -34,11 +143,11 @@ Ranges are the raw ranges of each channel. A range marked with \* is nominal: it
 
 </div>
 
-XYZ is relative, with Y = 1 at the white. The adapted spaces convert to the root through the Bradford transform. Their white points are derived from each standard's xy chromaticity, not the tabulated ASTM tristimulus values, so CIE Lab results differ from ASTM-based references such as Lindbloom by up to about 0.0075. See [White points](ARCHITECTURE.md#white-points). `XyzLike.whiteChromaticity()` returns each white's literal x and y; xyY gives black (and any XYZ with sum 0) the white's chromaticity.
+XYZ is relative, with Y = 1 at the white. The adapted spaces convert to the root through the Bradford transform. Their white points are derived from each standard's xy chromaticity (see [White points](ARCHITECTURE.md#white-points)). xyY gives black (and any XYZ with sum 0) the white's chromaticity.
 
 ## RGB
 
-Each RGB space provides a linear-light variant (`INSTANCE`) and a gamma-encoded variant (`.gamma()`). The linear variant lives in the conversion tree; the gamma variant is its child. Every one is `RgbLike`, and `lumaCoefficients()` returns the published luma weights of the standards that publish them, otherwise the Y row of the RGB-to-XYZ matrix.
+Each RGB space provides a linear-light variant (`INSTANCE`) and a gamma-encoded variant (`.gamma()`). The linear variant lives in the conversion tree; the gamma variant is its child. Every one is `RgbLike` (see [Configurable parents](#configurable-parents)).
 
 <div align="center">
 
@@ -60,7 +169,7 @@ Each RGB space provides a linear-light variant (`INSTANCE`) and a gamma-encoded 
 
 </div>
 
-BT.601 Linear and Gamma give the same results as SMPTE C Linear and Gamma: same primaries, white, curve and luma. "sRGB" is the BT.709 primaries with the sRGB curve, the space of `ColorHex` and `ColorAwt`; the BT.709 OETF is the curve of BT.601, BT.2020 and SMPTE C Gamma. The scene-linear spaces return themselves from `linear()` and `gamma()`.
+BT.601 Linear and Gamma give the same results as SMPTE C Linear and Gamma: same primaries, white, curve and luma. "sRGB" is the BT.709 primaries with the sRGB curve, the space of `ColorHex` and `ColorAwt`; the BT.709 OETF is the curve of BT.601, BT.2020 and SMPTE C Gamma.
 
 ## Subtractive and artistic
 
@@ -84,18 +193,18 @@ All are defined on gamma-encoded RGB and accept any `RgbLike` parent. The defaul
 
 | Name | Channels | Bounded | Source |
 |------|----------|---------|--------|
-| HSB | H, S [0, 100], B [0, 100] | Yes | A. R. Smith, Color gamut transform pairs, SIGGRAPH 1978 (which calls it HSV) |
+| HSB | H, S [0, 100], B [0, 100] | Yes | Smith, Color gamut transform pairs, SIGGRAPH 1978 (which calls it HSV) |
 | HSL | H, S [0, 100], L [0, 100] | Yes | Joblove and Greenberg, SIGGRAPH 1978; CSS Color 4, section 7.1 |
 | HSI | H, S [0, 100], I [0, 100] | Yes | Library-defined after Gonzalez and Woods, Digital Image Processing, 1992 |
 | HCB | H, C [0, 100], B [0, 100] | Yes | Library-defined: HSB with raw chroma |
 | HCL | H, C [0, 100], L [0, 100] | Yes | Library-defined: HSL with raw chroma |
-| HCY | H, C [0, 100], Luma [0, 100] | Yes | Library-defined: raw chroma and the parent's luma |
-| HWB | H, W [0, 100], B [0, 100] | Yes | A. R. Smith, 1996; CSS Color 4, section 8.1 |
-| HSP | H, S [0, 100], P [0, 100] | Yes | D. R. Finley, HSP Color Model, P = sqrt(0.299 R² + 0.587 G² + 0.114 B²) |
+| HCY | H, C [0, 100], L [0, 100] | Yes | Library-defined: raw chroma and the parent's luma |
+| HWB | H, W [0, 100], B [0, 100] | Yes | Smith, 1996; CSS Color 4, section 8.1 |
+| HSP | H, S [0, 100], PB [0, 100] | Yes | Finley, HSP Color Model, P = sqrt(0.299 R² + 0.587 G² + 0.114 B²) |
 
 </div>
 
-HSP keeps Finley's weights whatever its parent: they are the model's definition. HCY reads its parent's `lumaCoefficients()`.
+HSP keeps Finley's weights whatever its parent: they are the model's definition. HCY reads its parent's `lumaCoefficients()`. HCY's third channel is the luma, Y in the model's name; HSP's is Finley's perceived brightness P.
 
 ## CIE perceptual
 
@@ -103,16 +212,16 @@ HSP keeps Finley's weights whatever its parent: they are the model's definition.
 
 | Name | Channels | Bounded | Source |
 |------|----------|---------|--------|
-| CIE Lab | L [0, 100], a [-93.5396, 93.5396]\*, b [-112.0298, 112.0298]\* | No | CIE 015:2018 (CIE 1976 L\*a\*b\*), on CIE XYZ D50 |
+| CIE Lab | L [0, 100], A [-93.5396, 93.5396]\*, B [-112.0298, 112.0298]\* | No | CIE 015:2018 (CIE 1976 L\*a\*b\*), on CIE XYZ D50 |
 | CIE LCh | L [0, 100], C [0, 131.2015]\*, H | No | CIE 015:2018, polar CIE Lab |
 | CIE Luv | L [0, 100], U [-175.0099, 175.0099]\*, V [-134.1099, 134.1099]\* | No | CIE 015:2018 (CIE 1976 L\*u\*v\*), on CIE XYZ D65 |
 | CIE LCHuv | L [0, 100], C [0, 179.0381]\*, H | No | CIE 015:2018, polar CIE Luv |
-| HSLuv | H, S [0, 100], L [0, 100] | Yes | A. Boronine, hsluv.org: CIE LCHuv with chroma relative to the sRGB gamut |
-| HPLuv | H, S [0, 100] unbounded, L [0, 100] | No | A. Boronine, hsluv.org: pastel variant, chroma relative to the largest circle inside the gamut |
+| HSLuv | H, S [0, 100], L [0, 100] | Yes | Boronine, hsluv.org: CIE LCHuv with chroma relative to the sRGB gamut |
+| HPLuv | H, S [0, 100] unbounded, L [0, 100] | No | Boronine, hsluv.org: pastel variant, chroma relative to the largest circle inside the gamut |
 
 </div>
 
-CIE Luv takes L\* from CIE Lab's lightness function. HSLuv's saturation 100 is the sRGB gamut boundary, so the space is bounded and conversions map colors beyond it; HPLuv's saturation exceeds 100 inside the gamut and is not bounded.
+The CIE symbols are L\*, a\*, b\*, C\*ab and hab for CIE Lab and CIE LCh, and L\*, u\*, v\*, C\*uv and huv for CIE Luv and CIE LCHuv. CIE Luv takes L\* from CIE Lab's lightness function. HSLuv's saturation 100 is the sRGB gamut boundary, so the space is bounded and conversions map colors beyond it; HPLuv's saturation exceeds 100 inside the gamut and is not bounded.
 
 ## LMS and derivatives
 
@@ -132,19 +241,19 @@ CIE Luv takes L\* from CIE Lab's lightness function. HSLuv's saturation 100 is t
 
 | Name | Channels | Bounded | Source |
 |------|----------|---------|--------|
-| Oklab | L [0, 1], a [-0.2763, 0.2763]\*, b [-0.3116, 0.3116]\* | No | B. Ottosson, A perceptual color space for image processing, 2020; matrices of CSS Color 4, section 19 |
+| Oklab | L [0, 1], GR [-0.2763, 0.2763]\*, BY [-0.3116, 0.3116]\* | No | Ottosson, A perceptual color space for image processing, 2020; matrices of CSS Color 4, section 19 |
 | OkLCh | L [0, 1], C [0, 0.3225]\*, H | No | CSS Color 4, section 9.2: polar Oklab |
-| Okhsl | H, S [0, 1] unbounded, L [0, 1] | No | B. Ottosson, Okhsv and Okhsl, 2021; ok_color.h |
-| Okhsv | H, S [0, 1] unbounded, V [0, 1] unbounded | No | B. Ottosson, Okhsv and Okhsl, 2021; ok_color.h |
-| Jzazbz | Jz [0, 0.2221]\*, az [-0.1297, 0.1297]\*, bz [-0.1859, 0.1859]\* | No | Safdar, Cui, Kim, Luo, Optics Express 25(13), 2017, equations (8)-(12), PDF p. 12 |
-| JzCzHz | Jz [0, 0.2221]\*, Cz [0, 0.1903]\*, Hz | No | Safdar et al., 2017: polar Jzazbz |
-| ICtCp | I [0, 1], Ct [-0.2813, 0.2813]\*, Cp [-0.2788, 0.2788]\* | No | ITU-R BT.2100-3 (2025), Tables 4 and 7; on BT.2020 Linear |
+| Okhsl | H, S [0, 1] unbounded, L [0, 1] | No | Ottosson, Okhsv and Okhsl, 2021; ok_color.h |
+| Okhsv | H, S [0, 1] unbounded, V [0, 1] unbounded | No | Ottosson, Okhsv and Okhsl, 2021; ok_color.h |
+| Jzazbz | J [0, 0.2221]\*, A [-0.1297, 0.1297]\*, B [-0.1859, 0.1859]\* | No | Safdar et al., Optics Express 25(13), 2017, equations (8)-(12), PDF p. 12 |
+| JzCzHz | J [0, 0.2221]\*, C [0, 0.1903]\*, H | No | Safdar et al., 2017: polar Jzazbz |
+| ICtCp | I [0, 1], T [-0.2813, 0.2813]\*, P [-0.2788, 0.2788]\* | No | ITU-R BT.2100-3 (2025), Tables 4 and 7; on BT.2020 Linear |
 | XYB | X [-0.0282, 0.0282]\*, Y [0, 0.8454]\*, B [0, 0.8454]\* | No | JPEG XL (ISO/IEC 18181-1) as defined by libjxl, opsin_params.h; on BT.709 Linear |
 | MSH | M [0, 143.3741]\*, S [0, 180] unbounded, H | No | Moreland, Diverging color maps for scientific visualization, ISVC 2009; on CIE Lab |
 
 </div>
 
-Okhsl and Okhsv approximate the sRGB gamut boundary: the 8-bit sRGB cube reaches saturation 1.01234 (Okhsl) and 1.01198 (Okhsv), so saturation is not bounded. On the blue axis of sRGB, (0, 0, b), where Ottosson notes that the derivative of saturation with hue is nearly infinite, the library's saturation differs from a double-precision port of ok_color.h by up to 0.0309 (Okhsl, at (0, 0, 164)) and 0.0874 (Okhsv, at (0, 0, 244)), with hue within 1.9e-3 degrees and lightness within 7.6e-9. The library follows the CSS Color 4 matrices, which define Oklab here; ok_color.h prints 10-digit matrices.
+The sources' symbols are a and b for Oklab, h for OkLCh, h, s, l and h, s, v for Okhsl and Okhsv, Jz, az, bz, Cz and hz for Jzazbz and JzCzHz, Ct and Cp for ICtCp, and s and h for MSH. Okhsl and Okhsv approximate the sRGB gamut boundary: the 8-bit sRGB cube reaches saturation 1.01234 (Okhsl) and 1.01198 (Okhsv), so saturation is not bounded. On the blue axis of sRGB, (0, 0, b), where Ottosson notes that the derivative of saturation with hue is nearly infinite, the library's saturation differs from a double-precision port of ok_color.h by up to 0.0309 (Okhsl, at (0, 0, 164)) and 0.0874 (Okhsv, at (0, 0, 244)), with hue within 1.9e-3 degrees and lightness within 7.6e-9. The library follows the CSS Color 4 matrices, which define Oklab here; ok_color.h prints 10-digit matrices.
 
 ## Color Appearance Models
 
@@ -152,20 +261,16 @@ Okhsl and Okhsv approximate the sRGB gamut boundary: the 8-bit sRGB cube reaches
 
 | Name | Channels | Bounded | Source |
 |------|----------|---------|--------|
-| CAM16 | J [0, 100], C [0, 113.5317]\*, h | No | Li et al., Comprehensive color solutions: CAM16, CAT16, and CAM16-UCS, Color Res. Appl. 42(6), 2017 |
-| CAM16-UCS | J' [0, 100], a' [-50.0159, 50.0159]\*, b' [-43.9527, 43.9527]\* | No | Li et al., 2017 (CAM16-UCS) |
-| CIECAM02 | J [0, 100], C [0, 112.2524]\*, h | No | CIE 159:2004; Moroney et al., CIC 10, 2002 |
-| CAM02-UCS | J' [0, 100], a' [-48.1261, 48.1261]\*, b' [-45.5359, 45.5359]\* | No | Luo, Cui, Li, Color Res. Appl., 2006 |
+| CAM16 | L [0, 100], C [0, 113.5317]\*, H | No | Li et al., Comprehensive color solutions: CAM16, CAT16, and CAM16-UCS, Color Res. Appl. 42(6), 2017 |
+| CAM16-UCS | L [0, 100], GR [-50.0159, 50.0159]\*, BY [-43.9527, 43.9527]\* | No | Li et al., 2017 (CAM16-UCS) |
+| CIECAM02 | L [0, 100], C [0, 112.2524]\*, H | No | CIE 159:2004; Moroney et al., CIC 10, 2002 |
+| CAM02-UCS | L [0, 100], GR [-48.1261, 48.1261]\*, BY [-45.5359, 45.5359]\* | No | Luo, Cui, Li, Color Res. Appl., 2006 |
 | HCT | H, C [0, 113.3579]\*, T [0, 100] | No | material-color-utilities (Google), hct/Hct.java |
-| ZCAM | J [0, 100], M [0, 61.9119]\*, h | No | Safdar, Hardeberg, Luo, Optics Express 29(4), 2021, section 4 |
+| ZCAM | L [0, 100], C [0, 61.9119]\*, H | No | Safdar, Hardeberg, Luo, Optics Express 29(4), 2021, section 4 |
 
 </div>
 
-The UCS forms compress colorfulness logarithmically, as their sources define. HCT is hue and chroma of CAM16 under material-color-utilities' viewing conditions and tone = L\* of Y.
-
-## Display names
-
-A display name is the form the defining source prints. A subscript in the source is written as a lowercase letter (ICtCp, IgPgTg, Jzazbz). Names keep the library's form where no saved source names the space: CIE Lab, CIE Luv, CIE LCh and CIE LCHuv (CIE 015), MSH (Moreland 2009), HSB (Smith 1978 calls it HSV), HSL (Joblove and Greenberg 1978), CAM02-UCS (Luo et al. 2006) and Display P3 (Apple); JzCzHz (Safdar 2017 gives no name to the polar form) and DCI-P3 (RP 431-2 does not use the name). Variants on another parent add the parent's name in parentheses, for example "CIE LCh (Oklab)".
+The sources' symbols are J, C and h for CIECAM02 and CAM16, J', a' and b' for their UCS forms, and J, M (colorfulness) and h for ZCAM. The UCS forms compress colorfulness logarithmically, as their sources define. HCT is hue and chroma of CAM16 under material-color-utilities' viewing conditions and tone = L\* of Y.
 
 ## Library-defined models
 
@@ -173,7 +278,7 @@ These models have no verified source. Their formulas, as implemented, are the de
 
 - **HCB** (hue, chroma, brightness, also called HCV): hue of the hexcone, C = max - min, B = max, on unit RGB. Derived from HSB by exposing the raw chroma.
 - **HCL** (hue, chroma, lightness): hue of the hexcone, C = max - min, L = (max + min) / 2. Derived from HSL by exposing the raw chroma. It is not the HCL of Sarifuddin and Missaoui (2005), nor the polar CIE Luv some tools call HCL.
-- **HCY** (hue, chroma, luma): hue of the hexcone, C = max - min, Y = the parent's luma of the encoded channels. The name follows K. Shapran's HCY (2009), which was not found.
+- **HCY** (hue, chroma, luma): hue of the hexcone, C = max - min, Y = the parent's luma of the encoded channels. The name follows Shapran's HCY (2009), which was not found.
 - **HSI** (hue, saturation, intensity): I = (R + G + B) / 3, S = 1 - min / I, hue by atan2 of the opponent axes, as in Gonzalez and Woods (1992), not checked against the book.
 - **CMY**: the complement of unit RGB.
 - **CMYK**: K = min(C, M, Y) and the rest rescaled by 1 - K, from CMY. It is not a printing model or an ICC profile.
@@ -190,4 +295,3 @@ These models have no verified source. Their formulas, as implemented, are the de
 
 - **Viewing conditions of CIECAM02 and CAM16**: average surround, D65 adopted white, La = 64 cd/m², Yb = 20, Yw = 100, on relative XYZ. The value of La is the library's choice; no saved source fixes it. ZCAM uses Lw = 203 cd/m² (BT.2408 reference white) and La = Lw Yb / 100 = 40.6 (Safdar 2021, p. 6040), on absolute XYZ. HCT uses material-color-utilities' default (La = 200 / pi times Y at L\* 50 / 100, background L\* 50).
 - **Lab and Luv on another white**: CIE Lab and CIE Luv built on a white other than their default (`CieLab.of`, `CieLuv.of`) keep the default white's ranges, not measured for that white and not flagged nominal. The 8-bit sRGB cube exceeds them on a\* by 5.02% (D65, 98.2374), 3.72% (D60, 97.0171) and 9.62% (DCI, 102.5364) in CIE Lab, and on u\* by 0.015% (D50, 175.0358), 0.094% (D60, 175.1738) and 0.44% (DCI, 175.7764) in CIE Luv; b\* and v\* stay inside.
-- **Nominal ranges** come from the 8-bit sRGB cube, so a wider-gamut color can lie outside them; they set `normalize`, not a limit.

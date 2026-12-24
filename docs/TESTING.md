@@ -3,7 +3,7 @@
 There are two kinds of tests:
 
 - **Unit tests (JUnit)** check values automatically and run with `mvn test`. A failure fails the build.
-- **Test programs** generate images, CSVs and reports that need a person to look at them. Run them one at a time with `mvn exec:java`. Every program outputs to `color_tests/` (gitignored).
+- **Test programs** generate images, CSVs and reports that need a person to look at them. Run them one at a time with `mvn exec:java`. Every program outputs to `color_tests/` (gitignored). Their name filters ignore case and every character other than letters and digits, and select each name that contains the text.
 
 ## Table of contents
 
@@ -43,7 +43,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `TransferCurveTests` | Every encoded RGB space: negative and over-range values round-trip exactly and `convertRaw` never returns NaN. |
 | `ValidationTests` | Every registered space: `RESOLVE` gives the same result as `ColorSpace.clipToBounds`; `ERROR` rejects every bounded channel out of range, and an alpha out of [0, 1]. Every cylindrical space: `RESOLVE` wraps a hue below 0 or above a full turn, also where the hue channel is declared unbounded. |
 | `LumaTests` | `lumaCoefficients()` sums to 1 for every `RgbLike` space and is the published weights where the standard publishes them (BT.709, BT.601, BT.2020, SMPTE C, SMPTE 240M), the Y row of `linearMatrix()` otherwise; the luma grayscales and HCY read it; HSP keeps Finley's weights whatever its parent. |
-| `ColorMathTests` | Matrix inverse times matrix is the identity, a singular matrix throws, `matrixOf` reproduces a matrix exactly, `xyToXyz` gives the D65 white, scales with Y and is black at y = 0, `chroma`, `hueDegrees`, `hueDegreesOfRadians` and `toCartesian` give fixed values (NaN, infinity, -0.0, and the hue sign boundary where -0.0 stays -0.0 and a tiny negative angle gives 360; `toCartesian` does not wrap the hue), the PQ curve, with the ST 2084 m2 and with the JzAzBz m2, maps 10000 cd/m^2 to 1 and back, black to c1^m2 and back to 0, decodes its own encoding over 1e-4 to 1e4 cd/m^2, counts negative values as 0 and gives NaN for NaN and infinity; `ColorMath.clamp` keeps values in range, raises or lowers the others to the bound (-0.0 at min 0.0 gives 0.0, with min -0.0 the bound keeps its sign, with max infinity only the minimum applies) and returns NaN and infinity unchanged. |
+| `ColorMathTests` | Matrix inverse times matrix is the identity, a singular matrix throws, `matrixOf` reproduces a matrix exactly, `xyToXyz` gives the D65 white, scales with Y and is black at y = 0, `chroma`, `hueDegrees`, `hueDegreesOfRadians` and `toCartesian` give fixed values (NaN, infinity, -0.0, and the hue sign boundary where -0.0 stays -0.0 and a tiny negative angle gives 360; `toCartesian` does not wrap the hue), the PQ curve, with the ST 2084 m2 and with the m2 of Jzazbz (`JzAzBz`), maps 10000 cd/m^2 to 1 and back, black to c1^m2 and back to 0, decodes its own encoding over 1e-4 to 1e4 cd/m^2, counts negative values as 0 and gives NaN for NaN and infinity; `ColorMath.clamp` keeps values in range, raises or lowers the others to the bound (-0.0 at min 0.0 gives 0.0, with min -0.0 the bound keeps its sign, with max infinity only the minimum applies) and returns NaN and infinity unchanged. |
 | `NameWithParentTests` | `ColorSpace.nameWithParent` gives the name alone with the default parent (compared by identity), adds the parent's display name in parentheses with another parent, and throws `IllegalArgumentException` for a null name, parent or default parent. |
 | `CieLightnessTests` | `CieLab.lightnessOf` and `CieLab.relativeYOf` give fixed values bit for bit: black for both signs of zero, both sides of the boundary between the linear segment and the cube root (216/24389 and the next double; L* = 8, the next double, and 2 ulps above 8), the white, a luminance above the white, NaN and both infinities; the L* channel of CIE Lab is `lightnessOf(Y / Yn)` and its Y is `relativeYOf(L*) * Yn`. |
 | `DefaultParentTests` | Every space built on any RGB space (`acceptedParentType()` is `RgbLike`) defaults to a gamma-encoded parent; the documented defaults are BT.601 Gamma for HCY and sRGB for the others (HSB/HSL hue, CMY, HSL Lightness reference values). |
@@ -180,8 +180,8 @@ The `volume` argument controls how much of the sRGB cube is sampled:
 # All spaces, step 1, full volume
 mvn exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceGamutExport
 
-# Only OKLab, step 4, full volume
-mvn exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceGamutExport -Dexec.args="OKLab 4 true"
+# Only Oklab, step 4, full volume
+mvn exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceGamutExport -Dexec.args="Oklab 4 true"
 
 # Only CAM16, step 2, surface only
 mvn exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceGamutExport -Dexec.args="CAM16 2 false"
@@ -273,11 +273,14 @@ Generates a gradient PNG for each color space by interpolating between two color
 
 | # | Name | Default | Description |
 |---|------|---------|-------------|
-| 0 | spaceName | `""` (all) | Filter by space display name. |
+| 0 | color1 | `#FF0000` | First color, as hex. |
+| 1 | color2 | `#0000FF` | Second color, as hex. |
+| 2 | spaceName | `""` (all) | Filter by space display name. |
+| 3 | steps | `512` | Interpolation steps, the image width in pixels. |
 
 ## RoundTripTest
 
-Samples the source space cube, converts each sample to the target space and back, then measures per-channel error in 0-255 scale. Detects gamut clipping by checking `convertRaw` + `inGamut` at every space in the target's ancestor chain.
+Samples the source space cube, converts each sample to the target space and back, then measures per-channel error in 0-255 scale. Detects gamut clipping by checking `convertRaw` + `isWithinBounds` at every space in the target's ancestor chain.
 
 **Output:** console only.
 
@@ -410,9 +413,18 @@ Forces a NaN through the conversion pipeline via `BrokenSpace` (a fake unbounded
 
 ## DistanceTest
 
-Computes color distances between sample pairs using all registered distance metrics.
+Prints the distance between two colors in every registered space with every registered distance metric: one row per space, one column per metric. Both colors are converted to the space before the distance is computed.
 
 **Output:** console only.
+
+**Arguments:**
+
+| # | Name | Default | Description |
+|---|------|---------|-------------|
+| 0 | color1 | `#FF0000` | First color, as hex. |
+| 1 | color2 | `#0000FF` | Second color, as hex. |
+| 2 | spaceName | `""` (all) | Filter by space display name. |
+| 3 | metricName | `""` (all) | Filter by metric name. |
 
 ## Utilities
 
@@ -468,6 +480,6 @@ The checks of `ParentConversionContractTests` on one space: the inputs of each d
 
 Unregistered fake color space whose `toParent` and `fromParent` copy the values but break one rule of their contract, chosen by `ContractViolation`: they write into the input, return it, write every result into one array, or keep the last input and return the last result again for the same array. Used by `ParentConversionContractTests`.
 
-### UnitRangeRgb
+### RescaledRgb
 
-Unregistered RGB space with channels in [0, 1]: BT.709 Linear with its [0, 255] range rescaled, standing in for a user-defined RGB space with another range. Used by `ParentScaleTests`.
+Unregistered RGB spaces: BT.709 Linear with its [0, 255] range mapped onto [0, 1] (unbounded) and onto [16, 235] (bounded, the 8-bit video range), standing in for user-defined RGB spaces with other ranges. Used by `ParentScaleTests`.
