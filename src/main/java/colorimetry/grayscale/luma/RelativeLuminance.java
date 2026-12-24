@@ -1,5 +1,6 @@
 package colorimetry.grayscale.luma;
 
+import colorimetry.grayscale.AbstractGrayscale;
 import colorimetry.spaces.rgb.Bt709;
 
 /**
@@ -7,19 +8,32 @@ import colorimetry.spaces.rgb.Bt709;
  *
  * Source: CIE 1931 color matching functions.
  *
- * Y = 0.2126*Rl + 0.7152*Gl + 0.0722*Bl
- * BT.709 weights applied to LINEAR (gamma-removed) RGB.
- * This is the physical luminance, not the gamma-encoded luma.
+ * Y = Yr*Rl + Yg*Gl + Yb*Bl, the Y row of the BT.709 primaries' RGB to XYZ
+ * matrix (about 0.2126, 0.7152, 0.0722), applied to LINEAR (gamma-removed)
+ * RGB. This is the physical luminance, not the gamma-encoded luma: it reads
+ * Bt709.linearMatrix(), not the published luma weights of
+ * Bt709.lumaCoefficients().
  */
-public final class RelativeLuminance extends LumaGrayscale {
-    // Published CIE Y weights of linear BT.709, rounded to 4 digits; Bt709.lumaCoefficients()
-    // derives them from the primaries, with other bits, so they are kept literal
-    private static final double[] LUMA = {0.2126, 0.7152, 0.0722};
-
+public final class RelativeLuminance extends AbstractGrayscale {
     public static final RelativeLuminance INSTANCE = new RelativeLuminance();
+
+    private final double[] weights;
 
     private RelativeLuminance() {
         // Bt709.INSTANCE is BT.709 Linear
-        super(Bt709.INSTANCE, LUMA, "Relative Luminance (CIE Y)");
+        super(Bt709.INSTANCE, "Relative Luminance (CIE Y)");
+
+        this.weights = Bt709.INSTANCE.linearMatrix()[1];
+    }
+
+    /**
+     * @param raw linear BT.709 values
+     * @return uniform gray {Y, Y, Y} with Y the relative luminance
+     */
+    @Override
+    public double[] toGrayNative(double[] raw) {
+        double y = weights[0] * raw[0] + weights[1] * raw[1] + weights[2] * raw[2];
+
+        return new double[] {y, y, y};
     }
 }

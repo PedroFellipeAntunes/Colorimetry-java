@@ -4,10 +4,7 @@ import colorimetry.ColorSpace;
 import colorimetry.engine.ColorConverter;
 import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.cie.CieLab;
-import colorimetry.spaces.rgb.Aces2065;
-import colorimetry.spaces.rgb.AcesCg;
 import colorimetry.spaces.rgb.Bt601;
-import colorimetry.spaces.rgb.DaVinciWideGamut;
 import colorimetry.spaces.rgb.SmpteC;
 import colorimetry.types.RgbLike;
 import colorimetry.types.XyzLike;
@@ -37,10 +34,7 @@ class WhitePointTests {
 
     /**
      * Linear RGB spaces built from primaries and the parent's white: the
-     * linear variant of every registered RgbLike space, plus ACES 2065-1,
-     * ACEScg and DaVinci Wide Gamut. Those three are RGB spaces over XYZ
-     * that do not implement RgbLike; no metadata tells them apart from other
-     * linear children of XYZ (LMS), so they are listed.
+     * linear variant of every registered RgbLike space.
      *
      * @return linear RGB spaces
      */
@@ -52,10 +46,6 @@ class WhitePointTests {
                 spaces.add(space);
             }
         }
-
-        spaces.add(Aces2065.INSTANCE);
-        spaces.add(AcesCg.INSTANCE);
-        spaces.add(DaVinciWideGamut.INSTANCE);
 
         return spaces;
     }

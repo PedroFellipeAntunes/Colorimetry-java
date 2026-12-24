@@ -40,4 +40,16 @@ public final class Bt2020 extends RgbConversionSpace implements RgbLike {
     public Bt2020 gamma() {
         return GAMMA;
     }
+
+    /**
+     * Returns the luma weights published by ITU-R BT.2020-2, Table 4:
+     * Y' = 0.2627 R' + 0.6780 G' + 0.0593 B', the Y row of the primaries
+     * rounded to 4 decimals.
+     *
+     * @return {0.2627, 0.6780, 0.0593}
+     */
+    @Override
+    public double[] lumaCoefficients() {
+        return new double[] {0.2627, 0.6780, 0.0593};
+    }
 }

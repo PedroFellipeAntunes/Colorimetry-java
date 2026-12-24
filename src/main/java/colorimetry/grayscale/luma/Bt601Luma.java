@@ -15,6 +15,6 @@ public final class Bt601Luma extends LumaGrayscale {
     public static final Bt601Luma INSTANCE = new Bt601Luma();
 
     private Bt601Luma() {
-        super(Bt601.INSTANCE.gamma(), Bt601.INSTANCE.lumaCoefficients(), "BT.601 Luma");
+        super(Bt601.INSTANCE.gamma(), "BT.601 Luma");
     }
 }

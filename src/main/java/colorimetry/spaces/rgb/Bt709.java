@@ -40,4 +40,16 @@ public final class Bt709 extends RgbConversionSpace implements RgbLike {
     public Bt709 gamma() {
         return GAMMA;
     }
+
+    /**
+     * Returns the luma weights published by ITU-R BT.709-6, item 3.2:
+     * E_Y = 0.2126 E_R + 0.7152 E_G + 0.0722 E_B, the Y row of the
+     * primaries rounded to 4 decimals.
+     *
+     * @return {0.2126, 0.7152, 0.0722}
+     */
+    @Override
+    public double[] lumaCoefficients() {
+        return new double[] {0.2126, 0.7152, 0.0722};
+    }
 }

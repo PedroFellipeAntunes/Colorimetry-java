@@ -78,6 +78,14 @@ public final class RescaledRgb implements RgbLike {
         return this;
     }
 
+    /**
+     * @return the luma weights of BT.709, the space these rescale
+     */
+    @Override
+    public double[] lumaCoefficients() {
+        return Bt709.INSTANCE.lumaCoefficients();
+    }
+
     // ===== PARENT HIERARCHY =====
 
     @Override

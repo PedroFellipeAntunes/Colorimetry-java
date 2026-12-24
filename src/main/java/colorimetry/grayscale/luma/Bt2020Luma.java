@@ -15,6 +15,6 @@ public final class Bt2020Luma extends LumaGrayscale {
     public static final Bt2020Luma INSTANCE = new Bt2020Luma();
 
     private Bt2020Luma() {
-        super(Bt2020.INSTANCE.gamma(), Bt2020.INSTANCE.lumaCoefficients(), "BT.2020 Luma");
+        super(Bt2020.INSTANCE.gamma(), "BT.2020 Luma");
     }
 }

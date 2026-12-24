@@ -12,9 +12,6 @@ final class PrimariesConversion implements RgbConversion {
     private final double[][] rawToXyz;
     private final double[][] xyzToRaw;
 
-    // Y row of the unscaled RGB to XYZ matrix
-    private final double[] lumaRow;
-
     /**
      * @param primaries xy chromaticities of red, green and blue
      * @param white adapted XYZ space whose white the primaries are balanced to
@@ -26,7 +23,6 @@ final class PrimariesConversion implements RgbConversion {
 
         this.rawToXyz = ColorMath.scale(toXyz, 1.0 / max);
         this.xyzToRaw = ColorMath.scale(fromXyz, max);
-        this.lumaRow = toXyz[1].clone();
     }
 
     @Override
@@ -37,15 +33,5 @@ final class PrimariesConversion implements RgbConversion {
     @Override
     public double[] fromParent(double[] parentRaw) {
         return ColorMath.multiply(xyzToRaw, parentRaw);
-    }
-
-    /**
-     * Returns the luma coefficients of the primaries: the Y row of the RGB to
-     * XYZ matrix.
-     *
-     * @return array of {Wr, Wg, Wb} summing to 1.0
-     */
-    double[] lumaRow() {
-        return lumaRow.clone();
     }
 }

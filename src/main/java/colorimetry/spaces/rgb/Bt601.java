@@ -42,8 +42,9 @@ public final class Bt601 extends RgbConversionSpace implements RgbLike {
     }
 
     /**
-     * BT.601 luma constants, as defined by ITU-R BT.601-7 (rounded values,
-     * not the Y-row of the matrix).
+     * Returns the luma weights published by ITU-R BT.601-7, section 2.5.1:
+     * E_Y = 0.299 E_R + 0.587 E_G + 0.114 E_B. They are not the Y row of the
+     * primaries' matrix.
      *
      * @return {0.299, 0.587, 0.114}
      */

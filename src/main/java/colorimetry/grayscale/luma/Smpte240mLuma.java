@@ -16,6 +16,6 @@ public final class Smpte240mLuma extends LumaGrayscale {
     public static final Smpte240mLuma INSTANCE = new Smpte240mLuma();
 
     private Smpte240mLuma() {
-        super(Smpte240m.INSTANCE, Smpte240m.INSTANCE.lumaCoefficients(), "SMPTE 240M Luma");
+        super(Smpte240m.INSTANCE, "SMPTE 240M Luma");
     }
 }

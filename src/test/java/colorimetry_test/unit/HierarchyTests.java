@@ -118,9 +118,15 @@ class HierarchyTests {
 
         assertSame(linear, linear.linear(), "linear().linear() must return the same instance");
         assertSame(gamma, gamma.gamma(), "gamma().gamma() must return the same instance");
-        assertSame(gamma, linear.gamma(), "linear().gamma() must return the gamma instance");
         assertSame(linear, gamma.linear(), "gamma().linear() must return the linear instance");
-        assertSame(linear, gamma.parentSpace(), "Gamma variant must be a child of the linear variant");
+
+        // SMPTE 240M encodes the SMPTE C primaries, whose own gamma() is SMPTE C Gamma
+        assertSame(linear, linear.gamma().linear(), "linear().gamma() must be an encoding of the linear instance");
+
+        // A scene-linear space with no standard encoding is its own gamma()
+        if (gamma != linear) {
+            assertSame(linear, gamma.parentSpace(), "Gamma variant must be a child of the linear variant");
+        }
         assertTrue(ColorSpaceRegistry.INSTANCE.contains(linear), "Linear variant must be registered");
         assertTrue(ColorSpaceRegistry.INSTANCE.contains(gamma), "Gamma variant must be registered");
         assertEquals(3, space.lumaCoefficients().length, "Luma coefficients must have 3 entries");

@@ -1,25 +1,27 @@
 package colorimetry.grayscale.luma;
 
-import colorimetry.ColorSpace;
 import colorimetry.grayscale.AbstractGrayscale;
+import colorimetry.types.RgbLike;
 
 /**
- * A grayscale that weighs the channels of an RGB space by luma
- * coefficients and copies the weighted sum into all three channels. A
- * subclass gives the space, its coefficients and the display name.
+ * A grayscale that weighs the encoded channels of an RGB space by luma
+ * coefficients and copies the weighted sum into all three channels. The
+ * coefficients are the space's {@link RgbLike#lumaCoefficients()}, the
+ * published luma weights of its standard; a subclass gives the space and
+ * the display name.
  */
 abstract class LumaGrayscale extends AbstractGrayscale {
     private final double[] luma;
 
     /**
-     * @param nativeSpace RGB space the luma is computed in
-     * @param luma red, green and blue weights of that space
+     * @param nativeSpace RGB space the luma is computed in, whose luma
+     *        coefficients weigh the channels
      * @param displayName name of the grayscale
      */
-    LumaGrayscale(ColorSpace nativeSpace, double[] luma, String displayName) {
+    LumaGrayscale(RgbLike nativeSpace, String displayName) {
         super(nativeSpace, displayName);
 
-        this.luma = luma.clone();
+        this.luma = nativeSpace.lumaCoefficients();
     }
 
     @Override
