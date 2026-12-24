@@ -21,11 +21,14 @@ import java.util.Set;
  * Chain resolution is cached per thread. Repeated conversions between the
  * same pair of spaces skip chain building entirely.
  *
- * Non-finite values (NaN, infinity) skip gamut handling and propagate:
- * non-finite input always gives a result with NaN or infinity, all NaN if
- * the spaces on the way dropped it. If finite input produces one, an
- * {@link ArithmeticException} is thrown naming the step that produced it
- * and the full conversion chain.
+ * Non-finite values (NaN, infinity) skip gamut handling: non-finite input
+ * gives NaN in every channel. A step given finite input outside its
+ * model's domain, where the space documents that it has no color, returns
+ * NaN in every channel, and so does the conversion. An
+ * {@link ArithmeticException} means a defect: a step turned finite input
+ * into a result that is not NaN in every channel yet not finite (an
+ * infinity, or NaN in some channels only), which no documented rule
+ * explains. It names the step and the full conversion chain.
  */
 public final class ColorConverter {
     /** Tolerance for the in-gamut check (absolute, per channel); also read by GamutMapper. */
@@ -94,21 +97,21 @@ public final class ColorConverter {
      * Checks gamut at every step during both walk-up and walk-down.
      *
      * A step that produces a non-finite value (NaN or infinity) skips gamut
-     * handling, so the value propagates: no color is invented for it. If the
-     * input was non-finite, the result has NaN or infinity in some channel:
-     * when the spaces on the way dropped it (a channel that does not count at
-     * that point, such as hue at saturation 0), every channel becomes NaN.
-     * If the input was finite, a space produced the value and convert throws.
+     * handling, so no color is invented for it, and the result is NaN in
+     * every channel. Non-finite input gives that result. Finite input gives
+     * it when a step documents NaN outside its model's domain; any other
+     * non-finite step result from finite input is a defect and throws.
      *
      * @param source origin color space
      * @param target destination color space
      * @param raw values in source's native units
      * @return values in target's native units
-     * @throws ArithmeticException if finite input produces a non-finite result
+     * @throws ArithmeticException if a step turns finite input into a
+     *         non-finite result other than NaN in every channel
      */
     public static double[] convert(ColorSpace source, ColorSpace target, double[] raw) {
         if (source == target) {
-            return raw.clone();
+            return isFinite(raw) ? raw.clone() : allNaN(raw.length);
         }
 
         ChainCache c = resolveChains(source, target);
@@ -120,9 +123,8 @@ public final class ColorConverter {
         int lcaIndex = forward ? c.lcaInB : c.lcaInA;
 
         double[] current = raw.clone();
-        boolean finiteInput = isFinite(current);
 
-        // First step that produced a non-finite value, reported only if it reaches the result
+        // First step that turned finite values into a non-finite result no rule explains
         String badStep = null;
 
         // Walk source up to LCA via toParent(), checking gamut at each step
@@ -139,8 +141,8 @@ public final class ColorConverter {
             current = cs.toParent(current);
 
             if (!isFinite(current)) {
-                // No color is nearest to NaN or infinity: skip gamut handling, let it propagate
-                if (badStep == null) {
+                // No color is nearest to NaN or infinity: skip gamut handling
+                if (badStep == null && isFinite(childValues) && !isAllNaN(current)) {
                     badStep = cs.displayName() + ".toParent()";
                 }
             } else if (!parent.isWithinBounds(current, GAMUT_EPSILON, 0.0)) {
@@ -182,8 +184,8 @@ public final class ColorConverter {
             current = child.fromParent(parentValues);
 
             if (!isFinite(current)) {
-                // No color is nearest to NaN or infinity: skip gamut handling, let it propagate
-                if (badStep == null) {
+                // No color is nearest to NaN or infinity: skip gamut handling
+                if (badStep == null && isFinite(parentValues) && !isAllNaN(current)) {
                     badStep = child.displayName() + ".fromParent()";
                 }
             } else if (!child.isWithinBounds(current, GAMUT_EPSILON, 0.0)) {
@@ -219,37 +221,38 @@ public final class ColorConverter {
             }
         }
 
-        if (!finiteInput) {
-            return propagateNonFinite(current);
-        }
-
-        // Non-finite output from finite input is a defect of a space
-        if (!isFinite(current)) {
+        // Non-finite output from finite input that no documented rule explains is a defect of a space
+        if (badStep != null && !isFinite(current)) {
             throw new ArithmeticException("Non-finite value in result of " + source.displayName() + " -> "
                 + target.displayName() + " (first produced by " + badStep + ", chain: "
                 + describeChain(srcChain, tgtChain, lcaIndex) + ")");
         }
 
-        return current;
+        return isFinite(raw) && isFinite(current) ? current : allNaN(current.length);
     }
 
     /**
-     * Result of a conversion whose input was not finite. If a space on the
-     * way dropped the NaN or infinity (a channel that does not count at that
-     * point, such as hue at saturation 0, or a NaN turned into a finite value
-     * by a branch), the result would look like a valid color: every channel
-     * becomes NaN instead. A result that still carries a non-finite value is
-     * returned as it is.
-     *
-     * @param result values computed from non-finite input
-     * @return result unchanged if any value is not finite, otherwise all NaN
+     * @param values values to test
+     * @return true if every value is NaN
      */
-    private static double[] propagateNonFinite(double[] result) {
-        if (!isFinite(result)) {
-            return result;
+    private static boolean isAllNaN(double[] values) {
+        for (double v : values) {
+            if (!Double.isNaN(v)) {
+                return false;
+            }
         }
 
-        double[] nan = new double[result.length];
+        return true;
+    }
+
+    /**
+     * Result of a conversion with no color: NaN in every channel.
+     *
+     * @param count number of channels
+     * @return a new array of NaN
+     */
+    private static double[] allNaN(int count) {
+        double[] nan = new double[count];
         Arrays.fill(nan, Double.NaN);
 
         return nan;
@@ -308,9 +311,11 @@ public final class ColorConverter {
     /**
      * Pure mathematical conversion without gamut mapping.
      * Walks up from source to LCA, then down from LCA to target.
-     * Values may fall outside the target's channel bounds. Non-finite input
-     * gives a result with NaN or infinity, as in
-     * {@link #convert(ColorSpace, ColorSpace, double[])}.
+     * Values may fall outside the target's channel bounds. A result that is
+     * not finite (non-finite input, or a step outside its model's domain) is
+     * NaN in every channel, as in
+     * {@link #convert(ColorSpace, ColorSpace, double[])}; no exception is
+     * thrown.
      *
      * @param source origin color space
      * @param target destination color space
@@ -319,7 +324,7 @@ public final class ColorConverter {
      */
     public static double[] convertRaw(ColorSpace source, ColorSpace target, double[] raw) {
         if (source == target) {
-            return raw.clone();
+            return isFinite(raw) ? raw.clone() : allNaN(raw.length);
         }
 
         ChainCache c = resolveChains(source, target);
@@ -346,7 +351,7 @@ public final class ColorConverter {
             current = tgtChain.get(i).fromParent(current);
         }
 
-        return isFinite(raw) ? current : propagateNonFinite(current);
+        return isFinite(raw) && isFinite(current) ? current : allNaN(current.length);
     }
 
     /**

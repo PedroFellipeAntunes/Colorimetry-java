@@ -17,8 +17,12 @@ import java.util.function.UnaryOperator;
  * The models differ only in the matrices around the adaptation: a subclass
  * gives its chromatic adaptation matrix and the step from adapted cone
  * signals to the domain where the compression is applied (none for CAM16,
- * through XYZ to Hunt-Pointer-Estévez for CIECAM02). Its toParent and
- * fromParent apply its own matrices and call the helpers here.
+ * through XYZ to Hunt-Pointer-Estévez for CIECAM02). Its conversions
+ * apply its own matrices and call the helpers here.
+ *
+ * Lightness J at or below 0 gives black: J = 0 is black, and below 0 the
+ * achromatic response would be a power of a negative number, which has no
+ * real value (the inverse of the forward rule A &lt; 0 gives J = 0).
  *
  * Internally works in XYZ scale [0, 100], as both papers specify; the
  * library's XYZ uses [0, 1].
@@ -101,6 +105,26 @@ abstract class CieCamSpace extends AbstractColorSpace {
 
         this.aW = achromaticResponse(compress(compressionDomainOf.apply(rgbCw)));
     }
+
+    // ===== PARENT HIERARCHY =====
+
+    @Override
+    protected final double[] convertToParent(double[] raw) {
+        // J = 0 is black; J below 0 is outside the model's domain: black
+        if (raw[0] <= 0.0) {
+            return new double[] {0.0, 0.0, 0.0};
+        }
+
+        return xyzOf(raw);
+    }
+
+    /**
+     * XYZ of appearance correlates with J above 0.
+     *
+     * @param raw {J, C, h}: lightness above 0, chroma at least 0, hue in degrees
+     * @return XYZ in the library's scale
+     */
+    abstract double[] xyzOf(double[] raw);
 
     // ===== MATH =====
 

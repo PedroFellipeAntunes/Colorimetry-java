@@ -3,6 +3,8 @@ package colorimetry.types;
 import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 
+import java.util.Arrays;
+
 /**
  * Skeletal implementation of {@link ColorSpace}: the display name, the
  * parent and every channel property come from data given at construction,
@@ -63,6 +65,11 @@ public abstract class AbstractColorSpace implements ColorSpace {
     private final int hueChannel;
     private final int radialChannel;
     private final double achromaticRadial;
+
+    // The parent's hue and radial channel, or -1, and its hue maximum: the negative-radial rule on fromParent's input
+    private final int parentHueChannel;
+    private final int parentRadialChannel;
+    private final double parentHueMax;
 
     /**
      * Creates a space with a fixed display name.
@@ -136,6 +143,11 @@ public abstract class AbstractColorSpace implements ColorSpace {
         this.hueChannel = layout.isCylindrical() ? layout.hueChannel() : -1;
         this.radialChannel = layout.hasRadialChannel() ? layout.radialChannel() : -1;
         this.achromaticRadial = radialChannel < 0 ? 0.0 : ACHROMATIC_TOLERANCE * ranges[radialChannel];
+
+        boolean parentPolar = parent != null && parent.isCylindrical() && parent.hasRadialChannel();
+        this.parentHueChannel = parentPolar ? parent.hueChannel() : -1;
+        this.parentRadialChannel = parentPolar ? parent.radialChannel() : -1;
+        this.parentHueMax = parentPolar ? parent.componentMax(parentHueChannel) : Double.NaN;
     }
 
     // ===== METADATA =====
@@ -270,7 +282,11 @@ public abstract class AbstractColorSpace implements ColorSpace {
      * outside [0, max) is wrapped into it. A NaN hue stays NaN. Radial
      * values a model gives grays (CAM16 white chroma 1.71, ZCAM white
      * colorfulness 0.379) are far above the tolerance and stay. A space with
-     * a hue and no radial channel (HwB) only has its hue wrapped.
+     * a hue and no radial channel (HwB) only has its hue wrapped. Before
+     * all this, a NaN or infinite channel gives NaN in every channel, and
+     * when the parent has a hue and a radial channel, a negative radial
+     * value of the parent becomes |radial| at hue + 180 degrees, as in
+     * {@link #toParent(double[])}.
      * <p>
      * The rule also applies at every intermediate step of a conversion
      * chain: a radial value below the tolerance in an intermediate
@@ -285,7 +301,15 @@ public abstract class AbstractColorSpace implements ColorSpace {
      */
     @Override
     public final double[] fromParent(double[] parentRaw) {
-        double[] result = convertFromParent(parentRaw);
+        // A NaN or infinite channel has no color
+        if (parent != null && !isAllFinite(parentRaw)) {
+            return allNaN(layout.count());
+        }
+
+        // A polar parent value with a negative radial takes its canonical form, as toParent of the parent gives it
+        boolean negativeRadial = parentRadialChannel >= 0 && parentRaw[parentRadialChannel] < 0.0;
+        double[] input = negativeRadial ? withPositiveRadial(parentRaw, parentHueChannel, parentRadialChannel, parentHueMax) : parentRaw;
+        double[] result = convertFromParent(input);
 
         if (hueChannel >= 0) {
             applyHueRule(result);
@@ -320,14 +344,53 @@ public abstract class AbstractColorSpace implements ColorSpace {
 
     /**
      * Converts raw values in this space to raw values in the parent space
-     * through {@link #convertToParent(double[])}.
+     * through {@link #convertToParent(double[])}, after two rules:
+     * <ul>
+     * <li>A NaN or infinite channel has no color: every channel of the
+     * result is NaN.</li>
+     * <li>In a space with a hue and a radial channel, a negative radial
+     * value is the same distance from the achromatic axis on the opposite
+     * side: it becomes |radial| at hue + 180 degrees, wrapped into [0, 360),
+     * as polar coordinates read it.</li>
+     * </ul>
      *
      * @param raw values in this space's native units
      * @return values in the parent space's native units, in a new array
      */
     @Override
     public final double[] toParent(double[] raw) {
+        if (parent != null && !isAllFinite(raw)) {
+            return allNaN(parent.componentCount());
+        }
+
+        if (radialChannel >= 0 && raw[radialChannel] < 0.0) {
+            return convertToParent(withPositiveRadial(raw, hueChannel, radialChannel, maxs[hueChannel]));
+        }
+
         return convertToParent(raw);
+    }
+
+    /**
+     * The same color with a non-negative radial value: |radial| at the
+     * opposite hue. Both templates use it, toParent on this space's values
+     * and fromParent on the parent's.
+     *
+     * @param raw values with a negative radial value; not modified
+     * @param hue index of the hue channel
+     * @param radial index of the radial channel
+     * @param hueMax maximum of the hue channel (360)
+     * @return a new array with radial |radial| and hue + half a turn, wrapped into [0, hueMax)
+     */
+    private static double[] withPositiveRadial(double[] raw, int hue, int radial, double hueMax) {
+        double[] opposite = raw.clone();
+        double hueValue = ColorMath.wrap(raw[hue] + hueMax / 2.0, hueMax);
+
+        opposite[radial] = -raw[radial];
+
+        // Wrapping can round to the maximum itself
+        opposite[hue] = hueValue < hueMax ? hueValue : 0.0;
+
+        return opposite;
     }
 
     /**
@@ -492,6 +555,31 @@ public abstract class AbstractColorSpace implements ColorSpace {
     }
 
     // ===== INTERNALS =====
+
+    /**
+     * @param values values to test
+     * @return true if no value is NaN or infinite
+     */
+    private static boolean isAllFinite(double[] values) {
+        for (double v : values) {
+            if (!Double.isFinite(v)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * @param count number of channels
+     * @return a new array of NaN
+     */
+    private static double[] allNaN(int count) {
+        double[] nan = new double[count];
+        Arrays.fill(nan, Double.NaN);
+
+        return nan;
+    }
 
     private double normalizeChannel(int i, double x) {
         if (hue[i]) {

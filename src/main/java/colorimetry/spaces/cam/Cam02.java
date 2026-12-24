@@ -72,12 +72,7 @@ public final class Cam02 extends CieCamSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    protected double[] convertToParent(double[] raw) {
-        // Black
-        if (raw[0] == 0.0) {
-            return new double[] {0.0, 0.0, 0.0};
-        }
-
+    double[] xyzOf(double[] raw) {
         // HPE → XYZ → MCAT02 adapted
         double[] hpe = compressionSignalsOf(raw);
         double[] xyzC = ColorMath.multiply(MHPE_INV, hpe);

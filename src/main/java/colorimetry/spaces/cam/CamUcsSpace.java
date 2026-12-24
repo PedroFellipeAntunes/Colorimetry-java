@@ -24,6 +24,13 @@ import colorimetry.types.ChannelLayout;
  *
  * Scaling maps J' by its maximum and each opponent channel from [min, max]
  * to [0, 1].
+ *
+ * Domain of the inverse: J' below 0 gives black, as J below 0 does in the
+ * model. The lightness compression J' = (1 + 100 c1) J / (1 + c1 J) reaches
+ * J' = 100 + 1 / c1 (242.86) only as J grows without bound: a J' at or above
+ * it has no color, and the inverse gives NaN in every channel. The
+ * colorfulness compression is logarithmic, and its inverse is defined for
+ * every M'.
  */
 abstract class CamUcsSpace extends AbstractColorSpace {
     // J' in [0, 100], bounded; a' and b' in [-100, 100], unbounded
@@ -33,6 +40,9 @@ abstract class CamUcsSpace extends AbstractColorSpace {
     // UCS compression constants
     private static final double C1 = 0.007;
     private static final double C2 = 0.0228;
+
+    // J' that the lightness compression reaches only at infinite J
+    private static final double J_PRIME_LIMIT = 100.0 + 1.0 / C1;
 
     private final CieCamSpace parent;
 
@@ -55,6 +65,16 @@ abstract class CamUcsSpace extends AbstractColorSpace {
         double jPrime = raw[0];
         double aPrime = raw[1];
         double bPrime = raw[2];
+
+        // At or past the lightness compression's limit there is no color
+        if (jPrime >= J_PRIME_LIMIT) {
+            return new double[] {Double.NaN, Double.NaN, Double.NaN};
+        }
+
+        // J' below 0 is outside the domain: black
+        if (jPrime < 0.0) {
+            return new double[] {0.0, 0.0, 0.0};
+        }
 
         // J' → J: invert compressive lightness
         double J = jPrime / (1.0 + 100.0 * C1 - C1 * jPrime);

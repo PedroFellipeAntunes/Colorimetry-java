@@ -83,13 +83,22 @@ public final class Safdar2017PqLms {
     }
 
     /**
-     * Inverse of {@link #encode}.
+     * Inverse of {@link #encode}. The PQ EOTF has a value only below a
+     * signal limit (about 1.0726 with the standard m2): past it there is no
+     * luminance, and so no color.
      *
      * @param lmsP L'M'S'
-     * @return LMS in cd/m^2, in a new array
+     * @return LMS in cd/m^2, in a new array; NaN in every channel if any
+     *         signal is past the PQ limit
      */
     public static double[] decode(double[] lmsP) {
-        return ColorMath.pqDecode(lmsP, PQ_M2);
+        double[] lms = ColorMath.pqDecode(lmsP, PQ_M2);
+
+        if (!Double.isFinite(lms[0]) || !Double.isFinite(lms[1]) || !Double.isFinite(lms[2])) {
+            return new double[] {Double.NaN, Double.NaN, Double.NaN};
+        }
+
+        return lms;
     }
 
     /**

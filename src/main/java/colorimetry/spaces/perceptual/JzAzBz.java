@@ -18,6 +18,11 @@ import colorimetry.types.LabLike;
  *
  * SDR white (Y=1 in the library's XYZ scale) is mapped to 203 cd/m² per
  * ITU-R BT.2408 before PQ encoding.
+ *
+ * Domain of the inverse: the PQ EOTF has a value only below a signal limit.
+ * A JzAzBz value whose L'M'S' signals reach it, such as az or bz far
+ * outside their range, has no color: the conversion to the parent gives
+ * NaN in every channel. JzCzHz, built on JzAzBz, shares this domain.
  */
 public final class JzAzBz extends LmsOpponentSpace implements LabLike {
     // Jz adjustment constants, Eq. (12)

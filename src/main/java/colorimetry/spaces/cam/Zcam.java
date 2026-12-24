@@ -36,6 +36,10 @@ import java.util.Arrays;
  * Yw = 100, La = Lw Yb / 100 = 40.6 (p. 6040), average surround (Fs = 0.69).
  *
  * Channels: Jz (lightness 0-100), Mz (colorfulness), hz (hue 0-360).
+ *
+ * Domain of the inverse: the PQ EOTF of JzAzBz's cone stage has a value only
+ * below a signal limit. A ZCAM value whose L'M'S' signals reach it has no
+ * color: the conversion to the parent gives NaN in every channel.
  */
 public final class Zcam extends AbstractColorSpace {
     // Iz = G' - epsilon, Eq. (8)

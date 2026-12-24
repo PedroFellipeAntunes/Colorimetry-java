@@ -16,6 +16,11 @@ import colorimetry.types.ChannelLayout;
  *
  * SDR white (Y=1 in the library's XYZ scale) is mapped to 203 cd/m² per
  * ITU-R BT.2408 before PQ encoding.
+ *
+ * Domain of the inverse: the PQ EOTF has a value only for signals below
+ * (c2 / c3)^m2 (about 1.0726; 1 is 10000 cd/m²). An ICtCp value whose
+ * L'M'S' signals reach that limit, such as an intensity far above 1, has no
+ * color: the conversion to the parent gives NaN in every channel.
  */
 public final class ICtCp extends LmsOpponentSpace {
     // ===== METADATA =====
@@ -91,7 +96,14 @@ public final class ICtCp extends LmsOpponentSpace {
 
     @Override
     double[] expand(double[] lmsP) {
-        return ColorMath.pqDecode(lmsP, PQ_M2);
+        double[] lms = ColorMath.pqDecode(lmsP, PQ_M2);
+
+        // A signal past the PQ limit has no luminance: no color
+        if (!Double.isFinite(lms[0]) || !Double.isFinite(lms[1]) || !Double.isFinite(lms[2])) {
+            return new double[] {Double.NaN, Double.NaN, Double.NaN};
+        }
+
+        return lms;
     }
 
     // ===== COLORSPACE OVERRIDES =====

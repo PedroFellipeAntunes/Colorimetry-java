@@ -16,9 +16,18 @@ import colorimetry.types.XyzLike;
  * Unlike CIE Lab (which uses a nonlinear f(t) on each XYZ channel separately),
  * CIELUV projects XYZ through u'v' chromaticity coordinates. This makes additive
  * color mixing linear in the u'v' plane.
+ *
+ * Domain of the inverse: u* and v* are 13 L* times the distance from the
+ * white's u'v', so at L* near 0 a nonzero u* or v* has no defined color.
+ * |L*| below 1e-9 of its range (1e-7) gives black, as L* = 0 does. A
+ * negative L* beyond that is defined by the formula (negative XYZ, as CIE
+ * Lab gives) and stays.
  */
 public final class CieLuv extends AbstractColorSpace implements LabLike {
     public static final CieLuv INSTANCE = new CieLuv(XyzD65.INSTANCE);
+
+    // |L*| below this (1e-9 of its range) gives black: u* and v* there have no defined color
+    private static final double LIGHTNESS_FLOOR = 1e-9 * 100.0;
 
     // White point u'v' chromaticity (derived from parent)
     private final double Yn;
@@ -94,8 +103,8 @@ public final class CieLuv extends AbstractColorSpace implements LabLike {
         double u = raw[1];
         double v = raw[2];
 
-        // L* = 0 means black; u', v' would be undefined (division by zero)
-        if (L == 0.0) {
+        // L* at or near 0 is black; u', v' would be undefined (division by zero) or arbitrary
+        if (Math.abs(L) < LIGHTNESS_FLOOR) {
             return new double[] {0.0, 0.0, 0.0};
         }
 

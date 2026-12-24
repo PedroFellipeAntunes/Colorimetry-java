@@ -58,12 +58,7 @@ public final class Cam16 extends CieCamSpace {
     // ===== PARENT HIERARCHY =====
 
     @Override
-    protected double[] convertToParent(double[] raw) {
-        // Black
-        if (raw[0] == 0.0) {
-            return new double[] {0.0, 0.0, 0.0};
-        }
-
+    double[] xyzOf(double[] raw) {
         // Compression domain of CAM16 is the adapted cone signals
         double[] rgbC = compressionSignalsOf(raw);
         double[] rgb = unadapt(rgbC);

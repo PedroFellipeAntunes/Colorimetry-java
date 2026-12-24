@@ -103,37 +103,43 @@ class NaNDetectionTests {
     }
 
     @Test
-    void droppedChannelBecomesNaNInEveryChannel() {
-        // Where a space's own toParent drops a non-finite channel (hue at
-        // saturation 0, any channel of black), the converter makes every
-        // channel of the result NaN. Bases at the minimum, middle and maximum
-        // of every channel reach those points
-        int dropped = 0;
-
+    void nonFiniteChannelGivesNaNInEveryChannelOfEveryStep() {
+        // The base templates give NaN in every channel for a non-finite
+        // channel, so a direct step and the converter agree. Bases at the
+        // minimum, middle and maximum of every channel
         for (ColorSpace space : ColorSpaceRegistry.INSTANCE.getEntries()) {
+            if (space.parentSpace() == null) {
+                continue;
+            }
+
             for (double fraction : new double[] {0.0, 0.5, 1.0}) {
                 for (int channel = 0; channel < space.componentCount(); channel++) {
                     for (double bad : BAD) {
                         double[] input = baseColor(space, fraction);
                         input[channel] = bad;
 
-                        if (!ColorTestUtil.allFinite(space.toParent(input))) {
-                            continue;
+                        double[] up = space.toParent(input);
+                        double[] viaConverter = ColorConverter.convert(space, space.parentSpace(), input);
+                        double[] parentInput = baseColor(space.parentSpace(), fraction);
+                        parentInput[channel % parentInput.length] = bad;
+                        double[] down = space.fromParent(parentInput);
+                        String label = space.displayName() + " " + Arrays.toString(input);
+
+                        for (double v : up) {
+                            assertTrue(Double.isNaN(v), () -> label + " toParent " + Arrays.toString(up));
                         }
 
-                        double[] out = ColorConverter.convert(space, space.parentSpace(), input);
-                        String label = space.displayName() + " " + Arrays.toString(input) + " -> " + Arrays.toString(out);
-                        dropped++;
+                        for (double v : viaConverter) {
+                            assertTrue(Double.isNaN(v), () -> label + " convert " + Arrays.toString(viaConverter));
+                        }
 
-                        for (double v : out) {
-                            assertTrue(Double.isNaN(v), () -> label);
+                        for (double v : down) {
+                            assertTrue(Double.isNaN(v), () -> label + " fromParent " + Arrays.toString(down));
                         }
                     }
                 }
             }
         }
-
-        assertTrue(dropped > 0, "no space dropped a channel: the test checked nothing");
     }
 
     /**
