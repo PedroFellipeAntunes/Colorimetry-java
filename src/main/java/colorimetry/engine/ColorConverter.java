@@ -281,7 +281,7 @@ public final class ColorConverter {
      * @param srcChain source ancestor chain (source to root)
      * @param tgtChain target ancestor chain (target to root)
      * @param lcaIndex index of the LCA in the target chain
-     * @return path such as "HSB -> BT.709 Linear -> CIE XYZ D65 -> OK Lab"
+     * @return path such as "HSB -> BT.709 Linear -> CIE XYZ D65 -> Oklab"
      */
     private static String describeChain(List<ColorSpace> srcChain, List<ColorSpace> tgtChain, int lcaIndex) {
         ColorSpace lca = tgtChain.get(lcaIndex);

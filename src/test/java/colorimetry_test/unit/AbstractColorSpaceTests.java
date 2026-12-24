@@ -368,7 +368,7 @@ class AbstractColorSpaceTests {
         SampleLayoutSpace other = SampleLayoutSpace.parented("Sample", Oklab.INSTANCE, CieLab.INSTANCE, LabLike.class, lch());
 
         assertEquals("Sample", standard.displayName());
-        assertEquals("Sample (OK Lab)", other.displayName());
+        assertEquals("Sample (Oklab)", other.displayName());
         assertEquals(LabLike.class, other.acceptedParentType());
     }
 

@@ -25,7 +25,7 @@ public final class OkHsl extends AbstractColorSpace {
     public static final OkHsl INSTANCE = new OkHsl();
 
     private OkHsl() {
-        super("OK HSL", Oklab.INSTANCE, ChannelLayout.of(
+        super("Okhsl", Oklab.INSTANCE, ChannelLayout.of(
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound(),
             Channel.of("Saturation", 0.0, 1.0).withRole(ChannelRole.SATURATION),
             Channel.of("Lightness", 0.0, 1.0).withRole(ChannelRole.LIGHTNESS).withBound()));

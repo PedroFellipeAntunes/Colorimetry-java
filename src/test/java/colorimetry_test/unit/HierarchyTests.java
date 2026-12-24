@@ -146,10 +146,10 @@ class HierarchyTests {
     // Whiteness and blackness are not the distance from the achromatic axis
     @Test
     void hwbHasHueAndNoRadialChannel() {
-        ColorSpace hwb = TestSpaces.registered(s -> s.displayName().equals("HwB")).findFirst().get().getPayload();
+        ColorSpace hwb = TestSpaces.registered(s -> s.displayName().equals("HWB")).findFirst().get().getPayload();
 
-        assertTrue(hwb.isCylindrical(), "HwB has a hue channel");
-        assertTrue(!hwb.hasRadialChannel(), "HwB has no radial channel");
+        assertTrue(hwb.isCylindrical(), "HWB has a hue channel");
+        assertTrue(!hwb.hasRadialChannel(), "HWB has no radial channel");
         assertThrows(UnsupportedOperationException.class, hwb::radialChannel);
     }
 

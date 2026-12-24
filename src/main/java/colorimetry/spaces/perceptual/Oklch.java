@@ -19,7 +19,7 @@ public final class Oklch extends PolarLabSpace {
     // ===== METADATA =====
 
     private Oklch(LabLike parent) {
-        super("OK LCh", parent, Oklab.INSTANCE, new String[] {"Lightness", "Chroma", "Hue"});
+        super("OkLCh", parent, Oklab.INSTANCE, new String[] {"Lightness", "Chroma", "Hue"});
     }
 
     /**

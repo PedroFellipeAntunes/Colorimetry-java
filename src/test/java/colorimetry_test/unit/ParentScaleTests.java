@@ -59,7 +59,7 @@ class ParentScaleTests {
             Named.of("HCL", (Function<RgbLike, ColorSpace>) Hcl::of),
             Named.of("HCY", (Function<RgbLike, ColorSpace>) Hcy::of),
             Named.of("HSP", (Function<RgbLike, ColorSpace>) Hsp::of),
-            Named.of("HwB", (Function<RgbLike, ColorSpace>) Hwb::of),
+            Named.of("HWB", (Function<RgbLike, ColorSpace>) Hwb::of),
             Named.of("CMY", (Function<RgbLike, ColorSpace>) Cmy::of)
         );
     }

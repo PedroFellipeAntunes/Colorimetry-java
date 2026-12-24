@@ -41,19 +41,19 @@ class ChannelRoleTests {
         ROLES.put("HCB", "HUE RADIAL VALUE");
         ROLES.put("HCL", "HUE RADIAL LIGHTNESS");
         ROLES.put("HCY", "HUE RADIAL LIGHTNESS");
-        ROLES.put("HwB", "HUE WHITENESS BLACKNESS");
+        ROLES.put("HWB", "HUE WHITENESS BLACKNESS");
         ROLES.put("HSLuv", "HUE SATURATION LIGHTNESS");
         ROLES.put("HPLuv", "HUE SATURATION LIGHTNESS");
-        ROLES.put("OK HSL", "HUE SATURATION LIGHTNESS");
-        ROLES.put("OK HSV", "HUE SATURATION VALUE");
+        ROLES.put("Okhsl", "HUE SATURATION LIGHTNESS");
+        ROLES.put("Okhsv", "HUE SATURATION VALUE");
         ROLES.put("HCT", "HUE RADIAL LIGHTNESS");
         ROLES.put("MSH", "MAGNITUDE INCLINATION HUE");
 
-        for (String polar : new String[] {"CIE LCh", "CIE LCHuv", "OK LCh", "JzCzHz", "CAM16", "CIECAM02", "ZCAM"}) {
+        for (String polar : new String[] {"CIE LCh", "CIE LCHuv", "OkLCh", "JzCzHz", "CAM16", "CIECAM02", "ZCAM"}) {
             ROLES.put(polar, "LIGHTNESS RADIAL HUE");
         }
 
-        for (String opponent : new String[] {"CIE Lab", "CIE Luv", "OK Lab", "IPT", "IgPgTg", "JzAzBz", "ICtCp", "CAM16-UCS", "CAM02-UCS"}) {
+        for (String opponent : new String[] {"CIE Lab", "CIE Luv", "Oklab", "IPT", "IGPGTG", "Jzazbz", "ICTCP", "CAM16-UCS", "CAM02-UCS"}) {
             ROLES.put(opponent, "LIGHTNESS NONE NONE");
         }
     }

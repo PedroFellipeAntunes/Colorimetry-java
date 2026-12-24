@@ -27,12 +27,12 @@ public final class ProPhotoRgb extends RgbConversionSpace implements RgbLike {
 
     private ProPhotoRgb() {
         // ProPhoto primaries (xy)
-        super("ProPhoto RGB Linear", XyzD50.INSTANCE, DisplayRgb.linear(new double[][] {{0.7347, 0.2653}, {0.1596, 0.8404}, {0.0366, 0.0001}}, XyzD50.INSTANCE), DisplayRgb.LAYOUT);
+        super("ROMM RGB Linear", XyzD50.INSTANCE, DisplayRgb.linear(new double[][] {{0.7347, 0.2653}, {0.1596, 0.8404}, {0.0366, 0.0001}}, XyzD50.INSTANCE), DisplayRgb.LAYOUT);
     }
 
     private ProPhotoRgb(ProPhotoRgb linear) {
         // Transfer function, ROMM RGB: V = 16 * L below 1/512, V = L^(1/1.8) above
-        super("ProPhoto RGB Gamma", linear, DisplayRgb.encoded(TransferCurve.piecewise(1.0, 1.0 / 1.8, 1.0 / 512.0, 16.0)), DisplayRgb.LAYOUT);
+        super("ROMM RGB Gamma", linear, DisplayRgb.encoded(TransferCurve.piecewise(1.0, 1.0 / 1.8, 1.0 / 512.0, 16.0)), DisplayRgb.LAYOUT);
     }
 
     @Override

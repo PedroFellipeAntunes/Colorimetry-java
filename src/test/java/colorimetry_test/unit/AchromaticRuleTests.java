@@ -76,7 +76,7 @@ class AchromaticRuleTests {
         assertEquals(2.869035203677322, whiteIn("HCT")[1], 1e-12, "HCT white chroma");
         assertEquals(0.3794407666995144, whiteIn("ZCAM")[1], 1e-12, "ZCAM white colorfulness");
         assertEquals(1.9873933566668563e-4, whiteIn("JzCzHz")[1], 1e-16, "JzCzHz white chroma");
-        assertArrayEquals(new double[] {-1.606249262307291e-4, -1.1703399768703271e-4}, Arrays.copyOfRange(whiteIn("JzAzBz"), 1, 3), 1e-16, "JzAzBz white az, bz");
+        assertArrayEquals(new double[] {-1.606249262307291e-4, -1.1703399768703271e-4}, Arrays.copyOfRange(whiteIn("Jzazbz"), 1, 3), 1e-16, "JzAzBz white az, bz");
     }
 
     // A gray with a tiny negative Y reaches MSH as a tiny magnitude pointing down (saturation 180): the

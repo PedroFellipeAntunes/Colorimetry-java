@@ -118,7 +118,7 @@ public final class ConversionBenchmarkTest {
             cmykRaw[k] = ColorConverter.convertRaw(srgb, cmyk, srgbRaw[k]);
         }
 
-        cases.put("CMYK <-> ProPhoto RGB Gamma round trip", i -> ColorConverter.convert(proPhoto, cmyk, ColorConverter.convert(cmyk, proPhoto, cmykRaw[i & MASK]))[0]);
+        cases.put("CMYK <-> ROMM RGB Gamma round trip", i -> ColorConverter.convert(proPhoto, cmyk, ColorConverter.convert(cmyk, proPhoto, cmykRaw[i & MASK]))[0]);
 
         cases.put("convertRaw sRGB -> Oklab", i -> ColorConverter.convertRaw(srgb, Oklab.INSTANCE, srgbRaw[i & MASK])[0]);
 

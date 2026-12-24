@@ -24,12 +24,12 @@ public final class EbuTech3213 extends RgbConversionSpace implements RgbLike {
 
     private EbuTech3213() {
         // EBU Tech 3213 primaries (xy)
-        super("EBU Tech 3213 Linear", XyzD65.INSTANCE, DisplayRgb.linear(new double[][] {{0.640, 0.330}, {0.290, 0.600}, {0.150, 0.060}}, XyzD65.INSTANCE), DisplayRgb.LAYOUT);
+        super("EBU Tech. 3213 Linear", XyzD65.INSTANCE, DisplayRgb.linear(new double[][] {{0.640, 0.330}, {0.290, 0.600}, {0.150, 0.060}}, XyzD65.INSTANCE), DisplayRgb.LAYOUT);
     }
 
     private EbuTech3213(EbuTech3213 linear) {
         // Transfer function, EBU Tech 3213: pure power, gamma 2.8
-        super("EBU Tech 3213 Gamma", linear, DisplayRgb.encoded(TransferCurve.power(1.0 / 2.8)), DisplayRgb.LAYOUT);
+        super("EBU Tech. 3213 Gamma", linear, DisplayRgb.encoded(TransferCurve.power(1.0 / 2.8)), DisplayRgb.LAYOUT);
     }
 
     @Override
