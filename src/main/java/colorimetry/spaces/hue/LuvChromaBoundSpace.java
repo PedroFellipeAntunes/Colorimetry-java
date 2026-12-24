@@ -29,13 +29,30 @@ abstract class LuvChromaBoundSpace extends AbstractColorSpace {
     private static final double[] WHITE_UV = whiteChromaticity();
 
     /**
+     * Hue bounded to a full turn and lightness to the L* range of CIE Luv,
+     * in both models. When saturation 100 is the sRGB gamut boundary at
+     * every lightness and hue (HSLuv), the space is the sRGB gamut and
+     * saturation is bounded; when it is a smaller bound (HPLuv), sRGB colors
+     * reach saturations above 100 and neither is bounded.
+     *
      * @param displayName name of the space
+     * @param gamutBound whether saturation 100 is the sRGB gamut boundary
      */
-    LuvChromaBoundSpace(String displayName) {
-        super(displayName, CieLchuv.INSTANCE, ChannelLayout.of(false,
-            Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE),
-            Channel.of("Saturation", 0.0, 100.0).withRole(ChannelRole.RADIAL).withClamping(),
-            Channel.of("Lightness", 0.0, CieLchuv.INSTANCE.componentMax(0)).withClamping()));
+    LuvChromaBoundSpace(String displayName, boolean gamutBound) {
+        super(displayName, CieLchuv.INSTANCE, layoutOf(gamutBound));
+    }
+
+    /**
+     * @param gamutBound whether saturation 100 is the sRGB gamut boundary
+     * @return the layout: hue, saturation, lightness
+     */
+    private static ChannelLayout layoutOf(boolean gamutBound) {
+        Channel saturation = Channel.of("Saturation", 0.0, 100.0).withRole(ChannelRole.RADIAL).withClamping();
+
+        return ChannelLayout.of(gamutBound,
+            Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound(),
+            gamutBound ? saturation.withBound() : saturation,
+            Channel.of("Lightness", 0.0, CieLchuv.INSTANCE.componentMax(0)).withClamping().withBound());
     }
 
     /**

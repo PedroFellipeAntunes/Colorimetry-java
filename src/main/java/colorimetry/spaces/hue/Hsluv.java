@@ -7,7 +7,8 @@ package colorimetry.spaces.hue;
  *
  * A human-friendly alternative to HSL where saturation is normalized
  * to the maximum chroma achievable in sRGB at the given lightness and hue.
- * S=100 always produces the most saturated sRGB color possible.
+ * S=100 always produces the most saturated sRGB color possible, so the
+ * space is the sRGB gamut: hue, saturation and lightness are bounded.
  *
  * Uses ray-line intersection against the 6 sRGB gamut boundary lines
  * projected into the CIE LCHuv chromaticity plane.
@@ -16,7 +17,7 @@ public final class Hsluv extends LuvChromaBoundSpace {
     public static final Hsluv INSTANCE = new Hsluv();
 
     private Hsluv() {
-        super("HSLuv");
+        super("HSLuv", true);
     }
 
     // ===== MATH =====

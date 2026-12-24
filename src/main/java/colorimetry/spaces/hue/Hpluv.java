@@ -8,13 +8,15 @@ package colorimetry.spaces.hue;
  * Pastel variant of HSLuv. Uses the minimum perpendicular distance to the
  * sRGB gamut boundary lines instead of ray intersection. This guarantees
  * that all hues at a given S and L produce valid sRGB colors, but limits
- * the output to pastel tones only.
+ * the output to pastel tones only. sRGB colors outside that circle have
+ * S above 100 (up to 1784.2 over the 8-bit sRGB cube, and 14,013,288 of
+ * its 16,777,216 colors are above 100), so saturation is not bounded.
  */
 public final class Hpluv extends LuvChromaBoundSpace {
     public static final Hpluv INSTANCE = new Hpluv();
 
     private Hpluv() {
-        super("HPLuv");
+        super("HPLuv", false);
     }
 
     // ===== MATH =====

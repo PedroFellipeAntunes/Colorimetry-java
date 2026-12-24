@@ -18,13 +18,17 @@ import colorimetry.types.ChannelRole;
  * Perceptual HSV based on Oklab. Produces a cone-like shape similar to
  * traditional HSV but with perceptually uniform hue and lightness.
  * Includes toe compensation and gamut curvature scaling from the original.
+ * Saturation and value are relative to an approximation of the sRGB gamut
+ * boundary: the 8-bit sRGB cube reaches S = 1.01198, and 89,097 of its
+ * colors have S above 1, so neither is bounded. Hue is bounded to a full
+ * turn.
  */
 public final class OkHsv extends AbstractColorSpace {
     public static final OkHsv INSTANCE = new OkHsv();
 
     private OkHsv() {
         super("Ok HSV", Oklab.INSTANCE, ChannelLayout.of(false,
-            Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE),
+            Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound(),
             Channel.of("Saturation", 0.0, 1.0).withRole(ChannelRole.RADIAL).withClamping(),
             Channel.of("Value", 0.0, 1.0).withClamping()));
     }

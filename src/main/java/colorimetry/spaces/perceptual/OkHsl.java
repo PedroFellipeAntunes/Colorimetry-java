@@ -16,15 +16,19 @@ import colorimetry.types.ChannelRole;
  *
  * Perceptual HSL based on Oklab. Saturation is normalized via a piecewise
  * spline through C_0, C_mid and C_max so the full sRGB gamut maps to S in [0,1].
+ * The gamut boundary is an approximation: the 8-bit sRGB cube reaches
+ * S = 1.01234, and 92,699 of its colors have S above 1, so saturation is
+ * not bounded. Lightness is the toe of OK Lab lightness, bounded to [0, 1]
+ * as OK Lab's is; hue is bounded to a full turn.
  */
 public final class OkHsl extends AbstractColorSpace {
     public static final OkHsl INSTANCE = new OkHsl();
 
     private OkHsl() {
         super("Ok HSL", Oklab.INSTANCE, ChannelLayout.of(false,
-            Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE),
+            Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound(),
             Channel.of("Saturation", 0.0, 1.0).withRole(ChannelRole.RADIAL).withClamping(),
-            Channel.of("Lightness", 0.0, 1.0).withClamping()));
+            Channel.of("Lightness", 0.0, 1.0).withClamping().withBound()));
     }
 
     /** Polynomial approximation of ST_mid for a given hue direction. */

@@ -11,6 +11,11 @@ import colorimetry.types.XyzLike;
  *
  * Source: CIE 1931 color space. Separates chromaticity (x, y) from luminance (Y).
  *         Used for chromaticity diagrams and gamut boundary visualization.
+ *
+ * x and y lie in [0, 1] for colors with nonnegative XYZ, but XYZ is not
+ * bounded and encodings with imaginary primaries leave that range: the
+ * ACES 2065-1 green primary has x = -0.0062 and its blue primary
+ * y = -0.0642. No channel is bounded, as in XYZ.
  */
 public final class Xyy extends AbstractColorSpace {
     public static final Xyy INSTANCE = new Xyy(XyzD65.INSTANCE);

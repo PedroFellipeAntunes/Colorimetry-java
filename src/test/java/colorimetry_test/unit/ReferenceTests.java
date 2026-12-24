@@ -13,7 +13,10 @@ import colorimetry.spaces.perceptual.OkHsl;
 import colorimetry.spaces.perceptual.OkHsv;
 import colorimetry.spaces.perceptual.Oklab;
 import colorimetry.spaces.perceptual.Xyb;
+import colorimetry.spaces.rgb.Aces2065;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry.spaces.rgb.DisplayP3;
+import colorimetry.spaces.xyz.Xyy;
 import colorimetry.spaces.xyz.XyzD50;
 import colorimetry.value.ColorValue;
 
@@ -146,6 +149,82 @@ class ReferenceTests {
         }
 
         assertEquals(512, rows);
+    }
+
+    // Definition: hsluv.org/math. HSLuv saturation is chroma as a percentage of the largest sRGB chroma
+    // at the same L* and hue, so saturation 100 is the sRGB gamut boundary: convert leaves the sRGB
+    // grid unchanged and maps a color outside sRGB to saturation 100 at most, which is inside BT.709.
+    @Test
+    void hsluvIsTheSrgbGamut() {
+        ColorSpace srgb = Bt709.INSTANCE.gamma();
+        ColorSpace p3 = DisplayP3.INSTANCE.gamma();
+
+        assertTrue(Hsluv.INSTANCE.isBounded());
+
+        for (int c = 0; c < 3; c++) {
+            assertTrue(Hsluv.INSTANCE.isChannelBounded(c), "channel " + c);
+        }
+
+        for (double[] rgb : srgbGrid()) {
+            assertArrayEquals(ColorConverter.convertRaw(srgb, Hsluv.INSTANCE, rgb.clone()), ColorConverter.convert(srgb, Hsluv.INSTANCE, rgb.clone()), Arrays.toString(rgb));
+        }
+
+        for (double[] rgb : new double[][] {{255.0, 0.0, 0.0}, {0.0, 255.0, 0.0}, {0.0, 0.0, 255.0}, {255.0, 255.0, 0.0}, {0.0, 255.0, 255.0}, {255.0, 0.0, 255.0}}) {
+            assertTrue(ColorConverter.convertRaw(p3, Hsluv.INSTANCE, rgb.clone())[1] > 100.0, Arrays.toString(rgb));
+
+            double[] hsluv = ColorConverter.convert(p3, Hsluv.INSTANCE, rgb.clone());
+
+            assertTrue(hsluv[1] <= 100.0, Arrays.toString(rgb) + " saturation " + hsluv[1]);
+            assertTrue(srgb.isWithinBounds(ColorConverter.convertRaw(Hsluv.INSTANCE, srgb, hsluv), 1e-6, 0.0), Arrays.toString(rgb));
+        }
+    }
+
+    // Spaces whose saturation or chromaticity is not bounded, each with a measured reason, leave
+    // colors past the nominal limit unchanged in convert:
+    // HPLuv saturation 100 is the largest chroma in sRGB for every hue at that L* (hsluv.org/math),
+    // and sRGB reaches 1784.2; Ok HSL and Ok HSV saturation follow an approximation of the sRGB
+    // gamut boundary (Ottosson 2021) that the 8-bit sRGB cube passes, up to 1.01234 at (255, 239, 152)
+    // and 1.01198 at (0, 30, 157), the maxima over the cube;
+    // xyY x and y are in [0, 1] only for nonnegative XYZ, and the ACES 2065-1 primaries are not.
+    @Test
+    void unboundedSaturationAndChromaticityAreKept() {
+        ColorSpace srgb = Bt709.INSTANCE.gamma();
+        double[] green = {0.0, 1.0, 0.0};
+
+        for (ColorSpace target : new ColorSpace[] {Hpluv.INSTANCE, OkHsl.INSTANCE, OkHsv.INSTANCE}) {
+            assertTrue(!target.isBounded() && !target.isChannelBounded(1), target.displayName());
+
+            for (double[] rgb : srgbGrid()) {
+                assertArrayEquals(ColorConverter.convertRaw(srgb, target, rgb.clone()), ColorConverter.convert(srgb, target, rgb.clone()), target.displayName() + " " + Arrays.toString(rgb));
+            }
+        }
+
+        assertTrue(ColorConverter.convert(srgb, Hpluv.INSTANCE, new double[] {255.0, 0.0, 0.0})[1] > 100.0);
+        assertEquals(1.0123433553973602, ColorConverter.convert(srgb, OkHsl.INSTANCE, new double[] {255.0, 239.0, 152.0})[1], 1e-12);
+        assertEquals(1.0119789147057343, ColorConverter.convert(srgb, OkHsv.INSTANCE, new double[] {0.0, 30.0, 157.0})[1], 1e-12);
+
+        double[] xyy = ColorConverter.convert(Aces2065.INSTANCE, Xyy.INSTANCE, green.clone());
+
+        assertArrayEquals(ColorConverter.convertRaw(Aces2065.INSTANCE, Xyy.INSTANCE, green.clone()), xyy);
+        assertTrue(xyy[0] < 0.0 && xyy[1] > 1.0, Arrays.toString(xyy));
+    }
+
+    /**
+     * @return the 8 x 8 x 8 grid of the sRGB cube in steps of 34, the hsluv snapshot subset
+     */
+    private static double[][] srgbGrid() {
+        double[][] grid = new double[512][];
+        int i = 0;
+
+        for (int r = 0; r < 8; r++) {
+            for (int g = 0; g < 8; g++) {
+                for (int b = 0; b < 8; b++) {
+                    grid[i++] = new double[] {34.0 * r, 34.0 * g, 34.0 * b};
+                }
+            }
+        }
+
+        return grid;
     }
 
     /**
