@@ -31,9 +31,9 @@ public final class Cam16 extends CieCamSpace {
 
     // CAT16 forward matrix (XYZ → sharpened cone-like RGB)
     private static final double[][] M16 = {
-        { 0.401288,  0.650173, -0.051461},
-        {-0.250268,  1.204414,  0.045854},
-        {-0.002079,  0.048952,  0.953127}
+        {0.401288, 0.650173, -0.051461},
+        {-0.250268, 1.204414, 0.045854},
+        {-0.002079, 0.048952, 0.953127}
     };
 
     // CAT16 inverse matrix, derived

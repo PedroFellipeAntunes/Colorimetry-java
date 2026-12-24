@@ -21,9 +21,9 @@ public final class LmsHpeD65 extends AbstractColorSpace {
 
     // XYZ D65 -> LMS (Hunt-Pointer-Estevez)
     private static final double[][] XYZ_TO_LMS = {
-        { 0.4002,  0.7076, -0.0808},
-        {-0.2263,  1.1653,  0.0457},
-        { 0.0000,  0.0000,  0.9182}
+        {0.4002, 0.7076, -0.0808},
+        {-0.2263, 1.1653, 0.0457},
+        {0.0000, 0.0000, 0.9182}
     };
 
     // LMS -> XYZ D65

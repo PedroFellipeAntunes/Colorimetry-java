@@ -34,9 +34,9 @@ public final class Cam02 extends CieCamSpace {
 
     // MCAT02 forward matrix (XYZ → sharpened RGB); also ZCAM's Step 0
     static final double[][] MCAT02 = {
-        { 0.7328,  0.4296, -0.1624},
-        {-0.7036,  1.6975,  0.0061},
-        { 0.0030,  0.0136,  0.9834}
+        {0.7328, 0.4296, -0.1624},
+        {-0.7036, 1.6975, 0.0061},
+        {0.0030, 0.0136, 0.9834}
     };
 
     // MCAT02 inverse matrix, derived
@@ -44,9 +44,9 @@ public final class Cam02 extends CieCamSpace {
 
     // Hunt-Pointer-Estévez (HPE) matrix for post-adaptation
     private static final double[][] MHPE_E = {
-        { 0.38971, 0.68898, -0.07868},
-        {-0.22981, 1.18340,  0.04641},
-        { 0.00000, 0.00000,  1.00000}
+        {0.38971, 0.68898, -0.07868},
+        {-0.22981, 1.18340, 0.04641},
+        {0.00000, 0.00000, 1.00000}
     };
 
     // HPE inverse matrix, derived

@@ -44,9 +44,9 @@ public final class ICtCp extends LmsOpponentSpace {
 
     // BT.2020 linear RGB -> LMS crosstalk matrix (BT.2100)
     private static final double[][] RGB_TO_LMS = {
-        {1688.0 / 4096.0, 2146.0 / 4096.0,  262.0 / 4096.0},
-        { 683.0 / 4096.0, 2951.0 / 4096.0,  462.0 / 4096.0},
-        {  99.0 / 4096.0,  309.0 / 4096.0, 3688.0 / 4096.0}
+        {1688.0 / 4096.0, 2146.0 / 4096.0, 262.0 / 4096.0},
+        {683.0 / 4096.0, 2951.0 / 4096.0, 462.0 / 4096.0},
+        {99.0 / 4096.0, 309.0 / 4096.0, 3688.0 / 4096.0}
     };
 
     // LMS -> BT.2020 linear RGB inverse crosstalk matrix
@@ -54,9 +54,9 @@ public final class ICtCp extends LmsOpponentSpace {
 
     // PQ-encoded L'M'S' -> ICtCp matrix (BT.2100 opponent matrix)
     private static final double[][] LMSP_TO_ICTCP = {
-        {2048.0 / 4096.0,   2048.0 / 4096.0,     0.0 / 4096.0},
-        {6610.0 / 4096.0, -13613.0 / 4096.0,  7003.0 / 4096.0},
-        {17933.0 / 4096.0, -17390.0 / 4096.0,  -543.0 / 4096.0}
+        {2048.0 / 4096.0, 2048.0 / 4096.0, 0.0 / 4096.0},
+        {6610.0 / 4096.0, -13613.0 / 4096.0, 7003.0 / 4096.0},
+        {17933.0 / 4096.0, -17390.0 / 4096.0, -543.0 / 4096.0}
     };
 
     // ICtCp -> PQ-encoded L'M'S' matrix

@@ -45,9 +45,9 @@ public final class IgPgTg extends LmsOpponentSpace {
 
     // CIE XYZ D65 -> normalized cone responses LMS
     private static final double[][] XYZ_TO_LMS = {
-        { 2.968, 2.741, -0.649},
-        { 1.237, 5.969, -0.173},
-        {-0.318, 0.387,  2.311}
+        {2.968, 2.741, -0.649},
+        {1.237, 5.969, -0.173},
+        {-0.318, 0.387, 2.311}
     };
 
     // LMS -> CIE XYZ D65
@@ -61,9 +61,9 @@ public final class IgPgTg extends LmsOpponentSpace {
 
     // Compressed LMS' -> IgPgTg
     private static final double[][] LMSP_TO_IGPGTG = {
-        { 0.117,  1.464,   0.130},
-        { 8.285, -8.361,  21.400},
-        {-1.208,  2.412, -36.530}
+        {0.117, 1.464, 0.130},
+        {8.285, -8.361, 21.400},
+        {-1.208, 2.412, -36.530}
     };
 
     // IgPgTg -> compressed LMS'

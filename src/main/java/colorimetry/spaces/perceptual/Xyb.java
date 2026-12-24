@@ -57,8 +57,8 @@ public final class Xyb extends LmsOpponentSpace {
     // L'M'S' -> XYB: X = (L' - M') / 2, Y = (L' + M') / 2, B = S'
     private static final double[][] LMS_TO_XYB = {
         {0.5, -0.5, 0.0},
-        {0.5,  0.5, 0.0},
-        {0.0,  0.0, 1.0}
+        {0.5, 0.5, 0.0},
+        {0.0, 0.0, 1.0}
     };
 
     // XYB -> L'M'S', derived
