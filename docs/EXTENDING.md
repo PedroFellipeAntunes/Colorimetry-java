@@ -14,9 +14,9 @@ How to create a color space or a grayscale method. [Contributing](../CONTRIBUTIN
 
 ## Creating a color space
 
-A new space needs only its conversion to and from its parent: it then works with every other space in the library.
+A new space needs only its conversion to and from its parent. It then works with every other space in the library.
 
-Extend `AbstractColorSpace`, describe the channels with a `ChannelLayout`, write the conversion to and from the parent, and register the space:
+A space extends `AbstractColorSpace`, describes its channels with a `ChannelLayout`, writes the conversion to and from the parent, and is registered:
 
 ```java
 import colorimetry.ChannelRole;
@@ -50,44 +50,64 @@ public final class MySpace extends AbstractColorSpace {
 ColorSpaceRegistry.INSTANCE.register(MySpace.INSTANCE);
 ```
 
-Add a `public static final INSTANCE` singleton as the first field. Pass the constructor a display name, the parent (the closest existing space in the hierarchy) and the channel layout. Name the space as its defining source prints it, with subscripts as lowercase letters (see [Display names](COLOR_SPACES.md#display-names)), and cite the source, with edition, section and page, in the class Javadoc.
+The class follows these rules:
 
-`toParent` and `fromParent` are final: they apply the rules of [Domain of a conversion](ARCHITECTURE.md#domain-of-a-conversion) (non-finite input, negative radial values, the achromatic rule) and call `convertToParent` and `convertFromParent`, which receive only finite values. Both return new arrays and never modify their argument.
+- A `public static final INSTANCE` singleton is the first field.
+- The constructor takes a display name, the parent (the closest existing space in the hierarchy) and the channel layout.
+- The display name is the form the defining source prints, with subscripts as lowercase letters (see [Display names](COLOR_SPACES.md#display-names)).
+- The class Javadoc cites the source, with edition, section and page.
 
-Where the formulas stop holding, follow [Domain of a conversion](ARCHITECTURE.md#domain-of-a-conversion): state an input with no color in the class Javadoc under "Domain of the inverse" and list it in `src/test/resources/domain/documented-nan.txt`. Do not clamp inside the formula: an out-of-gamut result is the conversion engine's to map.
+`toParent` and `fromParent` are final. They apply the rules of [Domain of a conversion](ARCHITECTURE.md#domain-of-a-conversion) (non-finite input, negative radial values and the achromatic rule), then call `convertToParent` and `convertFromParent`. These two methods receive only finite values. Both return new arrays and never modify their argument.
 
-Everything else comes from the name, the parent and the layout, and those methods are final: channel names and ranges, bounds, channel roles and the hue and radial channels, `normalize` and `denormalize`, `formatRaw`, and the bound checks `isWithinBounds` and `clipToBounds` that gamut handling and `RESOLVE` use.
+Where the formulas stop holding, the space follows [Domain of a conversion](ARCHITECTURE.md#domain-of-a-conversion). An input with no color is stated in the class Javadoc under "Domain of the inverse" and listed in `src/test/resources/domain/documented-nan.txt`. The formula does not clamp: mapping an out-of-gamut result is the conversion engine's job.
+
+Everything else comes from the name, the parent and the layout, through final methods: channel names and ranges, bounds, channel roles, the hue and radial channels, `normalize` and `denormalize`, `formatRaw`, and the bound checks `isWithinBounds` and `clipToBounds` that gamut handling and `RESOLVE` use.
 
 ## Channel layout
 
-A `ChannelLayout` is one `Channel` per channel. Each channel has its range, its role (`ChannelRole`), whether it is bounded, and whether its range is nominal (measured from the 8-bit sRGB cube, rounded outward to 4 decimals; see [Nominal ranges](COLOR_SPACES.md#nominal-ranges)). Each `with` method of `Channel` returns a new channel:
+A `ChannelLayout` is one `Channel` per channel. Each channel has a range, a role (`ChannelRole`), and flags for whether it is bounded and whether its range is nominal, that is, measured from the 8-bit sRGB cube and rounded outward to 4 decimals (see [Nominal ranges](COLOR_SPACES.md#nominal-ranges)). `Channel.of(name, min, max)` creates a channel, and each `with` method returns a new one:
 
-- `withRole(role)` places the channel: `HUE` (in degrees, starts at 0 and wraps) and one radial role (`RADIAL`, `SATURATION` or `INCLINATION`) make the space cylindrical; `LIGHTNESS`, `VALUE`, `WHITENESS`, `BLACKNESS` and `MAGNITUDE` tell the achromatic rule and gamut mapping where the achromatic axis is. `ChannelLayout.of` rejects inconsistent roles (a role twice, a radial channel without a hue, a saturation without exactly one lightness or value, whiteness without blackness).
-- `withBound()` limits the channel to its range; the space is bounded, with a gamut that conversions map into, when every channel is.
-- `withNominalRange()` marks a range measured rather than defined by the model; such a channel is never bounded.
-- `withRounding()` shows raw values rounded (every channel of a layout must agree), and `withShortName(...)` replaces the short name derived from the full one.
+| Method | Effect |
+|--------|--------|
+| `withRole(role)` | Places the channel. `HUE` (in degrees, starts at 0 and wraps) and one radial role (`RADIAL`, `SATURATION` or `INCLINATION`) make the space cylindrical. `LIGHTNESS`, `VALUE`, `WHITENESS`, `BLACKNESS` and `MAGNITUDE` tell the achromatic rule and gamut mapping where the achromatic axis is. |
+| `withBound()` | Limits the channel to its range. A space is bounded, with a gamut that conversions map into, when every channel is. |
+| `withNominalRange()` | Marks a range measured rather than defined by the model. Such a channel is never bounded. |
+| `withRounding()` | Shows raw values rounded. Every channel of a layout must agree. |
+| `withShortName(name)` | Replaces the short name derived from the full one. |
+
+`ChannelLayout.of` rejects inconsistent roles: a role twice, a radial channel without a hue, a saturation without exactly one lightness or value, and whiteness without blackness.
 
 ## Configurable parents
 
-For a configurable parent, use the constructor that also takes the default parent and the accepted parent type: it names the space with `ColorSpace.nameWithParent`, rejects a null parent or one of the wrong type with `IllegalArgumentException`, and leaves the `of(parent)` factory a one-liner. `parentToUnit(parentRaw)` and `unitToParent(unit)` map the parent's values to `[0, 1]` by each parent channel's range and back, for models defined on unit values. The accepted parent type is `RgbLike.class`, `XyzLike.class` or `LabLike.class` (see [Configurable parents](COLOR_SPACES.md#configurable-parents)). Add a static `of(parent)` factory.
+A space with a configurable parent uses the constructor that also takes the default parent and the accepted parent type: `RgbLike.class`, `XyzLike.class` or `LabLike.class` (see [Configurable parents](COLOR_SPACES.md#configurable-parents)). That constructor names the space with `ColorSpace.nameWithParent` and rejects a null parent, or one of the wrong type, with `IllegalArgumentException`. The space adds a static `of(parent)` factory, which the constructor reduces to one line.
 
-An RGB space that implements `RgbLike` provides `linear()` and `gamma()` methods returning cached instances, with `INSTANCE` being the linear variant. Put the class in `colorimetry.spaces.rgb`: derive the RGB-to-XYZ matrix from the primaries and the parent's white with `RgbPrimaryMatrix.rgbToXyz(PRIMARIES, parent.referenceWhite())` and its inverse with `ColorMath.invert` (never paste matrix literals), and describe the gamma curve with a `TransferCurve` (both are package-private helpers of that package). `lumaCoefficients()` reads the Y row of the matrix through the linear variant's conversion; override it with the published weights when the standard publishes luma weights. Models defined on display values (hue spaces, CMY) take the gamma variant as their default parent. A `LabLike` space declares `chromaExtent()` and `magnitudeExtent()`.
+`parentToUnit(parentRaw)` maps the parent's values to `[0, 1]` by each parent channel's range, and `unitToParent(unit)` maps them back. They serve models defined on unit values.
+
+An RGB space that implements `RgbLike` follows these rules:
+
+- It provides `linear()` and `gamma()` methods that return cached instances, and `INSTANCE` is the linear variant.
+- The class goes in `colorimetry.spaces.rgb`.
+- The RGB-to-XYZ matrix is derived from the primaries and the parent's white with `RgbPrimaryMatrix.rgbToXyz(PRIMARIES, parent.referenceWhite())`, and its inverse with `ColorMath.invert`. Matrix literals are never pasted.
+- A `TransferCurve` describes the gamma curve. `RgbPrimaryMatrix` and `TransferCurve` are package-private helpers of that package.
+- `lumaCoefficients()` reads the Y row of the matrix through the linear variant's conversion. A space whose standard publishes luma weights overrides it with those weights.
+
+Models defined on display values (hue spaces, CMY) take the gamma variant as their default parent. A `LabLike` space declares `chromaExtent()` and `magnitudeExtent()`.
 
 ## Polar forms of a Lab-like space
 
-A polar form of a Lab-like space (lightness, chroma, hue) extends `PolarLabSpace`, which fixes the conversion and the channel layout; the subclass gives only its name, parent, default parent and channel names, as `CieLch`, `CieLchuv`, `Oklch` and `JzCzHz` do. The chroma range is the parent's `chromaExtent()`.
+A polar form of a Lab-like space (lightness, chroma, hue) extends `PolarLabSpace`, which fixes the conversion and the channel layout. The subclass gives only its name, parent, default parent and channel names, as `CieLch`, `CieLchuv`, `Oklch` and `JzCzHz` do. The chroma range is the parent's `chromaExtent()`.
 
 ## Gamut test from the parent
 
-A space whose inverse is costly outside its gamut can override `isWithinBoundsFromParent(parentRaw, absoluteTolerance, rangeTolerance)`, which gamut mapping asks at every bisection step ([Gamut mapping](ARCHITECTURE.md#gamut-mapping) gives the default and RYB's override).
+A space whose inverse is costly outside its gamut can override `isWithinBoundsFromParent(parentRaw, absoluteTolerance, rangeTolerance)`, which gamut mapping asks at every bisection step. [Gamut mapping](ARCHITECTURE.md#gamut-mapping) gives the default and RYB's override.
 
 ## Implementing ColorSpace directly
 
-Implementing `ColorSpace` directly also works: the metadata methods are then written by hand, and the interface's defaults cover the rest (bounds inherited from the parent, channel roles from `isCylindrical`, `hueChannel` and `radialChannel`, `isWithinBounds`, `clipToBounds`, the midpoint). The domain rules are then the implementation's own.
+A space can also implement `ColorSpace` directly. Its metadata methods are then written by hand, and the interface's defaults cover the rest: bounds inherited from the parent, channel roles from `isCylindrical`, `hueChannel` and `radialChannel`, `isWithinBounds`, `clipToBounds` and the midpoint. The domain rules are then the implementation's own.
 
 ## Creating a grayscale method
 
-Extend `AbstractGrayscale` (package `colorimetry.grayscale`), which converts to and from the native space, and register it. A method that keeps one channel of its native space extends `ChannelGrayscale` instead:
+A grayscale method extends `AbstractGrayscale` (package `colorimetry.grayscale`), which converts to and from the native space, and is registered. A method that keeps one channel of its native space extends `ChannelGrayscale` instead:
 
 ```java
 public final class MyGrayscale extends AbstractGrayscale {
@@ -106,6 +126,11 @@ public final class MyGrayscale extends AbstractGrayscale {
 GrayscaleRegistry.INSTANCE.register(MyGrayscale.INSTANCE);
 ```
 
-Add a `public static final INSTANCE` singleton. Pass the native space to the constructor - the color space where the method operates (e.g. `CieLab.INSTANCE`, `Oklab.INSTANCE`, `Bt709.INSTANCE.gamma()`). Implement `toGrayNative()` - receives raw values in the native space, returns achromatic values in the same space (e.g. zero chromatic channels). `AbstractGrayscale.toGray` handles conversion to/from the native space.
+The method follows these rules:
 
-For luma-weighted methods, put the class in `colorimetry.grayscale.luma` and extend the package-private `LumaGrayscale`, passing the RGB space; it weighs the channels by the space's `lumaCoefficients()` (see [Configurable parents](COLOR_SPACES.md#configurable-parents)). Do not hardcode coefficients in the grayscale method.
+- A `public static final INSTANCE` singleton holds the method.
+- The constructor receives the native space, the color space where the method operates, such as `CieLab.INSTANCE`, `Oklab.INSTANCE` or `Bt709.INSTANCE.gamma()`.
+- `toGrayNative()` receives raw values in the native space and returns achromatic values in the same space, for example by zeroing the chromatic channels.
+- `AbstractGrayscale.toGray` handles the conversion to and from the native space.
+
+A luma-weighted method goes in `colorimetry.grayscale.luma` and extends the package-private `LumaGrayscale`, which receives the RGB space. `LumaGrayscale` weighs the channels by the space's `lumaCoefficients()` (see [Configurable parents](COLOR_SPACES.md#configurable-parents)), so the method does not hardcode coefficients.

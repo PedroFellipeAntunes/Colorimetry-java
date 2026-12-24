@@ -1,6 +1,6 @@
 # Grayscale Methods
 
-All grayscale methods in Colorimetry. Each method declares a native color space and a core operation that zeroes chromatic channels. The method converts to and from the native space itself, so the result stays in the original color space:
+All grayscale methods in Colorimetry. Each method declares a native color space and a core operation that zeroes the chromatic channels. The method converts to and from the native space itself, so the result stays in the original color space:
 
 ```
 ColorValue ──toGray(space, raw)──▷ Gray ColorValue (same space)
@@ -23,9 +23,9 @@ Keeps a single channel of the native space as the gray value (package `colorimet
 
 | Name | Native space | Formula | Source |
 |------|--------------|---------|--------|
-| Red Channel | sRGB | R | - |
-| Green Channel | sRGB | G | - |
-| Blue Channel | sRGB | B | - |
+| Red Channel | sRGB | R | None (library-defined) |
+| Green Channel | sRGB | G | None (library-defined) |
+| Blue Channel | sRGB | B | None (library-defined) |
 | HSL Lightness | HSL | L = (max + min) / 2 | Joblove and Greenberg, 1978 |
 
 </div>
@@ -38,16 +38,16 @@ Computes gray from basic statistics of sRGB channels (package `colorimetry.grays
 
 | Name | Formula | Source |
 |------|---------|--------|
-| Average | (R + G + B) / 3 | - |
-| Median | median(R, G, B) | - |
-| Max | max(R, G, B) | - |
-| Min | min(R, G, B) | - |
+| Average | (R + G + B) / 3 | None (library-defined) |
+| Median | median(R, G, B) | None (library-defined) |
+| Max | max(R, G, B) | None (library-defined) |
+| Min | min(R, G, B) | None (library-defined) |
 
 </div>
 
 ## Luma and luminance
 
-Luma is a weighted sum of gamma-encoded channels, each applied in its own standard's RGB space. The weights come from the space's `lumaCoefficients()`, which returns the weights the standard publishes. Relative luminance is the Y of linear light (package `colorimetry.grayscale.luma` holds both).
+Luma is a weighted sum of gamma-encoded channels, each applied in its own standard's RGB space. The weights come from the space's `lumaCoefficients()`, which returns the weights the standard publishes. Relative luminance is the Y of linear light. The package `colorimetry.grayscale.luma` holds both.
 
 <div align="center">
 
