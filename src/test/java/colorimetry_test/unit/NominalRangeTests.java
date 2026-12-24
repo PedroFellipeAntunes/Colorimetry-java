@@ -4,6 +4,7 @@ import colorimetry.ColorSpace;
 import colorimetry.engine.ColorConverter;
 import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry.types.LabLike;
 import colorimetry_test.utils.GoldenConversionSnapshot;
 
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  * outward to 4 decimals: symmetric at the larger magnitude for a channel
  * the cube takes below 0 (opponent), from 0 to the maximum otherwise
  * (radial and lightness channels). A nominal channel is never bounded.
+ * Every Lab-like space with nominal opponent channels declares its chroma
+ * and magnitude extents by the same rule; the polar forms and MSH, on any
+ * of them, take their chroma and magnitude ranges from it.
  */
 class NominalRangeTests {
     // Rounding noise ignored by the outward rounding, in units of the 4th decimal
@@ -55,12 +59,60 @@ class NominalRangeTests {
     }
 
     @Test
+    void labLikeExtentsAreTheRoundedSrgbExtent() {
+        List<ColorSpace> all = new ArrayList<>(ColorSpaceRegistry.INSTANCE.getEntries());
+        all.addAll(GoldenConversionSnapshot.variants());
+
+        List<LabLike> labs = all.stream()
+            .filter(space -> space instanceof LabLike && space.isRangeNominal(1) && space.isRangeNominal(2))
+            .map(space -> (LabLike) space)
+            .collect(Collectors.toList());
+
+        assertEquals(4, labs.size());
+
+        for (LabLike lab : labs) {
+            double[] extent = chromaAndMagnitude(lab);
+
+            assertEquals(Math.ceil(extent[0] * 1e4 - NOISE) / 1e4, lab.chromaExtent(), 0.0, lab.displayName() + " chroma, extent " + extent[0]);
+            assertEquals(Math.ceil(extent[1] * 1e4 - NOISE) / 1e4, lab.magnitudeExtent(), 0.0, lab.displayName() + " magnitude, extent " + extent[1]);
+        }
+    }
+
+    @Test
     void nominalChannelIsNeverBounded() {
         for (ColorSpace space : withNominalRange()) {
             for (int i = 0; i < space.componentCount(); i++) {
                 assertFalse(space.isRangeNominal(i) && space.isChannelBounded(i), space.displayName() + " " + space.componentName(i, true));
             }
         }
+    }
+
+    /**
+     * @param lab a Lab-like space
+     * @return {largest sqrt(a² + b²), largest sqrt(L² + a² + b²)} over every 8-bit sRGB color
+     */
+    private static double[] chromaAndMagnitude(LabLike lab) {
+        ColorSpace rgb = Bt709.INSTANCE.gamma();
+
+        double[][] parts = IntStream.range(0, 256).parallel().mapToObj(r -> {
+            double[] max = new double[2];
+
+            for (int g = 0; g < 256; g++) {
+                for (int b = 0; b < 256; b++) {
+                    double[] v = ColorConverter.convertRaw(rgb, lab, new double[] {r, g, b});
+
+                    max[0] = Math.max(max[0], Math.sqrt(v[1] * v[1] + v[2] * v[2]));
+                    max[1] = Math.max(max[1], Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]));
+                }
+            }
+
+            return max;
+        }).toArray(double[][]::new);
+
+        return new double[] {
+            Arrays.stream(parts).mapToDouble(p -> p[0]).max().getAsDouble(),
+            Arrays.stream(parts).mapToDouble(p -> p[1]).max().getAsDouble()
+        };
     }
 
     /**

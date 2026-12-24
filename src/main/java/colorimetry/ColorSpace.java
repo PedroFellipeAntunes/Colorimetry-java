@@ -14,9 +14,9 @@ import colorimetry.math.ColorMath;
  *   Ancestor (LCA) and back down, handled by {@link colorimetry.engine.ColorConverter}.
  *
  * Normalization contract (user convenience only):
- *   normalize   -- maps raw values to [0, 1] range so the user never needs to know
- *                  channel bounds. Not used in the conversion pipeline.
- *   denormalize -- inverse of normalize, maps [0, 1] back to raw values.
+ *   normalize   -- maps each channel's range onto [0, 1], affine and without a clamp;
+ *                  the hue wraps. Not used in the conversion pipeline.
+ *   denormalize -- inverse of normalize; the hue wraps into [0, its maximum).
  *
  * Metadata contract:
  *   displayName       -- canonical name ("sRGB", "OKLAB", etc.).
@@ -43,17 +43,22 @@ public interface ColorSpace {
     // ===== NORMALIZATION (user convenience) =====
 
     /**
-     * Maps raw values to [0, 1] range. Not used in the conversion pipeline.
+     * Maps raw values to [0, 1] per channel: the affine map of the channel's
+     * range onto [0, 1], without a clamp, so values outside the range map
+     * outside [0, 1]; a hue wraps into [0, 1). Not used in the conversion
+     * pipeline.
      *
      * @param raw values in native units
-     * @return normalized values in [0, 1]
+     * @return normalized values, [0, 1] for values in the channels' ranges
      */
     double[] normalize(double[] raw);
 
     /**
-     * Inverse of {@link #normalize}: maps [0, 1] back to raw values.
+     * Inverse of {@link #normalize}: maps [0, 1] back to raw values, and
+     * values outside [0, 1] outside the channels' ranges; a hue wraps into
+     * [0, its maximum).
      *
-     * @param normalized values in [0, 1]
+     * @param normalized normalized values
      * @return raw values in native units
      */
     double[] denormalize(double[] normalized);

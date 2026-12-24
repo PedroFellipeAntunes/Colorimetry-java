@@ -18,8 +18,9 @@ import colorimetry.types.LabLike;
  * s (saturation angle) is the inclination from the L axis,
  * h (hue) is the azimuth in the ab plane.
  *
- * The nominal range of M comes from the extent of the sRGB cube in MSH
- * (8 bits per channel): 0 to its maximum, rounded outward to 4 decimals.
+ * The range of M is the parent's magnitude extent: for CIE Lab, the extent
+ * of the sRGB cube (8 bits per channel), 0 to its maximum, rounded outward
+ * to 4 decimals.
  * The saturation angle keeps [0, 180]: that is its domain by definition,
  * not a measured extent.
  */
@@ -27,12 +28,13 @@ public final class Msh extends AbstractColorSpace {
     public static final Msh INSTANCE = new Msh(CieLab.INSTANCE);
 
     private Msh(LabLike parent) {
-        // Rejects a null parent with IllegalArgumentException
-        super("MSH", parent, CieLab.INSTANCE, LabLike.class, channels(parent == CieLab.INSTANCE));
+        super("MSH", parent, CieLab.INSTANCE, LabLike.class, channels(parent));
     }
 
     /**
      * Creates an instance whose parent is the given Lab space.
+     *
+     * The magnitude range is the parent's magnitude extent.
      *
      * @param parent the Lab space this MSH derives from
      * @return a new MSH descriptor parented to the given Lab
@@ -42,20 +44,24 @@ public final class Msh extends AbstractColorSpace {
         return new Msh(parent);
     }
 
-    // Extent of the 8-bit sRGB cube: magnitude 0 to 143.374050
-    private static final double M_MAX = 143.3741;
-
     /**
-     * Magnitude in [0, M_MAX] and saturation in [0, 180], unbounded; hue in [0, 360),
-     * bounded. Saturation is the radial channel: the chroma analog, 0 on the
-     * L axis (Moreland 2009). Magnitude has a nominal range for the default
-     * parent, CIE Lab, for which M_MAX was measured.
+     * Magnitude in [0, the parent's magnitude extent] and saturation in
+     * [0, 180], unbounded; hue in [0, 360), bounded. Saturation is the
+     * inclination from the L axis, the chroma analog (Moreland 2009).
+     * Magnitude has a nominal range when the parent's channels have, whose
+     * extent the parent's magnitude extent is.
      *
-     * @param nominal whether the parent is CIE Lab
+     * @param parent the Lab space this MSH derives from
      * @return the channel layout
+     * @throws IllegalArgumentException if parent is null
      */
-    private static ChannelLayout channels(boolean nominal) {
-        Channel magnitude = Channel.of("Magnitude", 0.0, M_MAX).withRole(ChannelRole.MAGNITUDE);
+    private static ChannelLayout channels(LabLike parent) {
+        if (parent == null) {
+            throw new IllegalArgumentException("Parent must not be null");
+        }
+
+        boolean nominal = parent.isRangeNominal(1) && parent.isRangeNominal(2);
+        Channel magnitude = Channel.of("Magnitude", 0.0, parent.magnitudeExtent()).withRole(ChannelRole.MAGNITUDE);
 
         return ChannelLayout.of(
             nominal ? magnitude.withNominalRange() : magnitude,

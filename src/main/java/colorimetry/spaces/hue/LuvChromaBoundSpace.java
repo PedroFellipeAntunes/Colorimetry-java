@@ -47,12 +47,12 @@ abstract class LuvChromaBoundSpace extends AbstractColorSpace {
      * @return the layout: hue, saturation, lightness
      */
     private static ChannelLayout layoutOf(boolean gamutBound) {
-        Channel saturation = Channel.of("Saturation", 0.0, 100.0).withRole(ChannelRole.SATURATION).withClamping();
+        Channel saturation = Channel.of("Saturation", 0.0, 100.0).withRole(ChannelRole.SATURATION);
 
         return ChannelLayout.of(
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound(),
             gamutBound ? saturation.withBound() : saturation,
-            Channel.of("Lightness", 0.0, CieLchuv.INSTANCE.componentMax(0)).withRole(ChannelRole.LIGHTNESS).withClamping().withBound());
+            Channel.of("Lightness", 0.0, CieLchuv.INSTANCE.componentMax(0)).withRole(ChannelRole.LIGHTNESS).withBound());
     }
 
     /**

@@ -17,7 +17,10 @@ import colorimetry.types.XyzLike;
  * Nominal ranges of a* and b* come from the extent of the sRGB cube in
  * CIE Lab (8 bits per channel), symmetric at their largest magnitude and
  * rounded outward to 4 decimals. They follow the library's rule for
- * perceptual spaces, not the 8-bit encoding convention (-128 to 127).
+ * perceptual spaces, not the 8-bit encoding convention (-128 to 127). The
+ * chroma and magnitude extents are measured the same way. On a parent with
+ * another white the ranges are the same numbers, not measured for it, and
+ * are not flagged nominal.
  */
 public final class CieLab extends AbstractColorSpace implements LabLike {
     public static final CieLab INSTANCE = new CieLab(XyzD50.INSTANCE);
@@ -27,6 +30,10 @@ public final class CieLab extends AbstractColorSpace implements LabLike {
     // Extent of the 8-bit sRGB cube: a* -79.271061 to 93.539586, b* -112.029710 to 93.393591
     private static final double A_MAX = 93.5396;
     private static final double B_MAX = 112.0298;
+
+    // Extent of the 8-bit sRGB cube: chroma 0 to 131.201448, magnitude 0 to 143.374050
+    private static final double CHROMA_EXTENT = 131.2015;
+    private static final double MAGNITUDE_EXTENT = 143.3741;
 
     // Reference white point tristimulus values (from parent)
     private final double Xn;
@@ -178,4 +185,20 @@ public final class CieLab extends AbstractColorSpace implements LabLike {
     }
 
     // ===== COLORSPACE OVERRIDES =====
+
+    /**
+     * @return {@value #CHROMA_EXTENT}, the largest chroma of the 8-bit sRGB cube in CIE Lab on CIE XYZ D50; on another white, the same values, not measured
+     */
+    @Override
+    public double chromaExtent() {
+        return CHROMA_EXTENT;
+    }
+
+    /**
+     * @return {@value #MAGNITUDE_EXTENT}, the largest magnitude of the 8-bit sRGB cube in CIE Lab on CIE XYZ D50; on another white, the same values, not measured
+     */
+    @Override
+    public double magnitudeExtent() {
+        return MAGNITUDE_EXTENT;
+    }
 }

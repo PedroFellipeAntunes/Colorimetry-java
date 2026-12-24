@@ -6,8 +6,7 @@ import java.util.Objects;
 
 /**
  * One channel of a color space: its name, short name, raw range, role,
- * and whether it clamps when normalized, is bounded, has a nominal range
- * and is shown rounded.
+ * and whether it is bounded, has a nominal range and is shown rounded.
  *
  * Immutable. Built with {@link #of(String, double, double)} and the
  * {@code with...} methods, each of which returns a new channel.
@@ -23,18 +22,16 @@ public final class Channel {
     private final double min;
     private final double max;
     private final ChannelRole role;
-    private final boolean clamped;
     private final boolean bounded;
     private final boolean nominal;
     private final boolean rounded;
 
-    private Channel(String name, String shortName, double min, double max, ChannelRole role, boolean clamped, boolean bounded, boolean nominal, boolean rounded) {
+    private Channel(String name, String shortName, double min, double max, ChannelRole role, boolean bounded, boolean nominal, boolean rounded) {
         this.name = name;
         this.shortName = shortName;
         this.min = min;
         this.max = max;
         this.role = role;
-        this.clamped = clamped;
         this.bounded = bounded;
         this.nominal = nominal;
         this.rounded = rounded;
@@ -43,8 +40,7 @@ public final class Channel {
     /**
      * Creates a channel from its name and raw range. The short name is the
      * uppercase letters of the name; the role is {@link ChannelRole#NONE};
-     * the channel does not clamp, is not bounded, has a defined range and is
-     * not rounded.
+     * the channel is not bounded, has a defined range and is not rounded.
      *
      * @param name full channel name
      * @param min raw minimum
@@ -66,7 +62,7 @@ public final class Channel {
             throw new IllegalArgumentException("Channel " + name + " minimum is above its maximum");
         }
 
-        return new Channel(name, shortOf(name), min, max, ChannelRole.NONE, false, false, false, false);
+        return new Channel(name, shortOf(name), min, max, ChannelRole.NONE, false, false, false);
     }
 
     /**
@@ -82,12 +78,12 @@ public final class Channel {
             throw new IllegalArgumentException("Short name must not be null");
         }
 
-        return new Channel(name, shortName, min, max, role, clamped, bounded, nominal, rounded);
+        return new Channel(name, shortName, min, max, role, bounded, nominal, rounded);
     }
 
     /**
-     * Returns this channel with a role. A hue starts at 0 and does not
-     * clamp; the layout checks both.
+     * Returns this channel with a role. A hue starts at 0; the layout
+     * checks it.
      *
      * @param role role of the channel
      * @return a new channel
@@ -98,16 +94,7 @@ public final class Channel {
             throw new IllegalArgumentException("Role must not be null");
         }
 
-        return new Channel(name, shortName, min, max, role, clamped, bounded, nominal, rounded);
-    }
-
-    /**
-     * Returns this channel clamped to [0, 1] when normalized.
-     *
-     * @return a new channel
-     */
-    public Channel withClamping() {
-        return new Channel(name, shortName, min, max, role, true, bounded, nominal, rounded);
+        return new Channel(name, shortName, min, max, role, bounded, nominal, rounded);
     }
 
     /**
@@ -121,7 +108,7 @@ public final class Channel {
             throw new IllegalStateException("A channel with a nominal range is not bounded: " + name);
         }
 
-        return new Channel(name, shortName, min, max, role, clamped, true, nominal, rounded);
+        return new Channel(name, shortName, min, max, role, true, nominal, rounded);
     }
 
     /**
@@ -136,7 +123,7 @@ public final class Channel {
             throw new IllegalStateException("A bounded channel has no nominal range: " + name);
         }
 
-        return new Channel(name, shortName, min, max, role, clamped, bounded, true, rounded);
+        return new Channel(name, shortName, min, max, role, bounded, true, rounded);
     }
 
     /**
@@ -146,7 +133,7 @@ public final class Channel {
      * @return a new channel
      */
     public Channel withRounding() {
-        return new Channel(name, shortName, min, max, role, clamped, bounded, nominal, true);
+        return new Channel(name, shortName, min, max, role, bounded, nominal, true);
     }
 
     /**
@@ -182,13 +169,6 @@ public final class Channel {
      */
     public ChannelRole role() {
         return role;
-    }
-
-    /**
-     * @return true if the channel clamps to [0, 1] when normalized
-     */
-    public boolean isClamped() {
-        return clamped;
     }
 
     /**
@@ -230,7 +210,6 @@ public final class Channel {
             && Double.compare(min, that.min) == 0
             && Double.compare(max, that.max) == 0
             && role == that.role
-            && clamped == that.clamped
             && bounded == that.bounded
             && nominal == that.nominal
             && rounded == that.rounded;
@@ -238,14 +217,13 @@ public final class Channel {
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, shortName, min, max, role, clamped, bounded, nominal, rounded);
+        return Objects.hash(name, shortName, min, max, role, bounded, nominal, rounded);
     }
 
     @Override
     public String toString() {
         return "Channel[" + name + " (" + shortName + "), " + min + " to " + max
             + ", role=" + role
-            + ", clamped=" + clamped
             + ", bounded=" + bounded
             + ", nominal=" + nominal
             + ", rounded=" + rounded + "]";

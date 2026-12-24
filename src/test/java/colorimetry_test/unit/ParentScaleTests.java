@@ -12,7 +12,7 @@ import colorimetry.spaces.hue.Hwb;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.rgb.Cmy;
 import colorimetry.types.RgbLike;
-import colorimetry_test.utils.UnitRangeRgb;
+import colorimetry_test.utils.RescaledRgb;
 
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,21 +25,24 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 /**
- * Spaces built on any RGB space read the raw values of their parent in the
- * parent's own range: the same color gives the same result whether the parent
- * stores channels in [0, 1] (a test-only rescaled BT.709 Linear) or in
- * [0, 255] (BT.709 Linear).
+ * Spaces built on any RGB space read the raw values of their parent by
+ * each parent channel's own range: the same color gives the same result
+ * whether the parent stores channels in [0, 255] (BT.709 Linear), in [0, 1]
+ * unbounded or in [16, 235] (test-only rescaled BT.709 Linear), colors
+ * outside the gamut included.
  */
 class ParentScaleTests {
     private static final double TOLERANCE = 1e-12;
 
-    // Colors as fractions of the channel maximum: black, grays, white and one chromatic color
+    // Colors as fractions from black to white: black, grays, white, one chromatic color and two outside the gamut
     private static final double[][] FRACTIONS = {
         {0.0, 0.0, 0.0},
         {0.25, 0.25, 0.25},
         {0.5, 0.5, 0.5},
         {1.0, 1.0, 1.0},
-        {0.8, 0.4, 0.1}
+        {0.8, 0.4, 0.1},
+        {-0.5, 0.5, 1.5},
+        {1.5, -0.5, 0.25}
     };
 
     /**
@@ -63,31 +66,57 @@ class ParentScaleTests {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("factories")
-    void sameColorInEitherParentRange(Function<RgbLike, ColorSpace> factory) {
-        RgbLike unitParent = UnitRangeRgb.INSTANCE;
+    void sameColorInAnyParentRange(Function<RgbLike, ColorSpace> factory) {
         RgbLike byteParent = Bt709.INSTANCE;
-        ColorSpace onUnit = factory.apply(unitParent);
         ColorSpace onByte = factory.apply(byteParent);
 
-        for (double[] fraction : FRACTIONS) {
-            double[] unitColor = scaled(fraction, unitParent.componentMax(0));
-            double[] byteColor = scaled(fraction, byteParent.componentMax(0));
-            double[] fromUnit = onUnit.fromParent(unitColor);
-            String color = Arrays.toString(fraction);
+        for (RgbLike parent : new RgbLike[] {RescaledRgb.UNIT, RescaledRgb.VIDEO}) {
+            ColorSpace onParent = factory.apply(parent);
 
-            assertArrayEquals(onByte.fromParent(byteColor), fromUnit, TOLERANCE, color);
-            assertArrayEquals(unitColor, onUnit.toParent(fromUnit), TOLERANCE, color + " back to the parent");
+            for (double[] fraction : FRACTIONS) {
+                double[] fromParent = onParent.fromParent(scaled(fraction, parent));
+                double[] fromByte = onByte.fromParent(scaled(fraction, byteParent));
+                String label = parent.displayName() + " " + Arrays.toString(fraction);
+
+                assertArrayEquals(fromByte, fromParent, TOLERANCE, label);
+
+                // Back to the parent, as fractions: the same as through BT.709 (HCB and HCL limit colors outside the gamut)
+                assertArrayEquals(fractions(onByte.toParent(fromByte), byteParent), fractions(onParent.toParent(fromParent), parent), TOLERANCE, label + " back to the parent");
+            }
         }
     }
 
     /**
-     * Scales fractions of the channel maximum to raw channel values.
+     * Maps raw channel values of a parent to fractions from black to white.
+     *
+     * @param raw raw channel values
+     * @param parent RGB space whose range is [black, white]
+     * @return channel fractions
+     */
+    private static double[] fractions(double[] raw, RgbLike parent) {
+        double[] fraction = new double[raw.length];
+
+        for (int i = 0; i < raw.length; i++) {
+            fraction[i] = (raw[i] - parent.componentMin(i)) / (parent.componentMax(i) - parent.componentMin(i));
+        }
+
+        return fraction;
+    }
+
+    /**
+     * Maps fractions from black to white to raw channel values of a parent.
      *
      * @param fraction channel fractions
-     * @param max channel maximum
+     * @param parent RGB space whose range is [black, white]
      * @return raw channel values
      */
-    private static double[] scaled(double[] fraction, double max) {
-        return new double[] {fraction[0] * max, fraction[1] * max, fraction[2] * max};
+    private static double[] scaled(double[] fraction, RgbLike parent) {
+        double[] raw = new double[fraction.length];
+
+        for (int i = 0; i < fraction.length; i++) {
+            raw[i] = parent.componentMin(i) + fraction[i] * (parent.componentMax(i) - parent.componentMin(i));
+        }
+
+        return raw;
     }
 }

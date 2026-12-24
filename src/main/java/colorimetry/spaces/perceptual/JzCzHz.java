@@ -9,22 +9,22 @@ import colorimetry.types.PolarLabSpace;
  * Source: Safdar, Cui, Kim and Luo (2017). Jz is lightness, Cz is chroma (distance
  *         from neutral axis), Hz is hue angle in degrees.
  *
- * The nominal range of chroma comes from the extent of the sRGB cube in JzCzHz
- * (8 bits per channel): 0 to its maximum, rounded outward to 4 decimals.
+ * The range of chroma is the parent's chroma extent: for JzAzBz, the
+ * extent of the sRGB cube (8 bits per channel), 0 to its maximum, rounded
+ * outward to 4 decimals.
  */
 public final class JzCzHz extends PolarLabSpace {
-    // Extent of the 8-bit sRGB cube: chroma 0 to 0.190290
-    private static final double C_MAX = 0.1903;
 
     public static final JzCzHz INSTANCE = new JzCzHz(JzAzBz.INSTANCE);
 
     private JzCzHz(LabLike parent) {
-        super("JzCzHz", parent, JzAzBz.INSTANCE, new String[] {"Jz", "Chroma", "Hue"}, C_MAX);
+        super("JzCzHz", parent, JzAzBz.INSTANCE, new String[] {"Jz", "Chroma", "Hue"});
     }
 
     /**
      * Creates an instance whose parent is the given Lab-like space. The
-     * lightness range is the parent's.
+     * lightness range is the parent's, and the chroma range the parent's
+     * chroma extent.
      *
      * @param parent the Lab-like space this JzCzHz derives from
      * @return a new JzCzHz descriptor parented to the given space

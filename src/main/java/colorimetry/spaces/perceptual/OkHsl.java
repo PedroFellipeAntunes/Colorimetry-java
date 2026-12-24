@@ -27,8 +27,8 @@ public final class OkHsl extends AbstractColorSpace {
     private OkHsl() {
         super("Ok HSL", Oklab.INSTANCE, ChannelLayout.of(
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound(),
-            Channel.of("Saturation", 0.0, 1.0).withRole(ChannelRole.SATURATION).withClamping(),
-            Channel.of("Lightness", 0.0, 1.0).withRole(ChannelRole.LIGHTNESS).withClamping().withBound()));
+            Channel.of("Saturation", 0.0, 1.0).withRole(ChannelRole.SATURATION),
+            Channel.of("Lightness", 0.0, 1.0).withRole(ChannelRole.LIGHTNESS).withBound()));
     }
 
     /** Polynomial approximation of ST_mid for a given hue direction. */

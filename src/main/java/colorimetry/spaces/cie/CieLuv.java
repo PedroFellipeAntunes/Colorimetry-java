@@ -27,7 +27,9 @@ import colorimetry.types.XyzLike;
  *
  * Nominal ranges of u* and v* come from the extent of the sRGB cube in
  * CIE Luv (8 bits per channel), symmetric at their largest magnitude and
- * rounded outward to 4 decimals.
+ * rounded outward to 4 decimals. The chroma and magnitude extents are
+ * measured the same way. On a parent with another white the ranges are the
+ * same numbers, not measured for it, and are not flagged nominal.
  */
 public final class CieLuv extends AbstractColorSpace implements LabLike {
     public static final CieLuv INSTANCE = new CieLuv(XyzD65.INSTANCE);
@@ -35,6 +37,10 @@ public final class CieLuv extends AbstractColorSpace implements LabLike {
     // Extent of the 8-bit sRGB cube: u* -83.067120 to 175.009822, v* -134.109866 to 107.418111
     private static final double U_MAX = 175.0099;
     private static final double V_MAX = 134.1099;
+
+    // Extent of the 8-bit sRGB cube: chroma 0 to 179.038097, magnitude 0 to 186.785520
+    private static final double CHROMA_EXTENT = 179.0381;
+    private static final double MAGNITUDE_EXTENT = 186.7856;
 
     // |L*| below this (1e-9 of its range) gives black: u* and v* there have no defined color
     private static final double LIGHTNESS_FLOOR = 1e-9 * 100.0;
@@ -130,5 +136,23 @@ public final class CieLuv extends AbstractColorSpace implements LabLike {
         double v = 13.0 * L * (vPrime - VN);
 
         return new double[] {L, u, v};
+    }
+
+    // ===== COLORSPACE OVERRIDES =====
+
+    /**
+     * @return {@value #CHROMA_EXTENT}, the largest chroma of the 8-bit sRGB cube in CIE Luv on CIE XYZ D65; on another white, the same values, not measured
+     */
+    @Override
+    public double chromaExtent() {
+        return CHROMA_EXTENT;
+    }
+
+    /**
+     * @return {@value #MAGNITUDE_EXTENT}, the largest magnitude of the 8-bit sRGB cube in CIE Luv on CIE XYZ D65; on another white, the same values, not measured
+     */
+    @Override
+    public double magnitudeExtent() {
+        return MAGNITUDE_EXTENT;
     }
 }

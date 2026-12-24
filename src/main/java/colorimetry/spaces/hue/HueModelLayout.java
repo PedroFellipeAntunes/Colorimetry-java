@@ -6,7 +6,7 @@ import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 
 /**
- * Layouts of the RGB hue models: hue on [0, 360] and two clamped channels
+ * Layouts of the RGB hue models: hue on [0, 360] and two channels
  * on [0, 100], each with the role its model gives it (HwB's whiteness and
  * blackness are not radial).
  * The space and its channels are bounded as the parent RGB space is: the
@@ -30,8 +30,8 @@ final class HueModelLayout {
      */
     static ChannelLayout ofRgb(String[] names, ChannelRole secondRole, ChannelRole thirdRole, boolean bounded) {
         Channel hue = Channel.of(names[0], 0.0, HUE_MAX).withRole(ChannelRole.HUE);
-        Channel second = Channel.of(names[1], 0.0, PERCENT).withRole(secondRole).withClamping();
-        Channel third = Channel.of(names[2], 0.0, PERCENT).withRole(thirdRole).withClamping();
+        Channel second = Channel.of(names[1], 0.0, PERCENT).withRole(secondRole);
+        Channel third = Channel.of(names[2], 0.0, PERCENT).withRole(thirdRole);
 
         return bounded
             ? ChannelLayout.of(hue.withBound(), second.withBound(), third.withBound())

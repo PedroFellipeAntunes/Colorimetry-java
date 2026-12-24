@@ -8,11 +8,11 @@ import colorimetry.types.PolarLabSpace;
  * every constructor argument.
  */
 final class SamplePolarSpace extends PolarLabSpace {
-    private SamplePolarSpace(String name, LabLike parent, LabLike defaultParent, String[] names, double chromaMax) {
-        super(name, parent, defaultParent, names, chromaMax);
+    private SamplePolarSpace(String name, LabLike parent, LabLike defaultParent, String[] names) {
+        super(name, parent, defaultParent, names);
     }
 
-    static SamplePolarSpace of(String name, LabLike parent, LabLike defaultParent, String[] names, double chromaMax) {
-        return new SamplePolarSpace(name, parent, defaultParent, names, chromaMax);
+    static SamplePolarSpace of(String name, LabLike parent, LabLike defaultParent, String[] names) {
+        return new SamplePolarSpace(name, parent, defaultParent, names);
     }
 }

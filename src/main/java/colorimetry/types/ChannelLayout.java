@@ -22,7 +22,7 @@ import java.util.Arrays;
  * needs a hue; a {@link ChannelRole#SATURATION} needs exactly one
  * {@link ChannelRole#LIGHTNESS} or {@link ChannelRole#VALUE}; whiteness
  * and blackness come together, with equal ranges, and need a hue; the hue
- * starts at 0 and does not clamp.
+ * starts at 0.
  */
 public final class ChannelLayout {
     private static final int NONE = -1;
@@ -128,8 +128,8 @@ public final class ChannelLayout {
         int whiteness = roleIndex[ChannelRole.WHITENESS.ordinal()];
         int blackness = roleIndex[ChannelRole.BLACKNESS.ordinal()];
 
-        if (hue != NONE && (channels[hue].min() != 0.0 || channels[hue].isClamped())) {
-            throw new IllegalArgumentException("The hue channel starts at 0 and wraps instead of clamping");
+        if (hue != NONE && channels[hue].min() != 0.0) {
+            throw new IllegalArgumentException("The hue channel starts at 0");
         }
 
         if (radial != NONE && hue == NONE) {
@@ -284,16 +284,6 @@ public final class ChannelLayout {
         }
 
         return radialIndex;
-    }
-
-    /**
-     * Returns true if channel i clamps to [0, 1] when normalized.
-     *
-     * @param i channel index
-     * @return true if channel i clamps to [0, 1] when normalized
-     */
-    public boolean isClamped(int i) {
-        return channels[i].isClamped();
     }
 
     /**

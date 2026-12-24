@@ -130,35 +130,23 @@ class AbstractColorSpaceTests {
 
     // ===== NORMALIZATION =====
 
-    static Stream<Named<Object[]>> scaledSpaces() {
-        int[] none = {};
-        int[] hueModel = {1, 2};
-
+    static Stream<Named<ColorSpace>> scaledSpaces() {
         return Stream.of(
-            new Object[] {Bt709.INSTANCE, none}, new Object[] {Bt709.INSTANCE.gamma(), none}, new Object[] {Smpte240m.INSTANCE, none},
-            new Object[] {Ryb.INSTANCE, none}, new Object[] {Cmy.INSTANCE, none}, new Object[] {Cmyk.INSTANCE, none},
-            new Object[] {AcesCg.INSTANCE, none}, new Object[] {Xyz.INSTANCE, none}, new Object[] {XyzD65.INSTANCE, none},
-            new Object[] {Xyy.INSTANCE, none}, new Object[] {LmsHpe.INSTANCE, none}, new Object[] {Xyb.INSTANCE, none},
-            new Object[] {CieLab.INSTANCE, none}, new Object[] {Oklab.INSTANCE, none}, new Object[] {ICtCp.INSTANCE, none},
-            new Object[] {IgPgTg.INSTANCE, none}, new Object[] {JzAzBz.INSTANCE, none}, new Object[] {Cam16Ucs.INSTANCE, none},
-            new Object[] {CieLch.INSTANCE, none}, new Object[] {CieLchuv.INSTANCE, none}, new Object[] {Cam16.INSTANCE, none},
-            new Object[] {Msh.INSTANCE, none}, new Object[] {Hct.INSTANCE, none},
-            new Object[] {Hsl.INSTANCE, hueModel}, new Object[] {Hsluv.INSTANCE, hueModel}, new Object[] {Hpluv.INSTANCE, hueModel},
-            new Object[] {OkHsl.INSTANCE, hueModel}, new Object[] {OkHsv.INSTANCE, hueModel})
-            .map(args -> Named.of(((ColorSpace) args[0]).displayName(), args));
+            Bt709.INSTANCE, Bt709.INSTANCE.gamma(), Smpte240m.INSTANCE, Ryb.INSTANCE, Cmy.INSTANCE, Cmyk.INSTANCE,
+            AcesCg.INSTANCE, Xyz.INSTANCE, XyzD65.INSTANCE, Xyy.INSTANCE, LmsHpe.INSTANCE, Xyb.INSTANCE, CieLab.INSTANCE,
+            Oklab.INSTANCE, ICtCp.INSTANCE, IgPgTg.INSTANCE, JzAzBz.INSTANCE, Cam16Ucs.INSTANCE, CieLch.INSTANCE,
+            CieLchuv.INSTANCE, Cam16.INSTANCE, Msh.INSTANCE, Hct.INSTANCE, Hsl.INSTANCE, Hsluv.INSTANCE, Hpluv.INSTANCE,
+            OkHsl.INSTANCE, OkHsv.INSTANCE)
+            .map(space -> Named.of(space.displayName(), space));
     }
 
-    // Same names, ranges, hue and clamped channels as the given space, on the base
-    private static SampleLayoutSpace mirrorOf(ColorSpace space, int[] clamped) {
+    // Same names, ranges and hue as the given space, on the base
+    private static SampleLayoutSpace mirrorOf(ColorSpace space) {
         int n = space.componentCount();
         Channel[] channels = new Channel[n];
 
         for (int i = 0; i < n; i++) {
             channels[i] = Channel.of(space.componentName(i, true), space.componentMin(i), space.componentMax(i));
-        }
-
-        for (int i : clamped) {
-            channels[i] = channels[i].withClamping();
         }
 
         if (space.isCylindrical()) {
@@ -173,9 +161,8 @@ class AbstractColorSpaceTests {
 
     @ParameterizedTest
     @MethodSource("scaledSpaces")
-    void normalizeAndDenormalizeMatchTodaysSpacesBitForBit(Object[] args) {
-        ColorSpace space = (ColorSpace) args[0];
-        SampleLayoutSpace mirror = mirrorOf(space, (int[]) args[1]);
+    void normalizeAndDenormalizeMatchTodaysSpacesBitForBit(ColorSpace space) {
+        SampleLayoutSpace mirror = mirrorOf(space);
         int n = space.componentCount();
 
         for (double a : SPECIAL) {
@@ -200,6 +187,7 @@ class AbstractColorSpaceTests {
         }
     }
 
+    // -0.0 stays -0.0 on a channel starting at 0; the hue wraps, which gives +0.0
     @Test
     void denormalizeKeepsNegativeZeroWhereTheChannelStartsAtZero() {
         ChannelLayout layout = ChannelLayout.of(
@@ -208,23 +196,35 @@ class AbstractColorSpaceTests {
             Channel.of("Signed", -1.0, 1.0));
         double[] raw = SampleLayoutSpace.fixed("Sample", XyzD65.INSTANCE, layout).denormalize(new double[] {-0.0, -0.0, -0.0});
 
-        assertEquals(Double.doubleToLongBits(-0.0), Double.doubleToLongBits(raw[0]));
+        assertEquals(Double.doubleToLongBits(0.0), Double.doubleToLongBits(raw[0]));
         assertEquals(Double.doubleToLongBits(-0.0), Double.doubleToLongBits(raw[1]));
 
         // A channel with another minimum goes through the range and the minimum
         assertEquals(-1.0, raw[2]);
     }
 
+    // Bounded or not, values outside the range map outside [0, 1], and denormalize gives them back
     @Test
-    void clampedChannelsStayInsideTheUnitInterval() {
-        ChannelLayout layout = ChannelLayout.of(Channel.of("A", -1.0, 1.0).withClamping(), Channel.of("B", 0.0, 4.0).withClamping());
+    void normalizeIsAffineWithoutAClamp() {
+        ChannelLayout layout = ChannelLayout.of(Channel.of("A", -1.0, 1.0).withBound(), Channel.of("B", 0.0, 4.0));
         SampleLayoutSpace space = SampleLayoutSpace.fixed("Sample", XyzD65.INSTANCE, layout);
 
-        assertArrayEquals(new double[] {1.0, 0.0}, space.normalize(new double[] {5.0, -3.0}));
-        assertArrayEquals(new double[] {0.0, 1.0}, space.normalize(new double[] {-5.0, 30.0}));
+        assertArrayEquals(new double[] {3.0, -0.75}, space.normalize(new double[] {5.0, -3.0}));
+        assertArrayEquals(new double[] {-2.0, 7.5}, space.normalize(new double[] {-5.0, 30.0}));
+        assertArrayEquals(new double[] {5.0, -3.0}, space.denormalize(new double[] {3.0, -0.75}));
+    }
 
-        // denormalize does not clamp, as the hue models do not
-        assertArrayEquals(new double[] {3.0, 8.0}, space.denormalize(new double[] {2.0, 2.0}));
+    // Every raw hue denormalize gives is in [0, 360)
+    @Test
+    void denormalizeWrapsTheHue() {
+        ChannelLayout layout = ChannelLayout.of(Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE), Channel.of("B", 0.0, 1.0));
+        SampleLayoutSpace space = SampleLayoutSpace.fixed("Sample", XyzD65.INSTANCE, layout);
+
+        assertEquals(0.0, space.denormalize(new double[] {1.0, 0.0})[0], 0.0);
+        assertEquals(180.0, space.denormalize(new double[] {1.5, 0.0})[0], 0.0);
+        assertEquals(270.0, space.denormalize(new double[] {-0.25, 0.0})[0], 0.0);
+        assertEquals(90.0, space.denormalize(new double[] {0.25, 0.0})[0], 0.0);
+        assertEquals(0.25, space.normalize(new double[] {450.0, 0.0})[0], 0.0);
     }
 
     @Test

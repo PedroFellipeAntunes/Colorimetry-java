@@ -12,8 +12,9 @@ import colorimetry.math.ColorMath;
  * neutral axis), 2 the hue angle in [0, 360). Every channel starts at 0;
  * lightness and hue are bounded, chroma is not.
  *
- * A subclass gives its name, parent, default parent, channel names and
- * chroma maximum. The lightness range is the parent's, read once at
+ * A subclass gives its name, parent, default parent and channel names.
+ * The lightness range is the parent's and the chroma range is the parent's
+ * chroma extent ({@link LabLike#chromaExtent()}), read once at
  * construction. The conversion, scaling and channel layout are fixed here,
  * so every polar form converts the same way.
  */
@@ -28,21 +29,21 @@ public abstract class PolarLabSpace extends AbstractColorSpace {
      * @param parent Lab-like space this polar form derives from
      * @param defaultParent parent for which the name stands alone
      * @param names full channel names: lightness, chroma, hue
-     * @param chromaMax chroma maximum
      * @throws IllegalArgumentException if an argument is null or names does
      *         not have 3 elements
      */
-    protected PolarLabSpace(String name, LabLike parent, LabLike defaultParent, String[] names, double chromaMax) {
-        super(name, parent, defaultParent, LabLike.class, layoutOf(parent, defaultParent, names, chromaMax));
+    protected PolarLabSpace(String name, LabLike parent, LabLike defaultParent, String[] names) {
+        super(name, parent, defaultParent, LabLike.class, layoutOf(parent, names));
     }
 
     /**
      * Lightness in the parent's lightness range, bounded when the parent's
-     * is; chroma in [0, chromaMax], not bounded; hue in [0, 360), bounded.
-     * Lightness has a nominal range when the parent's has; chroma when the
-     * parent is the default one, for which chromaMax was measured.
+     * is; chroma in [0, the parent's chroma extent], not bounded; hue in
+     * [0, 360), bounded. Lightness has a nominal range when the parent's
+     * has; chroma when the parent's opponent channels have, whose extent
+     * the parent's chroma extent is.
      */
-    private static ChannelLayout layoutOf(LabLike parent, LabLike defaultParent, String[] names, double chromaMax) {
+    private static ChannelLayout layoutOf(LabLike parent, String[] names) {
         if (parent == null) {
             throw new IllegalArgumentException("Parent must not be null");
         }
@@ -52,11 +53,11 @@ public abstract class PolarLabSpace extends AbstractColorSpace {
         }
 
         Channel lightness = Channel.of(names[0], 0.0, parent.componentMax(0)).withRole(ChannelRole.LIGHTNESS);
-        Channel chroma = Channel.of(names[1], 0.0, chromaMax).withRole(ChannelRole.RADIAL);
+        Channel chroma = Channel.of(names[1], 0.0, parent.chromaExtent()).withRole(ChannelRole.RADIAL);
 
         lightness = parent.isChannelBounded(0) ? lightness.withBound() : lightness;
         lightness = parent.isRangeNominal(0) ? lightness.withNominalRange() : lightness;
-        chroma = parent == defaultParent ? chroma.withNominalRange() : chroma;
+        chroma = parent.isRangeNominal(1) && parent.isRangeNominal(2) ? chroma.withNominalRange() : chroma;
 
         return ChannelLayout.of(lightness, chroma, Channel.of(names[2], 0.0, FULL_TURN).withRole(ChannelRole.HUE).withBound());
     }

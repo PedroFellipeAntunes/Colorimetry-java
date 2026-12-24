@@ -50,7 +50,6 @@ public abstract class AbstractColorSpace implements ColorSpace {
     private final double[] maxs;
     private final double[] ranges;
     private final boolean[] zeroMin;
-    private final boolean[] clamped;
     private final boolean bounded;
     private final boolean[] channelBounded;
 
@@ -118,7 +117,6 @@ public abstract class AbstractColorSpace implements ColorSpace {
         this.maxs = new double[count];
         this.ranges = new double[count];
         this.zeroMin = new boolean[count];
-        this.clamped = new boolean[count];
         this.channelBounded = new boolean[count];
         this.bounded = layout.isBounded();
 
@@ -127,7 +125,6 @@ public abstract class AbstractColorSpace implements ColorSpace {
             maxs[i] = layout.max(i);
             ranges[i] = maxs[i] - mins[i];
             zeroMin[i] = mins[i] == 0.0;
-            clamped[i] = layout.isClamped(i);
             channelBounded[i] = layout.isChannelBounded(i);
         }
 
@@ -527,9 +524,10 @@ public abstract class AbstractColorSpace implements ColorSpace {
 
     /**
      * Maps raw values to [0, 1] per channel: the hue channel wraps into
-     * [0, max) and is divided by max; a channel starting at 0 is divided by
-     * its maximum; any other channel is offset by its minimum and divided by
-     * its range; clamped channels are then limited to [0, 1].
+     * [0, max) and is divided by max; every other channel is the affine map
+     * of [min, max] to [0, 1], without a clamp, so values outside the range
+     * map outside [0, 1]. A channel starting at 0 is divided by its maximum,
+     * so -0.0 stays -0.0.
      *
      * @param raw raw values, one per channel
      * @return new array of normalized values
@@ -546,9 +544,10 @@ public abstract class AbstractColorSpace implements ColorSpace {
     }
 
     /**
-     * Inverse of {@link #normalize(double[])} without the clamp: the hue
-     * channel and channels starting at 0 are multiplied by their maximum
-     * (so -0.0 stays -0.0), any other channel by its range plus its minimum.
+     * Inverse of {@link #normalize(double[])}: the hue channel is multiplied
+     * by its maximum and wrapped into [0, max), so every raw hue is in
+     * [0, 360); a channel starting at 0 is multiplied by its maximum (so
+     * -0.0 stays -0.0), any other channel by its range plus its minimum.
      *
      * @param normalized normalized values, one per channel
      * @return new array of raw values
@@ -697,13 +696,15 @@ public abstract class AbstractColorSpace implements ColorSpace {
             return ColorMath.wrap(x, maxs[i]) / maxs[i];
         }
 
-        double v = zeroMin[i] ? x / maxs[i] : (x - mins[i]) / ranges[i];
-
-        return clamped[i] ? ColorMath.clamp(v, 0.0, 1.0) : v;
+        return zeroMin[i] ? x / maxs[i] : (x - mins[i]) / ranges[i];
     }
 
     private double denormalizeChannel(int i, double n) {
-        if (layout.role(i) == ChannelRole.HUE || zeroMin[i]) {
+        if (layout.role(i) == ChannelRole.HUE) {
+            return ColorMath.wrap(n * maxs[i], maxs[i]);
+        }
+
+        if (zeroMin[i]) {
             return n * maxs[i];
         }
 

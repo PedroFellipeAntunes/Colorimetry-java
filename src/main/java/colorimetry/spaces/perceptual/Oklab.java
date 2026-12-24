@@ -36,6 +36,10 @@ public final class Oklab extends LmsOpponentSpace implements LabLike {
     private static final double A_MAX = 0.2763;
     private static final double B_MAX = 0.3116;
 
+    // Extent of the 8-bit sRGB cube: chroma 0 to 0.322491, magnitude 0 to 1 (white)
+    private static final double CHROMA_EXTENT = 0.3225;
+    private static final double MAGNITUDE_EXTENT = 1.0;
+
     // CSS Color 4 section 19 (XYZ_to_OKLab): XYZ D65 to LMS in double precision
     private static final double[][] XYZ_TO_LMS = {
         {0.8190224379967030, 0.3619062600528904, -0.1288737815209879},
@@ -132,4 +136,20 @@ public final class Oklab extends LmsOpponentSpace implements LabLike {
     }
 
     // ===== COLORSPACE OVERRIDES =====
+
+    /**
+     * @return {@value #CHROMA_EXTENT}, the largest chroma of the 8-bit sRGB cube in OK Lab
+     */
+    @Override
+    public double chromaExtent() {
+        return CHROMA_EXTENT;
+    }
+
+    /**
+     * @return {@value #MAGNITUDE_EXTENT}, the largest magnitude of the 8-bit sRGB cube in OK Lab
+     */
+    @Override
+    public double magnitudeExtent() {
+        return MAGNITUDE_EXTENT;
+    }
 }

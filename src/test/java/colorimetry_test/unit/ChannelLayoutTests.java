@@ -44,7 +44,6 @@ class ChannelLayoutTests {
         assertEquals(-128.0, channel.min());
         assertEquals(127.0, channel.max());
         assertEquals(ChannelRole.NONE, channel.role());
-        assertFalse(channel.isClamped());
         assertFalse(channel.isBounded());
         assertFalse(channel.isRangeNominal());
         assertFalse(channel.isRounded());
@@ -67,7 +66,6 @@ class ChannelLayoutTests {
         assertEquals("L*", base.withShortName("L*").shortName());
         assertEquals("Lightness", base.withShortName("L*").name());
         assertEquals(ChannelRole.RADIAL, base.withRole(ChannelRole.RADIAL).role());
-        assertTrue(base.withClamping().isClamped());
         assertTrue(base.withBound().isBounded());
         assertTrue(base.withNominalRange().isRangeNominal());
         assertTrue(base.withRounding().isRounded());
@@ -94,7 +92,6 @@ class ChannelLayoutTests {
         assertEquals(Channel.of("Green-Red", -128.0, 127.0), layout.channel(1));
         assertFalse(layout.isCylindrical());
         assertFalse(layout.hasRadialChannel());
-        assertFalse(layout.isClamped(0));
         assertFalse(layout.isChannelBounded(0));
         assertFalse(layout.isBounded());
         assertFalse(layout.rounds());
@@ -149,9 +146,6 @@ class ChannelLayoutTests {
 
         // The hue rule of normalize needs a hue channel starting at 0
         assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(Channel.of("Hue", -1.0, 359.0).withRole(ChannelRole.HUE)));
-
-        // A hue wraps, it never clamps
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(hue().withClamping()));
     }
 
     @Test
@@ -216,13 +210,11 @@ class ChannelLayoutTests {
     }
 
     @Test
-    void clampNominalAndRoundingAreRecorded() {
-        Channel a = Channel.of("A", 0.0, 1.0).withClamping().withRounding();
+    void nominalAndRoundingAreRecorded() {
+        Channel a = Channel.of("A", 0.0, 1.0).withRounding();
         Channel b = Channel.of("B", 0.0, 1.0).withNominalRange().withRounding();
         ChannelLayout layout = ChannelLayout.of(a, b);
 
-        assertTrue(layout.isClamped(0));
-        assertFalse(layout.isClamped(1));
         assertFalse(layout.isRangeNominal(0));
         assertTrue(layout.isRangeNominal(1));
         assertTrue(layout.rounds());

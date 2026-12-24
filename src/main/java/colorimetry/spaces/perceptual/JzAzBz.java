@@ -39,6 +39,10 @@ public final class JzAzBz extends LmsOpponentSpace implements LabLike {
     private static final double AZ_MAX = 0.1297;
     private static final double BZ_MAX = 0.1859;
 
+    // Extent of the 8-bit sRGB cube: chroma 0 to 0.190290, magnitude 0 to 0.250837
+    private static final double CHROMA_EXTENT = 0.1903;
+    private static final double MAGNITUDE_EXTENT = 0.2509;
+
     // Jz adjustment constants, Eq. (12)
     private static final double D = -0.56;
     private static final double D0 = 1.6295499532821566e-11;
@@ -103,4 +107,20 @@ public final class JzAzBz extends LmsOpponentSpace implements LabLike {
     }
 
     // ===== COLORSPACE OVERRIDES =====
+
+    /**
+     * @return {@value #CHROMA_EXTENT}, the largest chroma of the 8-bit sRGB cube in JzAzBz
+     */
+    @Override
+    public double chromaExtent() {
+        return CHROMA_EXTENT;
+    }
+
+    /**
+     * @return {@value #MAGNITUDE_EXTENT}, the largest magnitude of the 8-bit sRGB cube in JzAzBz
+     */
+    @Override
+    public double magnitudeExtent() {
+        return MAGNITUDE_EXTENT;
+    }
 }
