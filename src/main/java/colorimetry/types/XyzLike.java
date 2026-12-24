@@ -5,7 +5,7 @@ import colorimetry.ColorSpace;
 /**
  * Interface for adapted XYZ color spaces that carry a reference white point.
  *
- * Implemented by Xyz variants. The {@link #referenceWhite()} method
+ * Implemented by the adapted XYZ spaces. The {@link #referenceWhite()} method
  * returns the tristimulus values of the adapted illuminant, allowing child
  * spaces like CIE Lab and CIE Luv to extract Xn, Yn, Zn generically
  * without hardcoding a specific illuminant.

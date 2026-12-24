@@ -2,7 +2,7 @@ package colorimetry_test;
 
 import colorimetry.*;
 import colorimetry.registry.ColorSpaceRegistry;
-import colorimetry.spaces.xyz.Xyz;
+import colorimetry.spaces.xyz.XyzE;
 import colorimetry_test.utils.*;
 
 import java.util.ArrayList;
@@ -20,7 +20,7 @@ import java.util.Map;
 public final class ColorSpaceTreeTest {
     /**
      * Builds the parent-children map from the registry and prints the tree
-     * starting from the absolute Xyz root.
+     * starting from the absolute XyzE root.
      *
      * @param args unused
      */
@@ -30,8 +30,8 @@ public final class ColorSpaceTreeTest {
         // Print header
         System.out.println("Color Space Tree");
         System.out.println();
-        System.out.println(formatNode(Xyz.INSTANCE));
-        printChildren(Xyz.INSTANCE, children, "");
+        System.out.println(formatNode(XyzE.INSTANCE));
+        printChildren(XyzE.INSTANCE, children, "");
 
         // Summary
         List<ColorSpace> all = ColorSpaceRegistry.INSTANCE.getEntries();

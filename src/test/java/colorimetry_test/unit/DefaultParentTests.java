@@ -1,7 +1,7 @@
 package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
-import colorimetry.grayscale.simple.LightnessHsl;
+import colorimetry.grayscale.channel.HslLightness;
 import colorimetry.spaces.hue.Hcb;
 import colorimetry.spaces.hue.Hcl;
 import colorimetry.spaces.hue.Hcy;
@@ -56,7 +56,7 @@ class DefaultParentTests {
 
     @Test
     void defaultParentsAreTheDocumentedOnes() {
-        // README: HCY uses BT.601 Gamma (its luma weights), the others BT.709 Gamma
+        // README: HCY uses BT.601 Gamma (its luma weights), the others sRGB
         assertSame(Bt601.INSTANCE.gamma(), Hcy.INSTANCE.parentSpace(), "HCY");
 
         for (ColorSpace space : new ColorSpace[] {Hsb.INSTANCE, Hsl.INSTANCE, Hsi.INSTANCE, Hcb.INSTANCE, Hcl.INSTANCE, Hwb.INSTANCE, Hsp.INSTANCE, Cmy.INSTANCE}) {
@@ -81,8 +81,8 @@ class DefaultParentTests {
 
     @Test
     void lightnessHslOfRed() {
-        // (max + min) / 2 of gamma channels; BT.709 Gamma rounds 127.5 to 128
-        double gray = ColorValue.of(Bt709.INSTANCE.gamma(), 255, 0, 0).toGrayscale(LightnessHsl.INSTANCE).get(0);
+        // (max + min) / 2 of gamma channels; sRGB rounds 127.5 to 128
+        double gray = ColorValue.of(Bt709.INSTANCE.gamma(), 255, 0, 0).toGrayscale(HslLightness.INSTANCE).get(0);
 
         assertEquals(127.5, gray, 0.5);
     }

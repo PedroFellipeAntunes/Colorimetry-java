@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 /**
- * Iterates the BT.709 Gamma cube in normalized steps, converts each sample to a
+ * Iterates the sRGB cube in normalized steps, converts each sample to a
  * target color space, and writes a CSV with the normalized coordinates.
  *
  * First line is a metadata comment:
@@ -21,7 +21,7 @@ import java.util.stream.IntStream;
  *
  * Output columns: x;y;z;r;g;b
  *   - x, y, z: normalized [0,1] coordinates in the target space
- *   - r, g, b: original BT.709 Gamma values (0-255)
+ *   - r, g, b: original sRGB values (0-255)
  *
  * Output: color_tests/gamut/gamut_{spaceName}.csv
  *

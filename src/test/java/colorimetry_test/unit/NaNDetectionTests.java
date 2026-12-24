@@ -348,7 +348,7 @@ class NaNDetectionTests {
         String message = e.getMessage();
 
         assertTrue(message.contains("BrokenSpace.fromParent()"), () -> "Step missing from message: " + message);
-        assertTrue(message.contains("BT.709 Gamma -> BT.709 Linear -> CIE XYZ D65 -> BrokenSpace"), () -> "Chain missing from message: " + message);
+        assertTrue(message.contains("sRGB -> BT.709 Linear -> CIE XYZ D65 -> BrokenSpace"), () -> "Chain missing from message: " + message);
     }
 
     @Test

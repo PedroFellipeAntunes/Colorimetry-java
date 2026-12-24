@@ -11,7 +11,7 @@ package colorimetry.spaces.xyz;
  * including CIE Lab, CIE LCh, and ProPhoto RGB. Also the standard white
  * point for the ICC Profile Connection Space (PCS).
  *
- * Conversion to the absolute Xyz root uses Bradford chromatic adaptation
+ * Conversion to the absolute XyzE root uses Bradford chromatic adaptation
  * from D50 to Illuminant E.
  */
 public final class XyzD50 extends AdaptedXyzSpace {

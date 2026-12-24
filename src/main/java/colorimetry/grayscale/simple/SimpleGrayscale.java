@@ -4,7 +4,7 @@ import colorimetry.grayscale.AbstractGrayscale;
 import colorimetry.spaces.rgb.Bt709;
 
 /**
- * A grayscale computed from the three channels of BT.709 Gamma. A subclass
+ * A grayscale computed from the three channels of sRGB. A subclass
  * gives the display name and the computation.
  */
 abstract class SimpleGrayscale extends AbstractGrayscale {

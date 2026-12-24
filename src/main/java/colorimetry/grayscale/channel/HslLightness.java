@@ -1,4 +1,4 @@
-package colorimetry.grayscale.simple;
+package colorimetry.grayscale.channel;
 
 import colorimetry.grayscale.ChannelGrayscale;
 import colorimetry.grayscale.ChannelGrayscaleFill;
@@ -12,10 +12,10 @@ import colorimetry.spaces.hue.Hsl;
  *
  * Uses the Lightness channel of HSL: (max + min) / 2.
  */
-public final class LightnessHsl extends ChannelGrayscale {
-    public static final LightnessHsl INSTANCE = new LightnessHsl();
+public final class HslLightness extends ChannelGrayscale {
+    public static final HslLightness INSTANCE = new HslLightness();
 
-    private LightnessHsl() {
-        super(Hsl.INSTANCE, 2, ChannelGrayscaleFill.ZERO_OTHERS, "Lightness (HSL)");
+    private HslLightness() {
+        super(Hsl.INSTANCE, 2, ChannelGrayscaleFill.ZERO_OTHERS, "HSL Lightness");
     }
 }

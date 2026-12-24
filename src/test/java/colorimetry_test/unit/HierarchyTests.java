@@ -5,7 +5,7 @@ import colorimetry.engine.ColorConverter;
 import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.perceptual.Msh;
 import colorimetry.spaces.rgb.Bt709;
-import colorimetry.spaces.xyz.Xyz;
+import colorimetry.spaces.xyz.XyzE;
 import colorimetry.types.RgbLike;
 import colorimetry_test.utils.ColorTestUtil;
 import colorimetry_test.utils.TestSpaces;
@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 /**
  * Structure of the color space hierarchy and registry.
  *
- * Every registered space must reach the Xyz root without loops, have a
+ * Every registered space must reach the XyzE root without loops, have a
  * registered parent, and have a unique display name. RGB spaces must expose
  * consistent linear and gamma variants.
  *
@@ -77,21 +77,21 @@ class HierarchyTests {
                 fail("Loop in parent chain of " + space.displayName() + " at " + current.displayName());
             }
 
-            if (current == Xyz.INSTANCE) {
+            if (current == XyzE.INSTANCE) {
                 return;
             }
 
             current = current.parentSpace();
         }
 
-        fail("Parent chain of " + space.displayName() + " ends without reaching the Xyz root");
+        fail("Parent chain of " + space.displayName() + " ends without reaching the XyzE root");
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("registeredSpaces")
     void parentIsRegistered(ColorSpace space) {
         ColorSpace parent = space.parentSpace();
-        boolean known = parent == Xyz.INSTANCE || ColorSpaceRegistry.INSTANCE.contains(parent);
+        boolean known = parent == XyzE.INSTANCE || ColorSpaceRegistry.INSTANCE.contains(parent);
 
         assertTrue(known, () -> space.displayName() + " has unregistered parent " + parent.displayName());
     }

@@ -10,7 +10,7 @@ package colorimetry.spaces.xyz;
  * This white point approximates the spectral output of xenon arc lamps used in
  * theatrical digital cinema projectors.
  *
- * Conversion to the absolute Xyz root uses Bradford chromatic adaptation
+ * Conversion to the absolute XyzE root uses Bradford chromatic adaptation
  * from DCI to Illuminant E.
  */
 public final class XyzDci extends AdaptedXyzSpace {

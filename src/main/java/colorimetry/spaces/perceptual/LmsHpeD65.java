@@ -16,8 +16,8 @@ import colorimetry.types.ChannelLayout;
  * Models the response of the three cone types in the human retina:
  * L (long, red), M (medium, green), S (short, blue).
  */
-public final class LmsHpe extends AbstractColorSpace {
-    public static final LmsHpe INSTANCE = new LmsHpe();
+public final class LmsHpeD65 extends AbstractColorSpace {
+    public static final LmsHpeD65 INSTANCE = new LmsHpeD65();
 
     // XYZ D65 -> LMS (Hunt-Pointer-Estevez)
     private static final double[][] XYZ_TO_LMS = {
@@ -29,8 +29,8 @@ public final class LmsHpe extends AbstractColorSpace {
     // LMS -> XYZ D65
     private static final double[][] LMS_TO_XYZ = ColorMath.invert(XYZ_TO_LMS);
 
-    private LmsHpe() {
-        super("LMS (HPE)", XyzD65.INSTANCE, ChannelLayout.of(Channel.of("Long", 0.0, 1.0), Channel.of("Medium", 0.0, 1.0), Channel.of("Short", 0.0, 1.0)));
+    private LmsHpeD65() {
+        super("LMS HPE D65", XyzD65.INSTANCE, ChannelLayout.of(Channel.of("Long", 0.0, 1.0), Channel.of("Medium", 0.0, 1.0), Channel.of("Short", 0.0, 1.0)));
     }
 
     // ===== PARENT HIERARCHY =====

@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AchromaticRuleTests {
     // Spaces whose white has a radial value by definition (incomplete adaptation, white not neutral)
-    private static final Set<String> WHITE_HAS_CHROMA = new HashSet<>(Arrays.asList("CAM16", "CAM02", "HCT", "ZCAM", "JzCzHz"));
+    private static final Set<String> WHITE_HAS_CHROMA = new HashSet<>(Arrays.asList("CAM16", "CIECAM02", "HCT", "ZCAM", "JzCzHz"));
 
     /**
      * @return every registered space with a radial channel
@@ -72,7 +72,7 @@ class AchromaticRuleTests {
     @Test
     void modelRadialValuesOfWhiteStay() {
         assertEquals(1.7137500927809795, whiteIn("CAM16")[1], 1e-12, "CAM16 white chroma");
-        assertEquals(1.7519410029998252, whiteIn("CAM02")[1], 1e-12, "CAM02 white chroma");
+        assertEquals(1.7519410029998252, whiteIn("CIECAM02")[1], 1e-12, "CIECAM02 white chroma");
         assertEquals(2.869035203677322, whiteIn("HCT")[1], 1e-12, "HCT white chroma");
         assertEquals(0.3794407666995144, whiteIn("ZCAM")[1], 1e-12, "ZCAM white colorfulness");
         assertEquals(1.9873933566668563e-4, whiteIn("JzCzHz")[1], 1e-16, "JzCzHz white chroma");

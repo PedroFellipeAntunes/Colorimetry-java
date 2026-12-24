@@ -7,7 +7,7 @@ import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 
 /**
- * The uniform color spaces built on an appearance model (CAM02 UCS, CAM16
+ * The uniform color spaces built on an appearance model (CAM02-UCS, CAM16
  * UCS): compressed lightness J' in [0, 100], bounded, and the opponent
  * coordinates a' and b' in [-100, 100], unbounded. Both spaces have the same
  * channels, ranges and compression; only the parent model differs, and

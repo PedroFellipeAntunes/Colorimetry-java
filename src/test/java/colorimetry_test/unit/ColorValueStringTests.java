@@ -18,12 +18,12 @@ class ColorValueStringTests {
         String gamma = ColorValue.of(Bt709.INSTANCE.gamma(), 255, 0, 0).toString();
         String linear = ColorValue.of(Bt709.INSTANCE, 255, 0, 0).toString();
 
-        assertTrue(gamma.startsWith("BT.709 Gamma["), gamma);
+        assertTrue(gamma.startsWith("sRGB["), gamma);
         assertTrue(linear.startsWith("BT.709 Linear["), linear);
     }
 
     @Test
     void endsWithTheAlpha() {
-        assertEquals("BT.709 Gamma[255.0, 0.0, 0.0] alpha=1.0", ColorValue.of(Bt709.INSTANCE.gamma(), 255, 0, 0).toString());
+        assertEquals("sRGB[255.0, 0.0, 0.0] alpha=1.0", ColorValue.of(Bt709.INSTANCE.gamma(), 255, 0, 0).toString());
     }
 }

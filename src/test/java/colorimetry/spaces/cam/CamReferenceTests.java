@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * above; the third uses colour-science's sRGB conditions
  * (CAM_KWARGS_CIECAM02_sRGB, ciecam02.py lines 154-159): white D65 at
  * xy (0.3127, 0.3290), La 64 / pi * 0.2, Yb 20, average surround. The
- * transcription has no CAM16-UCS example: CAM16 UCS shares the compression.
+ * transcription has no CAM16-UCS example: CAM16-UCS shares the compression.
  */
 class CamReferenceTests {
     private static final double[] XYZ = {0.1901, 0.2000, 0.2178};

@@ -11,7 +11,7 @@ package colorimetry.spaces.cam;
  * colorfulness M' and hue h).
  *
  * Nominal ranges of the unbounded channels come from the extent of the sRGB
- * cube in CAM16 UCS (8 bits per channel): opponent channels symmetric at their
+ * cube in CAM16-UCS (8 bits per channel): opponent channels symmetric at their
  * largest magnitude, other channels from 0 to their maximum, rounded outward
  * to 4 decimals.
  */
@@ -23,6 +23,6 @@ public final class Cam16Ucs extends CamUcsSpace {
     public static final Cam16Ucs INSTANCE = new Cam16Ucs();
 
     private Cam16Ucs() {
-        super("CAM16 UCS", Cam16.INSTANCE, A_MAX, B_MAX, true);
+        super("CAM16-UCS", Cam16.INSTANCE, A_MAX, B_MAX, true);
     }
 }

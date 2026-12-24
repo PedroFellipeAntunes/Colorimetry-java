@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 /**
  * Round-trip accuracy for every registered color space.
  *
- * Samples the BT.709 Gamma cube, converts each sample to the target space
+ * Samples the sRGB cube, converts each sample to the target space
  * and back, and fails if any sample throws or if the space gets a FAIL
  * result (large errors not explained by gamut clipping). Uses the same
  * measurement and thresholds as RoundTripTest via {@link RoundTrip}.
@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
  * New spaces are covered automatically once registered.
  */
 class RoundTripTests {
-    /** BT.709 Gamma cube step (17 = 4096 samples), same as RoundTripTest. */
+    /** sRGB cube step (17 = 4096 samples), same as RoundTripTest. */
     private static final int STEP = 17;
 
     private static final CubeSampler SAMPLER = new CubeSampler(STEP);
@@ -42,7 +42,7 @@ class RoundTripTests {
         return TestSpaces.registered();
     }
 
-    @ParameterizedTest(name = "BT.709 Gamma <-> {0}")
+    @ParameterizedTest(name = "sRGB <-> {0}")
     @MethodSource("registeredSpaces")
     void roundTripDoesNotFail(ColorSpace target) {
         RoundTripResult result = RoundTrip.run(Bt709.INSTANCE.gamma(), target, SAMPLER, false);

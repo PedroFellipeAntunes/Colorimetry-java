@@ -9,7 +9,7 @@ import colorimetry.math.ColorMath;
  * {@link colorimetry.types.ChannelLayout} given at construction.
  *
  * Parent hierarchy:
- *   All spaces descend from Xyz (the root). Each child declares parentSpace(),
+ *   All spaces descend from XyzE (the root). Each child declares parentSpace(),
  *   toParent() and fromParent(). Conversions walk up to the Lowest Common
  *   Ancestor (LCA) and back down, handled by {@link colorimetry.engine.ColorConverter}.
  *

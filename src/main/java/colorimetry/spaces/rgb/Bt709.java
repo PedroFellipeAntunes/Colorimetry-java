@@ -28,7 +28,7 @@ public final class Bt709 extends RgbConversionSpace implements RgbLike {
 
     private Bt709(Bt709 linear) {
         // Transfer function, sRGB piecewise curve (IEC 61966-2-1)
-        super("BT.709 Gamma", linear, DisplayRgb.encoded(TransferCurve.SRGB), DisplayRgb.LAYOUT);
+        super("sRGB", linear, DisplayRgb.encoded(TransferCurve.SRGB), DisplayRgb.LAYOUT);
     }
 
     @Override

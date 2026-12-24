@@ -2,7 +2,7 @@ package colorimetry_test.utils;
 
 import colorimetry.ColorSpace;
 import colorimetry.registry.ColorSpaceRegistry;
-import colorimetry.spaces.xyz.Xyz;
+import colorimetry.spaces.xyz.XyzE;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -22,13 +22,13 @@ public final class TreeUtil {
 
     /**
      * Builds a directed parent to children map from the registry.
-     * The root (Xyz) is always included as a key.
+     * The root (XyzE) is always included as a key.
      *
      * @return ordered map of parent to list of children
      */
     public static Map<ColorSpace, List<ColorSpace>> buildTree() {
         Map<ColorSpace, List<ColorSpace>> tree = new LinkedHashMap<>();
-        tree.put(Xyz.INSTANCE, new ArrayList<>());
+        tree.put(XyzE.INSTANCE, new ArrayList<>());
 
         for (ColorSpace space : ColorSpaceRegistry.INSTANCE.getEntries()) {
             tree.putIfAbsent(space, new ArrayList<>());
@@ -50,7 +50,7 @@ public final class TreeUtil {
      */
     public static Map<ColorSpace, List<ColorSpace>> buildAdjacency() {
         Map<ColorSpace, List<ColorSpace>> adj = new HashMap<>();
-        adj.put(Xyz.INSTANCE, new ArrayList<>());
+        adj.put(XyzE.INSTANCE, new ArrayList<>());
 
         for (ColorSpace space : ColorSpaceRegistry.INSTANCE.getEntries()) {
             adj.putIfAbsent(space, new ArrayList<>());
@@ -147,7 +147,7 @@ public final class TreeUtil {
      * @return {endpointA, endpointB} the most distant pair
      */
     public static ColorSpace[] findDiameter(Map<ColorSpace, List<ColorSpace>> adj) {
-        ColorSpace a = bfsFarthest(Xyz.INSTANCE, adj);
+        ColorSpace a = bfsFarthest(XyzE.INSTANCE, adj);
         ColorSpace b = bfsFarthest(a, adj);
 
         return new ColorSpace[] {a, b};

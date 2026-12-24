@@ -25,7 +25,7 @@ public final class GrayscaleRegistry {
         INSTANCE.register(Median.INSTANCE);
         INSTANCE.register(Max.INSTANCE);
         INSTANCE.register(Min.INSTANCE);
-        INSTANCE.register(LightnessHsl.INSTANCE);
+        INSTANCE.register(HslLightness.INSTANCE);
 
         // Weighted luma
         INSTANCE.register(Bt601Luma.INSTANCE);

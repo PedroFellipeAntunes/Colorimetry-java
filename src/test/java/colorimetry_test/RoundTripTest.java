@@ -25,9 +25,9 @@ import java.util.List;
  * Output: console only.
  *
  * Usage:
- *   java RoundTripTest                                    BT.709 Gamma to all, step=17
+ *   java RoundTripTest                                    sRGB to all, step=17
  *   java RoundTripTest "BT.2020 Linear"                   BT.2020 Linear to all
- *   java RoundTripTest "BT.2020 Linear" "BT.709 Gamma"    BT.2020 Linear to BT.709 Gamma (detailed)
+ *   java RoundTripTest "BT.2020 Linear" "sRGB"    BT.2020 Linear to sRGB (detailed)
  *   java RoundTripTest "BT.2020 Linear" "" 5              BT.2020 Linear to all, step=5
  */
 public final class RoundTripTest {

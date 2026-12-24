@@ -20,7 +20,7 @@ public final class BenchmarkSamples {
     private BenchmarkSamples() {}
 
     /**
-     * Returns the sRGB (BT.709 Gamma) sample values in [0, 255].
+     * Returns the sRGB sample values in [0, 255].
      *
      * @return COUNT raw sRGB triples
      */

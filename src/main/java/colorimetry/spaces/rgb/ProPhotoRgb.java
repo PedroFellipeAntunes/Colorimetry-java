@@ -14,7 +14,7 @@ import colorimetry.types.RgbLike;
  *
  * Note: parent is XyzD50 (not XyzD65) because ProPhoto is defined under
  * D50 illuminant. Chromatic adaptation to D65 happens via Bradford in the
- * XyzD50 to Xyz to XyzD65 path.
+ * XyzD50 to XyzE to XyzD65 path.
  *
  * Usage:
  *   ColorValue.of(ProPhotoRgb.INSTANCE, linearValues);

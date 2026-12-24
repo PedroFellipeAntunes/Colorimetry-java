@@ -10,7 +10,7 @@ package colorimetry.spaces.xyz;
  * Parent of all color spaces that reference D65 as their adapted white point,
  * including sRGB/BT.709, Display P3, Adobe RGB, OkLab, CIE Luv, and others.
  *
- * Conversion to the absolute Xyz root uses Bradford chromatic adaptation
+ * Conversion to the absolute XyzE root uses Bradford chromatic adaptation
  * from D65 to Illuminant E.
  */
 public final class XyzD65 extends AdaptedXyzSpace {

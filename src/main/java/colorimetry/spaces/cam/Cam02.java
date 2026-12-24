@@ -20,7 +20,7 @@ import colorimetry.types.XyzLike;
  * CIECAM02 uses MCAT02 for chromatic adaptation and then converts to
  * Hunt-Pointer-Estévez (HPE) space for post-adaptation compression.
  *
- * The nominal range of chroma comes from the extent of the sRGB cube in CAM02
+ * The nominal range of chroma comes from the extent of the sRGB cube in CIECAM02
  * (8 bits per channel): 0 to its maximum, rounded outward to 4 decimals.
  */
 public final class Cam02 extends CieCamSpace {
@@ -40,26 +40,26 @@ public final class Cam02 extends CieCamSpace {
     static final double[][] MCAT02_INV = ColorMath.invert(MCAT02);
 
     // Hunt-Pointer-Estévez (HPE) matrix for post-adaptation
-    private static final double[][] MHPE = {
+    private static final double[][] MHPE_E = {
         { 0.38971, 0.68898, -0.07868},
         {-0.22981, 1.18340,  0.04641},
         { 0.00000, 0.00000,  1.00000}
     };
 
     // HPE inverse matrix, derived
-    private static final double[][] MHPE_INV = ColorMath.invert(MHPE);
+    private static final double[][] MHPE_E_INV = ColorMath.invert(MHPE_E);
 
     public static final Cam02 INSTANCE = new Cam02(XyzD65.INSTANCE, ViewingConditions.DEFAULT);
 
     /**
-     * A CAM02 under other viewing conditions, for the published worked
+     * A CIECAM02 under other viewing conditions, for the published worked
      * examples; the public instance uses D65 and the default conditions.
      *
      * @param parent adopted white, as an XYZ space
      * @param conditions viewing conditions
      */
     Cam02(XyzLike parent, ViewingConditions conditions) {
-        super("CAM02", parent, conditions, MCAT02, Cam02::hpeOf, C_MAX, parent == XyzD65.INSTANCE && conditions == ViewingConditions.DEFAULT);
+        super("CIECAM02", parent, conditions, MCAT02, Cam02::hpeOf, C_MAX, parent == XyzD65.INSTANCE && conditions == ViewingConditions.DEFAULT);
     }
 
     /**
@@ -72,7 +72,7 @@ public final class Cam02 extends CieCamSpace {
     private static double[] hpeOf(double[] rgbC) {
         double[] xyzC = ColorMath.multiply(MCAT02_INV, rgbC);
 
-        return ColorMath.multiply(MHPE, xyzC);
+        return ColorMath.multiply(MHPE_E, xyzC);
     }
 
     // ===== PARENT HIERARCHY =====
@@ -81,7 +81,7 @@ public final class Cam02 extends CieCamSpace {
     double[] xyzOf(double[] raw) {
         // HPE → XYZ → MCAT02 adapted
         double[] hpe = compressionSignalsOf(raw);
-        double[] xyzC = ColorMath.multiply(MHPE_INV, hpe);
+        double[] xyzC = ColorMath.multiply(MHPE_E_INV, hpe);
         double[] rgbC = ColorMath.multiply(MCAT02, xyzC);
         double[] rgb = unadapt(rgbC);
 

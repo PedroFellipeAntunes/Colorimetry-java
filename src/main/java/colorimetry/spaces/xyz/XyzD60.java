@@ -7,7 +7,7 @@ package colorimetry.spaces.xyz;
  *         White point chromaticity: x = 0.32168, y = 0.33767.
  *         Tristimulus: derived from the chromaticity with Y = 1.
  *
- * Conversion to the absolute Xyz root uses Bradford chromatic adaptation
+ * Conversion to the absolute XyzE root uses Bradford chromatic adaptation
  * from D60 to Illuminant E.
  */
 public final class XyzD60 extends AdaptedXyzSpace {

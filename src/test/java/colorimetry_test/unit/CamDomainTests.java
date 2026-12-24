@@ -125,7 +125,7 @@ class CamDomainTests {
     void nanStaysNaN() {
         double[] nan = {Double.NaN, 0.5, 0.5};
 
-        for (String name : new String[] {"CAM02", "CAM16", "HCT"}) {
+        for (String name : new String[] {"CIECAM02", "CAM16", "HCT"}) {
             ColorSpace space = byName(name);
 
             assertEquals(true, hasNaN(space.fromParent(nan.clone())), name);

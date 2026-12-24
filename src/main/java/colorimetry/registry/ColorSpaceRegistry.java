@@ -74,7 +74,7 @@ public final class ColorSpaceRegistry {
         INSTANCE.register(CieLchuv.INSTANCE);
 
         // LMS and derivatives
-        INSTANCE.register(LmsHpe.INSTANCE);
+        INSTANCE.register(LmsHpeD65.INSTANCE);
         INSTANCE.register(Ipt.INSTANCE);
         INSTANCE.register(IgPgTg.INSTANCE);
 

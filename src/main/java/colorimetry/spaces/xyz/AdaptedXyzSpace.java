@@ -36,10 +36,10 @@ abstract class AdaptedXyzSpace extends AbstractColorSpace implements XyzLike {
     }
 
     private AdaptedXyzSpace(String displayName, double[] chromaticity, double[] neutral) {
-        super(displayName, Xyz.INSTANCE, layoutOf(neutral));
+        super(displayName, XyzE.INSTANCE, layoutOf(neutral));
         this.chromaticity = chromaticity;
         this.neutral = neutral;
-        this.toE = BradfordAdaptation.matrix(neutral, Xyz.WHITE);
+        this.toE = BradfordAdaptation.matrix(neutral, XyzE.WHITE);
         this.fromE = ColorMath.invert(toE);
     }
 
@@ -50,7 +50,7 @@ abstract class AdaptedXyzSpace extends AbstractColorSpace implements XyzLike {
      * @return a new layout
      */
     private static ChannelLayout layoutOf(double[] neutral) {
-        String[] names = Xyz.INSTANCE.componentNames(true);
+        String[] names = XyzE.INSTANCE.componentNames(true);
 
         return ChannelLayout.of(Channel.of(names[0], 0.0, neutral[0]), Channel.of(names[1], 0.0, neutral[1]), Channel.of(names[2], 0.0, neutral[2]));
     }

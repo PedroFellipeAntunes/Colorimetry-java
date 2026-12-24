@@ -15,14 +15,14 @@ import colorimetry.types.ChannelLayout;
  * Illuminant-specific children (XyzD65, XyzD50) perform Bradford chromatic
  * adaptation to/from this neutral root.
  */
-public final class Xyz extends AbstractColorSpace {
-    public static final Xyz INSTANCE = new Xyz();
+public final class XyzE extends AbstractColorSpace {
+    public static final XyzE INSTANCE = new XyzE();
 
     /** Illuminant E white point (X = Y = Z = 1), the neutral of the root. */
     static final double[] WHITE = {1.0, 1.0, 1.0};
 
-    private Xyz() {
-        super("CIE XYZ", null, ChannelLayout.of(Channel.of("X", 0.0, 1.0), Channel.of("Y", 0.0, 1.0), Channel.of("Z", 0.0, 1.0)));
+    private XyzE() {
+        super("CIE XYZ E", null, ChannelLayout.of(Channel.of("X", 0.0, 1.0), Channel.of("Y", 0.0, 1.0), Channel.of("Z", 0.0, 1.0)));
     }
 
     @Override

@@ -182,7 +182,7 @@ class ReferenceTests {
     // Spaces whose saturation or chromaticity is not bounded, each with a measured reason, leave
     // colors past the nominal limit unchanged in convert:
     // HPLuv saturation 100 is the largest chroma in sRGB for every hue at that L* (hsluv.org/math),
-    // and sRGB reaches 1784.2; Ok HSL and Ok HSV saturation follow an approximation of the sRGB
+    // and sRGB reaches 1784.2; OK HSL and OK HSV saturation follow an approximation of the sRGB
     // gamut boundary (Ottosson 2021) that the 8-bit sRGB cube passes, up to 1.01234 at (255, 239, 152)
     // and 1.01198 at (0, 30, 157), the maxima over the cube;
     // xyY x and y are in [0, 1] only for nonnegative XYZ, and the ACES 2065-1 primaries are not.

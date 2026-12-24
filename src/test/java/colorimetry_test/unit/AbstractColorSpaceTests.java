@@ -14,7 +14,7 @@ import colorimetry.spaces.hue.Hsluv;
 import colorimetry.spaces.perceptual.ICtCp;
 import colorimetry.spaces.perceptual.IgPgTg;
 import colorimetry.spaces.perceptual.JzAzBz;
-import colorimetry.spaces.perceptual.LmsHpe;
+import colorimetry.spaces.perceptual.LmsHpeD65;
 import colorimetry.spaces.perceptual.Msh;
 import colorimetry.spaces.perceptual.OkHsl;
 import colorimetry.spaces.perceptual.OkHsv;
@@ -27,8 +27,8 @@ import colorimetry.spaces.rgb.Cmyk;
 import colorimetry.spaces.rgb.Ryb;
 import colorimetry.spaces.rgb.Smpte240m;
 import colorimetry.spaces.xyz.Xyy;
-import colorimetry.spaces.xyz.Xyz;
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.spaces.xyz.XyzE;
 import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
@@ -133,7 +133,7 @@ class AbstractColorSpaceTests {
     static Stream<Named<ColorSpace>> scaledSpaces() {
         return Stream.of(
             Bt709.INSTANCE, Bt709.INSTANCE.gamma(), Smpte240m.INSTANCE, Ryb.INSTANCE, Cmy.INSTANCE, Cmyk.INSTANCE,
-            AcesCg.INSTANCE, Xyz.INSTANCE, XyzD65.INSTANCE, Xyy.INSTANCE, LmsHpe.INSTANCE, Xyb.INSTANCE, CieLab.INSTANCE,
+            AcesCg.INSTANCE, XyzE.INSTANCE, XyzD65.INSTANCE, Xyy.INSTANCE, LmsHpeD65.INSTANCE, Xyb.INSTANCE, CieLab.INSTANCE,
             Oklab.INSTANCE, ICtCp.INSTANCE, IgPgTg.INSTANCE, JzAzBz.INSTANCE, Cam16Ucs.INSTANCE, CieLch.INSTANCE,
             CieLchuv.INSTANCE, Cam16.INSTANCE, Msh.INSTANCE, Hct.INSTANCE, Hsl.INSTANCE, Hsluv.INSTANCE, Hpluv.INSTANCE,
             OkHsl.INSTANCE, OkHsv.INSTANCE)

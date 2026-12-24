@@ -11,7 +11,7 @@ import java.util.Set;
 /**
  * Color space conversion engine. Walks the parent hierarchy to find the
  * Lowest Common Ancestor (LCA) between two spaces. Since all spaces descend
- * from Xyz, every pair always has an LCA.
+ * from XyzE, every pair always has an LCA.
  *
  * Both the walk-up and walk-down are checked for gamut violations at every
  * step. For fully bounded spaces (isBounded = true), significant violations

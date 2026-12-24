@@ -21,7 +21,7 @@ public final class NaNTest {
      */
     public static void main(String[] args) {
         System.out.println("=== NaN Error Message Test ===");
-        System.out.println("Converting BT.709 Gamma [255, 0, 0] to BrokenSpace");
+        System.out.println("Converting sRGB [255, 0, 0] to BrokenSpace");
         System.out.println("Expected: ArithmeticException with conversion chain");
         System.out.println();
 

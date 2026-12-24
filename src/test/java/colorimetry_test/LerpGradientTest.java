@@ -17,7 +17,7 @@ import java.util.List;
  * Generates lerp gradient PNGs comparing interpolation across color spaces.
  *
  * For each registered color space, both input colors are converted to that space,
- * interpolated via lerp across X (t = 0.0 to 1.0), and converted back to BT.709 Gamma
+ * interpolated via lerp across X (t = 0.0 to 1.0), and converted back to sRGB
  * for display. Each space produces a separate image.
  *
  * Output: color_tests/lerp/lerp_{spaceName}.png

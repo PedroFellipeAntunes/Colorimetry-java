@@ -56,7 +56,7 @@ public abstract class AbstractColorSpace implements ColorSpace {
     /**
      * Radial value below which a color counts as achromatic, as a fraction of
      * the radial channel's range: 3,500 times the largest rounding residual
-     * of a gray in any space (2.8e-13, Ok HSL) and 34,000 times below the
+     * of a gray in any space (2.8e-13, OK HSL) and 34,000 times below the
      * smallest radial value a model gives a gray of the 8-bit sRGB cube
      * (3.4e-5, JzCzHz at gray 1).
      */
