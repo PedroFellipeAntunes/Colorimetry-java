@@ -1,10 +1,8 @@
 package colorimetry.spaces.hue;
 
-import colorimetry.types.Channel;
 import colorimetry.ColorSpace;
 import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
-import colorimetry.types.ChannelRole;
 import colorimetry.types.ChannelRole;
 
 /**
