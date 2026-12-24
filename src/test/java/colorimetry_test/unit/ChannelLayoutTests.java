@@ -20,7 +20,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ChannelLayoutTests {
     private static ChannelLayout lab() {
-        return ChannelLayout.of(Channel.of("Lightness", 0.0, 100.0), Channel.of("Green-Red", -128.0, 127.0), Channel.of("Blue-Yellow", -128.0, 127.0));
+        return ChannelLayout.of(
+            Channel.of("Lightness", 0.0, 100.0),
+            Channel.of("Green-Red", -128.0, 127.0),
+            Channel.of("Blue-Yellow", -128.0, 127.0));
     }
 
     private static Channel hue() {
@@ -32,7 +35,10 @@ class ChannelLayoutTests {
     }
 
     private static ChannelLayout lch() {
-        return ChannelLayout.of(Channel.of("Lightness", 0.0, 100.0).withBound(), chroma(), hue().withBound());
+        return ChannelLayout.of(
+            Channel.of("Lightness", 0.0, 100.0).withBound(),
+            chroma(),
+            hue().withBound());
     }
 
     @Test
@@ -182,7 +188,10 @@ class ChannelLayoutTests {
 
     @Test
     void rolesAreReadByIndexAndByRole() {
-        ChannelLayout layout = ChannelLayout.of(Channel.of("M", 0.0, 1.0).withRole(ChannelRole.MAGNITUDE), Channel.of("S", 0.0, 180.0).withRole(ChannelRole.INCLINATION), hue());
+        ChannelLayout layout = ChannelLayout.of(
+            Channel.of("M", 0.0, 1.0).withRole(ChannelRole.MAGNITUDE),
+            Channel.of("S", 0.0, 180.0).withRole(ChannelRole.INCLINATION),
+            hue());
 
         assertEquals(ChannelRole.MAGNITUDE, layout.role(0));
         assertEquals(0, layout.channelWithRole(ChannelRole.MAGNITUDE));

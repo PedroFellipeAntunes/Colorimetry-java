@@ -65,7 +65,11 @@ public final class ICtCp extends LmsOpponentSpace {
     public static final ICtCp INSTANCE = new ICtCp();
 
     private ICtCp() {
-        super("ICtCp", Bt2020.INSTANCE, ChannelLayout.of(Channel.of("Intensity", 0.0, 1.0).withRole(ChannelRole.LIGHTNESS).withBound(), Channel.of("Tritan", -CT_MAX, CT_MAX).withNominalRange(), Channel.of("Protan", -CP_MAX, CP_MAX).withNominalRange()), LMSP_TO_ICTCP, ICTCP_TO_LMSP);
+        super("ICtCp", Bt2020.INSTANCE, ChannelLayout.of(
+            Channel.of("Intensity", 0.0, 1.0).withRole(ChannelRole.LIGHTNESS).withBound(),
+            Channel.of("Tritan", -CT_MAX, CT_MAX).withNominalRange(),
+            Channel.of("Protan", -CP_MAX, CP_MAX).withNominalRange()),
+            LMSP_TO_ICTCP, ICTCP_TO_LMSP);
     }
 
     // ===== PARENT HIERARCHY =====

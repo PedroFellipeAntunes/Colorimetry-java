@@ -52,7 +52,10 @@ abstract class AdaptedXyzSpace extends AbstractColorSpace implements XyzLike {
     private static ChannelLayout layoutOf(double[] neutral) {
         String[] names = XyzE.INSTANCE.componentNames(true);
 
-        return ChannelLayout.of(Channel.of(names[0], 0.0, neutral[0]), Channel.of(names[1], 0.0, neutral[1]), Channel.of(names[2], 0.0, neutral[2]));
+        return ChannelLayout.of(
+            Channel.of(names[0], 0.0, neutral[0]),
+            Channel.of(names[1], 0.0, neutral[1]),
+            Channel.of(names[2], 0.0, neutral[2]));
     }
 
     /**

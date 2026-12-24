@@ -67,7 +67,11 @@ public final class Xyb extends LmsOpponentSpace {
     public static final Xyb INSTANCE = new Xyb();
 
     private Xyb() {
-        super("XYB", Bt709.INSTANCE, ChannelLayout.of(Channel.of("X", -X_MAX, X_MAX).withNominalRange(), Channel.of("Y", 0.0, Y_MAX).withNominalRange(), Channel.of("B", 0.0, B_MAX).withNominalRange()), LMS_TO_XYB, XYB_TO_LMS);
+        super("XYB", Bt709.INSTANCE, ChannelLayout.of(
+            Channel.of("X", -X_MAX, X_MAX).withNominalRange(),
+            Channel.of("Y", 0.0, Y_MAX).withNominalRange(),
+            Channel.of("B", 0.0, B_MAX).withNominalRange()),
+            LMS_TO_XYB, XYB_TO_LMS);
     }
 
     // ===== PARENT HIERARCHY =====

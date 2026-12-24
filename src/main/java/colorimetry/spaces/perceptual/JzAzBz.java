@@ -59,7 +59,11 @@ public final class JzAzBz extends LmsOpponentSpace implements LabLike {
     public static final JzAzBz INSTANCE = new JzAzBz();
 
     private JzAzBz() {
-        super("Jzazbz", XyzD65.INSTANCE, ChannelLayout.of(Channel.of("Jz", 0.0, JZ_MAX).withRole(ChannelRole.LIGHTNESS).withNominalRange(), Channel.of("az", -AZ_MAX, AZ_MAX).withShortName("A").withNominalRange(), Channel.of("bz", -BZ_MAX, BZ_MAX).withShortName("B").withNominalRange()), LMS_P_TO_IZAZBZ, IZAZBZ_TO_LMS_P);
+        super("Jzazbz", XyzD65.INSTANCE, ChannelLayout.of(
+            Channel.of("Jz", 0.0, JZ_MAX).withRole(ChannelRole.LIGHTNESS).withNominalRange(),
+            Channel.of("az", -AZ_MAX, AZ_MAX).withShortName("A").withNominalRange(),
+            Channel.of("bz", -BZ_MAX, BZ_MAX).withShortName("B").withNominalRange()),
+            LMS_P_TO_IZAZBZ, IZAZBZ_TO_LMS_P);
     }
 
     // ===== PARENT HIERARCHY =====

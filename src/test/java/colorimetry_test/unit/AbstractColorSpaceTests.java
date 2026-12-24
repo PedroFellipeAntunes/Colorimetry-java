@@ -112,7 +112,9 @@ class AbstractColorSpaceTests {
 
     @Test
     void nonCylindricalSpacesRejectHueQueriesWithTheInterfaceMessage() {
-        ChannelLayout flat = ChannelLayout.of(Channel.of("A", 0.0, 1.0), Channel.of("B", 0.0, 1.0));
+        ChannelLayout flat = ChannelLayout.of(
+            Channel.of("A", 0.0, 1.0),
+            Channel.of("B", 0.0, 1.0));
         SampleLayoutSpace space = SampleLayoutSpace.fixed("Flat", XyzD65.INSTANCE, flat);
 
         assertFalse(space.isCylindrical());
@@ -206,7 +208,9 @@ class AbstractColorSpaceTests {
     // Bounded or not, values outside the range map outside [0, 1], and denormalize gives them back
     @Test
     void normalizeIsAffineWithoutAClamp() {
-        ChannelLayout layout = ChannelLayout.of(Channel.of("A", -1.0, 1.0).withBound(), Channel.of("B", 0.0, 4.0));
+        ChannelLayout layout = ChannelLayout.of(
+            Channel.of("A", -1.0, 1.0).withBound(),
+            Channel.of("B", 0.0, 4.0));
         SampleLayoutSpace space = SampleLayoutSpace.fixed("Sample", XyzD65.INSTANCE, layout);
 
         assertArrayEquals(new double[] {3.0, -0.75}, space.normalize(new double[] {5.0, -3.0}));
@@ -217,7 +221,9 @@ class AbstractColorSpaceTests {
     // Every raw hue denormalize gives is in [0, 360)
     @Test
     void denormalizeWrapsTheHue() {
-        ChannelLayout layout = ChannelLayout.of(Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE), Channel.of("B", 0.0, 1.0));
+        ChannelLayout layout = ChannelLayout.of(
+            Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE),
+            Channel.of("B", 0.0, 1.0));
         SampleLayoutSpace space = SampleLayoutSpace.fixed("Sample", XyzD65.INSTANCE, layout);
 
         assertEquals(0.0, space.denormalize(new double[] {1.0, 0.0})[0], 0.0);
@@ -229,8 +235,12 @@ class AbstractColorSpaceTests {
 
     @Test
     void anyChannelCountIsScaled() {
-        ChannelLayout layout = ChannelLayout.of(Channel.of("A", 0.0, 100.0), Channel.of("B", -2.0, 2.0), Channel.of("C", 0.0, 1.0),
-            Channel.of("D", 0.0, 4.0), Channel.of("E", 10.0, 20.0));
+        ChannelLayout layout = ChannelLayout.of(
+            Channel.of("A", 0.0, 100.0),
+            Channel.of("B", -2.0, 2.0),
+            Channel.of("C", 0.0, 1.0),
+            Channel.of("D", 0.0, 4.0),
+            Channel.of("E", 10.0, 20.0));
         SampleLayoutSpace space = SampleLayoutSpace.fixed("Five", XyzD65.INSTANCE, layout);
         double[] raw = {50.0, 1.0, 0.25, 4.0, 15.0};
 
@@ -261,7 +271,9 @@ class AbstractColorSpaceTests {
         assertFalse(overRgb.isBounded());
         assertFalse(overRgb.isChannelBounded(1));
 
-        ChannelLayout bounded = ChannelLayout.of(Channel.of("A", 0.0, 1.0).withBound(), Channel.of("B", 0.0, 1.0).withBound());
+        ChannelLayout bounded = ChannelLayout.of(
+            Channel.of("A", 0.0, 1.0).withBound(),
+            Channel.of("B", 0.0, 1.0).withBound());
         SampleLayoutSpace overXyz = SampleLayoutSpace.fixed("Over XYZ", XyzD65.INSTANCE, bounded);
 
         assertTrue(overXyz.isBounded());

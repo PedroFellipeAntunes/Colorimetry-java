@@ -46,7 +46,10 @@ public final class Xyy extends AbstractColorSpace {
 
     // Built per instance: a static field would still be null when INSTANCE is constructed
     private static ChannelLayout channels() {
-        return ChannelLayout.of(Channel.of("x", 0.0, 1.0).withShortName("x"), Channel.of("y", 0.0, 1.0).withShortName("y"), Channel.of("Y", 0.0, 1.0).withShortName("Y"));
+        return ChannelLayout.of(
+            Channel.of("x", 0.0, 1.0).withShortName("x"),
+            Channel.of("y", 0.0, 1.0).withShortName("y"),
+            Channel.of("Y", 0.0, 1.0).withShortName("Y"));
     }
 
     // ===== PARENT HIERARCHY =====

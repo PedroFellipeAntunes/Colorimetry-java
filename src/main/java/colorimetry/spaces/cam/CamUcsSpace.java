@@ -72,7 +72,10 @@ abstract class CamUcsSpace extends AbstractColorSpace {
         Channel a = Channel.of("Green-Red", -aMax, aMax);
         Channel b = Channel.of("Blue-Yellow", -bMax, bMax);
 
-        return ChannelLayout.of(Channel.of("Lightness", 0.0, 100.0).withRole(ChannelRole.LIGHTNESS).withBound(), nominal ? a.withNominalRange() : a, nominal ? b.withNominalRange() : b);
+        return ChannelLayout.of(
+            Channel.of("Lightness", 0.0, 100.0).withRole(ChannelRole.LIGHTNESS).withBound(),
+            nominal ? a.withNominalRange() : a,
+            nominal ? b.withNominalRange() : b);
     }
 
     // ===== PARENT HIERARCHY =====

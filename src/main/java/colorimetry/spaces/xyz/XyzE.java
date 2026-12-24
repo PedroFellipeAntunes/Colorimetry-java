@@ -22,7 +22,10 @@ public final class XyzE extends AbstractColorSpace {
     static final double[] WHITE = {1.0, 1.0, 1.0};
 
     private XyzE() {
-        super("CIE XYZ E", null, ChannelLayout.of(Channel.of("X", 0.0, 1.0), Channel.of("Y", 0.0, 1.0), Channel.of("Z", 0.0, 1.0)));
+        super("CIE XYZ E", null, ChannelLayout.of(
+            Channel.of("X", 0.0, 1.0),
+            Channel.of("Y", 0.0, 1.0),
+            Channel.of("Z", 0.0, 1.0)));
     }
 
     @Override

@@ -18,7 +18,10 @@ final class FixedWhiteXyz extends AbstractColorSpace implements XyzLike {
      * @param white reference white, [0, 1] scale with Y = 1
      */
     FixedWhiteXyz(double[] white) {
-        super("XYZ with a fixed white", XyzD65.INSTANCE, ChannelLayout.of(Channel.of("X", 0.0, white[0]), Channel.of("Y", 0.0, white[1]), Channel.of("Z", 0.0, white[2])));
+        super("XYZ with a fixed white", XyzD65.INSTANCE, ChannelLayout.of(
+            Channel.of("X", 0.0, white[0]),
+            Channel.of("Y", 0.0, white[1]),
+            Channel.of("Z", 0.0, white[2])));
         this.white = white.clone();
     }
 

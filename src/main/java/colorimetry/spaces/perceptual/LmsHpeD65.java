@@ -30,7 +30,10 @@ public final class LmsHpeD65 extends AbstractColorSpace {
     private static final double[][] LMS_TO_XYZ = ColorMath.invert(XYZ_TO_LMS);
 
     private LmsHpeD65() {
-        super("LMS HPE D65", XyzD65.INSTANCE, ChannelLayout.of(Channel.of("Long", 0.0, 1.0), Channel.of("Medium", 0.0, 1.0), Channel.of("Short", 0.0, 1.0)));
+        super("LMS HPE D65", XyzD65.INSTANCE, ChannelLayout.of(
+            Channel.of("Long", 0.0, 1.0),
+            Channel.of("Medium", 0.0, 1.0),
+            Channel.of("Short", 0.0, 1.0)));
     }
 
     // ===== PARENT HIERARCHY =====

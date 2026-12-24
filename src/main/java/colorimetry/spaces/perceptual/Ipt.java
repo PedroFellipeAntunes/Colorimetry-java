@@ -64,7 +64,11 @@ public final class Ipt extends LmsOpponentSpace {
     public static final Ipt INSTANCE = new Ipt();
 
     private Ipt() {
-        super("IPT", XyzD65.INSTANCE, ChannelLayout.of(Channel.of("Intensity", 0.0, I_MAX).withRole(ChannelRole.LIGHTNESS).withNominalRange(), Channel.of("Protan", -P_MAX, P_MAX).withNominalRange(), Channel.of("Tritan", -T_MAX, T_MAX).withNominalRange()), LMS_TO_IPT, IPT_TO_LMS);
+        super("IPT", XyzD65.INSTANCE, ChannelLayout.of(
+            Channel.of("Intensity", 0.0, I_MAX).withRole(ChannelRole.LIGHTNESS).withNominalRange(),
+            Channel.of("Protan", -P_MAX, P_MAX).withNominalRange(),
+            Channel.of("Tritan", -T_MAX, T_MAX).withNominalRange()),
+            LMS_TO_IPT, IPT_TO_LMS);
     }
 
     // ===== MATH =====
