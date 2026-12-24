@@ -42,11 +42,15 @@ import static org.junit.jupiter.api.Assertions.fail;
  * conversion throws, and no result mixes finite and non-finite values.
  */
 class DomainRuleTests {
-    // Inputs with no color, one per line: space, raw input, source file whose Javadoc states it
+    // Inputs with no color, one per line: space, direction, raw input, source file whose Javadoc states it
     private static final String DOCUMENTED_NAN = "/domain/documented-nan.txt";
 
     /**
-     * @return the documented inputs with no color, each as {space, input, source file}
+     * Direction "from": the input is raw in the space, and converting it to
+     * any other space gives NaN. Direction "to": the input is raw in the
+     * space's parent, and converting it to the space gives NaN.
+     *
+     * @return the documented inputs with no color, each as {space, direction, input, source file}
      */
     private static List<String[]> documentedNaN() {
         try (InputStream in = DomainRuleTests.class.getResourceAsStream(DOCUMENTED_NAN)) {
@@ -55,6 +59,11 @@ class DomainRuleTests {
             return Arrays.stream(text.split("\n"))
                 .filter(line -> !line.isEmpty() && !line.startsWith("#"))
                 .map(line -> line.split("\t"))
+                .peek(entry -> {
+                    if (entry.length != 4 || !(entry[1].equals("from") || entry[1].equals("to"))) {
+                        throw new IllegalStateException("Entry needs space, from or to, input and source file: " + String.join(" | ", entry));
+                    }
+                })
                 .collect(Collectors.toList());
         } catch (IOException e) {
             throw new IllegalStateException(e);
@@ -75,7 +84,7 @@ class DomainRuleTests {
      * @return true if the input is listed as having no color
      */
     private static boolean isDocumentedNaN(ColorSpace space, double[] input) {
-        return documentedNaN().stream().anyMatch(entry -> entry[0].equals(space.displayName()) && Arrays.equals(parse(entry[1]), input));
+        return documentedNaN().stream().anyMatch(entry -> entry[0].equals(space.displayName()) && entry[1].equals("from") && Arrays.equals(parse(entry[2]), input));
     }
 
     /**
@@ -158,10 +167,12 @@ class DomainRuleTests {
     void documentedInputsGiveNaNInEveryChannel() {
         for (String[] entry : documentedNaN()) {
             ColorSpace space = ColorSpaceRegistry.INSTANCE.getEntries().stream().filter(s -> s.displayName().equals(entry[0])).findFirst().get();
-            double[] in = parse(entry[1]);
+            double[] in = parse(entry[2]);
+            ColorSpace source = entry[1].equals("from") ? space : space.parentSpace();
+            ColorSpace target = entry[1].equals("from") ? XyzD65.INSTANCE : space;
 
-            assertTrue(allNaN(ColorConverter.convert(space, XyzD65.INSTANCE, in)), () -> Arrays.toString(entry) + " convert");
-            assertTrue(allNaN(ColorConverter.convertRaw(space, XyzD65.INSTANCE, in)), () -> Arrays.toString(entry) + " convertRaw");
+            assertTrue(allNaN(ColorConverter.convert(source, target, in)), () -> Arrays.toString(entry) + " convert");
+            assertTrue(allNaN(ColorConverter.convertRaw(source, target, in)), () -> Arrays.toString(entry) + " convertRaw");
         }
     }
 
@@ -177,14 +188,14 @@ class DomainRuleTests {
                 .collect(Collectors.toCollection(TreeSet::new));
         }
 
-        Set<String> listed = documentedNaN().stream().map(entry -> entry[2]).collect(Collectors.toCollection(TreeSet::new));
+        Set<String> listed = documentedNaN().stream().map(entry -> entry[3]).collect(Collectors.toCollection(TreeSet::new));
 
         assertEquals(stating, listed);
 
         for (String[] entry : documentedNaN()) {
-            String javadoc = read(Paths.get(entry[2])).replaceAll("\\s*\\n\\s*\\*\\s*", " ");
+            String javadoc = read(Paths.get(entry[3])).replaceAll("\\s*\\n\\s*\\*\\s*", " ");
 
-            assertTrue(javadoc.contains(entry[0]), () -> entry[2] + " does not name " + entry[0]);
+            assertTrue(javadoc.contains(entry[0]), () -> entry[3] + " does not name " + entry[0]);
         }
     }
 

@@ -35,6 +35,7 @@ import colorimetry.math.ColorMath;
  *   isChannelBounded  -- whether channel i is limited to its range.
  *   isRangeNominal    -- whether channel i's range is the measured sRGB extent, not defined by the model.
  *   isWithinBounds    -- whether raw values are inside the bounded channels, with a tolerance.
+ *   isWithinBoundsFromParent -- whether parent values convert to values inside the bounded channels.
  *   clipToBounds      -- raw values clamped to the bounded channels, hue wrapped.
  */
 public interface ColorSpace {
@@ -161,6 +162,24 @@ public interface ColorSpace {
         }
 
         return true;
+    }
+
+    /**
+     * Whether parent values convert to values within this space's bounds:
+     * the answer of {@link #isWithinBounds(double[], double, double)} on
+     * {@link #fromParent(double[])} of them. Gamut mapping asks this at every
+     * bisection step, where only the answer is needed; a space whose
+     * conversion is costly outside its gamut may answer without computing
+     * it, and documents how.
+     *
+     * @param parentRaw values in the parent space's native units
+     * @param absoluteTolerance margin added to every bound, in raw units
+     * @param rangeTolerance margin added to every bound, as a fraction of
+     *        the channel's range
+     * @return true if the converted values are within the widened bounds
+     */
+    default boolean isWithinBoundsFromParent(double[] parentRaw, double absoluteTolerance, double rangeTolerance) {
+        return isWithinBounds(fromParent(parentRaw), absoluteTolerance, rangeTolerance);
     }
 
     /**

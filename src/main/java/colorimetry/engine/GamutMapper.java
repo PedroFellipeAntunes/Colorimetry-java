@@ -344,7 +344,11 @@ public final class GamutMapper {
      *         bounds
      */
     private static boolean isInside(double[] values, ColorSpace source, ColorSpace destination, boolean descending) {
-        return destination.isWithinBounds(step(values, source, destination, descending), ColorConverter.GAMUT_EPSILON, 0.0);
+        if (descending) {
+            return destination.isWithinBoundsFromParent(values, ColorConverter.GAMUT_EPSILON, 0.0);
+        }
+
+        return destination.isWithinBounds(source.toParent(values), ColorConverter.GAMUT_EPSILON, 0.0);
     }
 
     /**

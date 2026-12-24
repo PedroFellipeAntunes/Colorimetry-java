@@ -1,9 +1,12 @@
-# Inputs with no color: every conversion gives NaN in every channel.
-# Columns (tab-separated): space display name, raw input, main source file whose Javadoc states it
+# Inputs with no color: the conversion gives NaN in every channel.
+# Columns (tab-separated): space display name; direction: from (the input is raw in the space and
+# converting it gives NaN) or to (the input is raw in the space's parent and converting it to the
+# space gives NaN); raw input; main source file whose Javadoc states it
 # under "Domain of the inverse". DomainRuleTests reads this file and checks it against those Javadocs.
-ICtCp	2.0, 0.0, 0.0	src/main/java/colorimetry/spaces/perceptual/ICtCp.java
-CAM16-UCS	250.0, 0.0, 0.0	src/main/java/colorimetry/spaces/cam/CamUcsSpace.java
-CAM02-UCS	250.0, 0.0, 0.0	src/main/java/colorimetry/spaces/cam/CamUcsSpace.java
-Jzazbz	0.1, -75.0, 0.0	src/main/java/colorimetry/spaces/perceptual/JzAzBz.java
-JzCzHz	0.1, 75.0, 180.0	src/main/java/colorimetry/spaces/perceptual/JzAzBz.java
-ZCAM	1500.0, 0.0, 0.0	src/main/java/colorimetry/spaces/cam/Zcam.java
+ICtCp	from	2.0, 0.0, 0.0	src/main/java/colorimetry/spaces/perceptual/ICtCp.java
+CAM16-UCS	from	250.0, 0.0, 0.0	src/main/java/colorimetry/spaces/cam/CamUcsSpace.java
+CAM02-UCS	from	250.0, 0.0, 0.0	src/main/java/colorimetry/spaces/cam/CamUcsSpace.java
+Jzazbz	from	0.1, -75.0, 0.0	src/main/java/colorimetry/spaces/perceptual/JzAzBz.java
+JzCzHz	from	0.1, 75.0, 180.0	src/main/java/colorimetry/spaces/perceptual/JzAzBz.java
+ZCAM	from	1500.0, 0.0, 0.0	src/main/java/colorimetry/spaces/cam/Zcam.java
+RYB	to	300.0, -255.0, -150.0	src/main/java/colorimetry/spaces/rgb/Ryb.java
