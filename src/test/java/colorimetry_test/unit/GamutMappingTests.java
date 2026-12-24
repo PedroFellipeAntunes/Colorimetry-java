@@ -1,5 +1,6 @@
 package colorimetry_test.unit;
 
+import colorimetry.ChannelRole;
 import colorimetry.ColorSpace;
 import colorimetry.engine.ColorConverter;
 import colorimetry.spaces.cie.CieLab;
@@ -7,16 +8,20 @@ import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD65;
 import colorimetry.value.ColorValue;
 import colorimetry_test.utils.ColorTestUtil;
+import colorimetry_test.utils.GoldenConversionSnapshot;
 import colorimetry_test.utils.OffsetSpace;
 import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -45,6 +50,54 @@ class GamutMappingTests {
      */
     static Stream<Named<ColorSpace>> cylindricalBoundedSteps() {
         return TestSpaces.registered(s -> s.isCylindrical() && s.parentSpace() != null && s.parentSpace().isBounded());
+    }
+
+    /**
+     * @return gamut-mapped steps whose source has a hue and a lightness or
+     *         value channel, over the snapshot spaces: the source, then the
+     *         destination
+     */
+    static Stream<Arguments> lightnessSteps() {
+        List<Arguments> steps = new ArrayList<>();
+
+        for (ColorSpace space : GoldenConversionSnapshot.snapshotSpaces()) {
+            ColorSpace parent = space.parentSpace();
+
+            if (parent == null) {
+                continue;
+            }
+
+            if (parent.isBounded() && lightnessChannel(space) >= 0) {
+                steps.add(Arguments.of(Named.of(space.displayName(), space), Named.of(parent.displayName(), parent)));
+            }
+
+            if (space.isBounded() && lightnessChannel(parent) >= 0) {
+                steps.add(Arguments.of(Named.of(parent.displayName(), parent), Named.of(space.displayName(), space)));
+            }
+        }
+
+        return steps.stream();
+    }
+
+    /**
+     * @param space space whose channels to search
+     * @return the channel with the lightness or value role, or -1 if the
+     *         space has none or no hue channel
+     */
+    private static int lightnessChannel(ColorSpace space) {
+        if (!space.isCylindrical()) {
+            return -1;
+        }
+
+        for (int i = 0; i < space.getMidPoint().length; i++) {
+            ChannelRole role = space.channelRole(i);
+
+            if (role == ChannelRole.LIGHTNESS || role == ChannelRole.VALUE) {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     /**
@@ -112,6 +165,50 @@ class GamutMappingTests {
             assertTrue(parent.isWithinBounds(mapped, 1e-6, 0.0), label);
             assertTrue(angle < 1e-6, () -> label + ": hue moved " + angle);
         }
+    }
+
+    // The anchor is the input's gray: mapping only reduces chroma, so lightness (clamped to its range) and hue stay
+    @ParameterizedTest(name = "{0} -> {1}")
+    @MethodSource("lightnessSteps")
+    void mappingKeepsTheInputLightnessAndHue(ColorSpace source, ColorSpace destination) {
+        int hue = source.hueChannel();
+        int lightness = lightnessChannel(source);
+        int radial = source.radialChannel();
+        double lightnessRange = source.componentMax(lightness) - source.componentMin(lightness);
+        double radialRange = source.componentMax(radial) - source.componentMin(radial);
+        int mapped = 0;
+
+        for (int h = 0; h < 360; h += 15) {
+            for (double l : new double[] {-0.25, 0.05, 0.5, 0.95, 1.25}) {
+                for (double r : new double[] {1.25, 2.0}) {
+                    double[] raw = source.getMidPoint();
+                    raw[hue] = h;
+                    raw[lightness] = source.componentMin(lightness) + l * lightnessRange;
+                    raw[radial] = source.componentMin(radial) + r * radialRange;
+
+                    if (destination.isWithinBounds(ColorConverter.convertRaw(source, destination, raw), 1e-6, 0.0)) {
+                        continue;
+                    }
+
+                    double[] out = ColorConverter.convert(source, destination, raw);
+                    double[] back = ColorConverter.convertRaw(destination, source, out);
+                    double expected = Math.max(source.componentMin(lightness), Math.min(source.componentMax(lightness), raw[lightness]));
+                    double difference = Math.abs(back[hue] - h);
+                    double angle = Math.min(difference, 360.0 - difference);
+                    String label = Arrays.toString(raw) + " -> " + Arrays.toString(out) + " -> " + Arrays.toString(back);
+
+                    mapped++;
+                    assertTrue(Math.abs(back[lightness] - expected) <= 1e-9 * lightnessRange, () -> label + ": lightness moved");
+
+                    // A result on the achromatic axis has no hue to keep
+                    if (back[radial] > 1e-6 * radialRange) {
+                        assertTrue(angle <= 1e-9 * source.componentMax(hue), () -> label + ": hue moved " + angle);
+                    }
+                }
+            }
+        }
+
+        assertTrue(mapped > 0, "no input needed mapping");
     }
 
     @ParameterizedTest(name = "white x {0}")

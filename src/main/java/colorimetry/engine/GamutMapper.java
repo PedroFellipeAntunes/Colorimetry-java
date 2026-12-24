@@ -1,5 +1,6 @@
 package colorimetry.engine;
 
+import colorimetry.ChannelRole;
 import colorimetry.ColorSpace;
 
 /**
@@ -27,7 +28,18 @@ import colorimetry.ColorSpace;
  * keeps it for that step; a direct call to {@link #map} always chooses and
  * verifies.
  *
- * A source with a hue channel bisects at the input's hue: the anchor takes
+ * A source whose channel roles give every channel a place on the
+ * achromatic axis or around it bisects from the input's achromatic
+ * projection when that projection is inside the destination's gamut: the
+ * hue is kept; a lightness, value, magnitude or blackness is clamped to
+ * its channel's range; a radial or saturation goes to 0, an inclination to
+ * its nearest end, and a whiteness to the maximum minus the blackness. The
+ * input's lightness, value, magnitude or blackness is clamped the same
+ * way, so every bisection point and the result keep the input's hue and
+ * clamped lightness: the mapping only reduces chroma. A source with a
+ * channel of no role (RGB, XYZ, ICtCp) has no projection.
+ *
+ * Otherwise a source with a hue channel bisects at the input's hue: the anchor takes
  * the input's hue, and radial 0 when the source has a radial channel, so
  * every bisection point and the result keep the hue. If that anchor is
  * outside the destination's gamut, the step's anchor is used as is. With a
@@ -140,11 +152,21 @@ public final class GamutMapper {
             return step(raw, source, destination, descending);
         }
 
-        if (source.isCylindrical()) {
+        double[] outside = raw.clone();
+        double[] projected = achromaticProjection(raw, source);
+
+        if (projected != null && isInside(projected, source, destination, descending)) {
+            inside = projected;
+
+            // The bisection target takes the clamped lightness: every point between keeps it
+            for (int i = 0; i < raw.length; i++) {
+                if (isClampedOnProjection(source.channelRole(i))) {
+                    outside[i] = projected[i];
+                }
+            }
+        } else if (source.isCylindrical()) {
             inside = anchorAtHue(raw, source, destination, descending, inside, achromaticInside);
         }
-
-        double[] outside = raw.clone();
         int iterations = iterations(width(source, inside, outside));
 
         if (iterations == 0) {
@@ -172,6 +194,71 @@ public final class GamutMapper {
         }
 
         return step(inside, source, destination, descending);
+    }
+
+    /**
+     * The input's achromatic projection, from the source's channel roles: the
+     * hue kept; a lightness, value, magnitude or blackness clamped to its
+     * channel's range; a radial or saturation at 0; an inclination at its
+     * nearest end; a whiteness at the maximum minus the blackness.
+     *
+     * @param raw finite input in the source's raw units
+     * @param source space where bisection occurs
+     * @return the projection, or null if a channel has no role, or no
+     *         channel places the color on the achromatic axis
+     */
+    private static double[] achromaticProjection(double[] raw, ColorSpace source) {
+        double[] projected = raw.clone();
+        boolean onAxis = false;
+        int whiteness = -1;
+        int blackness = -1;
+
+        for (int i = 0; i < raw.length; i++) {
+            ChannelRole role = source.channelRole(i);
+            double min = source.componentMin(i);
+            double max = source.componentMax(i);
+
+            if (role == ChannelRole.NONE) {
+                return null;
+            }
+
+            if (isClampedOnProjection(role)) {
+                projected[i] = Math.max(min, Math.min(max, raw[i]));
+            } else if (role == ChannelRole.RADIAL || role == ChannelRole.SATURATION) {
+                projected[i] = 0.0;
+                onAxis = true;
+            } else if (role == ChannelRole.INCLINATION) {
+                projected[i] = raw[i] - min > max - raw[i] ? max : min;
+                onAxis = true;
+            } else if (role == ChannelRole.WHITENESS) {
+                whiteness = i;
+                onAxis = true;
+            }
+
+            if (role == ChannelRole.BLACKNESS) {
+                blackness = i;
+            }
+        }
+
+        if (whiteness >= 0) {
+            if (blackness < 0) {
+                return null;
+            }
+
+            projected[whiteness] = source.componentMax(whiteness) - projected[blackness];
+        }
+
+        return onAxis ? projected : null;
+    }
+
+    /**
+     * @param role role of a channel
+     * @return true for the roles the achromatic projection clamps to their
+     *         range and keeps: lightness, value, magnitude and blackness
+     */
+    private static boolean isClampedOnProjection(ChannelRole role) {
+        return role == ChannelRole.LIGHTNESS || role == ChannelRole.VALUE || role == ChannelRole.MAGNITUDE
+            || role == ChannelRole.BLACKNESS;
     }
 
     /**
