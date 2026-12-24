@@ -15,7 +15,12 @@ import colorimetry.types.ChannelLayout;
  * Source: Luo, Cui, Li, "Uniform colour spaces based on CIECAM02 colour
  *         appearance model", Color Research &amp; Application, 2006
  *         (CAM02-UCS, K_L = 1); Li, Li, Wang, Xu, Luo, Cui, Melgosa, Brill,
- *         Pointer, 2017 (CAM16-UCS, same compression).
+ *         Pointer, 2017 (CAM16-UCS, same compression). Neither paper is
+ *         saved; the formulas are read in colour-science's transcription
+ *         (colour/appearance/cam02_ucs.py, develop, lines 199-200 and
+ *         272-277): J' = (1 + 100 c1) J / (1 + c1 J), M' = ln(1 + c2 M) / c2,
+ *         and their inverses J = J' / (1 + 100 c1 - c1 J') and
+ *         M = (e^(c2 M') - 1) / c2, with c1 = 0.007 and c2 = 0.0228.
  *
  * Scaling maps J' by its maximum and each opponent channel from [min, max]
  * to [0, 1].
@@ -58,8 +63,8 @@ abstract class CamUcsSpace extends AbstractColorSpace {
         double mPrime = ColorMath.chroma(aPrime, bPrime);
         double hDeg = ColorMath.hueDegrees(aPrime, bPrime);
 
-        // M' → M: invert compressive colorfulness
-        double M = mPrime / (1.0 + 100.0 * C2 - C2 * mPrime);
+        // M' → M: invert the logarithmic colorfulness compression
+        double M = Math.expm1(C2 * mPrime) / C2;
 
         // M → C: colorfulness to chroma via FL
         double C = M / Math.pow(parent.luminanceAdaptationFactor(), 0.25);
@@ -79,8 +84,8 @@ abstract class CamUcsSpace extends AbstractColorSpace {
         // C → M: chroma to colorfulness via FL
         double M = chroma * Math.pow(parent.luminanceAdaptationFactor(), 0.25);
 
-        // M → M': compressive colorfulness
-        double mPrime = (1.0 + 100.0 * C2) * M / (1.0 + C2 * M);
+        // M → M': logarithmic colorfulness compression
+        double mPrime = Math.log1p(C2 * M) / C2;
 
         // M', h → Cartesian a', b'
         return ColorMath.toCartesian(jPrime, mPrime, ColorMath.wrap(hDeg, 360.0));
