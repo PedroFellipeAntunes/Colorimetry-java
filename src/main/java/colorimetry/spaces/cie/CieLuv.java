@@ -60,41 +60,6 @@ public final class CieLuv extends AbstractColorSpace implements LabLike {
             .withBoundedChannels(0);
     }
 
-    // ===== MATH =====
-
-    /**
-     * Computes CIE L* from Y/Yn ratio. Piecewise: cube root above epsilon,
-     * linear below to avoid infinite slope near zero.
-     * Same formula as CIE Lab lightness.
-     *
-     * @param yRatio Y / Yn
-     * @return L* in [0, 100]
-     */
-    private static double lStar(double yRatio) {
-        if (yRatio > CieLightnessConstants.EPSILON) {
-            return 116.0 * Math.cbrt(yRatio) - 16.0;
-        }
-
-        return CieLightnessConstants.KAPPA * yRatio;
-    }
-
-    /**
-     * Recovers Y/Yn ratio from L*. Inverse of lStar().
-     * Threshold 8.0 corresponds to kappa * epsilon.
-     *
-     * @param L L* value
-     * @return Y / Yn ratio
-     */
-    private static double yRatio(double L) {
-        if (L > 8.0) {
-            double t = (L + 16.0) / 116.0;
-
-            return t * t * t;
-        }
-
-        return L / CieLightnessConstants.KAPPA;
-    }
-
     // ===== PARENT HIERARCHY =====
 
     @Override
@@ -112,8 +77,8 @@ public final class CieLuv extends AbstractColorSpace implements LabLike {
         double uPrime = u / (13.0 * L) + UN;
         double vPrime = v / (13.0 * L) + VN;
 
-        // Recover Y from L*
-        double Y = Yn * yRatio(L);
+        // Recover Y from L*, the CIE Lab lightness
+        double Y = Yn * CieLab.relativeYOf(L);
 
         // Recover X, Z from Y and u'v' chromaticity
         double X = Y * 9.0 * uPrime / (4.0 * vPrime);
@@ -141,8 +106,8 @@ public final class CieLuv extends AbstractColorSpace implements LabLike {
         double uPrime = Double.isInfinite(denom) ? Double.NaN : 4.0 * X / denom;
         double vPrime = Double.isInfinite(denom) ? Double.NaN : 9.0 * Y / denom;
 
-        // L* from Y (same formula as CIE Lab)
-        double L = lStar(Y / Yn);
+        // L* from Y: the CIE Lab lightness
+        double L = CieLab.lightnessOf(Y / Yn);
 
         // u*, v* = chromaticity difference from white point, scaled by L*
         double u = 13.0 * L * (uPrime - UN);

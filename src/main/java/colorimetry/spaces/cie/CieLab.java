@@ -50,40 +50,44 @@ public final class CieLab extends AbstractColorSpace implements LabLike {
 
     // ===== MATH =====
 
+    // L* at Y/Yn = epsilon: kappa * epsilon = 116 * cbrt(epsilon) - 16 = 8
+    private static final double LIGHTNESS_AT_EPSILON = 8.0;
+
     /**
-     * CIE lightness L* of a relative luminance: L* = 116 f(Y/Yn) - 16, with
-     * the cube root above 216/24389 and the linear segment below it.
+     * CIE lightness L* of a relative luminance t = Y/Yn: 116 cbrt(t) - 16
+     * above epsilon (216/24389), kappa t (kappa = 24389/27) at or below it.
+     * The linear branch is computed as kappa t, not through 116 f(t) - 16,
+     * which would cancel the 16 and lose the digits of a small t.
      *
      * @param relativeY luminance relative to the white, Y/Yn (1 at the white)
      * @return L* in [0, 100] for relativeY in [0, 1]; NaN for NaN
      */
     public static double lightnessOf(double relativeY) {
-        return lightnessOfF(labForward(relativeY));
+        if (relativeY > CieLightnessConstants.EPSILON) {
+            return 116.0 * Math.cbrt(relativeY) - 16.0;
+        }
+
+        return CieLightnessConstants.KAPPA * relativeY;
     }
 
     /**
      * Relative luminance of a CIE lightness L*, the inverse of
-     * {@link #lightnessOf(double)}.
+     * {@link #lightnessOf(double)}: ((L* + 16) / 116)^3 above 8, L* / kappa
+     * at or below it.
      *
      * @param lightness L*, 100 at the white
      * @return Y/Yn, 1 at the white; NaN for NaN
      */
     public static double relativeYOf(double lightness) {
-        return labInverse(fOfLightness(lightness));
+        if (lightness > LIGHTNESS_AT_EPSILON) {
+            return labInverse(fOfLightness(lightness));
+        }
+
+        return lightness / CieLightnessConstants.KAPPA;
     }
 
     /**
-     * L* from f(Y/Yn): the one place the L* formula is written.
-     *
-     * @param fy f(Y/Yn)
-     * @return L*
-     */
-    private static double lightnessOfF(double fy) {
-        return 116.0 * fy - 16.0;
-    }
-
-    /**
-     * f(Y/Yn) from L*, the inverse of {@link #lightnessOfF(double)}.
+     * f(Y/Yn) from L*: (L* + 16) / 116.
      *
      * @param lightness L*
      * @return f(Y/Yn)
@@ -132,10 +136,10 @@ public final class CieLab extends AbstractColorSpace implements LabLike {
         double fx = raw[1] / 500.0 + fy;
         double fz = fy - raw[2] / 200.0;
 
-        // Invert f(t) and scale by D50 white point to get D50 XYZ
+        // Invert f(t) and scale by D50 white point to get D50 XYZ; Y straight from L*
         return new double[] {
             Xn * labInverse(fx),
-            Yn * labInverse(fy),
+            Yn * relativeYOf(raw[0]),
             Zn * labInverse(fz)
         };
     }
@@ -148,7 +152,7 @@ public final class CieLab extends AbstractColorSpace implements LabLike {
         double fz = labForward(parentRaw[2] / Zn);
 
         return new double[] {
-            lightnessOfF(fy),
+            lightnessOf(parentRaw[1] / Yn),
             500.0 * (fx - fy),
             200.0 * (fy - fz)
         };

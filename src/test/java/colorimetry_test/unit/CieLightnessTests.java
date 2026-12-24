@@ -22,9 +22,9 @@ class CieLightnessTests {
 
     @Test
     void lightnessOfFixedValues() {
-        // Black, both signs of zero: the linear segment gives +0.0
+        // Black, both signs of zero: the linear segment kappa t keeps the sign
         assertBits(0.0, CieLab.lightnessOf(0.0));
-        assertBits(0.0, CieLab.lightnessOf(-0.0));
+        assertBits(-0.0, CieLab.lightnessOf(-0.0));
 
         // Boundary: 216/24389 itself is on the linear segment, the next double on the cube root
         assertBits(8.0, CieLab.lightnessOf(Y_BOUNDARY));
@@ -42,9 +42,9 @@ class CieLightnessTests {
 
     @Test
     void relativeYOfFixedValues() {
-        // Black, both signs of zero: the linear segment gives +0.0
+        // Black, both signs of zero: the linear segment L* / kappa keeps the sign
         assertBits(0.0, CieLab.relativeYOf(0.0));
-        assertBits(0.0, CieLab.relativeYOf(-0.0));
+        assertBits(-0.0, CieLab.relativeYOf(-0.0));
 
         // Boundary: L* = 8 and the next double stay linear, 2 ulps above 8 is the cube
         assertBits(Y_BOUNDARY, CieLab.relativeYOf(8.0));

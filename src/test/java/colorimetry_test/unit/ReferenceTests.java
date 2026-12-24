@@ -1,7 +1,11 @@
 package colorimetry_test.unit;
 
+import colorimetry.ColorSpace;
+import colorimetry.engine.ColorConverter;
 import colorimetry.spaces.cie.CieLab;
+import colorimetry.spaces.cie.CieLchuv;
 import colorimetry.spaces.cie.CieLuv;
+import colorimetry.spaces.hue.Hpluv;
 import colorimetry.spaces.hue.Hsluv;
 import colorimetry.spaces.perceptual.IgPgTg;
 import colorimetry.spaces.perceptual.Ipt;
@@ -14,6 +18,11 @@ import colorimetry.spaces.xyz.XyzD50;
 import colorimetry.value.ColorValue;
 
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -98,6 +107,53 @@ class ReferenceTests {
     void redHsluv() {
         // hsluv.org reference implementation
         assertArrayEquals(new double[] {12.1770506301, 100.0, 53.2371155954}, RED.to(Hsluv.INSTANCE).get(), 1e-6);
+    }
+
+    // The hsluv snapshot rev4, every other step per channel (512 of its 4096 sRGB colors): CIE Luv,
+    // LCHuv, HSLuv and HPLuv.
+    // The reference implementation rounds epsilon and kappa and the white's u'v'; the library uses
+    // the exact CIE constants, measured at most 2.9e-9 away. The hue of a gray is not compared.
+    @Test
+    void hsluvSnapshot() throws IOException {
+        ColorSpace[] targets = {CieLuv.INSTANCE, CieLchuv.INSTANCE, Hsluv.INSTANCE, Hpluv.INSTANCE};
+        int[] hueChannel = {-1, 2, 0, 0};
+        int rows = 0;
+
+        try (InputStream in = ReferenceTests.class.getResourceAsStream("/reference/hsluv-snapshot-rev4.tsv")) {
+            for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\n")) {
+                if (line.startsWith("# ")) {
+                    continue;
+                }
+
+                String[] fields = line.split("\t");
+                int hex = Integer.parseInt(fields[0].substring(1), 16);
+                double[] rgb = {hex >> 16 & 0xFF, hex >> 8 & 0xFF, hex & 0xFF};
+                double chroma = parse(fields[2])[1];
+
+                for (int t = 0; t < targets.length; t++) {
+                    double[] expected = parse(fields[1 + t]);
+                    double[] actual = ColorConverter.convertRaw(Bt709.INSTANCE.gamma(), targets[t], rgb.clone());
+
+                    for (int c = 0; c < 3; c++) {
+                        if (c != hueChannel[t] || chroma >= 1e-8) {
+                            assertEquals(expected[c], actual[c], 1e-8, fields[0] + " " + targets[t].displayName() + " channel " + c);
+                        }
+                    }
+                }
+
+                rows++;
+            }
+        }
+
+        assertEquals(512, rows);
+    }
+
+    /**
+     * @param text space-separated values
+     * @return the values
+     */
+    private static double[] parse(String text) {
+        return Arrays.stream(text.split(" ")).mapToDouble(Double::parseDouble).toArray();
     }
 
     // Definition: L. Hellwig and M. D. Fairchild, "Using Gaussian Spectra to Derive a Hue-linear Color
@@ -227,5 +283,29 @@ class ReferenceTests {
             assertTrue(jump >= 0.0 && jump <= bound, "L* step " + jump + " at Y = " + t);
             previous = l;
         }
+    }
+
+    // The linear branch is kappa t itself: a tiny luminance keeps its digits both ways
+    @Test
+    void lightnessKeepsTinyLuminance() {
+        double t = 1e-30;
+        double lightness = CIE_KAPPA * t;
+
+        assertEquals(lightness, CieLab.lightnessOf(t), Math.ulp(lightness));
+        assertEquals(t, CieLab.relativeYOf(lightness), Math.ulp(t));
+    }
+
+    // Both helpers meet at epsilon (L* = 8) from either side
+    @Test
+    void lightnessHelpersContinuousAtEpsilon() {
+        double below = CieLab.lightnessOf(Math.nextDown(CIE_EPSILON));
+        double above = CieLab.lightnessOf(Math.nextUp(CIE_EPSILON));
+        double yBelow = CieLab.relativeYOf(Math.nextDown(8.0));
+        double yAbove = CieLab.relativeYOf(Math.nextUp(8.0));
+
+        assertEquals(8.0, below, 1e-12);
+        assertEquals(8.0, above, 1e-12);
+        assertEquals(CIE_EPSILON, yBelow, 1e-15);
+        assertEquals(CIE_EPSILON, yAbove, 1e-15);
     }
 }
