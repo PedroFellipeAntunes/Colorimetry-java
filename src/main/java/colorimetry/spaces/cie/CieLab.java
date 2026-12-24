@@ -61,7 +61,7 @@ public final class CieLab extends AbstractColorSpace implements LabLike {
         Channel a = Channel.of("Green-Red", -A_MAX, A_MAX).withShortName("A");
         Channel b = Channel.of("Blue-Yellow", -B_MAX, B_MAX).withShortName("B");
 
-        return ChannelLayout.of(false,
+        return ChannelLayout.of(
             Channel.of("Lightness", 0.0, 100.0).withShortName("L").withRole(ChannelRole.LIGHTNESS).withBound(),
             nominal ? a.withNominalRange() : a,
             nominal ? b.withNominalRange() : b);

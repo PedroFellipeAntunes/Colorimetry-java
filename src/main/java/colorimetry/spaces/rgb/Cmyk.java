@@ -13,12 +13,8 @@ import colorimetry.types.ChannelLayout;
 public final class Cmyk extends AbstractColorSpace {
     public static final Cmyk INSTANCE = new Cmyk();
 
-    // Channel maximum of the parent CMY space: the scale of its raw values and of the four CMYK channels
-    private final double parentMax;
-
     private Cmyk() {
         super("CMYK", Cmy.INSTANCE, channelsOf(Cmy.INSTANCE));
-        this.parentMax = parentScale();
     }
 
     /**
@@ -38,46 +34,39 @@ public final class Cmyk extends AbstractColorSpace {
             channels[i] = parent.isBounded() ? Channel.of(names[i], min, max).withBound() : Channel.of(names[i], min, max);
         }
 
-        return ChannelLayout.of(parent.isBounded(), channels);
+        return ChannelLayout.of(channels);
     }
 
     // ===== PARENT HIERARCHY =====
 
     @Override
     protected double[] convertToParent(double[] raw) {
-        // CMYK [0, parentMax] -> CMY [0, parentMax]
-        double c = raw[0] / parentMax;
-        double m = raw[1] / parentMax;
-        double y = raw[2] / parentMax;
-        double k = raw[3] / parentMax;
+        // CMYK -> [0,1] -> CMY [0,1] -> parent raw
+        double[] unit = normalize(raw);
+        double c = unit[0];
+        double m = unit[1];
+        double y = unit[2];
+        double k = unit[3];
 
-        return new double[] {
-            (c * (1.0 - k) + k) * parentMax,
-            (m * (1.0 - k) + k) * parentMax,
-            (y * (1.0 - k) + k) * parentMax
-        };
+        return unitToParent(new double[] {c * (1.0 - k) + k, m * (1.0 - k) + k, y * (1.0 - k) + k});
     }
 
     @Override
     protected double[] convertFromParent(double[] parentRaw) {
-        // CMY [0, parentMax] -> CMYK [0, parentMax]
-        double c = parentRaw[0] / parentMax;
-        double m = parentRaw[1] / parentMax;
-        double y = parentRaw[2] / parentMax;
+        // Parent raw -> CMY [0,1] -> CMYK [0,1] -> CMYK raw
+        double[] unit = parentToUnit(parentRaw);
+        double c = unit[0];
+        double m = unit[1];
+        double y = unit[2];
 
         double k = Math.min(c, Math.min(m, y));
 
         if (k >= 1.0) {
-            return new double[] {0.0, 0.0, 0.0, parentMax};
+            return denormalize(new double[] {0.0, 0.0, 0.0, 1.0});
         }
 
         double invK = 1.0 / (1.0 - k);
 
-        return new double[] {
-            (c - k) * invK * parentMax,
-            (m - k) * invK * parentMax,
-            (y - k) * invK * parentMax,
-            k * parentMax
-        };
+        return denormalize(new double[] {(c - k) * invK, (m - k) * invK, (y - k) * invK, k});
     }
 }

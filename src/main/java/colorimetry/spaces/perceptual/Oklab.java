@@ -62,7 +62,7 @@ public final class Oklab extends LmsOpponentSpace implements LabLike {
     public static final Oklab INSTANCE = new Oklab();
 
     private Oklab() {
-        super("OK Lab", XyzD65.INSTANCE, ChannelLayout.of(false, Channel.of("Lightness", 0.0, 1.0).withRole(ChannelRole.LIGHTNESS).withBound(), Channel.of("Green-Red", -A_MAX, A_MAX).withNominalRange(), Channel.of("Blue-Yellow", -B_MAX, B_MAX).withNominalRange()), LMS_TO_LAB, LAB_TO_LMS);
+        super("OK Lab", XyzD65.INSTANCE, ChannelLayout.of(Channel.of("Lightness", 0.0, 1.0).withRole(ChannelRole.LIGHTNESS).withBound(), Channel.of("Green-Red", -A_MAX, A_MAX).withNominalRange(), Channel.of("Blue-Yellow", -B_MAX, B_MAX).withNominalRange()), LMS_TO_LAB, LAB_TO_LMS);
     }
 
     // ===== MATH =====

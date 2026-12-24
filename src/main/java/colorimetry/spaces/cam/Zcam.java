@@ -102,7 +102,7 @@ public final class Zcam extends AbstractColorSpace {
      * @param f CIECAM02 surround factor F, for the degree of adaptation of Step 0
      */
     Zcam(XyzLike parent, double lw, double la, double yb, double yw, double fs, double f) {
-        super("ZCAM", parent, ChannelLayout.of(false,
+        super("ZCAM", parent, ChannelLayout.of(
             Channel.of("Lightness", 0.0, 100.0).withRole(ChannelRole.LIGHTNESS).withBound(),
             colorfulness(isPublic(parent, lw, la, yb, yw, fs, f)),
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound()));

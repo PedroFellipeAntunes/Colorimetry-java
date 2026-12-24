@@ -119,7 +119,7 @@ abstract class CieCamSpace extends AbstractColorSpace {
     private static ChannelLayout layout(double chromaMax, boolean nominal) {
         Channel chroma = Channel.of("Chroma", 0.0, chromaMax).withRole(ChannelRole.RADIAL);
 
-        return ChannelLayout.of(false,
+        return ChannelLayout.of(
             Channel.of("Lightness", 0.0, 100.0).withRole(ChannelRole.LIGHTNESS).withBound(),
             nominal ? chroma.withNominalRange() : chroma,
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound());

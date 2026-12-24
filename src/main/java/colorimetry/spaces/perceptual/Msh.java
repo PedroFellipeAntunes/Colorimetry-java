@@ -57,7 +57,7 @@ public final class Msh extends AbstractColorSpace {
     private static ChannelLayout channels(boolean nominal) {
         Channel magnitude = Channel.of("Magnitude", 0.0, M_MAX).withRole(ChannelRole.MAGNITUDE);
 
-        return ChannelLayout.of(false,
+        return ChannelLayout.of(
             nominal ? magnitude.withNominalRange() : magnitude,
             Channel.of("Saturation", 0.0, 180.0).withRole(ChannelRole.INCLINATION),
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound());

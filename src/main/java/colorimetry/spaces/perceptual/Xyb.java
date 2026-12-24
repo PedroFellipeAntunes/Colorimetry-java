@@ -66,19 +66,16 @@ public final class Xyb extends LmsOpponentSpace {
 
     public static final Xyb INSTANCE = new Xyb();
 
-    private final double parentMax;
-
     private Xyb() {
-        super("XYB", Bt709.INSTANCE, ChannelLayout.of(false, Channel.of("X", -X_MAX, X_MAX).withNominalRange(), Channel.of("Y", 0.0, Y_MAX).withNominalRange(), Channel.of("B", 0.0, B_MAX).withNominalRange()), LMS_TO_XYB, XYB_TO_LMS);
-        this.parentMax = parentScale();
+        super("XYB", Bt709.INSTANCE, ChannelLayout.of(Channel.of("X", -X_MAX, X_MAX).withNominalRange(), Channel.of("Y", 0.0, Y_MAX).withNominalRange(), Channel.of("B", 0.0, B_MAX).withNominalRange()), LMS_TO_XYB, XYB_TO_LMS);
     }
 
     // ===== PARENT HIERARCHY =====
 
     @Override
     double[] lmsOf(double[] parentRaw) {
-        // BT.709 linear raw [0, parentMax] -> [0, 1] -> opsin absorbance
-        double[] rgb = {parentRaw[0] / parentMax, parentRaw[1] / parentMax, parentRaw[2] / parentMax};
+        // BT.709 linear raw -> [0, 1] -> opsin absorbance
+        double[] rgb = parentToUnit(parentRaw);
 
         return ColorMath.multiply(OPSIN, rgb);
     }
@@ -87,7 +84,7 @@ public final class Xyb extends LmsOpponentSpace {
     double[] parentOf(double[] lms) {
         double[] rgb = ColorMath.multiply(OPSIN_INV, lms);
 
-        return new double[] {rgb[0] * parentMax, rgb[1] * parentMax, rgb[2] * parentMax};
+        return unitToParent(rgb);
     }
 
     @Override

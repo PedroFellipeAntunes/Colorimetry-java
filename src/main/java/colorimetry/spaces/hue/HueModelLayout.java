@@ -34,8 +34,8 @@ final class HueModelLayout {
         Channel third = Channel.of(names[2], 0.0, PERCENT).withRole(thirdRole).withClamping();
 
         return bounded
-            ? ChannelLayout.of(true, hue.withBound(), second.withBound(), third.withBound())
-            : ChannelLayout.of(false, hue, second, third);
+            ? ChannelLayout.of(hue.withBound(), second.withBound(), third.withBound())
+            : ChannelLayout.of(hue, second, third);
     }
 
     /**

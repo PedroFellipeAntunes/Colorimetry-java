@@ -66,7 +66,7 @@ class AbstractColorSpaceTests {
     };
 
     private static ChannelLayout lch() {
-        return ChannelLayout.of(false,
+        return ChannelLayout.of(
             Channel.of("Lightness", 0.0, 100.0),
             Channel.of("Chroma", 0.0, 150.0).withRole(ChannelRole.RADIAL),
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE));
@@ -76,7 +76,7 @@ class AbstractColorSpaceTests {
 
     @Test
     void metadataComesFromTheLayout() {
-        SampleLayoutSpace space = SampleLayoutSpace.fixed("Sample", CieLab.INSTANCE, ChannelLayout.of(false,
+        SampleLayoutSpace space = SampleLayoutSpace.fixed("Sample", CieLab.INSTANCE, ChannelLayout.of(
             Channel.of("Lightness", 0.0, 100.0).withShortName("L").withBound(),
             Channel.of("Chroma", 0.0, 150.0).withShortName("C").withRole(ChannelRole.RADIAL),
             Channel.of("Hue", 0.0, 360.0).withShortName("h").withRole(ChannelRole.HUE).withBound()));
@@ -98,7 +98,7 @@ class AbstractColorSpaceTests {
 
     @Test
     void roundingLayoutsFormatAsTheRgbSpacesDo() {
-        SampleLayoutSpace space = SampleLayoutSpace.fixed("Sample", Bt709.INSTANCE, ChannelLayout.of(false,
+        SampleLayoutSpace space = SampleLayoutSpace.fixed("Sample", Bt709.INSTANCE, ChannelLayout.of(
             Channel.of("Lightness", 0.0, 100.0).withRounding(),
             Channel.of("Chroma", 0.0, 150.0).withRole(ChannelRole.RADIAL).withRounding(),
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withRounding()));
@@ -112,7 +112,7 @@ class AbstractColorSpaceTests {
 
     @Test
     void nonCylindricalSpacesRejectHueQueriesWithTheInterfaceMessage() {
-        ChannelLayout flat = ChannelLayout.of(false, Channel.of("A", 0.0, 1.0), Channel.of("B", 0.0, 1.0));
+        ChannelLayout flat = ChannelLayout.of(Channel.of("A", 0.0, 1.0), Channel.of("B", 0.0, 1.0));
         SampleLayoutSpace space = SampleLayoutSpace.fixed("Flat", XyzD65.INSTANCE, flat);
 
         assertFalse(space.isCylindrical());
@@ -166,7 +166,7 @@ class AbstractColorSpaceTests {
             channels[space.radialChannel()] = channels[space.radialChannel()].withRole(ChannelRole.RADIAL);
         }
 
-        ChannelLayout layout = ChannelLayout.of(space.isBounded(), channels);
+        ChannelLayout layout = ChannelLayout.of(channels);
 
         return SampleLayoutSpace.fixed("Mirror of " + space.displayName(), null, layout);
     }
@@ -202,7 +202,7 @@ class AbstractColorSpaceTests {
 
     @Test
     void denormalizeKeepsNegativeZeroWhereTheChannelStartsAtZero() {
-        ChannelLayout layout = ChannelLayout.of(false,
+        ChannelLayout layout = ChannelLayout.of(
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE),
             Channel.of("Zero", 0.0, 2.0).withRole(ChannelRole.RADIAL),
             Channel.of("Signed", -1.0, 1.0));
@@ -217,7 +217,7 @@ class AbstractColorSpaceTests {
 
     @Test
     void clampedChannelsStayInsideTheUnitInterval() {
-        ChannelLayout layout = ChannelLayout.of(false, Channel.of("A", -1.0, 1.0).withClamping(), Channel.of("B", 0.0, 4.0).withClamping());
+        ChannelLayout layout = ChannelLayout.of(Channel.of("A", -1.0, 1.0).withClamping(), Channel.of("B", 0.0, 4.0).withClamping());
         SampleLayoutSpace space = SampleLayoutSpace.fixed("Sample", XyzD65.INSTANCE, layout);
 
         assertArrayEquals(new double[] {1.0, 0.0}, space.normalize(new double[] {5.0, -3.0}));
@@ -229,7 +229,7 @@ class AbstractColorSpaceTests {
 
     @Test
     void anyChannelCountIsScaled() {
-        ChannelLayout layout = ChannelLayout.of(false, Channel.of("A", 0.0, 100.0), Channel.of("B", -2.0, 2.0), Channel.of("C", 0.0, 1.0),
+        ChannelLayout layout = ChannelLayout.of(Channel.of("A", 0.0, 100.0), Channel.of("B", -2.0, 2.0), Channel.of("C", 0.0, 1.0),
             Channel.of("D", 0.0, 4.0), Channel.of("E", 10.0, 20.0));
         SampleLayoutSpace space = SampleLayoutSpace.fixed("Five", XyzD65.INSTANCE, layout);
         double[] raw = {50.0, 1.0, 0.25, 4.0, 15.0};
@@ -242,7 +242,7 @@ class AbstractColorSpaceTests {
 
     @Test
     void boundsComeFromTheLayout() {
-        ChannelLayout layout = ChannelLayout.of(false,
+        ChannelLayout layout = ChannelLayout.of(
             Channel.of("Lightness", 0.0, 100.0).withBound(),
             Channel.of("Chroma", 0.0, 150.0).withRole(ChannelRole.RADIAL),
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound());
@@ -261,12 +261,12 @@ class AbstractColorSpaceTests {
         assertFalse(overRgb.isBounded());
         assertFalse(overRgb.isChannelBounded(1));
 
-        ChannelLayout bounded = ChannelLayout.of(true, Channel.of("A", 0.0, 1.0).withBound(), Channel.of("B", 0.0, 1.0));
+        ChannelLayout bounded = ChannelLayout.of(Channel.of("A", 0.0, 1.0).withBound(), Channel.of("B", 0.0, 1.0).withBound());
         SampleLayoutSpace overXyz = SampleLayoutSpace.fixed("Over XYZ", XyzD65.INSTANCE, bounded);
 
         assertTrue(overXyz.isBounded());
         assertTrue(overXyz.isChannelBounded(0));
-        assertFalse(overXyz.isChannelBounded(1));
+        assertTrue(overXyz.isChannelBounded(1));
     }
 
     // ===== ACHROMATIC RULE =====
@@ -278,11 +278,11 @@ class AbstractColorSpaceTests {
 
     @Test
     void saturationIsAchromaticAtTheEndsOfItsLightnessOrValue() {
-        ChannelLayout hsl = ChannelLayout.of(false,
+        ChannelLayout hsl = ChannelLayout.of(
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE),
             Channel.of("Saturation", 0.0, 100.0).withRole(ChannelRole.SATURATION),
             Channel.of("Lightness", 0.0, 100.0).withRole(ChannelRole.LIGHTNESS));
-        ChannelLayout hsv = ChannelLayout.of(false,
+        ChannelLayout hsv = ChannelLayout.of(
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE),
             Channel.of("Saturation", 0.0, 100.0).withRole(ChannelRole.SATURATION),
             Channel.of("Value", 0.0, 100.0).withRole(ChannelRole.VALUE));
@@ -300,7 +300,7 @@ class AbstractColorSpaceTests {
 
     @Test
     void inclinationTakesItsNearerEndAndMagnitudeMakesBlack() {
-        ChannelLayout msh = ChannelLayout.of(false,
+        ChannelLayout msh = ChannelLayout.of(
             Channel.of("Magnitude", 0.0, 100.0).withRole(ChannelRole.MAGNITUDE),
             Channel.of("Saturation", 0.0, 180.0).withRole(ChannelRole.INCLINATION),
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE));
@@ -314,7 +314,7 @@ class AbstractColorSpaceTests {
 
     @Test
     void whitenessPlusBlacknessAtTheMaximumIsAchromatic() {
-        ChannelLayout hwb = ChannelLayout.of(false,
+        ChannelLayout hwb = ChannelLayout.of(
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE),
             Channel.of("Whiteness", 0.0, 100.0).withRole(ChannelRole.WHITENESS),
             Channel.of("Blackness", 0.0, 100.0).withRole(ChannelRole.BLACKNESS));
@@ -325,20 +325,33 @@ class AbstractColorSpaceTests {
 
     // ===== PARENT =====
 
+    // The parent's values map to [0, 1] by each parent channel's range, with no clamp; -0.0 stays -0.0
     @Test
-    void parentScaleIsTheParentsChannelMaximum() {
-        assertEquals(255.0, SampleLayoutSpace.fixed("A", Bt709.INSTANCE.gamma(), lch()).scaleOfParent());
-        assertEquals(100.0, SampleLayoutSpace.fixed("B", Cmy.INSTANCE, lch()).scaleOfParent());
-        assertEquals(1.0, SampleLayoutSpace.fixed("C", AcesCg.INSTANCE, lch()).scaleOfParent());
+    void parentValuesMapToUnitByTheParentsRanges() {
+        SampleLayoutSpace overRgb = SampleLayoutSpace.fixed("A", Bt709.INSTANCE.gamma(), lch());
+        SampleLayoutSpace overLab = SampleLayoutSpace.fixed("B", CieLab.INSTANCE, lch());
+        double aMin = CieLab.INSTANCE.componentMin(1);
+        double bMax = CieLab.INSTANCE.componentMax(2);
+
+        assertArrayEquals(new double[] {1.0, 0.5, -0.0}, overRgb.unitOfParent(255.0, 127.5, -0.0));
+        assertArrayEquals(new double[] {1.5, -0.5, 0.0}, overRgb.unitOfParent(382.5, -127.5, 0.0));
+        assertArrayEquals(new double[] {255.0, 127.5, -0.0}, overRgb.parentOfUnit(1.0, 0.5, -0.0));
+        assertEquals(1.0 / 0.0, 1.0 / overRgb.unitOfParent(0.0, 0.0, 0.0)[0]);
+        assertEquals(-1.0 / 0.0, 1.0 / overRgb.parentOfUnit(-0.0, 0.0, 0.0)[0]);
+        assertArrayEquals(new double[] {0.5, 0.0, 1.0}, overLab.unitOfParent(50.0, aMin, bMax));
+        assertArrayEquals(new double[] {50.0, aMin, bMax}, overLab.parentOfUnit(0.5, 0.0, 1.0), 1e-12);
+        assertEquals(1.0, SampleLayoutSpace.fixed("C", AcesCg.INSTANCE, lch()).unitOfParent(1.0, 1.0, 1.0)[2]);
+        assertEquals(1.0, SampleLayoutSpace.fixed("D", Cmy.INSTANCE, lch()).unitOfParent(100.0, 100.0, 100.0)[1]);
     }
 
     @Test
-    void aRootHasNoParentScale() {
+    void aRootHasNoParentRanges() {
         SampleLayoutSpace root = SampleLayoutSpace.fixed("Root", null, lch());
 
         assertNull(root.parentSpace());
         assertFalse(root.isBounded());
-        assertThrows(IllegalStateException.class, root::scaleOfParent);
+        assertThrows(IllegalStateException.class, () -> root.unitOfParent(0.0, 0.0, 0.0));
+        assertThrows(IllegalStateException.class, () -> root.parentOfUnit(0.0, 0.0, 0.0));
     }
 
     // ===== CONSTRUCTORS =====

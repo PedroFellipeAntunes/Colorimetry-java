@@ -58,7 +58,7 @@ public abstract class PolarLabSpace extends AbstractColorSpace {
         lightness = parent.isRangeNominal(0) ? lightness.withNominalRange() : lightness;
         chroma = parent == defaultParent ? chroma.withNominalRange() : chroma;
 
-        return ChannelLayout.of(false, lightness, chroma, Channel.of(names[2], 0.0, FULL_TURN).withRole(ChannelRole.HUE).withBound());
+        return ChannelLayout.of(lightness, chroma, Channel.of(names[2], 0.0, FULL_TURN).withRole(ChannelRole.HUE).withBound());
     }
 
     // ===== PARENT HIERARCHY =====

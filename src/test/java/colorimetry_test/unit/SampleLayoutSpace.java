@@ -35,8 +35,12 @@ final class SampleLayoutSpace extends AbstractColorSpace {
         return parentRaw.clone();
     }
 
-    double scaleOfParent() {
-        return parentScale();
+    double[] unitOfParent(double... parentRaw) {
+        return parentToUnit(parentRaw);
+    }
+
+    double[] parentOfUnit(double... unit) {
+        return unitToParent(unit);
     }
 
     ChannelLayout layoutOfSpace() {

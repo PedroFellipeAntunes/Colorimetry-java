@@ -42,15 +42,12 @@ public final class Ryb extends AbstractColorSpace {
     private static final double TOLERANCE = 1e-15;
     private static final double JACOBIAN_EPS = 1e-6;
 
-    // Channel maximum of the parent RGB space, the scale of its raw values
-    private final double parentMax;
 
     private Ryb() {
-        super("RYB", Bt709.INSTANCE.gamma(), ChannelLayout.of(true,
+        super("RYB", Bt709.INSTANCE.gamma(), ChannelLayout.of(
             Channel.of("Red", 0.0, MAX).withBound().withRounding(),
             Channel.of("Yellow", 0.0, MAX).withBound().withRounding(),
             Channel.of("Blue", 0.0, MAX).withBound().withRounding()));
-        this.parentMax = parentScale();
     }
 
     // ===== MATH =====
@@ -61,11 +58,10 @@ public final class Ryb extends AbstractColorSpace {
      * @param r red in [0, 1]
      * @param y yellow in [0, 1]
      * @param b blue in [0, 1]
-     * @param scale raw value of a full RGB channel
-     * @return RGB raw values, in [0, scale]
+     * @return RGB values in [0, 1]
      */
-    private static double[] rybToRgb(double r, double y, double b, double scale) {
-        return new double[] {channel(0, r, y, b) * scale, channel(1, r, y, b) * scale, channel(2, r, y, b) * scale};
+    private static double[] rybToRgb(double r, double y, double b) {
+        return new double[] {channel(0, r, y, b), channel(1, r, y, b), channel(2, r, y, b)};
     }
 
     /**
@@ -196,11 +192,13 @@ public final class Ryb extends AbstractColorSpace {
 
     @Override
     protected double[] convertToParent(double[] raw) {
-        return rybToRgb(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX, parentMax);
+        return unitToParent(rybToRgb(raw[0] / MAX, raw[1] / MAX, raw[2] / MAX));
     }
 
     @Override
     protected double[] convertFromParent(double[] parentRaw) {
-        return rgbToRyb(parentRaw[0] / parentMax, parentRaw[1] / parentMax, parentRaw[2] / parentMax);
+        double[] rgb = parentToUnit(parentRaw);
+
+        return rgbToRyb(rgb[0], rgb[1], rgb[2]);
     }
 }

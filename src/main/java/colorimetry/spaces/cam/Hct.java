@@ -102,7 +102,7 @@ public final class Hct extends AbstractColorSpace {
 
     private Hct() {
         // Hue [0, 360) and tone [0, 100] bounded; chroma [0, C_MAX] not
-        super("HCT", XyzD65.INSTANCE, ChannelLayout.of(false,
+        super("HCT", XyzD65.INSTANCE, ChannelLayout.of(
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound(),
             Channel.of("Chroma", 0.0, C_MAX).withRole(ChannelRole.RADIAL).withNominalRange(),
             Channel.of("Tone", 0.0, 100.0).withRole(ChannelRole.LIGHTNESS).withBound()));

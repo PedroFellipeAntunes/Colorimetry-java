@@ -62,22 +62,18 @@ public final class ICtCp extends LmsOpponentSpace {
     // ICtCp -> PQ-encoded L'M'S' matrix
     private static final double[][] ICTCP_TO_LMSP = ColorMath.invert(LMSP_TO_ICTCP);
 
-    // Channel maximum of the parent RGB space, the scale of its raw values
-    private final double parentMax;
-
     public static final ICtCp INSTANCE = new ICtCp();
 
     private ICtCp() {
-        super("ICtCp", Bt2020.INSTANCE, ChannelLayout.of(false, Channel.of("Intensity", 0.0, 1.0).withRole(ChannelRole.LIGHTNESS).withBound(), Channel.of("Tritan", -CT_MAX, CT_MAX).withNominalRange(), Channel.of("Protan", -CP_MAX, CP_MAX).withNominalRange()), LMSP_TO_ICTCP, ICTCP_TO_LMSP);
-        this.parentMax = parentScale();
+        super("ICtCp", Bt2020.INSTANCE, ChannelLayout.of(Channel.of("Intensity", 0.0, 1.0).withRole(ChannelRole.LIGHTNESS).withBound(), Channel.of("Tritan", -CT_MAX, CT_MAX).withNominalRange(), Channel.of("Protan", -CP_MAX, CP_MAX).withNominalRange()), LMSP_TO_ICTCP, ICTCP_TO_LMSP);
     }
 
     // ===== PARENT HIERARCHY =====
 
     @Override
     double[] lmsOf(double[] parentRaw) {
-        // BT.2020 linear raw [0, parentMax] -> [0,1]
-        double[] rgb = {parentRaw[0] / parentMax, parentRaw[1] / parentMax, parentRaw[2] / parentMax};
+        // BT.2020 linear raw -> [0,1]
+        double[] rgb = parentToUnit(parentRaw);
         // BT.2020 linear -> LMS (crosstalk)
         double[] lms = ColorMath.multiply(RGB_TO_LMS, rgb);
         // Scale to absolute luminance (SDR white = 203 nits per BT.2408)
@@ -94,10 +90,10 @@ public final class ICtCp extends LmsOpponentSpace {
         lms[0] /= SDR_WHITE;
         lms[1] /= SDR_WHITE;
         lms[2] /= SDR_WHITE;
-        // LMS -> BT.2020 linear [0,1] -> raw [0, parentMax]
+        // LMS -> BT.2020 linear [0,1] -> raw
         double[] rgb = ColorMath.multiply(LMS_TO_RGB, lms);
 
-        return new double[] {rgb[0] * parentMax, rgb[1] * parentMax, rgb[2] * parentMax};
+        return unitToParent(rgb);
     }
 
     @Override

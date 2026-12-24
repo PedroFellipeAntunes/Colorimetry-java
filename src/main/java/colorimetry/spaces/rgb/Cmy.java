@@ -16,9 +16,6 @@ public final class Cmy extends AbstractColorSpace {
     // Raw value of a full CMY channel
     private static final double MAX = 100.0;
 
-    // Channel maximum of the parent RGB space, the scale of its raw values
-    private final double parentMax;
-
     /**
      * Cyan, magenta and yellow in [0, MAX], bounded as the parent RGB space
      * is: the channels are the same kind of values as the parent's.
@@ -33,13 +30,12 @@ public final class Cmy extends AbstractColorSpace {
             channels[i] = bounded ? channels[i].withBound() : channels[i];
         }
 
-        return ChannelLayout.of(bounded, channels);
+        return ChannelLayout.of(channels);
     }
 
     private Cmy(RgbLike parent) {
         super("CMY", parent, Bt709.INSTANCE.gamma(), RgbLike.class,
             layoutOf(parent != null && parent.isBounded()));
-        this.parentMax = parentScale();
     }
 
     /**
@@ -59,21 +55,15 @@ public final class Cmy extends AbstractColorSpace {
 
     @Override
     protected double[] convertToParent(double[] raw) {
-        // CMY [0,100] -> RGB [0, parentMax]
-        return new double[] {
-            (1.0 - raw[0] / MAX) * parentMax,
-            (1.0 - raw[1] / MAX) * parentMax,
-            (1.0 - raw[2] / MAX) * parentMax
-        };
+        // CMY [0,100] -> RGB [0,1] -> parent raw
+        return unitToParent(new double[] {1.0 - raw[0] / MAX, 1.0 - raw[1] / MAX, 1.0 - raw[2] / MAX});
     }
 
     @Override
     protected double[] convertFromParent(double[] parentRaw) {
-        // RGB [0, parentMax] -> CMY [0,100]
-        return new double[] {
-            (1.0 - parentRaw[0] / parentMax) * MAX,
-            (1.0 - parentRaw[1] / parentMax) * MAX,
-            (1.0 - parentRaw[2] / parentMax) * MAX
-        };
+        // Parent raw -> RGB [0,1] -> CMY [0,100]
+        double[] rgb = parentToUnit(parentRaw);
+
+        return new double[] {(1.0 - rgb[0]) * MAX, (1.0 - rgb[1]) * MAX, (1.0 - rgb[2]) * MAX};
     }
 }

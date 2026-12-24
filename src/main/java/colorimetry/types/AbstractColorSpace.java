@@ -40,8 +40,10 @@ public abstract class AbstractColorSpace implements ColorSpace {
     private final Class<? extends ColorSpace> acceptedParentType;
     private final ChannelLayout layout;
 
-    // Parent's channel maximum read at construction; NaN for a root
-    private final double parentScale;
+    // Parent's channel minimums, maximums and ranges read at construction; null for a root
+    private final double[] parentMins;
+    private final double[] parentMaxs;
+    private final double[] parentRanges;
 
     // Channel properties resolved once from the layout and, for bounds, the parent
     private final double[] mins;
@@ -109,7 +111,9 @@ public abstract class AbstractColorSpace implements ColorSpace {
         this.parent = parent;
         this.acceptedParentType = acceptedParentType;
         this.layout = layout;
-        this.parentScale = parent == null ? Double.NaN : parent.componentMax(0);
+        this.parentMins = parent == null ? null : new double[parent.componentCount()];
+        this.parentMaxs = parent == null ? null : new double[parent.componentCount()];
+        this.parentRanges = parent == null ? null : new double[parent.componentCount()];
         this.mins = new double[count];
         this.maxs = new double[count];
         this.ranges = new double[count];
@@ -125,6 +129,12 @@ public abstract class AbstractColorSpace implements ColorSpace {
             zeroMin[i] = mins[i] == 0.0;
             clamped[i] = layout.isClamped(i);
             channelBounded[i] = layout.isChannelBounded(i);
+        }
+
+        for (int i = 0; parent != null && i < parentMins.length; i++) {
+            parentMins[i] = parent.componentMin(i);
+            parentMaxs[i] = parent.componentMax(i);
+            parentRanges[i] = parentMaxs[i] - parentMins[i];
         }
 
         boolean parentPolar = parent != null && parent.isCylindrical() && parent.hasRadialChannel();
@@ -566,18 +576,46 @@ public abstract class AbstractColorSpace implements ColorSpace {
     }
 
     /**
-     * The parent's maximum on channel 0, read at construction: the scale of
-     * the parent's raw values for conversions that map to its range.
+     * Maps the parent's raw values to [0, 1] per channel, by the parent's
+     * ranges read at construction: the affine map of [min, max] to [0, 1],
+     * without a clamp. A channel starting at 0 is divided by its maximum, so
+     * -0.0 stays -0.0.
      *
-     * @return the parent's channel maximum
+     * @param parentRaw values in the parent's native units, one per parent channel
+     * @return new array of the parent's values on [0, 1]
      * @throws IllegalStateException if this space is a root
      */
-    protected final double parentScale() {
-        if (parent == null) {
-            throw new IllegalStateException(displayName + " is a root space and has no parent scale");
+    protected final double[] parentToUnit(double[] parentRaw) {
+        requireParent();
+
+        double[] unit = new double[parentMins.length];
+
+        for (int i = 0; i < unit.length; i++) {
+            unit[i] = parentMins[i] == 0.0 ? parentRaw[i] / parentMaxs[i] : (parentRaw[i] - parentMins[i]) / parentRanges[i];
         }
 
-        return parentScale;
+        return unit;
+    }
+
+    /**
+     * Inverse of {@link #parentToUnit(double[])}: maps values on [0, 1] to
+     * the parent's raw values per channel. A channel starting at 0 is
+     * multiplied by its maximum, so -0.0 stays -0.0.
+     *
+     * @param unit the parent's values on [0, 1], one per parent channel
+     * @return new array of values in the parent's native units
+     * @throws IllegalStateException if this space is a root
+     */
+    protected final double[] unitToParent(double[] unit) {
+        requireParent();
+
+        double[] parentRaw = new double[parentMins.length];
+
+        for (int i = 0; i < parentRaw.length; i++) {
+            parentRaw[i] = parentMins[i] == 0.0 ? unit[i] * parentMaxs[i] : unit[i] * parentRanges[i] + parentMins[i];
+        }
+
+        return parentRaw;
     }
 
     // ===== LIGHTNESS DOMAIN =====
@@ -670,6 +708,12 @@ public abstract class AbstractColorSpace implements ColorSpace {
         }
 
         return n * ranges[i] + mins[i];
+    }
+
+    private void requireParent() {
+        if (parent == null) {
+            throw new IllegalStateException(displayName + " is a root space and has no parent");
+        }
     }
 
     private void requireCylindrical() {

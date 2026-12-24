@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ChannelLayoutTests {
     private static ChannelLayout lab() {
-        return ChannelLayout.of(false, Channel.of("Lightness", 0.0, 100.0), Channel.of("Green-Red", -128.0, 127.0), Channel.of("Blue-Yellow", -128.0, 127.0));
+        return ChannelLayout.of(Channel.of("Lightness", 0.0, 100.0), Channel.of("Green-Red", -128.0, 127.0), Channel.of("Blue-Yellow", -128.0, 127.0));
     }
 
     private static Channel hue() {
@@ -32,7 +32,7 @@ class ChannelLayoutTests {
     }
 
     private static ChannelLayout lch() {
-        return ChannelLayout.of(false, Channel.of("Lightness", 0.0, 100.0).withBound(), chroma(), hue().withBound());
+        return ChannelLayout.of(Channel.of("Lightness", 0.0, 100.0).withBound(), chroma(), hue().withBound());
     }
 
     @Test
@@ -102,8 +102,8 @@ class ChannelLayoutTests {
 
     @Test
     void layoutOfCopiesItsArray() {
-        Channel[] channels = {Channel.of("A", 0.0, 1.0), Channel.of("B", 0.0, 2.0)};
-        ChannelLayout layout = ChannelLayout.of(true, channels);
+        Channel[] channels = {Channel.of("A", 0.0, 1.0).withBound(), Channel.of("B", 0.0, 2.0).withBound()};
+        ChannelLayout layout = ChannelLayout.of(channels);
 
         channels[0] = Channel.of("Changed", -5.0, 9.0);
 
@@ -116,10 +116,10 @@ class ChannelLayoutTests {
     void layoutOfRejectsInvalidArguments() {
         Channel a = Channel.of("A", 0.0, 1.0);
 
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, (Channel[]) null));
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false));
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, a, null));
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, a, a.withRounding()));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of((Channel[]) null));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of());
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(a, null));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(a, a.withRounding()));
     }
 
     @Test
@@ -131,7 +131,7 @@ class ChannelLayoutTests {
         assertTrue(layout.hasRadialChannel());
         assertEquals(1, layout.radialChannel());
 
-        ChannelLayout hueOnly = ChannelLayout.of(false, hue(), Channel.of("A", 0.0, 1.0));
+        ChannelLayout hueOnly = ChannelLayout.of(hue(), Channel.of("A", 0.0, 1.0));
 
         assertTrue(hueOnly.isCylindrical());
         assertFalse(hueOnly.hasRadialChannel());
@@ -141,17 +141,17 @@ class ChannelLayoutTests {
     void rolesAreChecked() {
         Channel a = Channel.of("A", 0.0, 1.0);
 
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, hue(), hue()));
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, hue(), chroma(), chroma()));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(hue(), hue()));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(hue(), chroma(), chroma()));
 
         // A radial channel is measured from the achromatic axis around a hue
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, a, chroma()));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(a, chroma()));
 
         // The hue rule of normalize needs a hue channel starting at 0
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, Channel.of("Hue", -1.0, 359.0).withRole(ChannelRole.HUE)));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(Channel.of("Hue", -1.0, 359.0).withRole(ChannelRole.HUE)));
 
         // A hue wraps, it never clamps
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, hue().withClamping()));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(hue().withClamping()));
     }
 
     @Test
@@ -164,31 +164,31 @@ class ChannelLayoutTests {
         Channel blackness = Channel.of("B", 0.0, 100.0).withRole(ChannelRole.BLACKNESS);
 
         // Each role at most once
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, lightness, lightness));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(lightness, lightness));
 
         // One radial channel, of any radial role, starting at 0
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, hue(), chroma(), saturation, lightness));
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, hue(), Channel.of("C", -1.0, 1.0).withRole(ChannelRole.RADIAL)));
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, Channel.of("M", 0.0, 1.0), Channel.of("S", 0.0, 180.0).withRole(ChannelRole.INCLINATION)));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(hue(), chroma(), saturation, lightness));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(hue(), Channel.of("C", -1.0, 1.0).withRole(ChannelRole.RADIAL)));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(Channel.of("M", 0.0, 1.0), Channel.of("S", 0.0, 180.0).withRole(ChannelRole.INCLINATION)));
 
         // A saturation needs exactly one lightness or value
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, hue(), saturation, a));
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, hue(), saturation, lightness, value));
-        assertEquals(1, ChannelLayout.of(false, hue(), saturation, value).channelWithRole(ChannelRole.SATURATION));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(hue(), saturation, a));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(hue(), saturation, lightness, value));
+        assertEquals(1, ChannelLayout.of(hue(), saturation, value).channelWithRole(ChannelRole.SATURATION));
 
         // Whiteness and blackness together, with equal ranges, around a hue
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, hue(), whiteness, a));
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, whiteness, blackness));
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, hue(), whiteness, Channel.of("B", 0.0, 1.0).withRole(ChannelRole.BLACKNESS)));
-        assertFalse(ChannelLayout.of(false, hue(), whiteness, blackness).hasRadialChannel());
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(hue(), whiteness, a));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(whiteness, blackness));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(hue(), whiteness, Channel.of("B", 0.0, 1.0).withRole(ChannelRole.BLACKNESS)));
+        assertFalse(ChannelLayout.of(hue(), whiteness, blackness).hasRadialChannel());
 
         // A lightness alone describes the channel: no hue needed
-        assertFalse(ChannelLayout.of(false, lightness, a, a).isCylindrical());
+        assertFalse(ChannelLayout.of(lightness, a, a).isCylindrical());
     }
 
     @Test
     void rolesAreReadByIndexAndByRole() {
-        ChannelLayout layout = ChannelLayout.of(false, Channel.of("M", 0.0, 1.0).withRole(ChannelRole.MAGNITUDE), Channel.of("S", 0.0, 180.0).withRole(ChannelRole.INCLINATION), hue());
+        ChannelLayout layout = ChannelLayout.of(Channel.of("M", 0.0, 1.0).withRole(ChannelRole.MAGNITUDE), Channel.of("S", 0.0, 180.0).withRole(ChannelRole.INCLINATION), hue());
 
         assertEquals(ChannelRole.MAGNITUDE, layout.role(0));
         assertEquals(0, layout.channelWithRole(ChannelRole.MAGNITUDE));
@@ -219,7 +219,7 @@ class ChannelLayoutTests {
     void clampNominalAndRoundingAreRecorded() {
         Channel a = Channel.of("A", 0.0, 1.0).withClamping().withRounding();
         Channel b = Channel.of("B", 0.0, 1.0).withNominalRange().withRounding();
-        ChannelLayout layout = ChannelLayout.of(true, a, b);
+        ChannelLayout layout = ChannelLayout.of(a, b);
 
         assertTrue(layout.isClamped(0));
         assertFalse(layout.isClamped(1));
@@ -228,11 +228,21 @@ class ChannelLayoutTests {
         assertTrue(layout.rounds());
     }
 
+    // The space is bounded when every channel is: one unbounded channel leaves it unbounded
+    @Test
+    void spaceBoundDerivesFromTheChannels() {
+        Channel a = Channel.of("A", 0.0, 1.0);
+
+        assertTrue(ChannelLayout.of(a.withBound(), a.withBound()).isBounded());
+        assertFalse(ChannelLayout.of(a.withBound(), a).isBounded());
+        assertFalse(ChannelLayout.of(a, a).isBounded());
+    }
+
     @Test
     void channelReturnsTheSameValue() {
         Channel a = Channel.of("A", 0.0, 1.0);
 
-        assertSame(a, ChannelLayout.of(false, a).channel(0));
+        assertSame(a, ChannelLayout.of(a).channel(0));
     }
 
     @Test
@@ -241,7 +251,7 @@ class ChannelLayoutTests {
         assertEquals(lch().hashCode(), lch().hashCode());
         assertEquals(chroma(), chroma());
         assertEquals(chroma().hashCode(), chroma().hashCode());
-        assertNotEquals(lab(), ChannelLayout.of(true, lab().channel(0), lab().channel(1), lab().channel(2)));
+        assertNotEquals(lab(), ChannelLayout.of(lab().channel(0), lab().channel(1).withBound(), lab().channel(2)));
         assertNotEquals(chroma(), chroma().withNominalRange());
         assertNotEquals(chroma(), chroma().withShortName("c"));
         assertTrue(lch().toString().contains("bounded=false"));

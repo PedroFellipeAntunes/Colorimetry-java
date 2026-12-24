@@ -5,14 +5,14 @@ import colorimetry.ChannelRole;
 import java.util.Arrays;
 
 /**
- * The channels of a color space, one {@link Channel} per channel, and
- * whether the space is bounded.
+ * The channels of a color space, one {@link Channel} per channel.
  *
- * Immutable. Built with {@link #of(boolean, Channel...)}; the channels are
- * copied in and never handed out as an array.
+ * Immutable. Built with {@link #of(Channel...)}; the channels are copied in
+ * and never handed out as an array.
  *
- * Every layout declares the space's bound and each channel's bound: nothing
- * is inherited from the parent. Each channel has a {@link ChannelRole}; the
+ * Every layout declares each channel's bound, and the space is bounded when
+ * every channel is: nothing is inherited from the parent. Each channel has
+ * a {@link ChannelRole}; the
  * hue and radial channel queries derive from the roles. Rounding is the
  * same for every channel, since {@code formatRaw} takes no channel index.
  *
@@ -28,6 +28,8 @@ public final class ChannelLayout {
     private static final int NONE = -1;
 
     private final Channel[] channels;
+
+    // Whether every channel is bounded: derived from the channels
     private final boolean bounded;
     private final boolean rounds;
 
@@ -46,16 +48,16 @@ public final class ChannelLayout {
     }
 
     /**
-     * Creates a layout from the space's bound and its channels.
+     * Creates a layout from its channels. The space is bounded when every
+     * channel is.
      *
-     * @param bounded whether the space has a finite gamut to map into
      * @param channels the channels, in order
      * @return a new layout
      * @throws IllegalArgumentException if the channels or one of them is
      *         null, there are none, the roles break a rule of this class,
      *         or the channels round differently
      */
-    public static ChannelLayout of(boolean bounded, Channel... channels) {
+    public static ChannelLayout of(Channel... channels) {
         if (channels == null) {
             throw new IllegalArgumentException("Channels must not be null");
         }
@@ -66,6 +68,7 @@ public final class ChannelLayout {
 
         int[] roleIndex = new int[ChannelRole.values().length];
         int radial = NONE;
+        boolean bounded = true;
 
         Arrays.fill(roleIndex, NONE);
 
@@ -97,6 +100,8 @@ public final class ChannelLayout {
 
                 radial = i;
             }
+
+            bounded &= channel.isBounded();
 
             if (channel.isRounded() != channels[0].isRounded()) {
                 throw new IllegalArgumentException("Every channel rounds or none does");
@@ -302,7 +307,8 @@ public final class ChannelLayout {
     }
 
     /**
-     * Returns true if the space has a finite gamut to map into.
+     * Returns true if the space has a finite gamut to map into: every
+     * channel is bounded.
      *
      * @return the space's bound
      */
@@ -342,12 +348,12 @@ public final class ChannelLayout {
 
         ChannelLayout that = (ChannelLayout) other;
 
-        return bounded == that.bounded && Arrays.equals(channels, that.channels);
+        return Arrays.equals(channels, that.channels);
     }
 
     @Override
     public int hashCode() {
-        return 31 * Arrays.hashCode(channels) + (bounded ? 1 : 0);
+        return Arrays.hashCode(channels);
     }
 
     @Override

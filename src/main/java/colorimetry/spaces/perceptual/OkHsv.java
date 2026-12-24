@@ -27,7 +27,7 @@ public final class OkHsv extends AbstractColorSpace {
     public static final OkHsv INSTANCE = new OkHsv();
 
     private OkHsv() {
-        super("Ok HSV", Oklab.INSTANCE, ChannelLayout.of(false,
+        super("Ok HSV", Oklab.INSTANCE, ChannelLayout.of(
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound(),
             Channel.of("Saturation", 0.0, 1.0).withRole(ChannelRole.SATURATION).withClamping(),
             Channel.of("Value", 0.0, 1.0).withRole(ChannelRole.VALUE).withClamping()));

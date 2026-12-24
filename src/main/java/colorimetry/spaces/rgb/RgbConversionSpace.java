@@ -41,7 +41,7 @@ abstract class RgbConversionSpace extends AbstractColorSpace {
             channels[i] = rounded ? channels[i].withRounding() : channels[i];
         }
 
-        return ChannelLayout.of(bounded, channels);
+        return ChannelLayout.of(channels);
     }
 
     @Override
