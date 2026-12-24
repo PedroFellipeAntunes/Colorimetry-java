@@ -2,6 +2,7 @@ package colorimetry.spaces.xyz;
 
 import colorimetry.math.ColorMath;
 import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 import colorimetry.types.XyzLike;
 
@@ -32,10 +33,22 @@ abstract class AdaptedXyzSpace extends AbstractColorSpace implements XyzLike {
     }
 
     private AdaptedXyzSpace(String displayName, double[] neutral) {
-        super(displayName, Xyz.INSTANCE, ChannelLayout.of(Xyz.INSTANCE.componentNames(true), new double[neutral.length], neutral));
+        super(displayName, Xyz.INSTANCE, layoutOf(neutral));
         this.neutral = neutral;
         this.toE = BradfordAdaptation.matrix(neutral, Xyz.WHITE);
         this.fromE = ColorMath.invert(toE);
+    }
+
+    /**
+     * X, Y and Z from 0 to the white's tristimulus values, unbounded like the XYZ root.
+     *
+     * @param neutral the white's tristimulus values
+     * @return a new layout
+     */
+    private static ChannelLayout layoutOf(double[] neutral) {
+        String[] names = Xyz.INSTANCE.componentNames(true);
+
+        return ChannelLayout.of(false, Channel.of(names[0], 0.0, neutral[0]), Channel.of(names[1], 0.0, neutral[1]), Channel.of(names[2], 0.0, neutral[2]));
     }
 
     @Override

@@ -75,11 +75,9 @@ public abstract class AbstractColorSpace implements ColorSpace {
      * Creates a space with a fixed display name.
      *
      * @param displayName display name of the space
-     * @param parent parent space, or null for a root, whose layout must then
-     *        declare {@link ChannelLayout#withBounded(boolean)}
+     * @param parent parent space, or null for a root
      * @param layout the channels of the space
-     * @throws IllegalArgumentException if the name or layout is null, or a
-     *         root's layout does not declare its bound
+     * @throws IllegalArgumentException if the name or layout is null
      */
     protected AbstractColorSpace(String displayName, ColorSpace parent, ChannelLayout layout) {
         this(requireName(displayName), parent, null, layout);
@@ -110,10 +108,6 @@ public abstract class AbstractColorSpace implements ColorSpace {
             throw new IllegalArgumentException("Layout must not be null");
         }
 
-        if (parent == null && !layout.declaresBounded()) {
-            throw new IllegalArgumentException("A root space must declare whether it is bounded");
-        }
-
         int count = layout.count();
 
         this.displayName = displayName;
@@ -128,7 +122,7 @@ public abstract class AbstractColorSpace implements ColorSpace {
         this.zeroMin = new boolean[count];
         this.clamped = new boolean[count];
         this.channelBounded = new boolean[count];
-        this.bounded = layout.declaresBounded() ? layout.isBounded() : parent.isBounded();
+        this.bounded = layout.isBounded();
 
         for (int i = 0; i < count; i++) {
             mins[i] = layout.min(i);
@@ -137,7 +131,7 @@ public abstract class AbstractColorSpace implements ColorSpace {
             hue[i] = layout.isCylindrical() && layout.hueChannel() == i;
             zeroMin[i] = mins[i] == 0.0;
             clamped[i] = layout.isClamped(i);
-            channelBounded[i] = layout.declaresChannelBounds() ? layout.isChannelBounded(i) : bounded;
+            channelBounded[i] = layout.isChannelBounded(i);
         }
 
         this.hueChannel = layout.isCylindrical() ? layout.hueChannel() : -1;

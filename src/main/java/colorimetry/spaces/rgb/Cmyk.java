@@ -1,6 +1,7 @@
 package colorimetry.spaces.rgb;
 
 import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 
 /**
@@ -21,7 +22,8 @@ public final class Cmyk extends AbstractColorSpace {
     }
 
     /**
-     * The parent's three channels plus the key, every channel on the parent's range.
+     * The parent's three channels plus the key, every channel on the parent's
+     * range and bounded as the parent is.
      *
      * @param parent the CMY space
      * @return a new layout
@@ -30,8 +32,13 @@ public final class Cmyk extends AbstractColorSpace {
         double min = parent.componentMin(0);
         double max = parent.componentMax(0);
         String[] names = {parent.componentName(0, true), parent.componentName(1, true), parent.componentName(2, true), "Key"};
+        Channel[] channels = new Channel[names.length];
 
-        return ChannelLayout.of(names, new double[] {min, min, min, min}, new double[] {max, max, max, max});
+        for (int i = 0; i < names.length; i++) {
+            channels[i] = parent.isBounded() ? Channel.of(names[i], min, max).withBound() : Channel.of(names[i], min, max);
+        }
+
+        return ChannelLayout.of(parent.isBounded(), channels);
     }
 
     // ===== PARENT HIERARCHY =====

@@ -2,6 +2,7 @@ package colorimetry.spaces.rgb;
 
 import colorimetry.ColorSpace;
 import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 
 /**
@@ -24,13 +25,23 @@ abstract class RgbConversionSpace extends AbstractColorSpace {
     }
 
     /**
-     * Red, green and blue channels in [0, max], with bounds still to declare.
+     * Red, green and blue channels in [0, max]; the space and the channels
+     * bounded, or neither.
      *
      * @param max raw value of a full channel
+     * @param bounded whether the space and its channels are bounded
+     * @param rounded whether raw values are shown rounded
      * @return a new layout
      */
-    static ChannelLayout rgbLayout(double max) {
-        return ChannelLayout.of(new String[] {"Red", "Green", "Blue"}, new double[] {0.0, 0.0, 0.0}, new double[] {max, max, max});
+    static ChannelLayout rgbLayout(double max, boolean bounded, boolean rounded) {
+        Channel[] channels = {Channel.of("Red", 0.0, max), Channel.of("Green", 0.0, max), Channel.of("Blue", 0.0, max)};
+
+        for (int i = 0; i < channels.length; i++) {
+            channels[i] = bounded ? channels[i].withBound() : channels[i];
+            channels[i] = rounded ? channels[i].withRounding() : channels[i];
+        }
+
+        return ChannelLayout.of(bounded, channels);
     }
 
     @Override

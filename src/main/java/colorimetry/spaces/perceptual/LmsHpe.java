@@ -3,6 +3,7 @@ package colorimetry.spaces.perceptual;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
 import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 
 /**
@@ -29,7 +30,7 @@ public final class LmsHpe extends AbstractColorSpace {
     private static final double[][] LMS_TO_XYZ = ColorMath.invert(XYZ_TO_LMS);
 
     private LmsHpe() {
-        super("LMS (HPE)", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Long", "Medium", "Short"}, new double[] {0.0, 0.0, 0.0}, new double[] {1.0, 1.0, 1.0}));
+        super("LMS (HPE)", XyzD65.INSTANCE, ChannelLayout.of(false, Channel.of("Long", 0.0, 1.0), Channel.of("Medium", 0.0, 1.0), Channel.of("Short", 0.0, 1.0)));
     }
 
     // ===== PARENT HIERARCHY =====

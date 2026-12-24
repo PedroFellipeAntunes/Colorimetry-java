@@ -2,6 +2,7 @@ package colorimetry.spaces.rgb;
 
 import colorimetry.math.ColorMath;
 import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 
 /**
@@ -45,8 +46,10 @@ public final class Ryb extends AbstractColorSpace {
     private final double parentMax;
 
     private Ryb() {
-        super("RYB", Bt709.INSTANCE.gamma(), ChannelLayout.of(new String[] {"Red", "Yellow", "Blue"}, new double[] {0.0, 0.0, 0.0}, new double[] {MAX, MAX, MAX})
-            .withRounding());
+        super("RYB", Bt709.INSTANCE.gamma(), ChannelLayout.of(true,
+            Channel.of("Red", 0.0, MAX).withBound().withRounding(),
+            Channel.of("Yellow", 0.0, MAX).withBound().withRounding(),
+            Channel.of("Blue", 0.0, MAX).withBound().withRounding()));
         this.parentMax = parentScale();
     }
 

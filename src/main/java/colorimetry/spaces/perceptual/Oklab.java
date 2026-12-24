@@ -3,6 +3,7 @@ package colorimetry.spaces.perceptual;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 import colorimetry.types.LabLike;
 
@@ -60,7 +61,7 @@ public final class Oklab extends LmsOpponentSpace implements LabLike {
     public static final Oklab INSTANCE = new Oklab();
 
     private Oklab() {
-        super("OK Lab", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new double[] {0.0, -A_MAX, -B_MAX}, new double[] {1.0, A_MAX, B_MAX}).withBoundedChannels(0).withNominalRanges(1, 2).withBounded(false), LMS_TO_LAB, LAB_TO_LMS);
+        super("OK Lab", XyzD65.INSTANCE, ChannelLayout.of(false, Channel.of("Lightness", 0.0, 1.0).withBound(), Channel.of("Green-Red", -A_MAX, A_MAX).withNominalRange(), Channel.of("Blue-Yellow", -B_MAX, B_MAX).withNominalRange()), LMS_TO_LAB, LAB_TO_LMS);
     }
 
     // ===== MATH =====

@@ -2,6 +2,7 @@ package colorimetry.spaces.cam;
 
 import colorimetry.math.ColorMath;
 import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 
 /**
@@ -67,9 +68,10 @@ abstract class CamUcsSpace extends AbstractColorSpace {
      * @return the channel layout
      */
     private static ChannelLayout layout(double aMax, double bMax, boolean nominal) {
-        return ChannelLayout.of(new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new double[] {0.0, -aMax, -bMax}, new double[] {100.0, aMax, bMax})
-            .withBoundedChannels(0)
-            .withNominalRanges(nominal ? new int[] {1, 2} : new int[0]);
+        Channel a = Channel.of("Green-Red", -aMax, aMax);
+        Channel b = Channel.of("Blue-Yellow", -bMax, bMax);
+
+        return ChannelLayout.of(false, Channel.of("Lightness", 0.0, 100.0).withBound(), nominal ? a.withNominalRange() : a, nominal ? b.withNominalRange() : b);
     }
 
     // ===== PARENT HIERARCHY =====

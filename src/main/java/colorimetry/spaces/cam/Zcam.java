@@ -4,7 +4,9 @@ import colorimetry.math.ColorMath;
 import colorimetry.spaces.perceptual.Safdar2017PqLms;
 import colorimetry.spaces.xyz.XyzD65;
 import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
+import colorimetry.types.ChannelRole;
 import colorimetry.types.XyzLike;
 import java.util.Arrays;
 
@@ -100,10 +102,10 @@ public final class Zcam extends AbstractColorSpace {
      * @param f CIECAM02 surround factor F, for the degree of adaptation of Step 0
      */
     Zcam(XyzLike parent, double lw, double la, double yb, double yw, double fs, double f) {
-        super("ZCAM", parent, ChannelLayout.of(new String[] {"Lightness", "Colorfulness", "Hue"}, new double[] {0.0, 0.0, 0.0}, new double[] {100.0, M_MAX, 360.0})
-            .withBoundedChannels(0, 2)
-            .withNominalRanges(isPublic(parent, lw, la, yb, yw, fs, f) ? new int[] {1} : new int[0])
-            .withHue(2, 1));
+        super("ZCAM", parent, ChannelLayout.of(false,
+            Channel.of("Lightness", 0.0, 100.0).withBound(),
+            colorfulness(isPublic(parent, lw, la, yb, yw, fs, f)),
+            Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound()));
         this.lw = lw;
 
         // Step 1: Eqs. (2) and (3)
@@ -126,6 +128,16 @@ public final class Zcam extends AbstractColorSpace {
 
         this.izW = izAzBzOf(new double[] {white[0] * lw, white[1] * lw, white[2] * lw})[0];
         this.qzW = brightness(izW);
+    }
+
+    /**
+     * @param nominal whether the range is the measured sRGB extent
+     * @return the colorfulness channel, radial
+     */
+    private static Channel colorfulness(boolean nominal) {
+        Channel channel = Channel.of("Colorfulness", 0.0, M_MAX).withRole(ChannelRole.RADIAL);
+
+        return nominal ? channel.withNominalRange() : channel;
     }
 
     /**

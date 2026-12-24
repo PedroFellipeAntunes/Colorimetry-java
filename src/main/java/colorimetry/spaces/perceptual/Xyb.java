@@ -2,6 +2,7 @@ package colorimetry.spaces.perceptual;
 
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 
 /**
@@ -68,7 +69,7 @@ public final class Xyb extends LmsOpponentSpace {
     private final double parentMax;
 
     private Xyb() {
-        super("XYB", Bt709.INSTANCE, ChannelLayout.of(new String[] {"X", "Y", "B"}, new double[] {-X_MAX, 0.0, 0.0}, new double[] {X_MAX, Y_MAX, B_MAX}).withBoundedChannels().withNominalRanges(0, 1, 2).withBounded(false), LMS_TO_XYB, XYB_TO_LMS);
+        super("XYB", Bt709.INSTANCE, ChannelLayout.of(false, Channel.of("X", -X_MAX, X_MAX).withNominalRange(), Channel.of("Y", 0.0, Y_MAX).withNominalRange(), Channel.of("B", 0.0, B_MAX).withNominalRange()), LMS_TO_XYB, XYB_TO_LMS);
         this.parentMax = parentScale();
     }
 

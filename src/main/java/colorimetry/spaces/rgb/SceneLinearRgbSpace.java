@@ -13,7 +13,7 @@ abstract class SceneLinearRgbSpace extends RgbConversionSpace {
     private static final double MAX = 1.0;
 
     // Red, green and blue in [0, 1], unbounded
-    private static final ChannelLayout LAYOUT = rgbLayout(MAX).withBounded(false);
+    private static final ChannelLayout LAYOUT = rgbLayout(MAX, false, false);
 
     private final PrimariesConversion primaries;
 

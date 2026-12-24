@@ -2,7 +2,9 @@ package colorimetry.spaces.cam;
 
 import colorimetry.math.ColorMath;
 import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
+import colorimetry.types.ChannelRole;
 import colorimetry.types.XyzLike;
 
 import java.util.function.UnaryOperator;
@@ -115,10 +117,12 @@ abstract class CieCamSpace extends AbstractColorSpace {
      * @return the channel layout
      */
     private static ChannelLayout layout(double chromaMax, boolean nominal) {
-        return ChannelLayout.of(new String[] {"Lightness", "Chroma", "Hue"}, new double[] {0.0, 0.0, 0.0}, new double[] {100.0, chromaMax, 360.0})
-            .withBoundedChannels(0, 2)
-            .withNominalRanges(nominal ? new int[] {1} : new int[0])
-            .withHue(2, 1);
+        Channel chroma = Channel.of("Chroma", 0.0, chromaMax).withRole(ChannelRole.RADIAL);
+
+        return ChannelLayout.of(false,
+            Channel.of("Lightness", 0.0, 100.0).withBound(),
+            nominal ? chroma.withNominalRange() : chroma,
+            Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound());
     }
 
     // ===== PARENT HIERARCHY =====

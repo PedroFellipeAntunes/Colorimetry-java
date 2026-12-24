@@ -2,6 +2,7 @@ package colorimetry.spaces.perceptual;
 
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 
 /**
@@ -62,7 +63,7 @@ public final class Ipt extends LmsOpponentSpace {
     public static final Ipt INSTANCE = new Ipt();
 
     private Ipt() {
-        super("IPT", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Intensity", "Protan", "Tritan"}, new double[] {0.0, -P_MAX, -T_MAX}, new double[] {I_MAX, P_MAX, T_MAX}).withBoundedChannels().withNominalRanges(0, 1, 2).withBounded(false), LMS_TO_IPT, IPT_TO_LMS);
+        super("IPT", XyzD65.INSTANCE, ChannelLayout.of(false, Channel.of("Intensity", 0.0, I_MAX).withNominalRange(), Channel.of("Protan", -P_MAX, P_MAX).withNominalRange(), Channel.of("Tritan", -T_MAX, T_MAX).withNominalRange()), LMS_TO_IPT, IPT_TO_LMS);
     }
 
     // ===== MATH =====

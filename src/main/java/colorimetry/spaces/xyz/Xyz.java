@@ -1,6 +1,7 @@
 package colorimetry.spaces.xyz;
 
 import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 
 /**
@@ -21,8 +22,7 @@ public final class Xyz extends AbstractColorSpace {
     static final double[] WHITE = {1.0, 1.0, 1.0};
 
     private Xyz() {
-        super("CIE XYZ", null, ChannelLayout.of(new String[] {"X", "Y", "Z"}, new double[] {0.0, 0.0, 0.0}, new double[] {1.0, 1.0, 1.0})
-            .withBounded(false));
+        super("CIE XYZ", null, ChannelLayout.of(false, Channel.of("X", 0.0, 1.0), Channel.of("Y", 0.0, 1.0), Channel.of("Z", 0.0, 1.0)));
     }
 
     @Override

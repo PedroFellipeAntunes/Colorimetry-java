@@ -2,6 +2,7 @@ package colorimetry.spaces.cie;
 
 import colorimetry.spaces.xyz.XyzD65;
 import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 import colorimetry.types.LabLike;
 import colorimetry.types.XyzLike;
@@ -68,9 +69,10 @@ public final class CieLuv extends AbstractColorSpace implements LabLike {
      * @return the channel layout
      */
     private static ChannelLayout channels(boolean nominal) {
-        return ChannelLayout.of(new String[] {"L*", "u*", "v*"}, new double[] {0.0, -U_MAX, -V_MAX}, new double[] {100.0, U_MAX, V_MAX})
-            .withBoundedChannels(0)
-            .withNominalRanges(nominal ? new int[] {1, 2} : new int[0]);
+        Channel u = Channel.of("u*", -U_MAX, U_MAX);
+        Channel v = Channel.of("v*", -V_MAX, V_MAX);
+
+        return ChannelLayout.of(false, Channel.of("L*", 0.0, 100.0).withBound(), nominal ? u.withNominalRange() : u, nominal ? v.withNominalRange() : v);
     }
 
     // ===== PARENT HIERARCHY =====

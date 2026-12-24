@@ -46,27 +46,18 @@ public abstract class PolarLabSpace extends AbstractColorSpace {
             throw new IllegalArgumentException("Parent must not be null");
         }
 
-        return ChannelLayout.of(names, new double[] {0.0, 0.0, 0.0}, new double[] {parent.componentMax(0), chromaMax, FULL_TURN})
-            .withBoundedChannels(parent.isChannelBounded(0) ? new int[] {0, 2} : new int[] {2})
-            .withNominalRanges(nominalChannels(parent.isRangeNominal(0), parent == defaultParent))
-            .withHue(2, 1);
-    }
-
-    /**
-     * @param lightness whether lightness has a nominal range
-     * @param chroma whether chroma has a nominal range
-     * @return the indices of the channels with a nominal range
-     */
-    private static int[] nominalChannels(boolean lightness, boolean chroma) {
-        if (lightness && chroma) {
-            return new int[] {0, 1};
+        if (names == null || names.length != 3) {
+            throw new IllegalArgumentException("A polar form has 3 channel names: lightness, chroma, hue");
         }
 
-        if (lightness) {
-            return new int[] {0};
-        }
+        Channel lightness = Channel.of(names[0], 0.0, parent.componentMax(0));
+        Channel chroma = Channel.of(names[1], 0.0, chromaMax).withRole(ChannelRole.RADIAL);
 
-        return chroma ? new int[] {1} : new int[0];
+        lightness = parent.isChannelBounded(0) ? lightness.withBound() : lightness;
+        lightness = parent.isRangeNominal(0) ? lightness.withNominalRange() : lightness;
+        chroma = parent == defaultParent ? chroma.withNominalRange() : chroma;
+
+        return ChannelLayout.of(false, lightness, chroma, Channel.of(names[2], 0.0, FULL_TURN).withRole(ChannelRole.HUE).withBound());
     }
 
     // ===== PARENT HIERARCHY =====

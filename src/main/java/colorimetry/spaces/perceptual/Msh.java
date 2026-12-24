@@ -3,7 +3,9 @@ package colorimetry.spaces.perceptual;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.cie.CieLab;
 import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
+import colorimetry.types.ChannelRole;
 import colorimetry.types.LabLike;
 
 /**
@@ -53,10 +55,12 @@ public final class Msh extends AbstractColorSpace {
      * @return the channel layout
      */
     private static ChannelLayout channels(boolean nominal) {
-        return ChannelLayout.of(new String[] {"Magnitude", "Saturation", "Hue"}, new double[] {0.0, 0.0, 0.0}, new double[] {M_MAX, 180.0, 360.0})
-            .withBoundedChannels(2)
-            .withNominalRanges(nominal ? new int[] {0} : new int[0])
-            .withHue(2, 1);
+        Channel magnitude = Channel.of("Magnitude", 0.0, M_MAX);
+
+        return ChannelLayout.of(false,
+            nominal ? magnitude.withNominalRange() : magnitude,
+            Channel.of("Saturation", 0.0, 180.0).withRole(ChannelRole.RADIAL),
+            Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound());
     }
 
     // ===== PARENT HIERARCHY =====

@@ -2,6 +2,7 @@ package colorimetry.spaces.perceptual;
 
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt2020;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 
 /**
@@ -66,7 +67,7 @@ public final class ICtCp extends LmsOpponentSpace {
     public static final ICtCp INSTANCE = new ICtCp();
 
     private ICtCp() {
-        super("ICtCp", Bt2020.INSTANCE, ChannelLayout.of(new String[] {"Intensity", "Tritan", "Protan"}, new double[] {0.0, -CT_MAX, -CP_MAX}, new double[] {1.0, CT_MAX, CP_MAX}).withBoundedChannels(0).withNominalRanges(1, 2).withBounded(false), LMSP_TO_ICTCP, ICTCP_TO_LMSP);
+        super("ICtCp", Bt2020.INSTANCE, ChannelLayout.of(false, Channel.of("Intensity", 0.0, 1.0).withBound(), Channel.of("Tritan", -CT_MAX, CT_MAX).withNominalRange(), Channel.of("Protan", -CP_MAX, CP_MAX).withNominalRange()), LMSP_TO_ICTCP, ICTCP_TO_LMSP);
         this.parentMax = parentScale();
     }
 

@@ -13,7 +13,7 @@ final class DisplayRgb {
     static final double MAX = 255.0;
 
     /** Red, green and blue in [0, 255], bounded, shown rounded. */
-    static final ChannelLayout LAYOUT = RgbConversionSpace.rgbLayout(MAX).withBounded(true).withRounding();
+    static final ChannelLayout LAYOUT = RgbConversionSpace.rgbLayout(MAX, true, true);
 
     private DisplayRgb() {}
 

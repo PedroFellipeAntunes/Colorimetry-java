@@ -2,6 +2,7 @@ package colorimetry.spaces.cie;
 
 import colorimetry.spaces.xyz.XyzD50;
 import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 import colorimetry.types.LabLike;
 import colorimetry.types.XyzLike;
@@ -56,10 +57,13 @@ public final class CieLab extends AbstractColorSpace implements LabLike {
      * @return the channel layout
      */
     private static ChannelLayout channels(boolean nominal) {
-        return ChannelLayout.of(new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new double[] {0.0, -A_MAX, -B_MAX}, new double[] {100.0, A_MAX, B_MAX})
-            .withShortNames("L", "A", "B")
-            .withBoundedChannels(0)
-            .withNominalRanges(nominal ? new int[] {1, 2} : new int[0]);
+        Channel a = Channel.of("Green-Red", -A_MAX, A_MAX).withShortName("A");
+        Channel b = Channel.of("Blue-Yellow", -B_MAX, B_MAX).withShortName("B");
+
+        return ChannelLayout.of(false,
+            Channel.of("Lightness", 0.0, 100.0).withShortName("L").withBound(),
+            nominal ? a.withNominalRange() : a,
+            nominal ? b.withNominalRange() : b);
     }
 
     // ===== MATH =====

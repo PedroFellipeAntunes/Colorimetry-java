@@ -2,6 +2,7 @@ package colorimetry.spaces.xyz;
 
 import colorimetry.math.ColorMath;
 import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 import colorimetry.types.XyzLike;
 
@@ -41,8 +42,7 @@ public final class Xyy extends AbstractColorSpace {
 
     // Built per instance: a static field would still be null when INSTANCE is constructed
     private static ChannelLayout channels() {
-        return ChannelLayout.of(new String[] {"x", "y", "Y"}, new double[] {0.0, 0.0, 0.0}, new double[] {1.0, 1.0, 1.0})
-            .withShortNames("x", "y", "Y");
+        return ChannelLayout.of(false, Channel.of("x", 0.0, 1.0).withShortName("x"), Channel.of("y", 0.0, 1.0).withShortName("y"), Channel.of("Y", 0.0, 1.0).withShortName("Y"));
     }
 
     // ===== PARENT HIERARCHY =====

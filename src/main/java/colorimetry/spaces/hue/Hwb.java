@@ -16,7 +16,7 @@ public final class Hwb extends RgbHueModel {
 
     private Hwb(RgbLike parent) {
         // Whiteness and blackness are not the distance from the achromatic axis: no radial channel
-        super("HwB", parent, Bt709.INSTANCE.gamma(), HueModelLayout.ofRgbWithoutRadial(new String[] {"Hue", "Whiteness", "Blackness"}));
+        super("HwB", parent, Bt709.INSTANCE.gamma(), HueModelLayout.ofRgbWithoutRadial(new String[] {"Hue", "Whiteness", "Blackness"}, HueModelLayout.boundedAs(parent)));
     }
 
     /**

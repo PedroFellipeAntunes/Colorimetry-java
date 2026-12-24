@@ -19,7 +19,7 @@ abstract class RgbHueModel extends AbstractColorSpace {
      * @param channelNames full channel names: hue, radial, third
      */
     RgbHueModel(String name, RgbLike parent, RgbLike defaultParent, String[] channelNames) {
-        this(name, parent, defaultParent, HueModelLayout.ofRgb(channelNames));
+        this(name, parent, defaultParent, HueModelLayout.ofRgb(channelNames, HueModelLayout.boundedAs(parent)));
     }
 
     /**

@@ -2,6 +2,7 @@ package colorimetry.spaces.perceptual;
 
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 import colorimetry.types.LabLike;
 
@@ -53,7 +54,7 @@ public final class JzAzBz extends LmsOpponentSpace implements LabLike {
     public static final JzAzBz INSTANCE = new JzAzBz();
 
     private JzAzBz() {
-        super("JzAzBz", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Jz", "az", "bz"}, new double[] {0.0, -AZ_MAX, -BZ_MAX}, new double[] {JZ_MAX, AZ_MAX, BZ_MAX}).withBoundedChannels().withNominalRanges(0, 1, 2).withBounded(false), LMS_P_TO_IZAZBZ, IZAZBZ_TO_LMS_P);
+        super("JzAzBz", XyzD65.INSTANCE, ChannelLayout.of(false, Channel.of("Jz", 0.0, JZ_MAX).withNominalRange(), Channel.of("az", -AZ_MAX, AZ_MAX).withNominalRange(), Channel.of("bz", -BZ_MAX, BZ_MAX).withNominalRange()), LMS_P_TO_IZAZBZ, IZAZBZ_TO_LMS_P);
     }
 
     // ===== PARENT HIERARCHY =====

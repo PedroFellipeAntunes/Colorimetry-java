@@ -1,6 +1,7 @@
 package colorimetry.spaces.rgb;
 
 import colorimetry.types.AbstractColorSpace;
+import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 import colorimetry.types.RgbLike;
 
@@ -18,9 +19,26 @@ public final class Cmy extends AbstractColorSpace {
     // Channel maximum of the parent RGB space, the scale of its raw values
     private final double parentMax;
 
+    /**
+     * Cyan, magenta and yellow in [0, MAX], bounded as the parent RGB space
+     * is: the channels are the same kind of values as the parent's.
+     *
+     * @param bounded whether the parent is bounded
+     * @return a new layout
+     */
+    private static ChannelLayout layoutOf(boolean bounded) {
+        Channel[] channels = {Channel.of("Cyan", 0.0, MAX), Channel.of("Magenta", 0.0, MAX), Channel.of("Yellow", 0.0, MAX)};
+
+        for (int i = 0; i < channels.length; i++) {
+            channels[i] = bounded ? channels[i].withBound() : channels[i];
+        }
+
+        return ChannelLayout.of(bounded, channels);
+    }
+
     private Cmy(RgbLike parent) {
         super("CMY", parent, Bt709.INSTANCE.gamma(), RgbLike.class,
-            ChannelLayout.of(new String[] {"Cyan", "Magenta", "Yellow"}, new double[] {0.0, 0.0, 0.0}, new double[] {MAX, MAX, MAX}));
+            layoutOf(parent != null && parent.isBounded()));
         this.parentMax = parentScale();
     }
 
