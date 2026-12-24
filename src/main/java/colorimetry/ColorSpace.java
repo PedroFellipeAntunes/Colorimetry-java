@@ -32,6 +32,7 @@ import colorimetry.math.ColorMath;
  * Bounds:
  *   isBounded         -- whether the space has a finite gamut that conversions map into.
  *   isChannelBounded  -- whether channel i is limited to its range.
+ *   isRangeNominal    -- whether channel i's range is the measured sRGB extent, not defined by the model.
  *   isWithinBounds    -- whether raw values are inside the bounded channels, with a tolerance.
  *   clipToBounds      -- raw values clamped to the bounded channels, hue wrapped.
  */
@@ -73,6 +74,19 @@ public interface ColorSpace {
      */
     default boolean isChannelBounded(int i) {
         return isBounded();
+    }
+
+    /**
+     * Whether the range of channel i is nominal: the extent of the 8-bit
+     * sRGB cube in this space, rounded outward to 4 decimals, rather than a
+     * range the model defines. Values outside a nominal range are valid
+     * colors; a nominal channel is never bounded.
+     *
+     * @param i channel index
+     * @return true if channel i has a nominal range; false by default
+     */
+    default boolean isRangeNominal(int i) {
+        return false;
     }
 
     /**

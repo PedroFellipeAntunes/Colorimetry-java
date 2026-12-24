@@ -9,6 +9,6 @@ final class ConditionsUcs extends CamUcsSpace {
      * @param parent appearance model the space compresses
      */
     ConditionsUcs(CieCamSpace parent) {
-        super("UCS on test conditions", parent);
+        super("UCS on test conditions", parent, 100.0, 100.0, false);
     }
 }

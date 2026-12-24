@@ -70,7 +70,7 @@ public final class IgPgTg extends LmsOpponentSpace {
     public static final IgPgTg INSTANCE = new IgPgTg();
 
     private IgPgTg() {
-        super("IgPgTg", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Ig", "Pg", "Tg"}, new double[] {0.0, -PG_MAX, -TG_MAX}, new double[] {IG_MAX, PG_MAX, TG_MAX}).withShortNames("Ig", "Pg", "Tg").withBoundedChannels().withBounded(false), LMSP_TO_IGPGTG, IGPGTG_TO_LMSP);
+        super("IgPgTg", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Ig", "Pg", "Tg"}, new double[] {0.0, -PG_MAX, -TG_MAX}, new double[] {IG_MAX, PG_MAX, TG_MAX}).withShortNames("Ig", "Pg", "Tg").withBoundedChannels().withNominalRanges(0, 1, 2).withBounded(false), LMSP_TO_IGPGTG, IGPGTG_TO_LMSP);
     }
 
     // ===== PARENT HIERARCHY =====

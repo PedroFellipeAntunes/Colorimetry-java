@@ -11,11 +11,20 @@ import colorimetry.types.XyzLike;
  *
  * Source: CIE Publication 15:2004, "Colorimetry".
  *         Originally defined in CIE 1976 (L*, a*, b*) recommendation.
+ *
+ * Nominal ranges of a* and b* come from the extent of the sRGB cube in
+ * CIE Lab (8 bits per channel), symmetric at their largest magnitude and
+ * rounded outward to 4 decimals. They follow the library's rule for
+ * perceptual spaces, not the 8-bit encoding convention (-128 to 127).
  */
 public final class CieLab extends AbstractColorSpace implements LabLike {
     public static final CieLab INSTANCE = new CieLab(XyzD50.INSTANCE);
 
     // ===== METADATA =====
+
+    // Extent of the 8-bit sRGB cube: a* -79.271061 to 93.539586, b* -112.029710 to 93.393591
+    private static final double A_MAX = 93.5396;
+    private static final double B_MAX = 112.0298;
 
     // Reference white point tristimulus values (from parent)
     private final double Xn;
@@ -23,7 +32,7 @@ public final class CieLab extends AbstractColorSpace implements LabLike {
     private final double Zn;
 
     private CieLab(XyzLike parent) {
-        super("CIE Lab", parent, XyzD50.INSTANCE, XyzLike.class, channels());
+        super("CIE Lab", parent, XyzD50.INSTANCE, XyzLike.class, channels(parent == XyzD50.INSTANCE));
         double[] w = parent.referenceWhite();
         this.Xn = w[0];
         this.Yn = w[1];
@@ -42,10 +51,15 @@ public final class CieLab extends AbstractColorSpace implements LabLike {
         return new CieLab(parent);
     }
 
-    private static ChannelLayout channels() {
-        return ChannelLayout.of(new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new double[] {0.0, -128.0, -128.0}, new double[] {100.0, 127.0, 127.0})
+    /**
+     * @param nominal whether a* and b* ranges are the measured sRGB extent (white D50)
+     * @return the channel layout
+     */
+    private static ChannelLayout channels(boolean nominal) {
+        return ChannelLayout.of(new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new double[] {0.0, -A_MAX, -B_MAX}, new double[] {100.0, A_MAX, B_MAX})
             .withShortNames("L", "A", "B")
-            .withBoundedChannels(0);
+            .withBoundedChannels(0)
+            .withNominalRanges(nominal ? new int[] {1, 2} : new int[0]);
     }
 
     // ===== MATH =====

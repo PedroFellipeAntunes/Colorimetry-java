@@ -15,13 +15,18 @@ import colorimetry.types.LabLike;
  * M (magnitude) is the distance from the origin in Lab space,
  * s (saturation angle) is the inclination from the L axis,
  * h (hue) is the azimuth in the ab plane.
+ *
+ * The nominal range of M comes from the extent of the sRGB cube in MSH
+ * (8 bits per channel): 0 to its maximum, rounded outward to 4 decimals.
+ * The saturation angle keeps [0, 180]: that is its domain by definition,
+ * not a measured extent.
  */
 public final class Msh extends AbstractColorSpace {
     public static final Msh INSTANCE = new Msh(CieLab.INSTANCE);
 
     private Msh(LabLike parent) {
         // Rejects a null parent with IllegalArgumentException
-        super("MSH", parent, CieLab.INSTANCE, LabLike.class, channels());
+        super("MSH", parent, CieLab.INSTANCE, LabLike.class, channels(parent == CieLab.INSTANCE));
     }
 
     /**
@@ -35,14 +40,22 @@ public final class Msh extends AbstractColorSpace {
         return new Msh(parent);
     }
 
+    // Extent of the 8-bit sRGB cube: magnitude 0 to 143.374050
+    private static final double M_MAX = 143.3741;
+
     /**
-     * Magnitude and saturation in [0, 180], unbounded; hue in [0, 360),
+     * Magnitude in [0, M_MAX] and saturation in [0, 180], unbounded; hue in [0, 360),
      * bounded. Saturation is the radial channel: the chroma analog, 0 on the
-     * L axis (Moreland 2009).
+     * L axis (Moreland 2009). Magnitude has a nominal range for the default
+     * parent, CIE Lab, for which M_MAX was measured.
+     *
+     * @param nominal whether the parent is CIE Lab
+     * @return the channel layout
      */
-    private static ChannelLayout channels() {
-        return ChannelLayout.of(new String[] {"Magnitude", "Saturation", "Hue"}, new double[] {0.0, 0.0, 0.0}, new double[] {180.0, 180.0, 360.0})
+    private static ChannelLayout channels(boolean nominal) {
+        return ChannelLayout.of(new String[] {"Magnitude", "Saturation", "Hue"}, new double[] {0.0, 0.0, 0.0}, new double[] {M_MAX, 180.0, 360.0})
             .withBoundedChannels(2)
+            .withNominalRanges(nominal ? new int[] {0} : new int[0])
             .withHue(2, 1);
     }
 

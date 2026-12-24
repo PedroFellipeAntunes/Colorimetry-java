@@ -23,8 +23,20 @@ import colorimetry.types.LabLike;
  * A JzAzBz value whose L'M'S' signals reach it, such as az or bz far
  * outside their range, has no color: the conversion to the parent gives
  * NaN in every channel. JzCzHz, built on JzAzBz, shares this domain.
+ *
+ * No channel is bounded: the definition bounds none.
+ *
+ * Nominal ranges of the unbounded channels come from the extent of the sRGB
+ * cube in JzAzBz (8 bits per channel): opponent channels symmetric at their
+ * largest magnitude, other channels from 0 to their maximum, rounded outward
+ * to 4 decimals.
  */
 public final class JzAzBz extends LmsOpponentSpace implements LabLike {
+    // Extent of the 8-bit sRGB cube: Jz 0 to 0.222065, az -0.109043 to 0.129672, bz -0.185854 to 0.134787
+    private static final double JZ_MAX = 0.2221;
+    private static final double AZ_MAX = 0.1297;
+    private static final double BZ_MAX = 0.1859;
+
     // Jz adjustment constants, Eq. (12)
     private static final double D = -0.56;
     private static final double D0 = 1.6295499532821566e-11;
@@ -41,7 +53,7 @@ public final class JzAzBz extends LmsOpponentSpace implements LabLike {
     public static final JzAzBz INSTANCE = new JzAzBz();
 
     private JzAzBz() {
-        super("JzAzBz", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Jz", "az", "bz"}, new double[] {0.0, -0.15, -0.20}, new double[] {0.25, 0.15, 0.15}).withBoundedChannels(0).withBounded(false), LMS_P_TO_IZAZBZ, IZAZBZ_TO_LMS_P);
+        super("JzAzBz", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Jz", "az", "bz"}, new double[] {0.0, -AZ_MAX, -BZ_MAX}, new double[] {JZ_MAX, AZ_MAX, BZ_MAX}).withBoundedChannels().withNominalRanges(0, 1, 2).withBounded(false), LMS_P_TO_IZAZBZ, IZAZBZ_TO_LMS_P);
     }
 
     // ===== PARENT HIERARCHY =====

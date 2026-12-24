@@ -33,10 +33,6 @@ import colorimetry.types.ChannelLayout;
  * every M'.
  */
 abstract class CamUcsSpace extends AbstractColorSpace {
-    // J' in [0, 100], bounded; a' and b' in [-100, 100], unbounded
-    private static final ChannelLayout LAYOUT = ChannelLayout.of(new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new double[] {0.0, -100.0, -100.0}, new double[] {100.0, 100.0, 100.0})
-        .withBoundedChannels(0);
-
     // UCS compression constants
     private static final double C1 = 0.007;
     private static final double C2 = 0.0228;
@@ -51,11 +47,29 @@ abstract class CamUcsSpace extends AbstractColorSpace {
      *
      * @param displayName name of the space
      * @param parent appearance model this space compresses
+     * @param aMax nominal maximum magnitude of a'
+     * @param bMax nominal maximum magnitude of b'
+     * @param nominal whether aMax and bMax are the measured sRGB extent (the
+     *        public instances) rather than ranges chosen for other conditions
      * @throws IllegalArgumentException if an argument is null
      */
-    CamUcsSpace(String displayName, CieCamSpace parent) {
-        super(displayName, parent, LAYOUT);
+    CamUcsSpace(String displayName, CieCamSpace parent, double aMax, double bMax, boolean nominal) {
+        super(displayName, parent, layout(aMax, bMax, nominal));
         this.parent = parent;
+    }
+
+    /**
+     * J' in [0, 100], bounded; a' and b' symmetric and unbounded.
+     *
+     * @param aMax nominal maximum magnitude of a'
+     * @param bMax nominal maximum magnitude of b'
+     * @param nominal whether a' and b' ranges are the measured sRGB extent
+     * @return the channel layout
+     */
+    private static ChannelLayout layout(double aMax, double bMax, boolean nominal) {
+        return ChannelLayout.of(new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new double[] {0.0, -aMax, -bMax}, new double[] {100.0, aMax, bMax})
+            .withBoundedChannels(0)
+            .withNominalRanges(nominal ? new int[] {1, 2} : new int[0]);
     }
 
     // ===== PARENT HIERARCHY =====

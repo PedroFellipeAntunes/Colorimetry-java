@@ -55,8 +55,14 @@ import colorimetry.types.ChannelLayout;
  * gamut, where the steps do not reach Y within 1e-12 of it, J is bisected
  * in [0, 100] instead, in the place of the solver's own fallback to the
  * sRGB limit (bisectToLimit, lines 519-556).
+ *
+ * The nominal range of chroma comes from the extent of the sRGB cube in HCT
+ * (8 bits per channel): 0 to its maximum, rounded outward to 4 decimals.
  */
 public final class Hct extends AbstractColorSpace {
+    // Extent of the 8-bit sRGB cube: chroma 0 to 113.357887
+    private static final double C_MAX = 113.3579;
+
     // Linear sRGB [0, 1] -> XYZ, Y = 1 at white (Cam16.java lines 210-212)
     private static final double[][] LINEAR_SRGB_TO_XYZ = {
         {0.41233895, 0.35762064, 0.18051042},
@@ -93,9 +99,10 @@ public final class Hct extends AbstractColorSpace {
     public static final Hct INSTANCE = new Hct();
 
     private Hct() {
-        // Hue [0, 360) and tone [0, 100] bounded; chroma [0, 120] not
-        super("HCT", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Hue", "Chroma", "Tone"}, new double[] {0.0, 0.0, 0.0}, new double[] {360.0, 120.0, 100.0})
+        // Hue [0, 360) and tone [0, 100] bounded; chroma [0, C_MAX] not
+        super("HCT", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Hue", "Chroma", "Tone"}, new double[] {0.0, 0.0, 0.0}, new double[] {360.0, C_MAX, 100.0})
             .withBoundedChannels(0, 2)
+            .withNominalRanges(1)
             .withHue(0, 1));
     }
 

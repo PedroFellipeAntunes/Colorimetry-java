@@ -27,8 +27,18 @@ import colorimetry.types.ChannelLayout;
  * so out-of-gamut colors round-trip. The inverse matrix is derived from the
  * forward one; libjxl decodes with the inverse listed in opsin_params.h
  * line 44 (opsin_params.cc line 13, INVERSE_OPSIN_FROM_SPEC).
+ *
+ * Nominal ranges of the unbounded channels come from the extent of the sRGB
+ * cube in XYB (8 bits per channel): opponent channels symmetric at their
+ * largest magnitude, other channels from 0 to their maximum, rounded outward
+ * to 4 decimals.
  */
 public final class Xyb extends LmsOpponentSpace {
+    // Extent of the 8-bit sRGB cube: X -0.015386 to 0.028100, Y and B 0 to 0.845309
+    private static final double X_MAX = 0.0282;
+    private static final double Y_MAX = 0.8454;
+    private static final double B_MAX = 0.8454;
+
     // opsin_params.h line 36
     private static final double BIAS = 0.0037930732552754493;
     private static final double BIAS_CBRT = Math.cbrt(BIAS);
@@ -58,7 +68,7 @@ public final class Xyb extends LmsOpponentSpace {
     private final double parentMax;
 
     private Xyb() {
-        super("XYB", Bt709.INSTANCE, ChannelLayout.of(new String[] {"X", "Y", "B"}, new double[] {-0.04, 0.0, 0.0}, new double[] {0.04, 0.85, 0.85}).withBoundedChannels().withBounded(false), LMS_TO_XYB, XYB_TO_LMS);
+        super("XYB", Bt709.INSTANCE, ChannelLayout.of(new String[] {"X", "Y", "B"}, new double[] {-X_MAX, 0.0, 0.0}, new double[] {X_MAX, Y_MAX, B_MAX}).withBoundedChannels().withNominalRanges(0, 1, 2).withBounded(false), LMS_TO_XYB, XYB_TO_LMS);
         this.parentMax = parentScale();
     }
 

@@ -28,11 +28,6 @@ import java.util.function.UnaryOperator;
  * library's XYZ uses [0, 1].
  */
 abstract class CieCamSpace extends AbstractColorSpace {
-    // Lightness [0, 100] and hue [0, 360) bounded; chroma [0, 120] not
-    private static final ChannelLayout LAYOUT = ChannelLayout.of(new String[] {"Lightness", "Chroma", "Hue"}, new double[] {0.0, 0.0, 0.0}, new double[] {100.0, 120.0, 360.0})
-        .withBoundedChannels(0, 2)
-        .withHue(2, 1);
-
     // Viewing condition values, from the conditions given at construction
     private final double cSur;
     private final double nc;
@@ -55,10 +50,13 @@ abstract class CieCamSpace extends AbstractColorSpace {
      * @param adaptation chromatic adaptation matrix, XYZ [0, 100] to cone signals
      * @param compressionDomainOf maps adapted cone signals to the signals
      *        the compression is applied to
+     * @param chromaMax nominal maximum chroma
+     * @param nominal whether chromaMax is the measured sRGB extent (the
+     *        public instance's conditions)
      * @throws IllegalArgumentException if an argument is null
      */
-    CieCamSpace(String displayName, XyzLike parent, ViewingConditions conditions, double[][] adaptation, UnaryOperator<double[]> compressionDomainOf) {
-        this(displayName, parent, parent == null ? null : parent.referenceWhite(), conditions, adaptation, compressionDomainOf);
+    CieCamSpace(String displayName, XyzLike parent, ViewingConditions conditions, double[][] adaptation, UnaryOperator<double[]> compressionDomainOf, double chromaMax, boolean nominal) {
+        this(displayName, parent, parent == null ? null : parent.referenceWhite(), conditions, adaptation, compressionDomainOf, chromaMax, nominal);
     }
 
     /**
@@ -72,10 +70,13 @@ abstract class CieCamSpace extends AbstractColorSpace {
      * @param adaptation chromatic adaptation matrix, XYZ [0, 100] to cone signals
      * @param compressionDomainOf maps adapted cone signals to the signals
      *        the compression is applied to
+     * @param chromaMax nominal maximum chroma
+     * @param nominal whether chromaMax is the measured sRGB extent (the
+     *        public instance's conditions)
      * @throws IllegalArgumentException if an argument is null
      */
-    CieCamSpace(String displayName, XyzLike parent, double[] white, ViewingConditions conditions, double[][] adaptation, UnaryOperator<double[]> compressionDomainOf) {
-        super(displayName, parent, LAYOUT);
+    CieCamSpace(String displayName, XyzLike parent, double[] white, ViewingConditions conditions, double[][] adaptation, UnaryOperator<double[]> compressionDomainOf, double chromaMax, boolean nominal) {
+        super(displayName, parent, layout(chromaMax, nominal));
 
         if (white == null || conditions == null || adaptation == null || compressionDomainOf == null) {
             throw new IllegalArgumentException("White, viewing conditions, adaptation and compression domain must not be null");
@@ -104,6 +105,20 @@ abstract class CieCamSpace extends AbstractColorSpace {
         };
 
         this.aW = achromaticResponse(compress(compressionDomainOf.apply(rgbCw)));
+    }
+
+    /**
+     * Lightness [0, 100] and hue [0, 360) bounded; chroma [0, chromaMax] not.
+     *
+     * @param chromaMax nominal maximum chroma
+     * @param nominal whether chromaMax is the measured sRGB extent
+     * @return the channel layout
+     */
+    private static ChannelLayout layout(double chromaMax, boolean nominal) {
+        return ChannelLayout.of(new String[] {"Lightness", "Chroma", "Hue"}, new double[] {0.0, 0.0, 0.0}, new double[] {100.0, chromaMax, 360.0})
+            .withBoundedChannels(0, 2)
+            .withNominalRanges(nominal ? new int[] {1} : new int[0])
+            .withHue(2, 1);
     }
 
     // ===== PARENT HIERARCHY =====

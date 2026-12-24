@@ -57,7 +57,9 @@ class PolarLabSpaceTests {
         assertEquals(3, space.componentCount());
         assertArrayEquals(new double[] {0.0, 0.0, 0.0}, new double[] {space.componentMin(0), space.componentMin(1), space.componentMin(2)});
         assertArrayEquals(new double[] {JzAzBz.INSTANCE.componentMax(0), 0.5, 360.0}, new double[] {space.componentMax(0), space.componentMax(1), space.componentMax(2)});
-        assertTrue(space.isChannelBounded(0));
+        // Lightness is bounded when the parent's is: JzAzBz Jz is not
+        assertFalse(space.isChannelBounded(0));
+        assertTrue(SamplePolarSpace.of("Sample", CieLab.INSTANCE, CieLab.INSTANCE, NAMES, 150.0).isChannelBounded(0));
         assertFalse(space.isChannelBounded(1));
         assertTrue(space.isChannelBounded(2));
         assertTrue(space.isCylindrical());

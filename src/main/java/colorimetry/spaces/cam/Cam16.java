@@ -16,8 +16,14 @@ import colorimetry.types.XyzLike;
  *
  * Internally operates in XYZ scale [0, 100] as specified by the paper.
  * The library's XYZ D65 uses [0, 1], so fromParent/toParent scale by 100.
+ *
+ * The nominal range of chroma comes from the extent of the sRGB cube in CAM16
+ * (8 bits per channel): 0 to its maximum, rounded outward to 4 decimals.
  */
 public final class Cam16 extends CieCamSpace {
+    // Extent of the 8-bit sRGB cube: chroma 0 to 113.531612
+    private static final double C_MAX = 113.5317;
+
     // ===== ADAPTATION MATRICES =====
 
     // CAT16 forward matrix (XYZ → sharpened cone-like RGB)
@@ -40,7 +46,7 @@ public final class Cam16 extends CieCamSpace {
      * @param conditions viewing conditions
      */
     Cam16(XyzLike parent, ViewingConditions conditions) {
-        super("CAM16", parent, conditions, M16, rgbC -> rgbC);
+        super("CAM16", parent, conditions, M16, rgbC -> rgbC, C_MAX, parent == XyzD65.INSTANCE && conditions == ViewingConditions.DEFAULT);
     }
 
     /**
@@ -52,7 +58,7 @@ public final class Cam16 extends CieCamSpace {
      * @param conditions viewing conditions
      */
     Cam16(XyzLike parent, double[] white, ViewingConditions conditions) {
-        super("CAM16", parent, white, conditions, M16, rgbC -> rgbC);
+        super("CAM16", parent, white, conditions, M16, rgbC -> rgbC, C_MAX, false);
     }
 
     // ===== PARENT HIERARCHY =====

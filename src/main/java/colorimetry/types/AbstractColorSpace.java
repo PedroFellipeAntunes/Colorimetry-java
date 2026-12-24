@@ -183,6 +183,11 @@ public abstract class AbstractColorSpace implements ColorSpace {
     }
 
     @Override
+    public final boolean isRangeNominal(int i) {
+        return layout.isRangeNominal(i);
+    }
+
+    @Override
     public final boolean isBounded() {
         return bounded;
     }

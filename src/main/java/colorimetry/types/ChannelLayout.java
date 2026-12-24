@@ -16,6 +16,12 @@ import java.util.Arrays;
  * {@link #withBounded(boolean)} leaves the space's bound to its parent, and
  * one that does not call {@link #withBoundedChannels(int...)} leaves each
  * channel's bound to the space's bound, as the {@link ColorSpace} defaults do.
+ *
+ * A channel's range is either defined by the model (a hue's full turn, a
+ * saturation's 0 to 100, a bounded channel's limits) or nominal: the extent
+ * of the 8-bit sRGB cube in the space, rounded outward, declared with
+ * {@link #withNominalRanges(int...)}. Values outside a nominal range are
+ * valid colors.
  */
 public final class ChannelLayout {
     private static final int NONE = -1;
@@ -36,8 +42,11 @@ public final class ChannelLayout {
 
     private final boolean rounds;
 
+    // Channels whose range is the measured extent of the sRGB cube, not defined by the model
+    private final boolean[] nominal;
+
     private ChannelLayout(String[] names, String[] shortNames, double[] mins, double[] maxs, int hueChannel, int radialChannel,
-            boolean[] clamped, boolean[] boundedChannels, Boolean bounded, boolean rounds) {
+            boolean[] clamped, boolean[] boundedChannels, Boolean bounded, boolean rounds, boolean[] nominal) {
         this.names = names;
         this.shortNames = shortNames;
         this.mins = mins;
@@ -48,6 +57,7 @@ public final class ChannelLayout {
         this.boundedChannels = boundedChannels;
         this.bounded = bounded;
         this.rounds = rounds;
+        this.nominal = nominal;
     }
 
     /**
@@ -95,7 +105,7 @@ public final class ChannelLayout {
         }
 
         return new ChannelLayout(names.clone(), shortNames, mins.clone(), maxs.clone(), NONE, NONE,
-            new boolean[names.length], null, null, false);
+            new boolean[names.length], null, null, false, new boolean[names.length]);
     }
 
     /**
@@ -134,7 +144,7 @@ public final class ChannelLayout {
             }
         }
 
-        return new ChannelLayout(names, shortNames.clone(), mins, maxs, hueChannel, radialChannel, clamped, boundedChannels, bounded, rounds);
+        return new ChannelLayout(names, shortNames.clone(), mins, maxs, hueChannel, radialChannel, clamped, boundedChannels, bounded, rounds, nominal);
     }
 
     /**
@@ -187,7 +197,7 @@ public final class ChannelLayout {
             throw new IllegalArgumentException("The hue channel wraps and cannot clamp");
         }
 
-        return new ChannelLayout(names, shortNames, mins, maxs, hueChannel, radialChannel, clamped, boundedChannels, bounded, rounds);
+        return new ChannelLayout(names, shortNames, mins, maxs, hueChannel, radialChannel, clamped, boundedChannels, bounded, rounds, nominal);
     }
 
     /**
@@ -206,7 +216,7 @@ public final class ChannelLayout {
             throw new IllegalArgumentException("The hue channel wraps and cannot clamp");
         }
 
-        return new ChannelLayout(names, shortNames, mins, maxs, hueChannel, radialChannel, flags, boundedChannels, bounded, rounds);
+        return new ChannelLayout(names, shortNames, mins, maxs, hueChannel, radialChannel, flags, boundedChannels, bounded, rounds, nominal);
     }
 
     /**
@@ -219,7 +229,7 @@ public final class ChannelLayout {
      *         repeated
      */
     public ChannelLayout withBoundedChannels(int... channels) {
-        return new ChannelLayout(names, shortNames, mins, maxs, hueChannel, radialChannel, clamped, flagsOf(channels), bounded, rounds);
+        return new ChannelLayout(names, shortNames, mins, maxs, hueChannel, radialChannel, clamped, flagsOf(channels), bounded, rounds, nominal);
     }
 
     /**
@@ -229,7 +239,22 @@ public final class ChannelLayout {
      * @return a new layout
      */
     public ChannelLayout withBounded(boolean bounded) {
-        return new ChannelLayout(names, shortNames, mins, maxs, hueChannel, radialChannel, clamped, boundedChannels, bounded, rounds);
+        return new ChannelLayout(names, shortNames, mins, maxs, hueChannel, radialChannel, clamped, boundedChannels, bounded, rounds, nominal);
+    }
+
+    /**
+     * Returns this layout with the given channels' ranges declared nominal:
+     * the extent of the 8-bit sRGB cube in the space, rounded outward to 4
+     * decimals, rather than a range the model defines. The other channels'
+     * ranges are defined.
+     *
+     * @param channels indices of the channels with a nominal range; may be empty
+     * @return a new layout
+     * @throws IllegalArgumentException if an index is out of range or
+     *         repeated
+     */
+    public ChannelLayout withNominalRanges(int... channels) {
+        return new ChannelLayout(names, shortNames, mins, maxs, hueChannel, radialChannel, clamped, boundedChannels, bounded, rounds, flagsOf(channels));
     }
 
     /**
@@ -239,7 +264,7 @@ public final class ChannelLayout {
      * @return a new layout
      */
     public ChannelLayout withRounding() {
-        return new ChannelLayout(names, shortNames, mins, maxs, hueChannel, radialChannel, clamped, boundedChannels, bounded, true);
+        return new ChannelLayout(names, shortNames, mins, maxs, hueChannel, radialChannel, clamped, boundedChannels, bounded, true, nominal);
     }
 
     /**
@@ -394,6 +419,17 @@ public final class ChannelLayout {
     }
 
     /**
+     * Returns true if the range of channel i is nominal: the measured extent
+     * of the 8-bit sRGB cube, not a range the model defines.
+     *
+     * @param i channel index
+     * @return true if the range of channel i is nominal
+     */
+    public boolean isRangeNominal(int i) {
+        return nominal[i];
+    }
+
+    /**
      * Returns true if raw values are shown rounded to the nearest integer.
      *
      * @return true if raw values are shown rounded to the nearest integer
@@ -423,7 +459,8 @@ public final class ChannelLayout {
             && Arrays.equals(clamped, that.clamped)
             && Arrays.equals(boundedChannels, that.boundedChannels)
             && (bounded == null ? that.bounded == null : bounded.equals(that.bounded))
-            && rounds == that.rounds;
+            && rounds == that.rounds
+            && Arrays.equals(nominal, that.nominal);
     }
 
     @Override
@@ -438,7 +475,9 @@ public final class ChannelLayout {
         h = 31 * h + Arrays.hashCode(boundedChannels);
         h = 31 * h + (bounded == null ? 0 : bounded.hashCode());
 
-        return 31 * h + (rounds ? 1 : 0);
+        h = 31 * h + (rounds ? 1 : 0);
+
+        return 31 * h + Arrays.hashCode(nominal);
     }
 
     @Override
@@ -452,7 +491,8 @@ public final class ChannelLayout {
             + ", clamped=" + Arrays.toString(clamped)
             + ", boundedChannels=" + (boundedChannels == null ? "inherited" : Arrays.toString(boundedChannels))
             + ", bounded=" + (bounded == null ? "inherited" : bounded)
-            + ", rounds=" + rounds + "]";
+            + ", rounds=" + rounds
+            + ", nominal=" + Arrays.toString(nominal) + "]";
     }
 
     private void checkIndex(int i) {

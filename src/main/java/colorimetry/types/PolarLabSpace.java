@@ -32,21 +32,41 @@ public abstract class PolarLabSpace extends AbstractColorSpace {
      *         not have 3 elements
      */
     protected PolarLabSpace(String name, LabLike parent, LabLike defaultParent, String[] names, double chromaMax) {
-        super(name, parent, defaultParent, LabLike.class, layoutOf(parent, names, chromaMax));
+        super(name, parent, defaultParent, LabLike.class, layoutOf(parent, defaultParent, names, chromaMax));
     }
 
     /**
-     * Lightness in the parent's lightness range, chroma in [0, chromaMax],
-     * hue in [0, 360); lightness and hue bounded, chroma not.
+     * Lightness in the parent's lightness range, bounded when the parent's
+     * is; chroma in [0, chromaMax], not bounded; hue in [0, 360), bounded.
+     * Lightness has a nominal range when the parent's has; chroma when the
+     * parent is the default one, for which chromaMax was measured.
      */
-    private static ChannelLayout layoutOf(LabLike parent, String[] names, double chromaMax) {
+    private static ChannelLayout layoutOf(LabLike parent, LabLike defaultParent, String[] names, double chromaMax) {
         if (parent == null) {
             throw new IllegalArgumentException("Parent must not be null");
         }
 
         return ChannelLayout.of(names, new double[] {0.0, 0.0, 0.0}, new double[] {parent.componentMax(0), chromaMax, FULL_TURN})
-            .withBoundedChannels(0, 2)
+            .withBoundedChannels(parent.isChannelBounded(0) ? new int[] {0, 2} : new int[] {2})
+            .withNominalRanges(nominalChannels(parent.isRangeNominal(0), parent == defaultParent))
             .withHue(2, 1);
+    }
+
+    /**
+     * @param lightness whether lightness has a nominal range
+     * @param chroma whether chroma has a nominal range
+     * @return the indices of the channels with a nominal range
+     */
+    private static int[] nominalChannels(boolean lightness, boolean chroma) {
+        if (lightness && chroma) {
+            return new int[] {0, 1};
+        }
+
+        if (lightness) {
+            return new int[] {0};
+        }
+
+        return chroma ? new int[] {1} : new int[0];
     }
 
     // ===== PARENT HIERARCHY =====

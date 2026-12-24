@@ -538,13 +538,13 @@ public final class ColorValue {
     }
 
     /**
-     * Debug representation: "SpaceName[v0, v1, v2] alpha=A]".
+     * Debug representation: "SpaceName[v0, v1, v2] alpha=A".
      *
      * @return string representation
      */
     @Override
     public String toString() {
-        StringBuilder sb = new StringBuilder(space.getClass().getSimpleName()).append('[');
+        StringBuilder sb = new StringBuilder(space.displayName()).append('[');
 
         for (int i = 0; i < raw.length; i++) {
             if (i > 0) {
@@ -554,8 +554,6 @@ public final class ColorValue {
             sb.append(raw[i]);
         }
 
-        sb.append("] alpha=").append(alpha);
-
-        return sb.append(']').toString();
+        return sb.append("] alpha=").append(alpha).toString();
     }
 }

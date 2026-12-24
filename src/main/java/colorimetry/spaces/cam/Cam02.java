@@ -19,8 +19,14 @@ import colorimetry.types.XyzLike;
  * Unlike CAM16 which uses M16 for both adaptation and post-adaptation,
  * CIECAM02 uses MCAT02 for chromatic adaptation and then converts to
  * Hunt-Pointer-Estévez (HPE) space for post-adaptation compression.
+ *
+ * The nominal range of chroma comes from the extent of the sRGB cube in CAM02
+ * (8 bits per channel): 0 to its maximum, rounded outward to 4 decimals.
  */
 public final class Cam02 extends CieCamSpace {
+    // Extent of the 8-bit sRGB cube: chroma 0 to 112.252371
+    private static final double C_MAX = 112.2524;
+
     // ===== ADAPTATION MATRICES =====
 
     // MCAT02 forward matrix (XYZ → sharpened RGB); also ZCAM's Step 0
@@ -53,7 +59,7 @@ public final class Cam02 extends CieCamSpace {
      * @param conditions viewing conditions
      */
     Cam02(XyzLike parent, ViewingConditions conditions) {
-        super("CAM02", parent, conditions, MCAT02, Cam02::hpeOf);
+        super("CAM02", parent, conditions, MCAT02, Cam02::hpeOf, C_MAX, parent == XyzD65.INSTANCE && conditions == ViewingConditions.DEFAULT);
     }
 
     /**

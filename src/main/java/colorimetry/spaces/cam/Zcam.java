@@ -40,8 +40,14 @@ import java.util.Arrays;
  * Domain of the inverse: the PQ EOTF of JzAzBz's cone stage has a value only
  * below a signal limit. A ZCAM value whose L'M'S' signals reach it has no
  * color: the conversion to the parent gives NaN in every channel.
+ *
+ * The nominal range of colorfulness comes from the extent of the sRGB cube in ZCAM
+ * (8 bits per channel): 0 to its maximum, rounded outward to 4 decimals.
  */
 public final class Zcam extends AbstractColorSpace {
+    // Extent of the 8-bit sRGB cube: colorfulness 0 to 61.911819
+    private static final double M_MAX = 61.9119;
+
     // Iz = G' - epsilon, Eq. (8)
     private static final double EPSILON = 3.7035226210190005e-11;
 
@@ -94,8 +100,9 @@ public final class Zcam extends AbstractColorSpace {
      * @param f CIECAM02 surround factor F, for the degree of adaptation of Step 0
      */
     Zcam(XyzLike parent, double lw, double la, double yb, double yw, double fs, double f) {
-        super("ZCAM", parent, ChannelLayout.of(new String[] {"Lightness", "Colorfulness", "Hue"}, new double[] {0.0, 0.0, 0.0}, new double[] {100.0, 65.0, 360.0})
+        super("ZCAM", parent, ChannelLayout.of(new String[] {"Lightness", "Colorfulness", "Hue"}, new double[] {0.0, 0.0, 0.0}, new double[] {100.0, M_MAX, 360.0})
             .withBoundedChannels(0, 2)
+            .withNominalRanges(isPublic(parent, lw, la, yb, yw, fs, f) ? new int[] {1} : new int[0])
             .withHue(2, 1));
         this.lw = lw;
 
@@ -119,6 +126,15 @@ public final class Zcam extends AbstractColorSpace {
 
         this.izW = izAzBzOf(new double[] {white[0] * lw, white[1] * lw, white[2] * lw})[0];
         this.qzW = brightness(izW);
+    }
+
+    /**
+     * @return true if the arguments are those of {@link #INSTANCE}, whose
+     *         colorfulness range is the measured sRGB extent
+     */
+    private static boolean isPublic(XyzLike parent, double lw, double la, double yb, double yw, double fs, double f) {
+        return parent == XyzD65.INSTANCE && lw == SDR_WHITE && la == SDR_WHITE * YB_DEFAULT / 100.0 && yb == YB_DEFAULT
+            && yw == 100.0 && fs == FS_AVERAGE && f == F_AVERAGE;
     }
 
     // ===== MATH =====

@@ -21,13 +21,18 @@ import colorimetry.types.LabLike;
  * OkHSL and OkHSV use for their gamut is the product of this library's
  * linear sRGB to XYZ matrix and CSS's XYZ to LMS, so they see the same sRGB
  * gamut as the conversion pipeline.
+ *
+ * Nominal ranges of the unbounded channels come from the extent of the sRGB
+ * cube in OK Lab (8 bits per channel): opponent channels symmetric at their
+ * largest magnitude, other channels from 0 to their maximum, rounded outward
+ * to 4 decimals.
  */
 public final class Oklab extends LmsOpponentSpace implements LabLike {
     // ===== METADATA =====
 
-    // Approximate practical bounds of a and b for sRGB gamut, used for normalization
-    static final double A_MAX = 0.2762;
-    static final double B_MAX = 0.3118;
+    // Extent of the 8-bit sRGB cube: a -0.233888 to 0.276216, b -0.311528 to 0.198570
+    private static final double A_MAX = 0.2763;
+    private static final double B_MAX = 0.3116;
 
     // CSS Color 4 section 19 (XYZ_to_OKLab): XYZ D65 to LMS in double precision
     private static final double[][] XYZ_TO_LMS = {
@@ -55,7 +60,7 @@ public final class Oklab extends LmsOpponentSpace implements LabLike {
     public static final Oklab INSTANCE = new Oklab();
 
     private Oklab() {
-        super("OK Lab", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new double[] {0.0, -A_MAX, -B_MAX}, new double[] {1.0, A_MAX, B_MAX}).withBoundedChannels(0).withBounded(false), LMS_TO_LAB, LAB_TO_LMS);
+        super("OK Lab", XyzD65.INSTANCE, ChannelLayout.of(new String[] {"Lightness", "Green-Red", "Blue-Yellow"}, new double[] {0.0, -A_MAX, -B_MAX}, new double[] {1.0, A_MAX, B_MAX}).withBoundedChannels(0).withNominalRanges(1, 2).withBounded(false), LMS_TO_LAB, LAB_TO_LMS);
     }
 
     // ===== MATH =====

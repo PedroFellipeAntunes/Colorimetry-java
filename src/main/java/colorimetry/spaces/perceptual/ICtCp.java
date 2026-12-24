@@ -21,8 +21,17 @@ import colorimetry.types.ChannelLayout;
  * (c2 / c3)^m2 (about 1.0726; 1 is 10000 cd/m²). An ICtCp value whose
  * L'M'S' signals reach that limit, such as an intensity far above 1, has no
  * color: the conversion to the parent gives NaN in every channel.
+ *
+ * Nominal ranges of the unbounded channels come from the extent of the sRGB
+ * cube in ICtCp (8 bits per channel): opponent channels symmetric at their
+ * largest magnitude, other channels from 0 to their maximum, rounded outward
+ * to 4 decimals.
  */
 public final class ICtCp extends LmsOpponentSpace {
+    // Extent of the 8-bit sRGB cube: Ct -0.281248 to 0.277440, Cp -0.161371 to 0.278729
+    private static final double CT_MAX = 0.2813;
+    private static final double CP_MAX = 0.2788;
+
     // ===== METADATA =====
 
     // PQ (ST 2084) exponent m2
@@ -57,7 +66,7 @@ public final class ICtCp extends LmsOpponentSpace {
     public static final ICtCp INSTANCE = new ICtCp();
 
     private ICtCp() {
-        super("ICtCp", Bt2020.INSTANCE, ChannelLayout.of(new String[] {"Intensity", "Tritan", "Protan"}, new double[] {0.0, -0.5, -0.5}, new double[] {1.0, 0.5, 0.5}).withBoundedChannels(0).withBounded(false), LMSP_TO_ICTCP, ICTCP_TO_LMSP);
+        super("ICtCp", Bt2020.INSTANCE, ChannelLayout.of(new String[] {"Intensity", "Tritan", "Protan"}, new double[] {0.0, -CT_MAX, -CP_MAX}, new double[] {1.0, CT_MAX, CP_MAX}).withBoundedChannels(0).withNominalRanges(1, 2).withBounded(false), LMSP_TO_ICTCP, ICTCP_TO_LMSP);
         this.parentMax = parentScale();
     }
 
