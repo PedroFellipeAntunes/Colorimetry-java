@@ -1,18 +1,23 @@
 package colorimetry.registry;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
 
 /**
  * Generic registry for singleton entries with display names.
  * Provides registration, lookup, and listing.
  *
+ * Thread-safe: each method is atomic, so two threads registering the same
+ * entry see one succeed and the other throw. Registering copies the list,
+ * which suits registries read far more often than changed; an iteration
+ * over {@link #getEntries()} sees the entries as they were when it began.
+ *
  * @param <T> entry type
  */
 public final class Registry<T> {
-    private final List<T> entries = new ArrayList<>();
+    private final CopyOnWriteArrayList<T> entries = new CopyOnWriteArrayList<>();
     private final String typeName;
     private final Function<T, String> nameOf;
 
@@ -38,11 +43,10 @@ public final class Registry<T> {
             throw new IllegalArgumentException(typeName + " cannot be null");
         }
 
-        if (entries.contains(entry)) {
+        // Checks and adds in one step: no other thread can add the same entry in between
+        if (!entries.addIfAbsent(entry)) {
             throw new IllegalArgumentException(typeName + " already registered: " + nameOf.apply(entry));
         }
-
-        entries.add(entry);
     }
 
     /**
@@ -88,7 +92,7 @@ public final class Registry<T> {
     /**
      * Returns all registered entries.
      *
-     * @return unmodifiable list of entries
+     * @return unmodifiable view of the entries; each iteration sees them as they were when it began
      */
     public List<T> getEntries() {
         return Collections.unmodifiableList(entries);
