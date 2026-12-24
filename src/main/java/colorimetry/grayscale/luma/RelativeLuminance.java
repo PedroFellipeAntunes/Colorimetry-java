@@ -12,7 +12,8 @@ import colorimetry.spaces.rgb.Bt709;
  * matrix (about 0.2126, 0.7152, 0.0722), applied to LINEAR (gamma-removed)
  * RGB. This is the physical luminance, not the gamma-encoded luma: it reads
  * Bt709.linearMatrix(), not the published luma weights of
- * Bt709.lumaCoefficients().
+ * Bt709.lumaCoefficients(). It is not a luma, but it lives in this
+ * package, which holds the luma and luminance grayscales.
  */
 public final class RelativeLuminance extends AbstractGrayscale {
     public static final RelativeLuminance INSTANCE = new RelativeLuminance();

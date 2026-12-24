@@ -24,8 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Luma coefficients: RgbLike.lumaCoefficients() is the single source. It is
- * the Y-row of the RGB-to-XYZ matrix unless the standard defines its own
- * constants (BT.601, SMPTE 240M), and every luma consumer reads it. HSP is
+ * the published weights where the standard publishes them (BT.709, BT.601,
+ * BT.2020, SMPTE C, SMPTE 240M), the Y row of the RGB-to-XYZ matrix
+ * otherwise, and every luma consumer reads it. HSP is
  * not a luma consumer: its weights are Finley's, fixed by the model.
  */
 class LumaTests {

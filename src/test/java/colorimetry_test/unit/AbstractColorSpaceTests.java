@@ -55,9 +55,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * AbstractColorSpace from data alone: metadata from the layout, the generic
  * normalize and denormalize rule reproducing every scaling the spaces use
- * today bit for bit, bounds declared or inherited, the parent scale, both
- * naming constructors and their validation, and that every public method is
- * final.
+ * today bit for bit, bounds from the layout, the achromatic rule, the
+ * parent's values mapped to [0, 1], both naming constructors and their
+ * validation, and that every public method is final.
  */
 class AbstractColorSpaceTests {
     private static final double[] SPECIAL = {

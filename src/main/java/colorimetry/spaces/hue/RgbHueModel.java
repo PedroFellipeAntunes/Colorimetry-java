@@ -6,7 +6,7 @@ import colorimetry.types.ChannelLayout;
 import colorimetry.types.RgbLike;
 
 /**
- * Base of the hue models defined on RGB (HSB, HSL, HSI, HCB, HCL, HCY, HwB,
+ * Base of the hue models defined on RGB (HSB, HSL, HSI, HCB, HCL, HCY, HWB,
  * HSP). Their math works on unit RGB [0, 1]; the base scales between unit
  * RGB and the raw range [0, max] of the parent RGB space, and gives every
  * model the same layout: hue in degrees, two channels in percent.

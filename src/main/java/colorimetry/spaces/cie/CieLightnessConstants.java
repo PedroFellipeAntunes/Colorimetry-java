@@ -1,7 +1,7 @@
 package colorimetry.spaces.cie;
 
 /**
- * Exact CIE 15:2004 constants of the L* function, shared by CIE Lab and
+ * Exact CIE 015:2018 constants of the L* function, shared by CIE Lab and
  * CIE Luv. The rounded values 0.008856 and 903.3 leave the two branches
  * discontinuous; these keep them continuous.
  */

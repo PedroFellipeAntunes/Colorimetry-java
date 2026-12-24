@@ -5,8 +5,8 @@ import colorimetry.math.ColorMath;
 /**
  * Hexcone geometry shared by the hue models.
  *
- * The hue of an RGB color, used by HSB, HSL, HCB, HCL, HCY, HSP and HwB.
- * The inverse of HSB, HCB and HwB: a hue, a saturation and a value (the
+ * The hue of an RGB color, used by HSB, HSL, HCB, HCL, HCY, HSP and HWB.
+ * The inverse of HSB, HCB and HWB: a hue, a saturation and a value (the
  * largest channel) give RGB through six 60 degree sectors. The inverse of
  * HSL and HCL: a hue and the smallest and largest channel give RGB.
  */

@@ -3,7 +3,8 @@ package colorimetry.spaces.xyz;
 /**
  * CIE XYZ color space adapted to the ACES D60 white point.
  *
- * Source: SMPTE ST 2065-1:2012, "Academy Color Encoding Specification".
+ * Source: SMPTE ST 2065-1:2021, "Academy Color Encoding Specification",
+ *         Table 2, p. 7.
  *         White point chromaticity: x = 0.32168, y = 0.33767.
  *         Tristimulus: derived from the chromaticity with Y = 1.
  *

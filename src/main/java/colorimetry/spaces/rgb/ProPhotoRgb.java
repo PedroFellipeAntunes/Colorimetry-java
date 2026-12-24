@@ -7,10 +7,13 @@ import colorimetry.types.RgbLike;
  * ProPhoto RGB (ROMM RGB) color space descriptor. Provides both the
  * linear-light and gamma-encoded variants as cached instances.
  *
- * Source: Kodak, "ROMM RGB Color Encoding Specification", 1999.
+ * Source: Kodak, "ROMM RGB Color Encoding Specification", 1999; values as
+ *         printed in ICC's ROMM RGB characterization data sheet, p. 1.
  *         Primaries: R(0.7347, 0.2653), G(0.1596, 0.8404), B(0.0366, 0.0001).
  *         White point: D50.
- *         Gamma: 1.8 with linear segment.
+ *         Gamma: 1.8 with a linear segment, 16 x below the threshold 1/512.
+ *         The data sheet prints the threshold as 0.001953, which is
+ *         1/512 = 0.001953125 rounded; the library uses 1/512.
  *
  * Note: parent is XyzD50 (not XyzD65) because ProPhoto is defined under
  * D50 illuminant. Chromatic adaptation to D65 happens via Bradford in the

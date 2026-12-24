@@ -8,8 +8,10 @@ import colorimetry.types.RgbLike;
  * HCB (Hue, Chroma, Brightness) color space descriptor.
  * Also known as HCV (Hue, Chroma, Value).
  *
- * Source: Derived from HSB/HSV (A. R. Smith, SIGGRAPH 1978) by exposing
- *         the raw chroma instead of the relative saturation.
+ * Library-defined: no source defines HCB. It is derived from HSB/HSV
+ * (A. R. Smith, SIGGRAPH 1978) by exposing the raw chroma instead of the
+ * relative saturation, and its formulas are the definition: on unit RGB,
+ * the hue of the hexcone, C = max - min and B = max.
  */
 public final class Hcb extends RgbHueModel {
     public static final Hcb INSTANCE = new Hcb(Bt709.INSTANCE.gamma());

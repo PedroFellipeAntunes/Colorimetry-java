@@ -151,7 +151,7 @@ class GamutMappingTests {
             double[] raw = space.getMidPoint();
             raw[hue] = h;
 
-            // Radial a quarter of its range above the maximum; without one (HwB), whiteness a quarter below 0
+            // Radial a quarter of its range above the maximum; without one (HWB), whiteness a quarter below 0
             int moved = space.hasRadialChannel() ? space.radialChannel() : (hue + 1) % raw.length;
             double range = space.componentMax(moved) - space.componentMin(moved);
             raw[moved] += (space.hasRadialChannel() ? 0.75 : -0.75) * range;

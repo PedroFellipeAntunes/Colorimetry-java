@@ -6,7 +6,7 @@ import colorimetry.ColorSpace;
  * Color spaces with L/a/b channel structure: a lightness and two opponent
  * channels.
  *
- * Implemented by CIE Lab, CIE Luv, OK Lab and JzAzBz. The polar conversion
+ * Implemented by CIE Lab, CIE Luv, Oklab and Jzazbz. The polar conversion
  * math (C = sqrt(a² + b²), h = atan2(b, a)) is identical for any Lab-like
  * space, so the polar forms, which extend {@link PolarLabSpace}, accept any
  * LabLike parent through their factories: {@code CieLch.of},

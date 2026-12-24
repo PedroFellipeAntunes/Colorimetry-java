@@ -45,7 +45,7 @@ import colorimetry.ColorSpace;
  * outside the destination's gamut, the step's anchor is used as is. With a
  * radial channel the moved anchor is achromatic, so whether it is inside
  * does not depend on the hue: {@link ColorConverter} checks it once per
- * step and thread, as it does the step's anchor. Without one (HwB), and in
+ * step and thread, as it does the step's anchor. Without one (HWB), and in
  * a direct call to {@link #map}, it is checked for each color.
  */
 public final class GamutMapper {
@@ -263,7 +263,7 @@ public final class GamutMapper {
 
     /**
      * The anchor moved to the input's hue, with radial 0 when the source has
-     * a radial channel: an achromatic point (HwB's gray stays gray) whose
+     * a radial channel: an achromatic point (HWB's gray stays gray) whose
      * bisection toward the input keeps the hue.
      *
      * @param raw finite input in the source's raw units

@@ -6,7 +6,7 @@ import colorimetry.types.PolarLabSpace;
 /**
  * CIE LCh(ab) color space descriptor.
  *
- * Source: CIE Publication 15:2004, "Colorimetry".
+ * Source: CIE 015:2018, "Colorimetry, 4th Edition".
  *         Cylindrical transform of CIE L*a*b* (1976).
  *
  * The range of chroma is the parent's chroma extent: for CIE Lab, the

@@ -9,6 +9,7 @@ import colorimetry.types.RgbLike;
  * CMY (Cyan, Magenta, Yellow) color space descriptor.
  *
  * Subtractive complement of RGB: C = 100 - R%, M = 100 - G%, Y = 100 - B%.
+ * Library-defined: no source is cited, and this formula is the definition.
  */
 public final class Cmy extends AbstractColorSpace {
     public static final Cmy INSTANCE = new Cmy(Bt709.INSTANCE.gamma());

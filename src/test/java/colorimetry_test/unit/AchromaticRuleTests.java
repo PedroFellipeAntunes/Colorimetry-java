@@ -90,7 +90,7 @@ class AchromaticRuleTests {
         assertEquals(0.0, msh[2], 0.0, "hue");
     }
 
-    // A gray of XYZ D65 (the white at Y = 0.753) reaches HwB with rounding noise in its channels, which gave
+    // A gray of XYZ D65 (the white at Y = 0.753) reaches HWB with rounding noise in its channels, which gave
     // hue 90 before the rule: whiteness plus blackness at 100 gives hue 0
     @Test
     void hwbGrayHasHueZero() {

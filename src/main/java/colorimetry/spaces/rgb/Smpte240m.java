@@ -5,8 +5,11 @@ import colorimetry.types.RgbLike;
 /**
  * SMPTE 240M color space descriptor.
  *
- * Source: ANSI/SMPTE 240M-1995, "Signal Parameters -- 1125-Line
- *         High-Definition Production Systems".
+ * Source: SMPTE 240M-1999 (archived 2004), "for Television -- 1125-Line
+ *         High-Definition Production Systems -- Signal Parameters", a
+ *         revision of ANSI/SMPTE 240M-1995: primaries and white,
+ *         section 4.2, p. 2; transfer characteristic, section 4.3, p. 2; luma,
+ *         section 5, p. 2.
  *
  * An interim HDTV standard used from 1988 to 1998, superseded by BT.709.
  * Uses the same primaries as SMPTE C with a distinct transfer function

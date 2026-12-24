@@ -11,9 +11,9 @@ import colorimetry.types.XyzLike;
 /**
  * CIE L*u*v* (CIELUV) color space descriptor.
  *
- * Source: CIE 15:2004. Designed for emissive (self-luminous) colors such as
- *         displays. Uses D65 illuminant directly, no chromatic adaptation
- *         needed since the library's hub is also D65.
+ * Source: CIE 015:2018, "Colorimetry, 4th Edition". Designed for emissive
+ *         (self-luminous) colors such as displays. Parent CIE XYZ D65; its
+ *         white is the reference white.
  *
  * Unlike CIE Lab (which uses a nonlinear f(t) on each XYZ channel separately),
  * CIELUV projects XYZ through u'v' chromaticity coordinates. This makes additive
@@ -29,7 +29,9 @@ import colorimetry.types.XyzLike;
  * CIE Luv (8 bits per channel), symmetric at their largest magnitude and
  * rounded outward to 4 decimals. The chroma and magnitude extents are
  * measured the same way. On a parent with another white the ranges are the
- * same numbers, not measured for it, and are not flagged nominal.
+ * same numbers, not measured for it, and are not flagged nominal: the 8-bit
+ * sRGB cube exceeds them on u* by 0.015% on CIE XYZ D50 (175.0358), 0.094%
+ * on D60 (175.1738) and 0.44% on DCI (175.7764); v* stays inside.
  */
 public final class CieLuv extends AbstractColorSpace implements LabLike {
     public static final CieLuv INSTANCE = new CieLuv(XyzD65.INSTANCE);

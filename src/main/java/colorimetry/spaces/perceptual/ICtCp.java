@@ -9,7 +9,7 @@ import colorimetry.types.ChannelLayout;
 /**
  * ICtCp color space descriptor.
  *
- * Source: ITU-R BT.2100-2, "Image parameter values for high dynamic range
+ * Source: ITU-R BT.2100-3 (02/2025), "Image parameter values for high dynamic range
  *         television for use in production and international programme exchange".
  *         Dolby Laboratories, "ICtCp" white paper.
  *

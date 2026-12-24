@@ -8,8 +8,11 @@ import colorimetry.types.RgbLike;
 /**
  * HCY (Hue, Chroma, Luma) color space descriptor.
  *
- * Source: K. Shapran, "HCY Color Space", 2009.
- *         BT.601 luma coefficients (Wr=0.299, Wg=0.587, Wb=0.114).
+ * Library-defined: the name follows K. Shapran, "HCY Color Space" (2009),
+ * a source that was not found, so the formulas are the definition: on unit
+ * RGB, the hue of the hexcone, C = max - min and Y = the parent's
+ * {@link colorimetry.types.RgbLike#lumaCoefficients()} applied to the
+ * encoded channels (BT.601's 0.299, 0.587, 0.114 on the default parent).
  */
 public final class Hcy extends RgbHueModel {
     public static final Hcy INSTANCE = new Hcy(Bt601.INSTANCE.gamma());

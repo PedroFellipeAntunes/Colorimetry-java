@@ -5,7 +5,7 @@ import colorimetry.spaces.rgb.Smpte240m;
 /**
  * SMPTE 240M Luma grayscale.
  *
- * Source: SMPTE 240M, 1988. Withdrawn 2014.
+ * Source: SMPTE 240M-1999, section 5, p. 2. Withdrawn 2014.
  *
  * Y = 0.212*R + 0.701*G + 0.087*B
  * Applied to gamma-encoded SMPTE 240M values (SMPTE C primaries with the

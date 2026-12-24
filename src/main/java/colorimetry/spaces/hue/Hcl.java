@@ -7,8 +7,11 @@ import colorimetry.types.RgbLike;
 /**
  * HCL (Hue, Chroma, Lightness) color space descriptor.
  *
- * Source: Derived from HSL (Joblove and Greenberg, SIGGRAPH 1978) by exposing
- *         the raw chroma instead of the relative saturation.
+ * Library-defined: derived from HSL (Joblove and Greenberg, SIGGRAPH 1978)
+ * by exposing the raw chroma instead of the relative saturation, and its
+ * formulas are the definition: on unit RGB, the hue of the hexcone,
+ * C = max - min and L = (max + min) / 2. It is not the HCL of Sarifuddin
+ * and Missaoui (2005), nor the polar CIE Luv that some tools call HCL.
  */
 public final class Hcl extends RgbHueModel {
     public static final Hcl INSTANCE = new Hcl(Bt709.INSTANCE.gamma());

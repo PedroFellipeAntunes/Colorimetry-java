@@ -6,7 +6,7 @@ import colorimetry.types.PolarLabSpace;
 /**
  * CIE LCH(uv) color space descriptor. Polar (cylindrical) form of CIE L*u*v*.
  *
- * Source: CIE 15:2004. L* is lightness, C is chroma (distance from neutral axis),
+ * Source: CIE 015:2018. L* is lightness, C is chroma (distance from neutral axis),
  *         H is hue angle in degrees.
  *
  * The range of chroma is the parent's chroma extent: for CIE Luv, the

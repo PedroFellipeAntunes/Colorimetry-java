@@ -8,8 +8,11 @@ import colorimetry.types.RgbLike;
 /**
  * HSI (Hue, Saturation, Intensity) color space descriptor.
  *
- * Source: R. Gonzalez and R. Woods, "Digital Image Processing",
- *         Addison-Wesley, 1992.
+ * Library-defined after R. Gonzalez and R. Woods, "Digital Image
+ * Processing", Addison-Wesley, 1992, whose formulas were not checked against
+ * the book: on unit RGB, I = (R + G + B) / 3, S = 1 - min / I, and the hue
+ * the angle of the opponent vector (R - (G + B) / 2, sqrt(3) / 2 (G - B)),
+ * taken by atan2.
  */
 public final class Hsi extends RgbHueModel {
     public static final Hsi INSTANCE = new Hsi(Bt709.INSTANCE.gamma());

@@ -7,7 +7,7 @@ import colorimetry.types.ChannelLayout;
 
 /**
  * Layouts of the RGB hue models: hue on [0, 360] and two channels
- * on [0, 100], each with the role its model gives it (HwB's whiteness and
+ * on [0, 100], each with the role its model gives it (HWB's whiteness and
  * blackness are not radial).
  * The space and its channels are bounded as the parent RGB space is: the
  * channels are the same kind of values as the parent's.
@@ -22,9 +22,9 @@ final class HueModelLayout {
     /**
      * @param names full channel names: hue, second, third
      * @param secondRole role of the second channel: a radial role, or
-     *        whiteness (HwB)
+     *        whiteness (HWB)
      * @param thirdRole role of the third channel: lightness or value, or
-     *        blackness (HwB)
+     *        blackness (HWB)
      * @param bounded whether the parent RGB space is bounded
      * @return a new layout on [0, 360] and two channels on [0, 100]
      */

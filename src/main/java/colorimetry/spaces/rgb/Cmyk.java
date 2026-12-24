@@ -7,8 +7,10 @@ import colorimetry.types.ChannelLayout;
 /**
  * CMYK (Cyan, Magenta, Yellow, Key/Black) color space descriptor.
  *
- * Extracts the common black component from CMY to save ink.
- * K = min(C, M, Y), then C/M/Y are adjusted relative to K.
+ * Extracts the common black component from CMY: K = min(C, M, Y), and each
+ * of C, M, Y becomes (X - K) / (1 - K) on [0, 1]. Library-defined: no source
+ * is cited, and this formula is the definition. It is not a printing model
+ * or an ICC profile.
  */
 public final class Cmyk extends AbstractColorSpace {
     public static final Cmyk INSTANCE = new Cmyk();

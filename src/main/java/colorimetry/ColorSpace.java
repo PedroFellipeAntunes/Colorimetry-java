@@ -125,7 +125,7 @@ public interface ColorSpace {
      * 0, so linear rounding noise near 0 can encode to a value just below 0
      * and be reported outside: a linear channel of -4.8e-14 encodes to
      * -1.8e-5 through the exponent 256/563, and 39,375 colors of the 8-bit
-     * sRGB cube converted to Adobe RGB Gamma with convertRaw are outside at
+     * sRGB cube converted to Adobe RGB (1998) Gamma with convertRaw are outside at
      * an absolute tolerance of 1e-6. ColorConverter.convert clips such a
      * value to the bound.
      *
@@ -359,7 +359,7 @@ public interface ColorSpace {
     /**
      * Whether this space has a radial channel: a channel that is the distance
      * from the achromatic axis, 0 on it (chroma, saturation). A cylindrical
-     * space may have none: HwB's whiteness and blackness are not.
+     * space may have none: HWB's whiteness and blackness are not.
      *
      * @return true if this space has a radial channel; by default, whether
      *         it is cylindrical

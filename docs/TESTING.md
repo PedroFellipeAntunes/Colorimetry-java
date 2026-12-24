@@ -33,34 +33,49 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 
 | Class | What it checks |
 |-------|----------------|
-| `RoundTripTests` | Every registered space: BT.709 Gamma cube (step 17) converted to the space and back throws no exceptions and does not get a FAIL result. Same measurement and thresholds as [RoundTripTest](#roundtriptest). |
-| `HierarchyTests` | Every registered space reaches the `Xyz` root without loops, has a registered parent, and has a unique display name. Every `RgbLike` space has consistent, registered `linear()` and `gamma()` variants. Every cylindrical space has hue and radial channels that are distinct channels of the space; the MSH radial channel is the saturation, 0 for a gray. |
+| `RoundTripTests` | Every registered space: sRGB cube (step 17) converted to the space and back throws no exceptions and does not get a FAIL result. Same measurement and thresholds as [RoundTripTest](#roundtriptest). |
+| `HierarchyTests` | Every registered space reaches the `XyzE` root without loops, has a registered parent, and has a unique display name. Every `RgbLike` space has consistent, registered `linear()` and `gamma()` variants. Every cylindrical space has hue and radial channels that are distinct channels of the space; HWB has a hue and no radial channel; the MSH radial channel is the saturation, 0 for a gray. |
 | `MetricTests` | Every registered metric: distance from a vector to itself is 0, distances are never negative, and `d(a, b) = d(b, a)`. |
 | `NaNDetectionTests` | A conversion whose result is NaN from finite input throws `ArithmeticException`, and the message names the failing step and the conversion chain. NaN or infinity in each channel of every registered space, converted to every registered space by `to()` and `convertRaw` in `NONE` and `RESOLVE` mode, never gives a finite result, and alpha is kept; where a space drops the value, every channel of the result is NaN. Every space's `toParent` and `fromParent`, called directly, never give an all-finite result for NaN or infinity in a channel that affects the output, and a NaN reaches every output channel that depends on that input channel. In every space, `RESOLVE` keeps NaN and infinity in any channel and the alpha, and `ERROR` rejects them. |
-| `GamutMappingTests` | Colors far outside the gamut map to the nearest in-gamut color (bright XYZ to white, huge Lab a* stays red), and an anchor outside the destination's gamut throws `IllegalStateException` on every call (the cached anchor check never hides it). |
-| `SaturationSingularityTests` | Every cylindrical space: black, white and the 254 sRGB grays, from sRGB, XYZ D65, CIE Lab and BT.2020, through `to()` and `convertRaw`, never give non-finite values; the radial channel is 0 at black and has the same value at white from every source. The saturation models (HSB, HSL, HSI, HCB, HCL, HCY, HSP, HSLuv, HPLuv, OkHSL, OkHSV, listed) give saturation 0 at white. |
-| `WhitePointTests` | The linear variant of every `RgbLike` space, plus ACES 2065-1, ACEScg and DaVinci Wide Gamut (listed: they do not implement `RgbLike`): white maps to the parent's `referenceWhite()` and the inverse matrix is exact. Those spaces and every bounded space built on them (the gamma variants, SMPTE 240M): white is neutral in CIE Lab. BT.601 and SMPTE C share one matrix. |
+| `GamutMappingTests` | Every step into a bounded space maps a color far outside the gamut inside it; from a source with channel roles the mapped color keeps the input's hue and its clamped lightness (only chroma is reduced), and from any source with a hue channel it keeps the hue. Colors far outside the gamut map to the nearest in-gamut color (bright XYZ to white, huge Lab a* stays red). When the source's midpoint is outside, the destination's midpoint taken to the source is the anchor; an anchor outside the destination's gamut throws `IllegalStateException` on every call (the cached anchor check never hides it). |
+| `SaturationSingularityTests` | Every cylindrical space: black, white and the 254 sRGB grays, from sRGB, XYZ D65, CIE Lab and BT.2020, through `to()` and `convertRaw`, never give non-finite values; the radial channel is 0 at black and has the same value at white from every source. The saturation models (HSB, HSL, HSI, HCB, HCL, HCY, HSP, HSLuv, HPLuv, Okhsl, Okhsv, listed) give saturation 0 at white. |
+| `WhitePointTests` | The linear variant of every `RgbLike` space, the scene-linear spaces included: white maps to the parent's `referenceWhite()` and the inverse matrix is exact. Those spaces and every bounded space built on them (the gamma variants, SMPTE 240M): white is neutral in CIE Lab. BT.601 and SMPTE C share one matrix. |
 | `TransferCurveTests` | Every encoded RGB space: negative and over-range values round-trip exactly and `convertRaw` never returns NaN. |
 | `ValidationTests` | Every registered space: `RESOLVE` gives the same result as `ColorSpace.clipToBounds`; `ERROR` rejects every bounded channel out of range, and an alpha out of [0, 1]. Every cylindrical space: `RESOLVE` wraps a hue below 0 or above a full turn, also where the hue channel is declared unbounded. |
-| `LumaTests` | Luma coefficients sum to 1 for every RGB space; BT.601, SMPTE 240M, HCY and HSP use the documented weights. |
+| `LumaTests` | `lumaCoefficients()` sums to 1 for every `RgbLike` space and is the published weights where the standard publishes them (BT.709, BT.601, BT.2020, SMPTE C, SMPTE 240M), the Y row of `linearMatrix()` otherwise; the luma grayscales and HCY read it; HSP keeps Finley's weights whatever its parent. |
 | `ColorMathTests` | Matrix inverse times matrix is the identity, a singular matrix throws, `matrixOf` reproduces a matrix exactly, `xyToXyz` gives the D65 white, scales with Y and is black at y = 0, `chroma`, `hueDegrees`, `hueDegreesOfRadians` and `toCartesian` give fixed values (NaN, infinity, -0.0, and the hue sign boundary where -0.0 stays -0.0 and a tiny negative angle gives 360; `toCartesian` does not wrap the hue), the PQ curve, with the ST 2084 m2 and with the JzAzBz m2, maps 10000 cd/m^2 to 1 and back, black to c1^m2 and back to 0, decodes its own encoding over 1e-4 to 1e4 cd/m^2, counts negative values as 0 and gives NaN for NaN and infinity; `ColorMath.clamp` keeps values in range, raises or lowers the others to the bound (-0.0 at min 0.0 gives 0.0, with min -0.0 the bound keeps its sign, with max infinity only the minimum applies) and returns NaN and infinity unchanged. |
 | `NameWithParentTests` | `ColorSpace.nameWithParent` gives the name alone with the default parent (compared by identity), adds the parent's display name in parentheses with another parent, and throws `IllegalArgumentException` for a null name, parent or default parent. |
 | `CieLightnessTests` | `CieLab.lightnessOf` and `CieLab.relativeYOf` give fixed values bit for bit: black for both signs of zero, both sides of the boundary between the linear segment and the cube root (216/24389 and the next double; L* = 8, the next double, and 2 ulps above 8), the white, a luminance above the white, NaN and both infinities; the L* channel of CIE Lab is `lightnessOf(Y / Yn)` and its Y is `relativeYOf(L*) * Yn`. |
-| `DefaultParentTests` | Every space built on any RGB space (`acceptedParentType()` is `RgbLike`) defaults to a gamma-encoded parent; the documented defaults are BT.601 Gamma for HCY and BT.709 Gamma for the others (HSB/HSL hue, CMY, Lightness reference values). |
+| `DefaultParentTests` | Every space built on any RGB space (`acceptedParentType()` is `RgbLike`) defaults to a gamma-encoded parent; the documented defaults are BT.601 Gamma for HCY and sRGB for the others (HSB/HSL hue, CMY, HSL Lightness reference values). |
 | `BridgeTests` | Hex parsing accepts only `#RRGGBB`/`#RRGGBBAA` (with or without `#`), and hex/AWT output is valid for any alpha; toHex gives the same text as `String.format` with the v3.0.1 formats for every byte value in each position and a fixed-seed random set, under the original default locale and under tr-TR, ar-SA, th-TH (Thai digits) and fa-IR; NaN or infinity in any channel of every registered space, or in the alpha, throws in every validation mode. |
 | `ParentConversionContractTests` | `toParent` and `fromParent` of every space the golden snapshot covers, on the midpoint, a fixed-seed set of values up to 50% of each channel's range outside it, and NaN, infinity, -infinity, -0.0 and 0.0 in each channel: the input is unchanged bit for bit, the result is not the input and does not change when the input is overwritten, the same array overwritten with new values converts like a new array, and no later call changes an earlier result (the contract the gamut mapper relies on). Each check fails on a space that breaks its rule. |
-| `ParentScaleTests` | HSB, HSL, HSI, HCB, HCL, HCY, HSP, HwB and CMY read their parent's raw values in the parent's own range: on a [0, 1] RGB parent and on BT.709 Linear ([0, 255]) the same black, grays, white and chromatic color give the same result, and convert back to the parent's values. |
+| `ParentScaleTests` | HSB, HSL, HSI, HCB, HCL, HCY, HSP, HWB and CMY read their parent's raw values by each parent channel's own range: on BT.709 Linear ([0, 255]), on a [0, 1] unbounded RGB parent and on a test-only BT.709 Linear rescaled to [16, 235], the same colors, out-of-gamut ones included, give the same result and convert back to the parent's values. |
 | `ReflectiveAccessTests` | For every registered space and every parent variant, every public instance method that `getClass().getMethods()` reports can be invoked by reflection, as scripting languages and bean tools call it; a public method inherited from a package-private superclass is only invocable when the compiler adds a public bridge to the concrete class. |
 | `ReferenceTests` | Published reference values (Lindbloom, Ottosson, hsluv.org), neutral white and grays, and CIE Lab continuity. |
-| `AbstractColorSpaceTests` | `AbstractColorSpace` built from data alone, through a minimal subclass (`SampleLayoutSpace`): metadata comes from the layout, the generic `normalize` and `denormalize` reproduce every scaling the spaces use bit for bit (including -0.0 where a channel starts at 0, and clamped channels staying in [0, 1]), declared bounds win and undeclared ones follow the parent as the interface defaults do, `parentScale()` is the parent's channel maximum, a root declares its bound, both constructors name the space and reject invalid arguments, and every public method is final. |
-| `ChannelLayoutTests` | `ChannelLayout` as a value: what `of()` derives (short names), what each `with` method changes and which arguments it rejects, that input arrays are copied and a layout never changes, and equality by content. |
-| `PolarLabSpaceTests` | `PolarLabSpace`, through a minimal subclass (`SamplePolarSpace`): null arguments, a channel name count other than 3 and a non-finite chroma maximum are rejected, the layout comes from the parent's lightness range and the chroma maximum, the display name stands alone only with the default parent; the `of(LabLike)` factories of CIE LCh, CIE LCHuv, OK LCh and JzCzHz give the instances on the default parent and accept any `LabLike` parent, CIE Luv included. |
+| `AbstractColorSpaceTests` | `AbstractColorSpace` built from data alone, through a minimal subclass (`SampleLayoutSpace`): metadata comes from the layout, the generic `normalize` and `denormalize` reproduce every scaling the spaces use bit for bit (including -0.0 where a channel starts at 0), `normalize` is affine without a clamp and `denormalize` wraps the hue into [0, 360), bounds come from the layout and are not inherited from the parent, the achromatic rule for saturation, inclination, magnitude and whiteness plus blackness, `parentToUnit` maps the parent's values by each parent channel's range, both constructors name the space and reject invalid arguments, and every public method is final. |
+| `ChannelLayoutTests` | `Channel` and `ChannelLayout` as values: what `Channel.of()` derives (short names), what each `with` method changes and which arguments it rejects, that a nominal channel is never bounded, the role checks of `ChannelLayout.of()` (cylindrical layouts, roles across channels, reading by index and by role), that the space is bounded when every channel is, that inputs are copied and values never change, and equality by content. |
+| `PolarLabSpaceTests` | `PolarLabSpace`, through a minimal subclass (`SamplePolarSpace`): null arguments and a channel name count other than 3 are rejected, the layout comes from the parent's lightness range and `chromaExtent()`, chroma is nominal when the parent's opponent channels are, the display name stands alone only with the default parent; the `of(LabLike)` factories of CIE LCh, CIE LCHuv, OkLCh and JzCzHz give the instances on the default parent and accept any `LabLike` parent, CIE Luv included. |
 | `OfNullParentTests` | Every parent factory rejects a null parent with `IllegalArgumentException`. A parent factory is a public static method of a registered space's class that takes the space's accepted parent type and returns that class; all are found by reflection, with no exception list. |
-| `GoldenConversionTests` | Every registered space, and every variant built with a registered parent of its accepted type other than its default one, on fixed samples (black, white, grays, sRGB primaries and secondaries, a grid over each channel's range including values just outside it, interior points, NaN and infinity in each channel): `convert` and `convertRaw` to every other registered space (for a variant, only to and from the registered spaces of its accepted parent type), the space's own `toParent` and `fromParent`, `normalize`, `denormalize` and `formatRaw`, and the public metadata give the same bits as the snapshot in `src/test/resources/golden/`, or as the 3.1.0 entry that replaces or adds the line. Exceptions are compared by class and message. |
+| `AchromaticRuleTests` | The achromatic rule of `AbstractColorSpace.fromParent`, derived from the channel roles: an achromatic color gets the radial channel's achromatic end and hue 0, every other hue is in [0, 360), and radial values a model gives grays (CAM16 white chroma 1.71, ZCAM white colorfulness 0.379, HCT white chroma 2.869) stay. |
+| `ChannelRoleTests` | The role of every channel of every registered space and factory variant, as each model declares it; variants keep their model's roles; the hue and radial queries derive from the roles. |
+| `DomainRuleTests` | Every space, on its midpoint with a NaN or infinite channel and each channel just below, far below and far above its range, gives a color or NaN in every channel and never throws. The inputs in `src/test/resources/domain/documented-nan.txt` give NaN in every channel, from the space (`from`) or towards it from its parent (`to`), and the list names exactly the files whose Javadoc states a domain with no color. Negative chroma takes the canonical form; lightness just below a model's domain is black. |
+| `CamDomainTests` | CIECAM02, CAM16 and HCT outside the model's domain: a regression set of inputs whose achromatic response or chroma base is negative gives J = 0 or C = 0 and hue 0, not NaN; NaN input stays NaN. |
+| `NominalRangeTests` | Every nominal channel of every registered space and factory variant is the extent of the 8-bit sRGB cube in the space, rounded outward to 4 decimals (symmetric for opponent channels), and is never bounded; Lab-like spaces declare their chroma and magnitude extents by the same rule. |
+| `DerivedInverseTests` | ICtCp and ZCAM, whose inverse matrices are derived from their forward matrices, return to their parent within 1e-12 relative. |
+| `OklabWhiteTests` | D65 white and sRGB white map to Oklab (1, 0, 0) within rounding, with CSS Color 4's XYZ to LMS matrix. |
+| `HsiHueTests` | HSI hue is Gonzalez and Woods' angle where arccos is well conditioned, and round-trips near a primary axis, where it is taken by atan2. |
+| `RybTests` | RYB's corners and the paper's worked example, in both directions; every color of the 8-bit grid with step 15 (4158 outside the RYB gamut), the colors where the former Newton iteration failed and a root near the red face return to themselves; `isWithinBoundsFromParent` agrees with converting and checking; (300, -255, -150) gives NaN. |
+| `ColorValueStringTests` | `ColorValue.toString` names the space by its display name and ends with the alpha. |
+| `RegistryConcurrencyTests` | Registrations from many threads are all kept while other threads read, and one entry registered by many threads at once is added once. |
+| `ViewingConditionsTests` (package `colorimetry.spaces.cam`) | CIECAM02 and CAM16 built with D65 and the default viewing conditions give the public instances' results bit for bit. |
+| `CamReferenceTests` (package `colorimetry.spaces.cam`) | Worked examples of CIECAM02, CAM16 and ZCAM in both directions (colour-science doctests, under their viewing conditions). |
+| `HctReferenceTests` (package `colorimetry.spaces.cam`) | HCT against the tests of material-color-utilities, which defines it. |
+| `TransferCurveContinuityTests` (package `colorimetry.spaces.rgb`) | The BT.709 OETF constants of BT.2020-2 make the linear and power segments meet in value and slope. |
+| `GoldenConversionTests` | Every registered space, and every variant built with a registered parent of its accepted type other than its default one, on fixed samples (black, white, grays, sRGB primaries and secondaries, a grid over each channel's range including values just outside it, interior points, NaN and infinity in each channel): `convert` and `convertRaw` to every other registered space (for a variant, only to and from the registered spaces of its accepted parent type), the space's own `toParent` and `fromParent`, `normalize`, `denormalize` and `formatRaw`, and the public metadata give the same bits as the snapshot in `src/test/resources/golden/`, or as the entry of a later release that replaces, adds or removes the line. Exceptions are compared by class and message. |
 
 Unit test classes end in `Tests`. Test programs end in `Test` and are not run by `mvn test`.
 
-The golden snapshot holds one SHA-256 per operation, source and target, over the bits of every result (NaN in canonical form, so 0.0 and -0.0 differ), or over the metadata text. A change that is meant to keep every result identical must leave it passing. A newly registered space, or a change that is meant to alter results, needs new 3.1.0 entries (below). The v3.0.1 snapshot was written from v3.0.1 with:
+The golden snapshot holds one SHA-256 per operation, source and target, over the bits of every result (NaN in canonical form, so 0.0 and -0.0 differ), or over the metadata text. A change that is meant to keep every result identical must leave it passing. A newly registered space, or a change that is meant to alter results, needs new entries in the newest release's file (below). The v3.0.1 snapshot was written from v3.0.1 with:
 
 ```shell
 mvn test-compile
@@ -70,12 +85,12 @@ mvn exec:java -Dexec.mainClass=colorimetry_test.utils.GoldenConversionSnapshot -
 The v3.0.1 snapshot, `conversions-3.0.1.txt`, is never rewritten. Each later release has its own entries file (`entries-3.1.0.txt`, `entries-3.2.0.txt`), applied in that order, each relative to the state before it (the snapshot and the earlier releases), in two sections:
 
 - `CHANGED`: a line whose key is in that state with another hash, with a one-line reason after the hash (in 3.1.0 only the metadata of CIE LCHuv: accepted parent type LabLike, needed by `CieLchuv.of`).
-- `ADDED`: a line whose key is not in that state, such as the variants built by the `of(LabLike)` factories in 3.1.0.
-- `REMOVED`: a key of that state the code no longer produces, with a one-line reason, such as `fromParent` and `toParent` of a space whose parent changes.
+- `ADDED`: a line whose key is not in that state, such as the variants built by the `of(LabLike)` factories in 3.1.0, with an optional reason after the hash (a key renamed with the space keeps the reason of its old key).
+- `REMOVED`: a key of that state the code no longer produces, with a one-line reason, such as `fromParent` and `toParent` of a space whose parent changes, or every key of a space whose display name changes.
 
 The test starts from the v3.0.1 hashes and applies each release's `CHANGED`, `ADDED` and `REMOVED` lines in order; a generated key missing from the result fails. Per release, no `ADDED` key may be in the state before it, every `CHANGED` key must be in that state with a different hash, and every `REMOVED` key must be in that state.
 
-`ADDED` lines are generated by the 3.1.0 code and lock its behavior against regressions; they do not prove that behavior correct by themselves. The new polar variants use the same `PolarLabSpace` math whose results are bit-identical to v3.0.1 for the default parents.
+`ADDED` lines are generated by the code of their release and lock its behavior against regressions; they do not prove that behavior correct by themselves.
 
 To regenerate the entries of the newest release, add the key and a reason for every intended change to its `CHANGED` (any hash) and for every key that goes away to its `REMOVED` first, then run:
 
@@ -90,7 +105,7 @@ When the test fails, it names every line that differs. To see the values of one 
 
 ## ColorSpaceAtlasTest
 
-Generates a 4096x4096 atlas PNG for each registered color space. The atlas is a 16x16 grid of 256x256 tiles. One channel varies across the grid (tile 0 = 0.0, tile 255 = 1.0), another varies across X within each tile, and the remaining channel varies across Y. All values are generated via `ofNormalized` (0-1 range) in the target space and converted to BT.709 Gamma for display.
+Generates a 4096x4096 atlas PNG for each registered color space. The atlas is a 16x16 grid of 256x256 tiles. One channel varies across the grid (tile 0 = 0.0, tile 255 = 1.0), another varies across X within each tile, and the remaining channel varies across Y. All values are generated via `ofNormalized` (0-1 range) in the target space and converted to sRGB for display.
 
 **Output:** `color_tests/color_spaces/atlas_{spaceName}.png`
 
@@ -127,20 +142,21 @@ mvn exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceTreeTest
 
 ```
 Color Space Tree
-CIE XYZ
+
+CIE XYZ E
 ├── CIE XYZ D65
 │   ├── xyY
 │   ├── BT.709 Linear  [bounded]
-│   │   ├── BT.709 Gamma  [bounded]
-│   │   ├── HSB  [bounded, cylindrical]
+│   │   ├── sRGB  [bounded]
+│   │   │   ├── CMY  [bounded]
 ...
 Total: 63 spaces (+1 root)
-  Bounded: 30 | Cylindrical: 21
+  Bounded: 31 | Cylindrical: 21
 ```
 
 ## ColorSpaceGamutExport
 
-Iterates the BT.709 Gamma cube, converts each sample from BT.709 Gamma to a target color space, and writes a CSV with the normalized coordinates. This is the opposite direction of `ColorSpaceAtlasTest` (which goes from the target space to BT.709 Gamma). The CSV has a metadata header line and columns `x;y;z;r;g;b` where x/y/z are the normalized [0,1] target space coordinates and r/g/b are the original BT.709 Gamma values.
+Iterates the sRGB cube, converts each sample from sRGB to a target color space, and writes a CSV with the normalized coordinates. This is the opposite direction of `ColorSpaceAtlasTest` (which goes from the target space to sRGB). The CSV has a metadata header line and columns `x;y;z;r;g;b` where x/y/z are the normalized [0,1] target space coordinates and r/g/b are the original sRGB values.
 
 This test is used to verify that `normalize`/`denormalize` and `componentMin`/`componentMax` are correct. If any x/y/z value falls outside [0, 1], the bounds or normalization of that space are wrong.
 
@@ -152,9 +168,9 @@ This test is used to verify that `normalize`/`denormalize` and `componentMin`/`c
 |---|------|---------|-------------|
 | 0 | spaceName | `""` (all) | Filter by space display name. Empty runs all registered spaces. |
 | 1 | step | `1` | Sampling step for the RGB cube. `1` samples every value (256^3 = 16M samples), `4` samples every 4th value (64^3 = 262K samples). Higher values run faster but produce coarser data. |
-| 2 | volume | `true` | Sampling mode. `true` processes the entire BT.709 Gamma cube (all interior + surface points). `false` processes only the 6 faces of the cube (surface only). |
+| 2 | volume | `true` | Sampling mode. `true` processes the entire sRGB cube (all interior + surface points). `false` processes only the 6 faces of the cube (surface only). |
 
-The `volume` argument controls how much of the BT.709 Gamma cube is sampled:
+The `volume` argument controls how much of the sRGB cube is sampled:
 - **`true` (volume):** samples every point inside and on the surface of the cube. Slower, but captures the complete internal structure of the gamut. Useful for spaces with non-linear internal mappings (CAM models, perceptual spaces) where the interior shape matters.
 - **`false` (surface):** samples only the 6 boundary faces of the cube, skipping any point where all three RGB channels are strictly between 0 and 255. Much faster and produces smaller CSVs. Sufficient for most spaces, since gamut boundary issues show up on the surface.
 
@@ -241,8 +257,8 @@ Applies all registered grayscale methods to each atlas PNG previously generated 
 # All atlases, all methods
 mvn exec:java -Dexec.mainClass=colorimetry_test.GrayscaleAtlasTest
 
-# Only BT.709 Gamma atlas, only BT.709 method
-mvn exec:java -Dexec.mainClass=colorimetry_test.GrayscaleAtlasTest -Dexec.args='"BT.709 Gamma" "BT.709"'
+# Only sRGB atlas, only BT.709 method
+mvn exec:java -Dexec.mainClass=colorimetry_test.GrayscaleAtlasTest -Dexec.args='"sRGB" "BT.709"'
 ```
 
 **Note:** this test can be slow and memory-intensive when processing all atlases with all methods. Filter by atlas and method name when possible.
@@ -285,11 +301,11 @@ Samples the source space cube, converts each sample to the target space and back
 **Examples:**
 
 ```shell
-# BT.709 Gamma to all, step 17
+# sRGB to all, step 17
 mvn exec:java -Dexec.mainClass=colorimetry_test.RoundTripTest
 
-# BT.2020 Linear to BT.709 Gamma, detailed
-mvn exec:java -Dexec.mainClass=colorimetry_test.RoundTripTest -Dexec.args='"BT.2020 Linear" "BT.709 Gamma"'
+# BT.2020 Linear to sRGB, detailed
+mvn exec:java -Dexec.mainClass=colorimetry_test.RoundTripTest -Dexec.args='"BT.2020 Linear" "sRGB"'
 ```
 
 ## ConversionBenchmarkTest
@@ -299,7 +315,7 @@ Times common conversions: ns/op and B/op for each case, over the 1024 fixed samp
 | Case | What it measures |
 |------|------------------|
 | diameter round trip | `convert` there and back between the two most distant spaces in the tree (the name shows the pair and the number of steps) |
-| CMYK <-> ProPhoto RGB Gamma round trip | `convert` there and back between a fixed pair |
+| CMYK <-> ROMM RGB Gamma round trip | `convert` there and back between a fixed pair |
 | convertRaw sRGB -> Oklab | `convertRaw`, without gamut handling |
 | OkLch -> sRGB, out of gamut | gamut mapping by bisection |
 | Display P3 -> sRGB, slightly out | transfer curves and the clip (every sample within the 1% clip threshold) |
@@ -307,7 +323,7 @@ Times common conversions: ns/op and B/op for each case, over the 1024 fixed samp
 | same pair repeated, alternating pairs | the chain cache hit on every call, and missed on every call |
 | fromHex (ColorHex.parse), toHex | the hex bridge |
 | sRGB -> X, X -> sRGB | `to()` both ways for every registered space other than sRGB, in registry order, so a newly registered space gets its two cases without writing any benchmark code |
-| ColorValue.of HSB, HSLuv, OK LCh, RESOLVE, hue below 0 | `RESOLVE` validation that wraps the hue; the mode is set and restored around each call |
+| ColorValue.of HSB, HSLuv, OkLCh, RESOLVE, hue below 0 | `RESOLVE` validation that wraps the hue; the mode is set and restored around each call |
 
 Before the cases it prints, for the three gamut mapping cases, how many samples fall outside sRGB and the largest overshoot.
 
@@ -381,8 +397,8 @@ git worktree remove --force ../colorimetry-v3.0.0
 
 Two cases depend on the version's hierarchy:
 
-- **diameter round trip** measures whichever pair is farthest apart in that version, so it can compare different pairs. Between 3.0.0 and 3.0.1 the pair changed (RYB <-> ProPhoto RGB Gamma, 7 steps, against CMYK <-> ProPhoto RGB Gamma, 8 steps).
-- **CMYK <-> ProPhoto RGB Gamma round trip** has the same endpoints in both versions, but the path between them changed: CMY is parented to BT.709 Gamma since 3.0.1, to BT.709 Linear before. It compares the same operation from the user's point of view, not the same path.
+- **diameter round trip** measures whichever pair is farthest apart in that version, so it can compare different pairs. Between 3.0.0 and 3.0.1 the pair changed (RYB <-> ROMM RGB Gamma, 7 steps, against CMYK <-> ROMM RGB Gamma, 8 steps; ROMM RGB was named ProPhoto RGB before 3.2.0).
+- **CMYK <-> ROMM RGB Gamma round trip** has the same endpoints in both versions, but the path between them changed: CMY is parented to sRGB (named BT.709 Gamma before 3.2.0) since 3.0.1, to BT.709 Linear before. It compares the same operation from the user's point of view, not the same path.
 
 ## NaNTest
 

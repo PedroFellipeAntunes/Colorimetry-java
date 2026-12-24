@@ -5,7 +5,8 @@ import colorimetry.spaces.xyz.XyzD60;
 /**
  * ACES 2065-1 (AP0) linear RGB color space descriptor.
  *
- * Source: SMPTE ST 2065-1:2012, "Academy Color Encoding Specification".
+ * Source: SMPTE ST 2065-1:2021, "Academy Color Encoding Specification",
+ *         Table 1, p. 7.
  *         Primaries: R(0.7347, 0.2653), G(0.0, 1.0), B(0.0001, -0.077).
  *         White point: D60.
  *

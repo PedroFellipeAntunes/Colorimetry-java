@@ -25,7 +25,7 @@ import colorimetry.types.LabLike;
  * gamut as the conversion pipeline.
  *
  * Nominal ranges of the unbounded channels come from the extent of the sRGB
- * cube in OK Lab (8 bits per channel): opponent channels symmetric at their
+ * cube in Oklab (8 bits per channel): opponent channels symmetric at their
  * largest magnitude, other channels from 0 to their maximum, rounded outward
  * to 4 decimals.
  */
@@ -138,7 +138,7 @@ public final class Oklab extends LmsOpponentSpace implements LabLike {
     // ===== COLORSPACE OVERRIDES =====
 
     /**
-     * @return {@value #CHROMA_EXTENT}, the largest chroma of the 8-bit sRGB cube in OK Lab
+     * @return {@value #CHROMA_EXTENT}, the largest chroma of the 8-bit sRGB cube in Oklab
      */
     @Override
     public double chromaExtent() {
@@ -146,7 +146,7 @@ public final class Oklab extends LmsOpponentSpace implements LabLike {
     }
 
     /**
-     * @return {@value #MAGNITUDE_EXTENT}, the largest magnitude of the 8-bit sRGB cube in OK Lab
+     * @return {@value #MAGNITUDE_EXTENT}, the largest magnitude of the 8-bit sRGB cube in Oklab
      */
     @Override
     public double magnitudeExtent() {

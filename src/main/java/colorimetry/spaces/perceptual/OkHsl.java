@@ -18,8 +18,15 @@ import colorimetry.types.ChannelLayout;
  * spline through C_0, C_mid and C_max so the full sRGB gamut maps to S in [0,1].
  * The gamut boundary is an approximation: the 8-bit sRGB cube reaches
  * S = 1.01234, and 92,699 of its colors have S above 1, so saturation is
- * not bounded. Lightness is the toe of OK Lab lightness, bounded to [0, 1]
- * as OK Lab's is; hue is bounded to a full turn.
+ * not bounded. Lightness is the toe of Oklab lightness, bounded to [0, 1]
+ * as Oklab's is; hue is bounded to a full turn.
+ *
+ * On the blue axis of sRGB, (0, 0, b), where Ottosson notes that the
+ * derivative of saturation with hue is nearly infinite, saturation differs
+ * from a double-precision port of ok_color.h by up to 0.0309, at (0, 0, 164), with hue
+ * within 1.9e-3 degrees and lightness within 7.6e-9. This space follows
+ * the CSS Color 4 matrices, which define Oklab in this library (see
+ * {@link Oklab}); ok_color.h prints 10-digit matrices.
  */
 public final class OkHsl extends AbstractColorSpace {
     public static final OkHsl INSTANCE = new OkHsl();

@@ -11,7 +11,10 @@ import colorimetry.types.XyzLike;
  *         Systems: CIECAM02". Moroney, Fairchild, Hunt, Li, Luo, Newman.
  *
  * Stores J (lightness), C (chroma), h (hue angle). Uses fixed average-surround
- * viewing conditions with D65 adapted white, La = 64 cd/m², Yb = 20.
+ * viewing conditions with D65 adapted white, La = 64 cd/m², Yb = 20. The
+ * adapting luminance 64 is the library's choice: no saved source fixes it,
+ * and the XYZ here is relative, with no absolute luminance to derive it
+ * from (ZCAM, on absolute XYZ, derives La = Lw Yb / 100 from Lw = 203).
  *
  * Internally operates in XYZ scale [0, 100] as specified by the paper.
  * The library's XYZ D65 uses [0, 1], so fromParent/toParent scale by 100.

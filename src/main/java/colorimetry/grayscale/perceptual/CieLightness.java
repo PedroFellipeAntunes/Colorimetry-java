@@ -7,7 +7,7 @@ import colorimetry.spaces.cie.CieLab;
 /**
  * CIE L* Lightness grayscale.
  *
- * Source: CIE Publication 15:2004, "Colorimetry".
+ * Source: CIE 015:2018, "Colorimetry, 4th Edition".
  *         Originally defined in CIE 1976 (L*, a*, b*) recommendation.
  *
  * Extracts L* from CIE Lab and zeroes the chromatic channels.

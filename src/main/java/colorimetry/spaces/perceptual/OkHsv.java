@@ -22,6 +22,13 @@ import colorimetry.types.ChannelLayout;
  * boundary: the 8-bit sRGB cube reaches S = 1.01198, and 89,097 of its
  * colors have S above 1, so neither is bounded. Hue is bounded to a full
  * turn.
+ *
+ * On the blue axis of sRGB, (0, 0, b), where Ottosson notes that the
+ * derivative of saturation with hue is nearly infinite, saturation differs
+ * from a double-precision port of ok_color.h by up to 0.0874, at (0, 0, 244), with hue
+ * within 1.9e-3 degrees and lightness within 7.6e-9. This space follows
+ * the CSS Color 4 matrices, which define Oklab in this library (see
+ * {@link Oklab}); ok_color.h prints 10-digit matrices.
  */
 public final class OkHsv extends AbstractColorSpace {
     public static final OkHsv INSTANCE = new OkHsv();
