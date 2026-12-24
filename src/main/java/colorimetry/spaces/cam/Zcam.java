@@ -1,12 +1,12 @@
 package colorimetry.spaces.cam;
 
+import colorimetry.ChannelRole;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.perceptual.Safdar2017PqLms;
 import colorimetry.spaces.xyz.XyzD65;
 import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
-import colorimetry.types.ChannelRole;
 import colorimetry.types.XyzLike;
 import java.util.Arrays;
 
@@ -103,7 +103,7 @@ public final class Zcam extends AbstractColorSpace {
      */
     Zcam(XyzLike parent, double lw, double la, double yb, double yw, double fs, double f) {
         super("ZCAM", parent, ChannelLayout.of(false,
-            Channel.of("Lightness", 0.0, 100.0).withBound(),
+            Channel.of("Lightness", 0.0, 100.0).withRole(ChannelRole.LIGHTNESS).withBound(),
             colorfulness(isPublic(parent, lw, la, yb, yw, fs, f)),
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound()));
         this.lw = lw;

@@ -1,5 +1,6 @@
 package colorimetry.types;
 
+import colorimetry.ChannelRole;
 import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 
@@ -46,7 +47,6 @@ public abstract class AbstractColorSpace implements ColorSpace {
     private final double[] mins;
     private final double[] maxs;
     private final double[] ranges;
-    private final boolean[] hue;
     private final boolean[] zeroMin;
     private final boolean[] clamped;
     private final boolean bounded;
@@ -60,11 +60,6 @@ public abstract class AbstractColorSpace implements ColorSpace {
      * (3.4e-5, JzCzHz at gray 1).
      */
     static final double ACHROMATIC_TOLERANCE = 1e-9;
-
-    // Hue and radial channel, or -1; radial values below this are achromatic
-    private final int hueChannel;
-    private final int radialChannel;
-    private final double achromaticRadial;
 
     // The parent's hue and radial channel, or -1, and its hue maximum: the negative-radial rule on fromParent's input
     private final int parentHueChannel;
@@ -118,7 +113,6 @@ public abstract class AbstractColorSpace implements ColorSpace {
         this.mins = new double[count];
         this.maxs = new double[count];
         this.ranges = new double[count];
-        this.hue = new boolean[count];
         this.zeroMin = new boolean[count];
         this.clamped = new boolean[count];
         this.channelBounded = new boolean[count];
@@ -128,15 +122,10 @@ public abstract class AbstractColorSpace implements ColorSpace {
             mins[i] = layout.min(i);
             maxs[i] = layout.max(i);
             ranges[i] = maxs[i] - mins[i];
-            hue[i] = layout.isCylindrical() && layout.hueChannel() == i;
             zeroMin[i] = mins[i] == 0.0;
             clamped[i] = layout.isClamped(i);
             channelBounded[i] = layout.isChannelBounded(i);
         }
-
-        this.hueChannel = layout.isCylindrical() ? layout.hueChannel() : -1;
-        this.radialChannel = layout.hasRadialChannel() ? layout.radialChannel() : -1;
-        this.achromaticRadial = radialChannel < 0 ? 0.0 : ACHROMATIC_TOLERANCE * ranges[radialChannel];
 
         boolean parentPolar = parent != null && parent.isCylindrical() && parent.hasRadialChannel();
         this.parentHueChannel = parentPolar ? parent.hueChannel() : -1;
@@ -184,6 +173,17 @@ public abstract class AbstractColorSpace implements ColorSpace {
     @Override
     public final boolean isBounded() {
         return bounded;
+    }
+
+    /**
+     * {@inheritDoc}
+     * The role comes from the layout; {@link #isCylindrical()},
+     * {@link #hueChannel()}, {@link #hasRadialChannel()} and
+     * {@link #radialChannel()} derive from the roles.
+     */
+    @Override
+    public final ChannelRole channelRole(int i) {
+        return layout.role(i);
     }
 
     @Override
@@ -249,7 +249,7 @@ public abstract class AbstractColorSpace implements ColorSpace {
                 continue;
             }
 
-            if (hue[i]) {
+            if (layout.role(i) == ChannelRole.HUE) {
                 // Hue is angular: wrap around instead of clamping, bounded or not
                 result[i] = ColorMath.wrap(result[i], maxs[i]);
             } else if (channelBounded[i]) {
@@ -275,16 +275,29 @@ public abstract class AbstractColorSpace implements ColorSpace {
     /**
      * Converts raw values from the parent space through
      * {@link #convertFromParent(double[])}, then applies one rule to the hue
-     * of a cylindrical space: a radial value whose magnitude is below
-     * {@code 1e-9} of the radial channel's range is rounding residue of an
-     * achromatic color, so radial and hue become 0; any other finite hue
-     * outside [0, max) is wrapped into it. A NaN hue stays NaN. Radial
-     * values a model gives grays (CAM16 white chroma 1.71, ZCAM white
-     * colorfulness 0.379) are far above the tolerance and stay. A space with
-     * a hue and no radial channel (HwB) only has its hue wrapped. Before
-     * all this, a NaN or infinite channel gives NaN in every channel, and
-     * when the parent has a hue and a radial channel, a negative radial
-     * value of the parent becomes |radial| at hue + 180 degrees, as in
+     * of a cylindrical space, derived from the channels' roles
+     * ({@link ChannelRole}). The color is achromatic when one of these holds,
+     * each within {@code 1e-9} of the channel's range, comparisons
+     * inclusive:
+     * <ul>
+     * <li>the radial channel is at an end where it is achromatic: 0, or for
+     * an {@link ChannelRole#INCLINATION} also its maximum;</li>
+     * <li>the radial channel is a {@link ChannelRole#SATURATION} and the
+     * {@link ChannelRole#LIGHTNESS} is at or beyond either end, or the
+     * {@link ChannelRole#VALUE} at or below its minimum: the largest chroma
+     * vanishes there and the saturation is 0/0;</li>
+     * <li>the {@link ChannelRole#MAGNITUDE} is at or below its minimum;</li>
+     * <li>{@link ChannelRole#WHITENESS} plus {@link ChannelRole#BLACKNESS}
+     * reaches the whiteness maximum.</li>
+     * </ul>
+     * An achromatic color gets the radial channel's nearest achromatic end
+     * and hue 0; no other channel changes. Any other finite hue outside
+     * [0, max) is wrapped into it. A NaN hue stays NaN. Radial values a
+     * model gives grays (CAM16 white chroma 1.71, ZCAM white colorfulness
+     * 0.379) are far above the tolerance and stay. Before all this, a NaN or
+     * infinite channel gives NaN in every channel, and when the parent has a
+     * hue and a radial channel, a negative radial value of the parent
+     * becomes |radial| at hue + 180 degrees, as in
      * {@link #toParent(double[])}.
      * <p>
      * The rule also applies at every intermediate step of a conversion
@@ -310,7 +323,7 @@ public abstract class AbstractColorSpace implements ColorSpace {
         double[] input = negativeRadial ? withPositiveRadial(parentRaw, parentHueChannel, parentRadialChannel, parentHueMax) : parentRaw;
         double[] result = convertFromParent(input);
 
-        if (hueChannel >= 0) {
+        if (layout.isCylindrical()) {
             applyHueRule(result);
         }
 
@@ -323,22 +336,101 @@ public abstract class AbstractColorSpace implements ColorSpace {
      * @param raw values in this space's native units, changed in place
      */
     private void applyHueRule(double[] raw) {
-        double hueValue = raw[hueChannel];
+        int hue = layout.hueChannel();
+        double hueValue = raw[hue];
 
         if (Double.isNaN(hueValue)) {
             return;
         }
 
-        if (radialChannel >= 0 && Math.abs(raw[radialChannel]) < achromaticRadial) {
-            raw[radialChannel] = 0.0;
-            raw[hueChannel] = 0.0;
-        } else if (Double.isFinite(hueValue) && (hueValue < 0.0 || hueValue >= maxs[hueChannel])) {
-            // Only a hue outside [0, max) is wrapped: wrapping adds max, which rounds a hue already inside
-            double wrapped = ColorMath.wrap(hueValue, maxs[hueChannel]);
+        if (isAchromatic(raw)) {
+            if (layout.hasRadialChannel()) {
+                int radial = layout.radialChannel();
+                boolean upper = layout.role(radial) == ChannelRole.INCLINATION && raw[radial] > maxs[radial] / 2.0;
+
+                raw[radial] = upper ? maxs[radial] : 0.0;
+            }
+
+            raw[hue] = 0.0;
+        } else if (Double.isFinite(hueValue) && (hueValue < 0.0 || hueValue >= maxs[hue])) {
+            // Only a hue outside [0, max) is wrapped
+            double wrapped = ColorMath.wrap(hueValue, maxs[hue]);
 
             // Wrapping a tiny negative hue can round to the maximum itself
-            raw[hueChannel] = wrapped < maxs[hueChannel] ? wrapped : 0.0;
+            raw[hue] = wrapped < maxs[hue] ? wrapped : 0.0;
         }
+    }
+
+    /**
+     * The achromatic conditions of {@link #fromParent(double[])}, read from
+     * the roles of the layout.
+     *
+     * @param raw values in this space's native units
+     * @return true if the color is achromatic
+     */
+    private boolean isAchromatic(double[] raw) {
+        if (layout.hasRadialChannel()) {
+            int radial = layout.radialChannel();
+            ChannelRole role = layout.role(radial);
+            double value = raw[radial];
+
+            if (Math.abs(value) <= tolerance(radial) || role == ChannelRole.INCLINATION && Math.abs(maxs[radial] - value) <= tolerance(radial)) {
+                return true;
+            }
+
+            if (role == ChannelRole.SATURATION && atLightnessEnd(raw)) {
+                return true;
+            }
+        }
+
+        int magnitude = layout.channelWithRole(ChannelRole.MAGNITUDE);
+
+        if (magnitude >= 0 && atOrBelowMin(raw, magnitude)) {
+            return true;
+        }
+
+        int whiteness = layout.channelWithRole(ChannelRole.WHITENESS);
+
+        if (whiteness < 0) {
+            return false;
+        }
+
+        double sum = raw[whiteness] + raw[layout.channelWithRole(ChannelRole.BLACKNESS)];
+
+        return Double.isFinite(sum) && sum >= maxs[whiteness] - tolerance(whiteness);
+    }
+
+    /**
+     * @param raw values in this space's native units
+     * @return true if the lightness is at or beyond either end, or the value
+     *         at or below its minimum, where a saturation is 0/0
+     */
+    private boolean atLightnessEnd(double[] raw) {
+        int lightness = layout.channelWithRole(ChannelRole.LIGHTNESS);
+
+        if (lightness >= 0) {
+            return atOrBelowMin(raw, lightness) || Double.isFinite(raw[lightness]) && raw[lightness] >= maxs[lightness] - tolerance(lightness);
+        }
+
+        return atOrBelowMin(raw, layout.channelWithRole(ChannelRole.VALUE));
+    }
+
+    /**
+     * @param raw values in this space's native units
+     * @param i channel index
+     * @return true if channel i is finite and within the tolerance of its
+     *         minimum, or below it
+     */
+    private boolean atOrBelowMin(double[] raw, int i) {
+        return Double.isFinite(raw[i]) && raw[i] <= mins[i] + tolerance(i);
+    }
+
+    /**
+     * @param i channel index
+     * @return the achromatic tolerance of channel i: 1e-9 of its range
+     */
+    private double tolerance(int i) {
+        return ACHROMATIC_TOLERANCE * ranges[i];
     }
 
     /**
@@ -362,8 +454,10 @@ public abstract class AbstractColorSpace implements ColorSpace {
             return allNaN(parent.componentCount());
         }
 
-        if (radialChannel >= 0 && raw[radialChannel] < 0.0) {
-            return convertToParent(withPositiveRadial(raw, hueChannel, radialChannel, maxs[hueChannel]));
+        if (layout.hasRadialChannel() && raw[layout.radialChannel()] < 0.0) {
+            int hue = layout.hueChannel();
+
+            return convertToParent(withPositiveRadial(raw, hue, layout.radialChannel(), maxs[hue]));
         }
 
         return convertToParent(raw);
@@ -486,36 +580,16 @@ public abstract class AbstractColorSpace implements ColorSpace {
         return parentScale;
     }
 
-    // ===== SATURATION SINGULARITIES =====
-    // Convention of the saturation models (radial = chroma / capacity): at
-    // black and white the largest chroma the model allows vanishes, the
-    // ratio is 0/0, and saturation is defined as 0.
+    // ===== LIGHTNESS DOMAIN =====
+    // The saturation models (radial = chroma / capacity) compute 0/0 at
+    // black and white, and some bound lightness to their domain there; the
+    // achromatic decision itself is the rule of fromParent.
 
     /**
      * Tolerance on normalized lightness (value, intensity): within this of
      * 0 or 1 a color counts as black or white, where saturation is 0/0.
      */
     protected static final double LIGHTNESS_EPSILON = 1e-9;
-
-    /**
-     * Chroma over the largest chroma the model allows at the color's
-     * lightness (capacity, normalized so 1 is the widest). At black and white
-     * the capacity vanishes and the ratio is 0/0, made arbitrary (even
-     * infinite or negative) by rounding noise: the result is 0 where the
-     * capacity is at most {@link #LIGHTNESS_EPSILON}. A NaN chroma or
-     * capacity reaches the result.
-     *
-     * @param chroma chroma of the color, same units as capacity
-     * @param capacity maximum chroma at the color's lightness, in [0, 1]
-     * @return chroma / capacity, or 0 at the black and white singularities
-     */
-    protected static final double relativeChroma(double chroma, double capacity) {
-        if (capacity <= LIGHTNESS_EPSILON) {
-            return 0.0;
-        }
-
-        return chroma / capacity;
-    }
 
     /**
      * Whether a normalized lightness is at black or white, where saturation
@@ -581,7 +655,7 @@ public abstract class AbstractColorSpace implements ColorSpace {
     }
 
     private double normalizeChannel(int i, double x) {
-        if (hue[i]) {
+        if (layout.role(i) == ChannelRole.HUE) {
             return ColorMath.wrap(x, maxs[i]) / maxs[i];
         }
 
@@ -591,7 +665,7 @@ public abstract class AbstractColorSpace implements ColorSpace {
     }
 
     private double denormalizeChannel(int i, double n) {
-        if (hue[i] || zeroMin[i]) {
+        if (layout.role(i) == ChannelRole.HUE || zeroMin[i]) {
             return n * maxs[i];
         }
 

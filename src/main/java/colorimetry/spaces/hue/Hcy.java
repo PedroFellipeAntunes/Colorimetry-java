@@ -1,5 +1,6 @@
 package colorimetry.spaces.hue;
 
+import colorimetry.ChannelRole;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt601;
 import colorimetry.types.RgbLike;
@@ -21,7 +22,7 @@ public final class Hcy extends RgbHueModel {
     private final double wb;
 
     private Hcy(RgbLike parent) {
-        super("HCY", parent, Bt601.INSTANCE.gamma(), new String[] {"Hue", "Chroma", "Luma"});
+        super("HCY", parent, Bt601.INSTANCE.gamma(), new String[] {"Hue", "Chroma", "Luma"}, ChannelRole.RADIAL, ChannelRole.LIGHTNESS);
         double[] luma = parent.lumaCoefficients();
         this.wr = luma[0];
         this.wg = luma[1];

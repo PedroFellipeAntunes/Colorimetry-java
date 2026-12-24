@@ -1,5 +1,6 @@
 package colorimetry.spaces.hue;
 
+import colorimetry.ChannelRole;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.types.RgbLike;
@@ -16,7 +17,7 @@ public final class Hcl extends RgbHueModel {
     // ===== METADATA =====
 
     private Hcl(RgbLike parent) {
-        super("HCL", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Chroma", "Lightness"});
+        super("HCL", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Chroma", "Lightness"}, ChannelRole.RADIAL, ChannelRole.LIGHTNESS);
     }
 
     /**

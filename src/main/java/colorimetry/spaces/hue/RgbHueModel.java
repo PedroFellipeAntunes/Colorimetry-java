@@ -1,5 +1,6 @@
 package colorimetry.spaces.hue;
 
+import colorimetry.ChannelRole;
 import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.ChannelLayout;
 import colorimetry.types.RgbLike;
@@ -16,10 +17,12 @@ abstract class RgbHueModel extends AbstractColorSpace {
      * @param name name of the model
      * @param parent parent RGB space
      * @param defaultParent parent whose name is not added to the model's name
-     * @param channelNames full channel names: hue, radial, third
+     * @param channelNames full channel names: hue, second, third
+     * @param secondRole role of the second channel
+     * @param thirdRole role of the third channel
      */
-    RgbHueModel(String name, RgbLike parent, RgbLike defaultParent, String[] channelNames) {
-        this(name, parent, defaultParent, HueModelLayout.ofRgb(channelNames, HueModelLayout.boundedAs(parent)));
+    RgbHueModel(String name, RgbLike parent, RgbLike defaultParent, String[] channelNames, ChannelRole secondRole, ChannelRole thirdRole) {
+        this(name, parent, defaultParent, HueModelLayout.ofRgb(channelNames, secondRole, thirdRole, HueModelLayout.boundedAs(parent)));
     }
 
     /**

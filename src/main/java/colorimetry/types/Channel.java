@@ -1,5 +1,7 @@
 package colorimetry.types;
 
+import colorimetry.ChannelRole;
+
 import java.util.Objects;
 
 /**

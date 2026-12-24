@@ -1,5 +1,6 @@
 package colorimetry.spaces.hue;
 
+import colorimetry.ChannelRole;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.types.RgbLike;
@@ -28,7 +29,7 @@ public final class Hsp extends RgbHueModel {
     private static final double[] WEIGHTS = {WR, WG, WB};
 
     private Hsp(RgbLike parent) {
-        super("HSP", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Saturation", "Perceived Brightness"});
+        super("HSP", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Saturation", "Perceived Brightness"}, ChannelRole.SATURATION, ChannelRole.VALUE);
     }
 
     /**
@@ -150,6 +151,26 @@ public final class Hsp extends RgbHueModel {
         double hue = Hexcone.hue(red, green, blue, max, min);
 
         return new double[] {hue * 360.0, saturation * 100.0, perceived * 100.0};
+    }
+
+    /**
+     * Chroma over the largest channel, HSB's saturation. The largest channel
+     * is not a channel of HSP, so the achromatic rule of the base, which
+     * reads HSP's perceived brightness, does not cover a largest channel at
+     * or below 0: there the ratio is 0/0 or negative and the result is 0
+     * where the largest channel is at most {@link #LIGHTNESS_EPSILON}. A NaN
+     * chroma or largest channel reaches the result.
+     *
+     * @param chroma largest minus smallest channel
+     * @param max largest channel, in [0, 1] inside the gamut
+     * @return chroma / max, or 0 where max is at most LIGHTNESS_EPSILON
+     */
+    private static double relativeChroma(double chroma, double max) {
+        if (max <= LIGHTNESS_EPSILON) {
+            return 0.0;
+        }
+
+        return chroma / max;
     }
 
     // ===== COLORSPACE OVERRIDES =====

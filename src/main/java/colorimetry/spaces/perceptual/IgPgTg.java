@@ -1,5 +1,6 @@
 package colorimetry.spaces.perceptual;
 
+import colorimetry.ChannelRole;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.xyz.XyzD65;
 import colorimetry.types.Channel;
@@ -71,7 +72,7 @@ public final class IgPgTg extends LmsOpponentSpace {
     public static final IgPgTg INSTANCE = new IgPgTg();
 
     private IgPgTg() {
-        super("IgPgTg", XyzD65.INSTANCE, ChannelLayout.of(false, Channel.of("Ig", 0.0, IG_MAX).withShortName("Ig").withNominalRange(), Channel.of("Pg", -PG_MAX, PG_MAX).withShortName("Pg").withNominalRange(), Channel.of("Tg", -TG_MAX, TG_MAX).withShortName("Tg").withNominalRange()), LMSP_TO_IGPGTG, IGPGTG_TO_LMSP);
+        super("IgPgTg", XyzD65.INSTANCE, ChannelLayout.of(false, Channel.of("Ig", 0.0, IG_MAX).withShortName("Ig").withRole(ChannelRole.LIGHTNESS).withNominalRange(), Channel.of("Pg", -PG_MAX, PG_MAX).withShortName("Pg").withNominalRange(), Channel.of("Tg", -TG_MAX, TG_MAX).withShortName("Tg").withNominalRange()), LMSP_TO_IGPGTG, IGPGTG_TO_LMSP);
     }
 
     // ===== PARENT HIERARCHY =====

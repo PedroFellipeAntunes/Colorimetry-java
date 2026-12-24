@@ -1,13 +1,14 @@
 package colorimetry.spaces.hue;
 
+import colorimetry.ChannelRole;
 import colorimetry.ColorSpace;
 import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
-import colorimetry.types.ChannelRole;
 
 /**
  * Layouts of the RGB hue models: hue on [0, 360] and two clamped channels
- * on [0, 100], the second radial, and HwB's, which has no radial channel.
+ * on [0, 100], each with the role its model gives it (HwB's whiteness and
+ * blackness are not radial).
  * The space and its channels are bounded as the parent RGB space is: the
  * channels are the same kind of values as the parent's.
  */
@@ -19,35 +20,18 @@ final class HueModelLayout {
     private HueModelLayout() {}
 
     /**
-     * @param names full channel names: hue, radial, third
-     * @param bounded whether the parent RGB space is bounded
-     * @return a new hue model layout on [0, 360] and two channels on [0, 100]
-     */
-    static ChannelLayout ofRgb(String[] names, boolean bounded) {
-        return of(names, bounded, ChannelRole.RADIAL);
-    }
-
-    /**
-     * @param names full channel names: hue and two channels that are not
-     *        the distance from the achromatic axis (HwB)
-     * @param bounded whether the parent RGB space is bounded
-     * @return a new layout on [0, 360] and two channels on [0, 100], with
-     *         no radial channel
-     */
-    static ChannelLayout ofRgbWithoutRadial(String[] names, boolean bounded) {
-        return of(names, bounded, ChannelRole.NONE);
-    }
-
-    /**
      * @param names full channel names: hue, second, third
-     * @param bounded whether the space and its channels are bounded
-     * @param secondRole role of the second channel
-     * @return a new layout
+     * @param secondRole role of the second channel: a radial role, or
+     *        whiteness (HwB)
+     * @param thirdRole role of the third channel: lightness or value, or
+     *        blackness (HwB)
+     * @param bounded whether the parent RGB space is bounded
+     * @return a new layout on [0, 360] and two channels on [0, 100]
      */
-    private static ChannelLayout of(String[] names, boolean bounded, ChannelRole secondRole) {
+    static ChannelLayout ofRgb(String[] names, ChannelRole secondRole, ChannelRole thirdRole, boolean bounded) {
         Channel hue = Channel.of(names[0], 0.0, HUE_MAX).withRole(ChannelRole.HUE);
         Channel second = Channel.of(names[1], 0.0, PERCENT).withRole(secondRole).withClamping();
-        Channel third = Channel.of(names[2], 0.0, PERCENT).withClamping();
+        Channel third = Channel.of(names[2], 0.0, PERCENT).withRole(thirdRole).withClamping();
 
         return bounded
             ? ChannelLayout.of(true, hue.withBound(), second.withBound(), third.withBound())

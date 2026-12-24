@@ -1,11 +1,11 @@
 package colorimetry.spaces.perceptual;
 
+import colorimetry.ChannelRole;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.cie.CieLab;
 import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
-import colorimetry.types.ChannelRole;
 import colorimetry.types.LabLike;
 
 /**
@@ -55,11 +55,11 @@ public final class Msh extends AbstractColorSpace {
      * @return the channel layout
      */
     private static ChannelLayout channels(boolean nominal) {
-        Channel magnitude = Channel.of("Magnitude", 0.0, M_MAX);
+        Channel magnitude = Channel.of("Magnitude", 0.0, M_MAX).withRole(ChannelRole.MAGNITUDE);
 
         return ChannelLayout.of(false,
             nominal ? magnitude.withNominalRange() : magnitude,
-            Channel.of("Saturation", 0.0, 180.0).withRole(ChannelRole.RADIAL),
+            Channel.of("Saturation", 0.0, 180.0).withRole(ChannelRole.INCLINATION),
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound());
     }
 

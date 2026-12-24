@@ -1,5 +1,6 @@
 package colorimetry.types;
 
+import colorimetry.ChannelRole;
 import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 
@@ -50,7 +51,7 @@ public abstract class PolarLabSpace extends AbstractColorSpace {
             throw new IllegalArgumentException("A polar form has 3 channel names: lightness, chroma, hue");
         }
 
-        Channel lightness = Channel.of(names[0], 0.0, parent.componentMax(0));
+        Channel lightness = Channel.of(names[0], 0.0, parent.componentMax(0)).withRole(ChannelRole.LIGHTNESS);
         Channel chroma = Channel.of(names[1], 0.0, chromaMax).withRole(ChannelRole.RADIAL);
 
         lightness = parent.isChannelBounded(0) ? lightness.withBound() : lightness;

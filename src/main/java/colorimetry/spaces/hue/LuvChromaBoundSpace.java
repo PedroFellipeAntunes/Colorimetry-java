@@ -1,5 +1,6 @@
 package colorimetry.spaces.hue;
 
+import colorimetry.ChannelRole;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.cie.CieLchuv;
 import colorimetry.spaces.cie.CieLuv;
@@ -7,7 +8,6 @@ import colorimetry.spaces.rgb.Bt709;
 import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
-import colorimetry.types.ChannelRole;
 
 /**
  * A hue model over CIE LCHuv whose saturation is the chroma as a percentage
@@ -47,12 +47,12 @@ abstract class LuvChromaBoundSpace extends AbstractColorSpace {
      * @return the layout: hue, saturation, lightness
      */
     private static ChannelLayout layoutOf(boolean gamutBound) {
-        Channel saturation = Channel.of("Saturation", 0.0, 100.0).withRole(ChannelRole.RADIAL).withClamping();
+        Channel saturation = Channel.of("Saturation", 0.0, 100.0).withRole(ChannelRole.SATURATION).withClamping();
 
         return ChannelLayout.of(gamutBound,
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound(),
             gamutBound ? saturation.withBound() : saturation,
-            Channel.of("Lightness", 0.0, CieLchuv.INSTANCE.componentMax(0)).withClamping().withBound());
+            Channel.of("Lightness", 0.0, CieLchuv.INSTANCE.componentMax(0)).withRole(ChannelRole.LIGHTNESS).withClamping().withBound());
     }
 
     /**

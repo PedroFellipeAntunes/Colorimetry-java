@@ -1,5 +1,6 @@
 package colorimetry.spaces.hue;
 
+import colorimetry.ChannelRole;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.types.RgbLike;
 
@@ -15,7 +16,7 @@ public final class Hsb extends RgbHueModel {
     // ===== METADATA =====
 
     private Hsb(RgbLike parent) {
-        super("HSB", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Saturation", "Brightness"});
+        super("HSB", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Saturation", "Brightness"}, ChannelRole.SATURATION, ChannelRole.VALUE);
     }
 
     /**
@@ -70,7 +71,7 @@ public final class Hsb extends RgbHueModel {
 
         // Brightness = max channel, saturation = chroma relative to brightness
         double brightness = max;
-        double saturation = relativeChroma(delta, max);
+        double saturation = delta / max;
         double hue = Hexcone.hue(red, green, blue, max, min);
 
         return new double[] {hue * 360.0, saturation * 100.0, brightness * 100.0};

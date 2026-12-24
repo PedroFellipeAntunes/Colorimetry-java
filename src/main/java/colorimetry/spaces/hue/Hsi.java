@@ -1,5 +1,6 @@
 package colorimetry.spaces.hue;
 
+import colorimetry.ChannelRole;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.types.RgbLike;
@@ -16,7 +17,7 @@ public final class Hsi extends RgbHueModel {
     // ===== METADATA =====
 
     private Hsi(RgbLike parent) {
-        super("HSI", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Saturation", "Intensity"});
+        super("HSI", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Saturation", "Intensity"}, ChannelRole.SATURATION, ChannelRole.VALUE);
     }
 
     /**
@@ -122,7 +123,7 @@ public final class Hsi extends RgbHueModel {
 
         // Saturation = 1 - (darkest channel / intensity), 0 at black
         double min = Math.min(red, Math.min(green, blue));
-        double saturation = relativeChroma(intensity - min, intensity);
+        double saturation = (intensity - min) / intensity;
 
         // Hue: angle of the opponent vector (R - (G + B) / 2, sqrt(3) / 2 (G - B))
         double x = 0.5 * ((red - green) + (red - blue));

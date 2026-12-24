@@ -25,6 +25,7 @@ import colorimetry.math.ColorMath;
  *   componentMin/Max  -- raw value range for channel i.
  *
  * Cylindrical metadata:
+ *   channelRole       -- role of channel i (hue, radial, lightness, ...); the queries below derive from it.
  *   isCylindrical     -- whether this space uses polar coordinates (hue + radius).
  *   hueChannel        -- index of the angular channel (0-360°). Throws if not cylindrical.
  *   radialChannel     -- index of the radial channel (chroma/saturation). Throws if not cylindrical.
@@ -290,6 +291,34 @@ public interface ColorSpace {
     double componentMax(int i);
 
     // ===== CYLINDRICAL METADATA =====
+
+    /**
+     * What channel i stands for: the hue, a radial channel measured from the
+     * achromatic axis, a lightness or value, whiteness or blackness, a
+     * magnitude, or none of these. See {@link ChannelRole} for each role and
+     * the achromatic conditions they define.
+     *
+     * In this default, derived from {@link #isCylindrical()},
+     * {@link #hueChannel()}, {@link #hasRadialChannel()} and
+     * {@link #radialChannel()}: {@link ChannelRole#HUE},
+     * {@link ChannelRole#RADIAL} or {@link ChannelRole#NONE}. A space built
+     * on AbstractColorSpace declares the role of each channel, and those
+     * four methods derive from it instead.
+     *
+     * @param i channel index
+     * @return role of channel i
+     */
+    default ChannelRole channelRole(int i) {
+        if (isCylindrical() && hueChannel() == i) {
+            return ChannelRole.HUE;
+        }
+
+        if (hasRadialChannel() && radialChannel() == i) {
+            return ChannelRole.RADIAL;
+        }
+
+        return ChannelRole.NONE;
+    }
 
     /**
      * Whether this space uses cylindrical coordinates (a hue angle, usually

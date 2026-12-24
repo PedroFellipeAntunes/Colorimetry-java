@@ -1,5 +1,6 @@
 package colorimetry.spaces.cie;
 
+import colorimetry.ChannelRole;
 import colorimetry.spaces.xyz.XyzD50;
 import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.Channel;
@@ -61,7 +62,7 @@ public final class CieLab extends AbstractColorSpace implements LabLike {
         Channel b = Channel.of("Blue-Yellow", -B_MAX, B_MAX).withShortName("B");
 
         return ChannelLayout.of(false,
-            Channel.of("Lightness", 0.0, 100.0).withShortName("L").withBound(),
+            Channel.of("Lightness", 0.0, 100.0).withShortName("L").withRole(ChannelRole.LIGHTNESS).withBound(),
             nominal ? a.withNominalRange() : a,
             nominal ? b.withNominalRange() : b);
     }

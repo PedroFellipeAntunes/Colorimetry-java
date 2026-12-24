@@ -1,5 +1,7 @@
 package colorimetry.types;
 
+import colorimetry.ChannelRole;
+
 import java.util.Arrays;
 
 /**
@@ -10,25 +12,37 @@ import java.util.Arrays;
  * copied in and never handed out as an array.
  *
  * Every layout declares the space's bound and each channel's bound: nothing
- * is inherited from the parent. A cylindrical layout has one hue channel and
- * at most one radial channel; a radial channel needs a hue. Rounding is the
+ * is inherited from the parent. Each channel has a {@link ChannelRole}; the
+ * hue and radial channel queries derive from the roles. Rounding is the
  * same for every channel, since {@code formatRaw} takes no channel index.
+ *
+ * Roles are checked when the layout is built: each role other than
+ * {@link ChannelRole#NONE} is held by at most one channel; at most one
+ * channel is radial ({@link ChannelRole#isRadial()}), it starts at 0 and
+ * needs a hue; a {@link ChannelRole#SATURATION} needs exactly one
+ * {@link ChannelRole#LIGHTNESS} or {@link ChannelRole#VALUE}; whiteness
+ * and blackness come together, with equal ranges, and need a hue; the hue
+ * starts at 0 and does not clamp.
  */
 public final class ChannelLayout {
     private static final int NONE = -1;
 
     private final Channel[] channels;
     private final boolean bounded;
-    private final int hueChannel;
-    private final int radialChannel;
     private final boolean rounds;
 
-    private ChannelLayout(Channel[] channels, boolean bounded, int hueChannel, int radialChannel, boolean rounds) {
+    // Index of the channel holding each role, by ordinal, or NONE: derived from the channels' roles
+    private final int[] roleIndex;
+
+    // Index of the radial channel, whichever radial role it holds, or NONE: derived from the roles
+    private final int radialIndex;
+
+    private ChannelLayout(Channel[] channels, boolean bounded, boolean rounds, int[] roleIndex, int radialIndex) {
         this.channels = channels;
         this.bounded = bounded;
-        this.hueChannel = hueChannel;
-        this.radialChannel = radialChannel;
         this.rounds = rounds;
+        this.roleIndex = roleIndex;
+        this.radialIndex = radialIndex;
     }
 
     /**
@@ -38,9 +52,8 @@ public final class ChannelLayout {
      * @param channels the channels, in order
      * @return a new layout
      * @throws IllegalArgumentException if the channels or one of them is
-     *         null, there are none, more than one channel is the hue or the
-     *         radial channel, a radial channel has no hue, the hue does not
-     *         start at 0 or clamps, or the channels round differently
+     *         null, there are none, the roles break a rule of this class,
+     *         or the channels round differently
      */
     public static ChannelLayout of(boolean bounded, Channel... channels) {
         if (channels == null) {
@@ -51,8 +64,10 @@ public final class ChannelLayout {
             throw new IllegalArgumentException("A layout has at least one channel");
         }
 
-        int hue = NONE;
+        int[] roleIndex = new int[ChannelRole.values().length];
         int radial = NONE;
+
+        Arrays.fill(roleIndex, NONE);
 
         for (int i = 0; i < channels.length; i++) {
             Channel channel = channels[i];
@@ -61,25 +76,23 @@ public final class ChannelLayout {
                 throw new IllegalArgumentException("Channel " + i + " must not be null");
             }
 
-            if (channel.role() == ChannelRole.HUE) {
-                if (hue != NONE) {
-                    throw new IllegalArgumentException("A layout has at most one hue channel");
+            ChannelRole role = channel.role();
+
+            if (role != ChannelRole.NONE) {
+                if (roleIndex[role.ordinal()] != NONE) {
+                    throw new IllegalArgumentException("A layout has at most one channel with the role " + role);
+                }
+
+                roleIndex[role.ordinal()] = i;
+            }
+
+            if (role.isRadial()) {
+                if (radial != NONE) {
+                    throw new IllegalArgumentException("A layout has at most one radial channel");
                 }
 
                 if (channel.min() != 0.0) {
-                    throw new IllegalArgumentException("The hue channel starts at 0");
-                }
-
-                if (channel.isClamped()) {
-                    throw new IllegalArgumentException("The hue channel wraps and cannot clamp");
-                }
-
-                hue = i;
-            }
-
-            if (channel.role() == ChannelRole.RADIAL) {
-                if (radial != NONE) {
-                    throw new IllegalArgumentException("A layout has at most one radial channel");
+                    throw new IllegalArgumentException("The radial channel starts at 0, on the achromatic axis");
                 }
 
                 radial = i;
@@ -90,11 +103,51 @@ public final class ChannelLayout {
             }
         }
 
+        checkRoles(channels, roleIndex, radial);
+
+        return new ChannelLayout(channels.clone(), bounded, channels[0].isRounded(), roleIndex, radial);
+    }
+
+    /**
+     * Checks the rules that involve more than one channel.
+     *
+     * @param channels the channels
+     * @param roleIndex index of the channel holding each role, or NONE
+     * @param radial index of the radial channel, or NONE
+     * @throws IllegalArgumentException if a rule is broken
+     */
+    private static void checkRoles(Channel[] channels, int[] roleIndex, int radial) {
+        int hue = roleIndex[ChannelRole.HUE.ordinal()];
+        int lightness = roleIndex[ChannelRole.LIGHTNESS.ordinal()];
+        int value = roleIndex[ChannelRole.VALUE.ordinal()];
+        int whiteness = roleIndex[ChannelRole.WHITENESS.ordinal()];
+        int blackness = roleIndex[ChannelRole.BLACKNESS.ordinal()];
+
+        if (hue != NONE && (channels[hue].min() != 0.0 || channels[hue].isClamped())) {
+            throw new IllegalArgumentException("The hue channel starts at 0 and wraps instead of clamping");
+        }
+
         if (radial != NONE && hue == NONE) {
             throw new IllegalArgumentException("A radial channel needs a hue channel");
         }
 
-        return new ChannelLayout(channels.clone(), bounded, hue, radial, channels[0].isRounded());
+        if (roleIndex[ChannelRole.SATURATION.ordinal()] != NONE && (lightness == NONE) == (value == NONE)) {
+            throw new IllegalArgumentException("A saturation needs exactly one lightness or value channel");
+        }
+
+        if ((whiteness == NONE) != (blackness == NONE)) {
+            throw new IllegalArgumentException("Whiteness and blackness come together");
+        }
+
+        if (whiteness != NONE) {
+            if (hue == NONE) {
+                throw new IllegalArgumentException("Whiteness and blackness need a hue channel");
+            }
+
+            if (channels[whiteness].min() != channels[blackness].min() || channels[whiteness].max() != channels[blackness].max()) {
+                throw new IllegalArgumentException("Whiteness and blackness have equal ranges");
+            }
+        }
     }
 
     /**
@@ -157,12 +210,37 @@ public final class ChannelLayout {
     }
 
     /**
-     * Returns true if the layout has a hue channel.
+     * Returns the role of channel i.
+     *
+     * @param i channel index
+     * @return role of channel i
+     */
+    public ChannelRole role(int i) {
+        return channels[i].role();
+    }
+
+    /**
+     * Returns the index of the channel with a role.
+     *
+     * @param role a role other than {@link ChannelRole#NONE}
+     * @return index of the channel with the role, or -1 if none has it
+     * @throws IllegalArgumentException if the role is null or NONE
+     */
+    public int channelWithRole(ChannelRole role) {
+        if (role == null || role == ChannelRole.NONE) {
+            throw new IllegalArgumentException("Role must be one a single channel holds");
+        }
+
+        return roleIndex[role.ordinal()];
+    }
+
+    /**
+     * Returns true if a channel is the hue.
      *
      * @return true if the layout has a hue channel
      */
     public boolean isCylindrical() {
-        return hueChannel != NONE;
+        return roleIndex[ChannelRole.HUE.ordinal()] != NONE;
     }
 
     /**
@@ -172,21 +250,21 @@ public final class ChannelLayout {
      * @throws IllegalStateException if the layout is not cylindrical
      */
     public int hueChannel() {
-        if (hueChannel == NONE) {
+        if (!isCylindrical()) {
             throw new IllegalStateException("The layout is not cylindrical");
         }
 
-        return hueChannel;
+        return roleIndex[ChannelRole.HUE.ordinal()];
     }
 
     /**
-     * Returns true if the layout has a radial channel: a channel that is the
-     * distance from the achromatic axis, 0 on it.
+     * Returns true if a channel has a radial role
+     * ({@link ChannelRole#isRadial()}).
      *
      * @return true if the layout has a radial channel
      */
     public boolean hasRadialChannel() {
-        return radialChannel != NONE;
+        return radialIndex != NONE;
     }
 
     /**
@@ -196,11 +274,11 @@ public final class ChannelLayout {
      * @throws IllegalStateException if the layout has no radial channel
      */
     public int radialChannel() {
-        if (radialChannel == NONE) {
+        if (radialIndex == NONE) {
             throw new IllegalStateException("The layout has no radial channel");
         }
 
-        return radialChannel;
+        return radialIndex;
     }
 
     /**

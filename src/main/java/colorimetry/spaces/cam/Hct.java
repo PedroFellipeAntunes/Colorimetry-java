@@ -1,5 +1,6 @@
 package colorimetry.spaces.cam;
 
+import colorimetry.ChannelRole;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.cie.CieLab;
 import colorimetry.spaces.rgb.Bt709;
@@ -7,7 +8,6 @@ import colorimetry.spaces.xyz.XyzD65;
 import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
-import colorimetry.types.ChannelRole;
 
 /**
  * HCT (Hue, Chroma, Tone) color space descriptor.
@@ -105,7 +105,7 @@ public final class Hct extends AbstractColorSpace {
         super("HCT", XyzD65.INSTANCE, ChannelLayout.of(false,
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound(),
             Channel.of("Chroma", 0.0, C_MAX).withRole(ChannelRole.RADIAL).withNominalRange(),
-            Channel.of("Tone", 0.0, 100.0).withBound()));
+            Channel.of("Tone", 0.0, 100.0).withRole(ChannelRole.LIGHTNESS).withBound()));
     }
 
     // ===== MATH =====

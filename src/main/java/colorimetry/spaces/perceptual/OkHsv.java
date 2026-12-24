@@ -1,11 +1,11 @@
 package colorimetry.spaces.perceptual;
 
+import colorimetry.ChannelRole;
 import colorimetry.ColorSpace;
 import colorimetry.math.ColorMath;
 import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
-import colorimetry.types.ChannelRole;
 
 /**
  * OkHSV color space descriptor.
@@ -29,8 +29,8 @@ public final class OkHsv extends AbstractColorSpace {
     private OkHsv() {
         super("Ok HSV", Oklab.INSTANCE, ChannelLayout.of(false,
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound(),
-            Channel.of("Saturation", 0.0, 1.0).withRole(ChannelRole.RADIAL).withClamping(),
-            Channel.of("Value", 0.0, 1.0).withClamping()));
+            Channel.of("Saturation", 0.0, 1.0).withRole(ChannelRole.SATURATION).withClamping(),
+            Channel.of("Value", 0.0, 1.0).withRole(ChannelRole.VALUE).withClamping()));
     }
 
     // ===== PARENT HIERARCHY =====

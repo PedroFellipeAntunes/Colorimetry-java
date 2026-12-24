@@ -1,10 +1,10 @@
 package colorimetry.spaces.perceptual;
 
+import colorimetry.ChannelRole;
 import colorimetry.math.ColorMath;
 import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
-import colorimetry.types.ChannelRole;
 
 /**
  * OkHSL color space descriptor.
@@ -27,8 +27,8 @@ public final class OkHsl extends AbstractColorSpace {
     private OkHsl() {
         super("Ok HSL", Oklab.INSTANCE, ChannelLayout.of(false,
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound(),
-            Channel.of("Saturation", 0.0, 1.0).withRole(ChannelRole.RADIAL).withClamping(),
-            Channel.of("Lightness", 0.0, 1.0).withClamping().withBound()));
+            Channel.of("Saturation", 0.0, 1.0).withRole(ChannelRole.SATURATION).withClamping(),
+            Channel.of("Lightness", 0.0, 1.0).withRole(ChannelRole.LIGHTNESS).withClamping().withBound()));
     }
 
     /** Polynomial approximation of ST_mid for a given hue direction. */

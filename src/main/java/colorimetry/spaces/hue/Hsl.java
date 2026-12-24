@@ -1,5 +1,6 @@
 package colorimetry.spaces.hue;
 
+import colorimetry.ChannelRole;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.types.RgbLike;
 
@@ -16,7 +17,7 @@ public final class Hsl extends RgbHueModel {
     // ===== METADATA =====
 
     private Hsl(RgbLike parent) {
-        super("HSL", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Saturation", "Lightness"});
+        super("HSL", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Saturation", "Lightness"}, ChannelRole.SATURATION, ChannelRole.LIGHTNESS);
     }
 
     /**
@@ -84,7 +85,7 @@ public final class Hsl extends RgbHueModel {
             saturation = 0.0;
         } else {
             // Chroma over the chroma capacity at this lightness (1 - |2L - 1|), 0 at black and white
-            saturation = relativeChroma(delta, 1.0 - Math.abs(2.0 * lightness - 1.0));
+            saturation = delta / (1.0 - Math.abs(2.0 * lightness - 1.0));
 
             hue = Hexcone.hue(red, green, blue, max, min);
         }

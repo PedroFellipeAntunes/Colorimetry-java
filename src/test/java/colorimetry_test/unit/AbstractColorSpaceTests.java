@@ -1,5 +1,6 @@
 package colorimetry_test.unit;
 
+import colorimetry.ChannelRole;
 import colorimetry.ColorSpace;
 import colorimetry.spaces.cam.Cam16;
 import colorimetry.spaces.cam.Cam16Ucs;
@@ -31,7 +32,6 @@ import colorimetry.spaces.xyz.XyzD65;
 import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
-import colorimetry.types.ChannelRole;
 import colorimetry.types.LabLike;
 import colorimetry.types.RgbLike;
 import java.lang.reflect.Method;
@@ -267,6 +267,60 @@ class AbstractColorSpaceTests {
         assertTrue(overXyz.isBounded());
         assertTrue(overXyz.isChannelBounded(0));
         assertFalse(overXyz.isChannelBounded(1));
+    }
+
+    // ===== ACHROMATIC RULE =====
+
+    // Identity conversions: fromParent applies the rule to the values given
+    private static double[] ruleOf(ChannelLayout layout, double... raw) {
+        return SampleLayoutSpace.fixed("Sample", XyzD65.INSTANCE, layout).fromParent(raw);
+    }
+
+    @Test
+    void saturationIsAchromaticAtTheEndsOfItsLightnessOrValue() {
+        ChannelLayout hsl = ChannelLayout.of(false,
+            Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE),
+            Channel.of("Saturation", 0.0, 100.0).withRole(ChannelRole.SATURATION),
+            Channel.of("Lightness", 0.0, 100.0).withRole(ChannelRole.LIGHTNESS));
+        ChannelLayout hsv = ChannelLayout.of(false,
+            Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE),
+            Channel.of("Saturation", 0.0, 100.0).withRole(ChannelRole.SATURATION),
+            Channel.of("Value", 0.0, 100.0).withRole(ChannelRole.VALUE));
+
+        // Tolerance 1e-9 of the range, inclusive; lightness keeps its value
+        assertArrayEquals(new double[] {0.0, 0.0, 1e-7}, ruleOf(hsl, 120.0, 40.0, 1e-7));
+        assertArrayEquals(new double[] {0.0, 0.0, 100.0 - 1e-7}, ruleOf(hsl, 120.0, 40.0, 100.0 - 1e-7));
+        assertArrayEquals(new double[] {0.0, 0.0, 130.0}, ruleOf(hsl, 120.0, 40.0, 130.0));
+        assertArrayEquals(new double[] {120.0, 40.0, 2e-7}, ruleOf(hsl, 120.0, 40.0, 2e-7));
+
+        // A value is achromatic at its minimum only
+        assertArrayEquals(new double[] {0.0, 0.0, -5.0}, ruleOf(hsv, 120.0, 40.0, -5.0));
+        assertArrayEquals(new double[] {120.0, 40.0, 100.0}, ruleOf(hsv, 120.0, 40.0, 100.0));
+    }
+
+    @Test
+    void inclinationTakesItsNearerEndAndMagnitudeMakesBlack() {
+        ChannelLayout msh = ChannelLayout.of(false,
+            Channel.of("Magnitude", 0.0, 100.0).withRole(ChannelRole.MAGNITUDE),
+            Channel.of("Saturation", 0.0, 180.0).withRole(ChannelRole.INCLINATION),
+            Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE));
+
+        assertArrayEquals(new double[] {50.0, 180.0, 0.0}, ruleOf(msh, 50.0, 180.0 - 1e-7, 75.0));
+        assertArrayEquals(new double[] {50.0, 0.0, 0.0}, ruleOf(msh, 50.0, 1e-7, 75.0));
+        assertArrayEquals(new double[] {1e-8, 180.0, 0.0}, ruleOf(msh, 1e-8, 120.0, 75.0));
+        assertArrayEquals(new double[] {1e-8, 0.0, 0.0}, ruleOf(msh, 1e-8, 60.0, 75.0));
+        assertArrayEquals(new double[] {50.0, 60.0, 75.0}, ruleOf(msh, 50.0, 60.0, 75.0));
+    }
+
+    @Test
+    void whitenessPlusBlacknessAtTheMaximumIsAchromatic() {
+        ChannelLayout hwb = ChannelLayout.of(false,
+            Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE),
+            Channel.of("Whiteness", 0.0, 100.0).withRole(ChannelRole.WHITENESS),
+            Channel.of("Blackness", 0.0, 100.0).withRole(ChannelRole.BLACKNESS));
+
+        assertArrayEquals(new double[] {0.0, 40.0, 60.0 - 1e-7}, ruleOf(hwb, 90.0, 40.0, 60.0 - 1e-7));
+        assertArrayEquals(new double[] {90.0, 40.0, 59.0}, ruleOf(hwb, 90.0, 40.0, 59.0));
     }
 
     // ===== PARENT =====

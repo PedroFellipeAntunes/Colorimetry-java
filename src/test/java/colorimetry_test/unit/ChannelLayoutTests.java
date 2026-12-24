@@ -1,8 +1,8 @@
 package colorimetry_test.unit;
 
+import colorimetry.ChannelRole;
 import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
-import colorimetry.types.ChannelRole;
 
 import org.junit.jupiter.api.Test;
 
@@ -152,6 +152,51 @@ class ChannelLayoutTests {
 
         // A hue wraps, it never clamps
         assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, hue().withClamping()));
+    }
+
+    @Test
+    void rolesAcrossChannelsAreChecked() {
+        Channel a = Channel.of("A", 0.0, 1.0);
+        Channel saturation = Channel.of("S", 0.0, 1.0).withRole(ChannelRole.SATURATION);
+        Channel lightness = Channel.of("L", 0.0, 1.0).withRole(ChannelRole.LIGHTNESS);
+        Channel value = Channel.of("V", 0.0, 1.0).withRole(ChannelRole.VALUE);
+        Channel whiteness = Channel.of("W", 0.0, 100.0).withRole(ChannelRole.WHITENESS);
+        Channel blackness = Channel.of("B", 0.0, 100.0).withRole(ChannelRole.BLACKNESS);
+
+        // Each role at most once
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, lightness, lightness));
+
+        // One radial channel, of any radial role, starting at 0
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, hue(), chroma(), saturation, lightness));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, hue(), Channel.of("C", -1.0, 1.0).withRole(ChannelRole.RADIAL)));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, Channel.of("M", 0.0, 1.0), Channel.of("S", 0.0, 180.0).withRole(ChannelRole.INCLINATION)));
+
+        // A saturation needs exactly one lightness or value
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, hue(), saturation, a));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, hue(), saturation, lightness, value));
+        assertEquals(1, ChannelLayout.of(false, hue(), saturation, value).channelWithRole(ChannelRole.SATURATION));
+
+        // Whiteness and blackness together, with equal ranges, around a hue
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, hue(), whiteness, a));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, whiteness, blackness));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(false, hue(), whiteness, Channel.of("B", 0.0, 1.0).withRole(ChannelRole.BLACKNESS)));
+        assertFalse(ChannelLayout.of(false, hue(), whiteness, blackness).hasRadialChannel());
+
+        // A lightness alone describes the channel: no hue needed
+        assertFalse(ChannelLayout.of(false, lightness, a, a).isCylindrical());
+    }
+
+    @Test
+    void rolesAreReadByIndexAndByRole() {
+        ChannelLayout layout = ChannelLayout.of(false, Channel.of("M", 0.0, 1.0).withRole(ChannelRole.MAGNITUDE), Channel.of("S", 0.0, 180.0).withRole(ChannelRole.INCLINATION), hue());
+
+        assertEquals(ChannelRole.MAGNITUDE, layout.role(0));
+        assertEquals(0, layout.channelWithRole(ChannelRole.MAGNITUDE));
+        assertEquals(-1, layout.channelWithRole(ChannelRole.LIGHTNESS));
+        assertEquals(1, layout.radialChannel());
+        assertEquals(2, layout.hueChannel());
+        assertThrows(IllegalArgumentException.class, () -> layout.channelWithRole(ChannelRole.NONE));
+        assertThrows(IllegalArgumentException.class, () -> layout.channelWithRole(null));
     }
 
     @Test

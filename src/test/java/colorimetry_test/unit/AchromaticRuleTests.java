@@ -3,7 +3,10 @@ package colorimetry_test.unit;
 import colorimetry.ColorSpace;
 import colorimetry.engine.ColorConverter;
 import colorimetry.spaces.hue.Hsb;
+import colorimetry.spaces.hue.Hwb;
+import colorimetry.spaces.perceptual.Msh;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry.spaces.xyz.Xyy;
 import colorimetry.spaces.xyz.XyzD65;
 import colorimetry_test.utils.TestSpaces;
 
@@ -23,10 +26,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * One rule for the hue of every cylindrical space, in
- * AbstractColorSpace.fromParent: a radial value below 1e-9 of the radial
- * range gives radial 0 and hue 0, and every other hue is in [0, 360).
- * Radial values that a model gives grays are far above the tolerance and
- * stay as the model defines them.
+ * AbstractColorSpace.fromParent, derived from the channel roles: an
+ * achromatic color (radial at an achromatic end, saturation at a lightness
+ * end, magnitude at its minimum, whiteness plus blackness at the maximum,
+ * each within 1e-9 of the range) gets the radial channel's achromatic end
+ * and hue 0, and every other hue is in [0, 360). Radial values that a
+ * model gives grays are far above the tolerance and stay as the model
+ * defines them.
  */
 class AchromaticRuleTests {
     // Spaces whose white has a radial value by definition (incomplete adaptation, white not neutral)
@@ -71,6 +77,28 @@ class AchromaticRuleTests {
         assertEquals(0.3794407666995144, whiteIn("ZCAM")[1], 1e-12, "ZCAM white colorfulness");
         assertEquals(1.9873933566668563e-4, whiteIn("JzCzHz")[1], 1e-16, "JzCzHz white chroma");
         assertArrayEquals(new double[] {-1.606249262307291e-4, -1.1703399768703271e-4}, Arrays.copyOfRange(whiteIn("JzAzBz"), 1, 3), 1e-16, "JzAzBz white az, bz");
+    }
+
+    // A gray with a tiny negative Y reaches MSH as a tiny magnitude pointing down (saturation 180): the
+    // magnitude at its minimum makes it achromatic, saturation keeps its nearer end 180 and the hue is 0
+    @Test
+    void mshOfTinyNegativeLuminanceIsAchromatic() {
+        double[] msh = ColorConverter.convertRaw(Xyy.INSTANCE, Msh.INSTANCE, new double[] {0.5, 0.5, -1e-12});
+
+        assertTrue(msh[0] > 0.0 && msh[0] < 1e-7, "magnitude " + msh[0]);
+        assertEquals(180.0, msh[1], 0.0, "saturation");
+        assertEquals(0.0, msh[2], 0.0, "hue");
+    }
+
+    // A gray of XYZ D65 (the white at Y = 0.753) reaches HwB with rounding noise in its channels, which gave
+    // hue 90 before the rule: whiteness plus blackness at 100 gives hue 0
+    @Test
+    void hwbGrayHasHueZero() {
+        double[] gray = {0.7156374038977291, 0.7529411764705883, 0.8199964241015555};
+        double[] hwb = ColorConverter.convertRaw(XyzD65.INSTANCE, Hwb.INSTANCE, gray);
+
+        assertEquals(100.0, hwb[1] + hwb[2], 1e-7, "whiteness plus blackness");
+        assertEquals(0.0, hwb[0], 0.0, "hue");
     }
 
     // A tiny negative green made the hue 360 - tiny, which rounds to 360
