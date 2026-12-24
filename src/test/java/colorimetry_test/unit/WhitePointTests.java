@@ -24,10 +24,13 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * RGB matrices are derived from the primaries and the parent's white point:
- * RGB white maps to the parent's referenceWhite(), the XYZ-to-RGB matrix is
- * the exact inverse, white is neutral in CIE Lab, and spaces declaring the
- * same primaries and white share one matrix.
+ * RGB matrices are derived from the primaries and the parent's white point.
+ * In the linear variant of every RgbLike space, the scene-linear spaces
+ * included, RGB white maps to the parent's referenceWhite() and the
+ * XYZ-to-RGB matrix is the exact inverse. White is neutral in CIE Lab in
+ * those spaces and in every bounded space built on them (the gamma
+ * variants, SMPTE 240M). Spaces declaring the same primaries and white
+ * share one matrix, as BT.601 and SMPTE C do.
  */
 class WhitePointTests {
     private static final double TOL = 1e-12;

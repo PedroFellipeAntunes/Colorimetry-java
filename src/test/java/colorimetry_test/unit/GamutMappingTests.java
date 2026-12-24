@@ -32,6 +32,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Gamut mapping far outside the gamut: bisection converges to the nearest
  * in-gamut color instead of stopping at a fixed iteration count, and a
  * missing bracket (anchor outside the gamut) is reported.
+ *
+ * Every step into a bounded space maps a color far outside the gamut inside
+ * it. From a source with channel roles, the mapped color keeps the input's
+ * hue and its clamped lightness, so only chroma is reduced. From any source
+ * with a hue channel, it keeps the hue. Colors far outside the gamut map to
+ * the nearest in-gamut color: bright XYZ goes to white, and a huge CIE Lab
+ * a* stays red. When the source's midpoint is outside, the destination's
+ * midpoint taken to the source is the anchor. An anchor outside the
+ * destination's gamut throws IllegalStateException on every call, and the
+ * cached anchor check never hides it.
  */
 class GamutMappingTests {
     private static final ColorSpace SRGB = Bt709.INSTANCE.gamma();

@@ -53,11 +53,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * AbstractColorSpace from data alone: metadata from the layout, the generic
- * normalize and denormalize rule reproducing every scaling the spaces use
- * today bit for bit, bounds from the layout, the achromatic rule, the
- * parent's values mapped to [0, 1], both naming constructors and their
- * validation, and that every public method is final.
+ * AbstractColorSpace built from data alone, through a minimal subclass
+ * (SampleLayoutSpace). Metadata comes from the layout. The generic
+ * normalize and denormalize reproduce every scaling the spaces use bit for
+ * bit, including -0.0 where a channel starts at 0. normalize is affine
+ * without a clamp, and denormalize wraps the hue into [0, 360). Bounds come
+ * from the layout and are not inherited from the parent.
+ *
+ * The achromatic rule is checked for saturation, inclination, magnitude and
+ * whiteness plus blackness. parentToUnit maps the parent's values by each
+ * parent channel's range. Both naming constructors name the space and
+ * reject invalid arguments, and every public method is final.
  */
 class AbstractColorSpaceTests {
     private static final double[] SPECIAL = {

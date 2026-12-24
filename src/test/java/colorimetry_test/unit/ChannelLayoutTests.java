@@ -14,9 +14,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Channel and ChannelLayout as values: what of() derives, what each
- * with-method changes, which arguments are rejected, that inputs are copied
- * and values never change, and equality by content.
+ * Channel and ChannelLayout as values. Channel.of() derives the short
+ * names. Each with-method changes one property and rejects invalid
+ * arguments, and a nominal channel is never bounded. ChannelLayout.of()
+ * checks the roles: cylindrical layouts, roles across channels, and reading
+ * by index and by role. The space is bounded when every channel is. Inputs
+ * are copied, values never change, and equality is by content.
  */
 class ChannelLayoutTests {
     private static ChannelLayout lab() {

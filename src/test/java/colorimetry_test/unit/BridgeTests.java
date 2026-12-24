@@ -31,10 +31,18 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Hex and AWT bridges: parse accepts only the documented formats, and the
- * output is always a valid hex string or AWT color, whatever the alpha.
+ * Hex and AWT bridges: parse accepts only the documented formats, #RRGGBB
+ * and #RRGGBBAA with or without the #, and the output is always a valid hex
+ * string or AWT color, whatever the alpha.
+ *
+ * toHex gives the same text as String.format with the v3.0.1 formats, for
+ * every byte value in each position and a fixed-seed random set, under the
+ * original default locale and under tr-TR, ar-SA, th-TH (Thai digits) and
+ * fa-IR.
+ *
  * NaN and infinity, which neither format represents, throw in every
- * validation mode instead of becoming 0.
+ * validation mode instead of becoming 0, in any channel of every registered
+ * space and in the alpha.
  */
 class BridgeTests {
     private static final String HEX_FORMAT = "^#[0-9A-F]{6}([0-9A-F]{2})?$";

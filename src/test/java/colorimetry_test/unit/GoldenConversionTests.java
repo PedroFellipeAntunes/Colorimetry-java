@@ -34,6 +34,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * On a failure, the message names each operation, source and target that
  * differs; "GoldenConversionSnapshot dump OPERATION SOURCE TARGET" prints the
  * raw results of one line, to compare with the same command on v3.0.1.
+ *
+ * The samples are black, white, grays, the sRGB primaries and secondaries,
+ * a grid over each channel's range including values just outside it,
+ * interior points, and NaN and infinity in each channel. The operations are
+ * convert and convertRaw to every other registered space (for a variant,
+ * only to and from the registered spaces of its accepted parent type), the
+ * space's own toParent and fromParent, normalize, denormalize and
+ * formatRaw, and the public metadata. Exceptions are compared by class and
+ * message.
  */
 class GoldenConversionTests {
     private static Map<String, String> expected;

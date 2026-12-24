@@ -30,11 +30,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * Structure of the color space hierarchy and registry.
- *
- * Every registered space must reach the XyzE root without loops, have a
- * registered parent, and have a unique display name. RGB spaces must expose
- * consistent linear and gamma variants.
+ * Structure of the color space hierarchy and registry. Every registered
+ * space must reach the XyzE root without loops, have a registered parent,
+ * and have a unique display name. Every RgbLike space must have consistent,
+ * registered linear() and gamma() variants. Every cylindrical space must
+ * have hue and radial channels that are distinct channels of the space. HWB
+ * has a hue and no radial channel, and the MSH radial channel is the
+ * saturation, 0 for a gray.
  *
  * New spaces are covered automatically once registered.
  */

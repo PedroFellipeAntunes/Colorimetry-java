@@ -37,9 +37,16 @@ import static org.junit.jupiter.api.Assertions.fail;
 /**
  * One rule for non-finite and out-of-domain inputs: a non-finite channel
  * gives NaN in every channel; a negative radial value is |radial| at the
- * opposite hue; lightness below a model's domain gives black; what has no
- * extension gives NaN in every channel, where the space documents it. No
- * conversion throws, and no result mixes finite and non-finite values.
+ * opposite hue, its canonical form; lightness below a model's domain gives
+ * black; what has no extension gives NaN in every channel, where the space
+ * documents it. No conversion throws, and no result mixes finite and
+ * non-finite values.
+ *
+ * Every space is tested on its midpoint with a NaN or infinite channel, and
+ * with each channel just below, far below and far above its range. The
+ * inputs in src/test/resources/domain/documented-nan.txt give NaN in every
+ * channel, from the space (from) or towards it from its parent (to). The
+ * list names exactly the files whose Javadoc states a domain with no color.
  */
 class DomainRuleTests {
     // Inputs with no color, one per line: space, direction, raw input, source file whose Javadoc states it

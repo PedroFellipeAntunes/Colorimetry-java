@@ -8,9 +8,13 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * CIE lightness L* and its inverse at fixed values: the ends of the range,
- * both sides of the boundary between the linear segment and the cube root,
- * and non-finite input. Values are compared bit for bit.
+ * CIE lightness L* and its inverse, CieLab.lightnessOf and
+ * CieLab.relativeYOf, at fixed values: black for both signs of zero, both
+ * sides of the boundary between the linear segment and the cube root
+ * (216/24389 and the next double; L* = 8, the next double, and 2 ulps above
+ * 8), the white, a luminance above the white, NaN and both infinities.
+ * Values are compared bit for bit. The L* channel of CIE Lab is
+ * lightnessOf(Y / Yn), and its Y is relativeYOf(L*) times Yn.
  */
 class CieLightnessTests {
     // 216/24389, the relative luminance where the linear segment ends

@@ -15,6 +15,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * RYB: the trilinear map of Gossett and Chen (corners and the text's worked
  * example), and its inverse, which returns a real solution of the trilinear
  * system for every 8-bit sRGB color, inside the RYB gamut or not.
+ *
+ * Every color of the 8-bit grid with step 15 (4158 outside the RYB gamut),
+ * the colors where the former Newton iteration failed and a root near the
+ * red face return to themselves. isWithinBoundsFromParent agrees with
+ * converting and checking, and (300, -255, -150), which has no real
+ * solution, gives NaN.
  */
 class RybTests {
     // sRGB colors on which a Newton iteration without limits (1000 steps) found no solution

@@ -26,13 +26,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * One rule for the hue of every cylindrical space, in
- * AbstractColorSpace.fromParent, derived from the channel roles: an
+ * AbstractColorSpace.fromParent, derived from the channel roles. An
  * achromatic color (radial at an achromatic end, saturation at a lightness
  * end, magnitude at its minimum, whiteness plus blackness at the maximum,
  * each within 1e-9 of the range) gets the radial channel's achromatic end
- * and hue 0, and every other hue is in [0, 360). Radial values that a
- * model gives grays are far above the tolerance and stay as the model
- * defines them.
+ * and hue 0, and every other hue is in [0, 360).
+ *
+ * Radial values that a model gives grays are far above the tolerance and
+ * stay as the model defines them: CAM16 white chroma 1.71, ZCAM white
+ * colorfulness 0.379 and HCT white chroma 2.869.
  */
 class AchromaticRuleTests {
     // Spaces whose white has a radial value by definition (incomplete adaptation, white not neutral)

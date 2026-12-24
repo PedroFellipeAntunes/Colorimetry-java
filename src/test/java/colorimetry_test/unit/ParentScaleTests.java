@@ -25,11 +25,12 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 /**
- * Spaces built on any RGB space read the raw values of their parent by
- * each parent channel's own range: the same color gives the same result
- * whether the parent stores channels in [0, 255] (BT.709 Linear), in [0, 1]
- * unbounded or in [16, 235] (test-only rescaled BT.709 Linear), colors
- * outside the gamut included.
+ * Spaces built on any RGB space (HSB, HSL, HSI, HCB, HCL, HCY, HSP, HWB and
+ * CMY) read the raw values of their parent by each parent channel's own
+ * range. The same color gives the same result whether the parent stores
+ * channels in [0, 255] (BT.709 Linear), in [0, 1] unbounded or in [16, 235]
+ * (test-only rescaled BT.709 Linear), colors outside the gamut included,
+ * and converts back to the parent's values.
  */
 class ParentScaleTests {
     private static final double TOLERANCE = 1e-12;

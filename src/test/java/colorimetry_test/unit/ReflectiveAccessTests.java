@@ -17,11 +17,12 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Every public instance method that a space's class reports through
- * getClass().getMethods() can be invoked by reflection from outside the
- * library, as scripting languages and bean tools call it. A public method
- * inherited from a package-private superclass is only invocable when the
- * compiler adds a public bridge to the concrete class.
+ * Every public instance method that the class of a registered space, or of
+ * a parent variant, reports through getClass().getMethods() can be invoked
+ * by reflection from outside the library, as scripting languages and bean
+ * tools call it. A public method inherited from a package-private
+ * superclass is only invocable when the compiler adds a public bridge to
+ * the concrete class.
  */
 class ReflectiveAccessTests {
     /**

@@ -21,9 +21,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * toParent and fromParent of every registered space and every variant with
- * a non-default parent keep the contract the gamut mapper relies on (see
- * {@link ParentConversionContract}), and each check catches a space that
- * breaks its rule.
+ * a non-default parent, the spaces the golden snapshot covers, keep the
+ * contract the gamut mapper relies on (see
+ * {@link ParentConversionContract}).
+ *
+ * They are called on the midpoint, on a fixed-seed set of values up to 50%
+ * of each channel's range outside it, and with NaN, infinity, -infinity,
+ * -0.0 and 0.0 in each channel. The input is unchanged bit for bit. The
+ * result is not the input and does not change when the input is
+ * overwritten. The same array overwritten with new values converts like a
+ * new array, and no later call changes an earlier result. Each check
+ * catches a space that breaks its rule.
  */
 class ParentConversionContractTests {
     /**

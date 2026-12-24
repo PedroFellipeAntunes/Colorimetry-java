@@ -24,14 +24,21 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Non-finite values in the conversion pipeline.
- *
- * Uses {@link BrokenSpace}, whose fromParent produces NaN from valid input,
- * to check that a NaN result from finite input throws instead of being
+ * Non-finite values in the conversion pipeline. Uses {@link BrokenSpace},
+ * whose fromParent produces NaN from valid input, to check that a NaN
+ * result from finite input throws ArithmeticException instead of being
  * returned silently, and that the message names the failing step and the
- * conversion chain. Non-finite input (NaN, infinity) propagates in NONE and
- * RESOLVE mode and is never mapped to a color, from every space to every
- * space, even where a space ignores the channel; ERROR mode rejects it.
+ * conversion chain.
+ *
+ * NaN or infinity in each channel of every registered space, converted to
+ * every registered space by to() and convertRaw in NONE and RESOLVE mode,
+ * never gives a finite result, and alpha is kept. Where a space drops the
+ * value, every channel of the result is NaN. Every space's toParent and
+ * fromParent, called directly, never give an all-finite result for NaN or
+ * infinity in a channel that affects the output, and a NaN reaches every
+ * output channel that depends on that input channel. In every space,
+ * RESOLVE keeps NaN and infinity in any channel and the alpha, and ERROR
+ * rejects them.
  */
 class NaNDetectionTests {
     private static final double[] BAD = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY};

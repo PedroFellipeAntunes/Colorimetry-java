@@ -22,9 +22,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * PolarLabSpace: validation of its constructor arguments, the channel
- * layout it builds from the parent, and the of(LabLike) factories of the
- * polar spaces, CIE Luv included now that it is Lab-like.
+ * PolarLabSpace, through a minimal subclass (SamplePolarSpace). Null
+ * arguments and a channel name count other than 3 are rejected. The layout
+ * comes from the parent's lightness range and chromaExtent(), and chroma is
+ * nominal when the parent's opponent channels are. The display name stands
+ * alone only with the default parent.
+ *
+ * The of(LabLike) factories of CIE LCh, CIE LCHuv, OkLCh and JzCzHz give
+ * the instances on the default parent and accept any LabLike parent, CIE
+ * Luv included.
  */
 class PolarLabSpaceTests {
     private static final String[] NAMES = {"Lightness", "Chroma", "Hue"};

@@ -10,9 +10,24 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Generic matrix and chromaticity helpers of ColorMath: inversion,
- * the matrix of a linear map, xy to XYZ, polar coordinates, the PQ curve,
- * clamping and wrapping.
+ * Generic helpers of ColorMath at fixed values. A matrix inverse times the
+ * matrix is the identity, and a singular matrix throws. matrixOf reproduces
+ * a matrix exactly. xyToXyz gives the D65 white, scales with Y and is black
+ * at y = 0.
+ *
+ * chroma, hueDegrees, hueDegreesOfRadians and toCartesian give fixed values
+ * for NaN, infinity, -0.0 and the hue sign boundary, where -0.0 stays -0.0
+ * and a tiny negative angle gives 360. toCartesian does not wrap the hue.
+ *
+ * The PQ curve, with the ST 2084 m2 and with the m2 of Jzazbz (JzAzBz),
+ * maps 10000 cd/m^2 to 1 and back, and black to c1^m2 and back to 0. It
+ * decodes its own encoding over 1e-4 to 1e4 cd/m^2, counts negative values
+ * as 0, and gives NaN for NaN and infinity.
+ *
+ * clamp keeps values in range and raises or lowers the others to the bound.
+ * -0.0 at min 0.0 gives 0.0, with min -0.0 the bound keeps its sign, and
+ * with max infinity only the minimum applies. clamp returns NaN and
+ * infinity unchanged.
  */
 class ColorMathTests {
     // m2 of SMPTE ST 2084 and the re-optimized m2 of JzAzBz and ZCAM
