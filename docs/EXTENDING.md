@@ -16,38 +16,59 @@ How to create a color space or a grayscale method. [Contributing](../CONTRIBUTIN
 
 A new space needs only its conversion to and from its parent. It then works with every other space in the library.
 
-A space extends `AbstractColorSpace`, describes its channels with a `ChannelLayout`, writes the conversion to and from the parent, and is registered:
+A space extends `AbstractColorSpace`, describes its channels with a `ChannelLayout`, and writes the conversion to and from the parent. This example is sRGB with each channel scaled from [0, 255] to [0, 1]:
 
 ```java
-import colorimetry.ChannelRole;
-import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
 
+/**
+ * sRGB with each channel scaled from [0, 255] to [0, 1].
+ */
 public final class MySpace extends AbstractColorSpace {
     public static final MySpace INSTANCE = new MySpace();
 
+    private static final double SCALE = 255.0;
+
     private MySpace() {
         super("My Space", Bt709.INSTANCE.gamma(), ChannelLayout.of(
-            Channel.of("Hue", 0, 360).withRole(ChannelRole.HUE).withBound(),
-            Channel.of("Chroma", 0, 100).withRole(ChannelRole.RADIAL).withBound(),
-            Channel.of("Value", 0, 100).withRole(ChannelRole.VALUE).withBound()));
+            Channel.of("Red", 0.0, 1.0).withBound(),
+            Channel.of("Green", 0.0, 1.0).withBound(),
+            Channel.of("Blue", 0.0, 1.0).withBound()));
     }
 
     @Override
     protected double[] convertToParent(double[] raw) {
-        // Convert this space's raw values to the parent's raw values
+        // A real model's inverse formulas go here: this space's raw values to the parent's
+        return new double[] {raw[0] * SCALE, raw[1] * SCALE, raw[2] * SCALE};
     }
 
     @Override
     protected double[] convertFromParent(double[] parentRaw) {
-        // Convert the parent's raw values to this space's raw values
+        // A real model's forward formulas go here: the parent's raw values to this space's
+        return new double[] {parentRaw[0] / SCALE, parentRaw[1] / SCALE, parentRaw[2] / SCALE};
     }
 }
+```
 
-ColorSpaceRegistry.INSTANCE.register(MySpace.INSTANCE);
+The space is registered once. It then converts to and from every other space:
+
+```java
+import colorimetry.registry.ColorSpaceRegistry;
+import colorimetry.spaces.hue.Hsb;
+import colorimetry.value.ColorValue;
+
+public final class MySpaceExample {
+    public static void main(String[] args) {
+        ColorSpaceRegistry.INSTANCE.register(MySpace.INSTANCE);
+
+        ColorValue orange = ColorValue.of(MySpace.INSTANCE, 1.0, 0.4, 0.0);
+        // Prints HSB[24.0, 100.0, 100.0] alpha=1.0
+        System.out.println(orange.to(Hsb.INSTANCE));
+    }
+}
 ```
 
 The class follows these rules:
@@ -110,20 +131,44 @@ A space can also implement `ColorSpace` directly. Its metadata methods are then 
 A grayscale method extends `AbstractGrayscale` (package `colorimetry.grayscale`), which converts to and from the native space, and is registered. A method that keeps one channel of its native space extends `ChannelGrayscale` instead:
 
 ```java
+import colorimetry.grayscale.AbstractGrayscale;
+import colorimetry.spaces.perceptual.Oklab;
+
+/**
+ * Keeps the Oklab lightness and zeroes both opponent channels.
+ */
 public final class MyGrayscale extends AbstractGrayscale {
     public static final MyGrayscale INSTANCE = new MyGrayscale();
 
     private MyGrayscale() {
-        super(Oklab.INSTANCE, "My Method");  // space where the operation is defined
+        // The native space: the space where the operation is defined
+        super(Oklab.INSTANCE, "My Method");
     }
 
     @Override
     public double[] toGrayNative(double[] raw) {
-        return new double[] {raw[0], 0.0, 0.0};  // zero chromatic channels
+        // A real method's formula goes here; this one zeroes the chromatic channels
+        return new double[] {raw[0], 0.0, 0.0};
     }
 }
+```
 
-GrayscaleRegistry.INSTANCE.register(MyGrayscale.INSTANCE);
+The method is registered once, and then applies to a color in any space:
+
+```java
+import colorimetry.registry.GrayscaleRegistry;
+import colorimetry.spaces.hue.Hsb;
+import colorimetry.value.ColorValue;
+
+public final class MyGrayscaleExample {
+    public static void main(String[] args) {
+        GrayscaleRegistry.INSTANCE.register(MyGrayscale.INSTANCE);
+
+        ColorValue sky = ColorValue.of(Hsb.INSTANCE, 210, 80, 90);
+        // Prints HSB[0.0, 0.0, 53.15238725729866] alpha=1.0
+        System.out.println(sky.toGrayscale(MyGrayscale.INSTANCE));
+    }
+}
 ```
 
 The method follows these rules:
