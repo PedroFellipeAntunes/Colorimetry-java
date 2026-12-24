@@ -16,8 +16,6 @@ import colorimetry.types.PolarLabSpace;
 public final class Oklch extends PolarLabSpace {
     public static final Oklch INSTANCE = new Oklch(Oklab.INSTANCE);
 
-    // ===== METADATA =====
-
     private Oklch(LabLike parent) {
         super("OkLCh", parent, Oklab.INSTANCE, new String[] {"Lightness", "Chroma", "Hue"});
     }

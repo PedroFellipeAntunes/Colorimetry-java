@@ -13,8 +13,6 @@ import colorimetry.types.RgbLike;
 public final class Hsb extends RgbHueModel {
     public static final Hsb INSTANCE = new Hsb(Bt709.INSTANCE.gamma());
 
-    // ===== METADATA =====
-
     private Hsb(RgbLike parent) {
         super("HSB", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Saturation", "Brightness"}, ChannelRole.SATURATION, ChannelRole.VALUE);
     }
@@ -76,6 +74,4 @@ public final class Hsb extends RgbHueModel {
 
         return new double[] {hue * 360.0, saturation * 100.0, brightness * 100.0};
     }
-
-    // ===== COLORSPACE OVERRIDES =====
 }

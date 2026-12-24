@@ -189,7 +189,4 @@ public final class Hct extends AbstractColorSpace {
 
         return new double[] {jch[2], jch[1], CieLab.lightnessOf(xyz[1])};
     }
-
-    // ===== COLORSPACE OVERRIDES =====
-
 }

@@ -148,6 +148,4 @@ public final class OkHsv extends AbstractColorSpace {
 
         return Math.cbrt(1.0 / Math.max(Math.max(rgbScale[0], rgbScale[1]), Math.max(rgbScale[2], 0.0)));
     }
-
-    // ===== COLORSPACE OVERRIDES =====
 }

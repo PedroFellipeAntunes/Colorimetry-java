@@ -30,8 +30,6 @@ import colorimetry.types.LabLike;
  * to 4 decimals.
  */
 public final class Oklab extends LmsOpponentSpace implements LabLike {
-    // ===== METADATA =====
-
     // Extent of the 8-bit sRGB cube: a -0.233888 to 0.276216, b -0.311528 to 0.198570
     private static final double A_MAX = 0.2763;
     private static final double B_MAX = 0.3116;

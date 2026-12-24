@@ -35,8 +35,6 @@ import colorimetry.types.ChannelLayout;
  * magnitude, rounded outward to 4 decimals. No channel is declared bounded.
  */
 public final class IgPgTg extends LmsOpponentSpace {
-    // ===== METADATA =====
-
     // Extent of the 8-bit sRGB cube: Ig max 0.97415 (white), Pg -0.35383 to 0.39396,
     // Tg -0.41183 to 0.43674
     private static final double IG_MAX = 0.9742;
@@ -108,6 +106,4 @@ public final class IgPgTg extends LmsOpponentSpace {
             signedPow(lmsP[2], INV_EXPONENT) * LMS_SCALE[2]
         };
     }
-
-    // ===== COLORSPACE OVERRIDES =====
 }

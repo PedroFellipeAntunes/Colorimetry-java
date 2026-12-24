@@ -16,8 +16,6 @@ import colorimetry.types.RgbLike;
 public final class Hcb extends RgbHueModel {
     public static final Hcb INSTANCE = new Hcb(Bt709.INSTANCE.gamma());
 
-    // ===== METADATA =====
-
     private Hcb(RgbLike parent) {
         super("HCB", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Chroma", "Brightness"}, ChannelRole.RADIAL, ChannelRole.VALUE);
     }
@@ -83,6 +81,4 @@ public final class Hcb extends RgbHueModel {
 
         return new double[] {hue * 360.0, chroma * 100.0, max * 100.0};
     }
-
-    // ===== COLORSPACE OVERRIDES =====
 }

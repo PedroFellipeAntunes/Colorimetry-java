@@ -17,8 +17,6 @@ import colorimetry.types.RgbLike;
 public final class Hsi extends RgbHueModel {
     public static final Hsi INSTANCE = new Hsi(Bt709.INSTANCE.gamma());
 
-    // ===== METADATA =====
-
     private Hsi(RgbLike parent) {
         super("HSI", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Saturation", "Intensity"}, ChannelRole.SATURATION, ChannelRole.VALUE);
     }
@@ -151,6 +149,4 @@ public final class Hsi extends RgbHueModel {
 
         return new double[] {hue * 360.0, saturation * 100.0, intensity * 100.0};
     }
-
-    // ===== COLORSPACE OVERRIDES =====
 }

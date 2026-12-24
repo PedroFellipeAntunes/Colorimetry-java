@@ -171,6 +171,4 @@ public final class OkHsl extends AbstractColorSpace {
 
         return new double[] {H, S, l};
     }
-
-    // ===== COLORSPACE OVERRIDES =====
 }

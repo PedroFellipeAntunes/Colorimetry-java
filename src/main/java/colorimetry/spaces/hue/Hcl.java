@@ -16,8 +16,6 @@ import colorimetry.types.RgbLike;
 public final class Hcl extends RgbHueModel {
     public static final Hcl INSTANCE = new Hcl(Bt709.INSTANCE.gamma());
 
-    // ===== METADATA =====
-
     private Hcl(RgbLike parent) {
         super("HCL", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Chroma", "Lightness"}, ChannelRole.RADIAL, ChannelRole.LIGHTNESS);
     }
@@ -80,6 +78,4 @@ public final class Hcl extends RgbHueModel {
 
         return new double[] {hue * 360.0, chroma * 100.0, lightness * 100.0};
     }
-
-    // ===== COLORSPACE OVERRIDES =====
 }

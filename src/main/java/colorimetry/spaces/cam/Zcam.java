@@ -264,7 +264,4 @@ public final class Zcam extends AbstractColorSpace {
 
         return new double[] {jz, mz, hz};
     }
-
-    // ===== COLORSPACE OVERRIDES =====
-
 }

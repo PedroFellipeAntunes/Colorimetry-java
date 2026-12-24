@@ -39,8 +39,6 @@ import colorimetry.math.ColorMath;
  *   clipToBounds      -- raw values clamped to the bounded channels, hue wrapped.
  */
 public interface ColorSpace {
-    // ===== UTILITIES =====
-
     // ===== NORMALIZATION (user convenience) =====
 
     /**

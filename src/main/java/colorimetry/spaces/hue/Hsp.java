@@ -23,8 +23,6 @@ import colorimetry.types.RgbLike;
 public final class Hsp extends RgbHueModel {
     public static final Hsp INSTANCE = new Hsp(Bt709.INSTANCE.gamma());
 
-    // ===== METADATA =====
-
     // Finley's brightness weights, fixed by the model
     private static final double WR = 0.299;
     private static final double WG = 0.587;
@@ -177,6 +175,4 @@ public final class Hsp extends RgbHueModel {
 
         return chroma / max;
     }
-
-    // ===== COLORSPACE OVERRIDES =====
 }

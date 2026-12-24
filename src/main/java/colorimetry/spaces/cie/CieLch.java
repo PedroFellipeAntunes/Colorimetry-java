@@ -16,8 +16,6 @@ import colorimetry.types.PolarLabSpace;
 public final class CieLch extends PolarLabSpace {
     public static final CieLch INSTANCE = new CieLch(CieLab.INSTANCE);
 
-    // ===== METADATA =====
-
     private CieLch(LabLike parent) {
         super("CIE LCh", parent, CieLab.INSTANCE, new String[] {"Lightness", "Chroma", "Hue"});
     }

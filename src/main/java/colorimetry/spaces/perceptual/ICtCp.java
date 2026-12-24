@@ -34,8 +34,6 @@ public final class ICtCp extends LmsOpponentSpace {
     private static final double CT_MAX = 0.2813;
     private static final double CP_MAX = 0.2788;
 
-    // ===== METADATA =====
-
     // PQ (ST 2084) exponent m2
     private static final double PQ_M2 = 2523.0 / 4096.0 * 128.0;
 
@@ -116,6 +114,4 @@ public final class ICtCp extends LmsOpponentSpace {
 
         return lms;
     }
-
-    // ===== COLORSPACE OVERRIDES =====
 }

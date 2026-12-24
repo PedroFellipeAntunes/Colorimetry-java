@@ -110,6 +110,4 @@ public final class Ipt extends LmsOpponentSpace {
             powerExpand(lmsP[2])
         };
     }
-
-    // ===== COLORSPACE OVERRIDES =====
 }

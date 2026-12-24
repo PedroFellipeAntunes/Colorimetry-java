@@ -13,8 +13,6 @@ import colorimetry.types.RgbLike;
 public final class Hwb extends RgbHueModel {
     public static final Hwb INSTANCE = new Hwb(Bt709.INSTANCE.gamma());
 
-    // ===== METADATA =====
-
     private Hwb(RgbLike parent) {
         // Whiteness and blackness are not the distance from the achromatic axis: no radial channel
         super("HWB", parent, Bt709.INSTANCE.gamma(), HueModelLayout.ofRgb(new String[] {"Hue", "Whiteness", "Blackness"}, ChannelRole.WHITENESS, ChannelRole.BLACKNESS, HueModelLayout.boundedAs(parent)));
@@ -89,6 +87,4 @@ public final class Hwb extends RgbHueModel {
         // Whiteness = min channel, blackness = 1 - max channel
         return new double[] {hue * 360.0, min * 100.0, (1.0 - max) * 100.0};
     }
-
-    // ===== COLORSPACE OVERRIDES =====
 }

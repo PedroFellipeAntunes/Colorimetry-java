@@ -27,8 +27,6 @@ import colorimetry.types.XyzLike;
 public final class CieLab extends AbstractColorSpace implements LabLike {
     public static final CieLab INSTANCE = new CieLab(XyzD50.INSTANCE);
 
-    // ===== METADATA =====
-
     // Extent of the 8-bit sRGB cube: a* -79.271061 to 93.539586, b* -112.029710 to 93.393591
     private static final double A_MAX = 93.5396;
     private static final double B_MAX = 112.0298;

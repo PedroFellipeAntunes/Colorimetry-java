@@ -110,6 +110,4 @@ public final class Xyb extends LmsOpponentSpace {
             Math.pow(lmsP[2] + BIAS_CBRT, 3.0) - BIAS
         };
     }
-
-    // ===== COLORSPACE OVERRIDES =====
 }

@@ -17,8 +17,6 @@ import colorimetry.types.RgbLike;
 public final class Hcy extends RgbHueModel {
     public static final Hcy INSTANCE = new Hcy(Bt601.INSTANCE.gamma());
 
-    // ===== METADATA =====
-
     // Luma coefficients from parent RGB space
     private final double wr;
     private final double wg;
@@ -100,6 +98,4 @@ public final class Hcy extends RgbHueModel {
 
         return new double[] {hue * 360.0, chroma * 100.0, luma * 100.0};
     }
-
-    // ===== COLORSPACE OVERRIDES =====
 }
