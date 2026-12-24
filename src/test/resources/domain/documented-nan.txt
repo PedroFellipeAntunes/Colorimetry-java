@@ -1,7 +1,7 @@
 # Inputs with no color: every conversion gives NaN in every channel.
 # Columns (tab-separated): space display name, raw input, main source file whose Javadoc states it
 # under "Domain of the inverse". DomainRuleTests reads this file and checks it against those Javadocs.
-ICTCP	2.0, 0.0, 0.0	src/main/java/colorimetry/spaces/perceptual/ICtCp.java
+ICtCp	2.0, 0.0, 0.0	src/main/java/colorimetry/spaces/perceptual/ICtCp.java
 CAM16-UCS	250.0, 0.0, 0.0	src/main/java/colorimetry/spaces/cam/CamUcsSpace.java
 CAM02-UCS	250.0, 0.0, 0.0	src/main/java/colorimetry/spaces/cam/CamUcsSpace.java
 Jzazbz	0.1, -75.0, 0.0	src/main/java/colorimetry/spaces/perceptual/JzAzBz.java

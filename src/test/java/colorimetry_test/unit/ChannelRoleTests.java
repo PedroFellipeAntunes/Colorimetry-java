@@ -53,7 +53,7 @@ class ChannelRoleTests {
             ROLES.put(polar, "LIGHTNESS RADIAL HUE");
         }
 
-        for (String opponent : new String[] {"CIE Lab", "CIE Luv", "Oklab", "IPT", "IGPGTG", "Jzazbz", "ICTCP", "CAM16-UCS", "CAM02-UCS"}) {
+        for (String opponent : new String[] {"CIE Lab", "CIE Luv", "Oklab", "IPT", "IgPgTg", "Jzazbz", "ICtCp", "CAM16-UCS", "CAM02-UCS"}) {
             ROLES.put(opponent, "LIGHTNESS NONE NONE");
         }
     }
