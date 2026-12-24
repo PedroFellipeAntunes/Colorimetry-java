@@ -1,6 +1,7 @@
 package colorimetry_test;
 
 import colorimetry.ColorSpace;
+import colorimetry.spaces.rgb.Bt709;
 import colorimetry_test.utils.*;
 
 import java.util.List;
@@ -32,7 +33,7 @@ import java.util.List;
  */
 public final class RoundTripTest {
     /** Source space name. Overridden by args[0]. */
-    private static final String DEFAULT_SOURCE = "bt709gamma";
+    private static final String DEFAULT_SOURCE = Bt709.INSTANCE.gamma().displayName();
 
     /** Target space filter. Empty = all spaces. Overridden by args[1]. */
     private static final String DEFAULT_TARGET = "";

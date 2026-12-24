@@ -294,7 +294,7 @@ Samples the source space cube, converts each sample to the target space and back
 
 | # | Name | Default | Description |
 |---|------|---------|-------------|
-| 0 | source | `"bt709gamma"` | Source space name |
+| 0 | source | `"sRGB"` | Source space name |
 | 1 | target | `""` (all) | Target space filter. Non-empty enables detailed mode. |
 | 2 | step | `17` | RGB sampling step (17 = 4096 samples) |
 

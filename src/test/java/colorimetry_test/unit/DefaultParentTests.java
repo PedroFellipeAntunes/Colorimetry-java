@@ -56,7 +56,7 @@ class DefaultParentTests {
 
     @Test
     void defaultParentsAreTheDocumentedOnes() {
-        // README: HCY uses BT.601 Gamma (its luma weights), the others sRGB
+        // docs/COLOR_SPACES.md: HCY uses BT.601 Gamma (its luma weights), the others sRGB
         assertSame(Bt601.INSTANCE.gamma(), Hcy.INSTANCE.parentSpace(), "HCY");
 
         for (ColorSpace space : new ColorSpace[] {Hsb.INSTANCE, Hsl.INSTANCE, Hsi.INSTANCE, Hcb.INSTANCE, Hcl.INSTANCE, Hwb.INSTANCE, Hsp.INSTANCE, Cmy.INSTANCE}) {
