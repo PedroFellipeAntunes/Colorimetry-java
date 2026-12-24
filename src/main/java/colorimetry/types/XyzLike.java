@@ -21,4 +21,19 @@ public interface XyzLike extends ColorSpace {
      * @return array of {Xn, Yn, Zn} tristimulus values
      */
     double[] referenceWhite();
+
+    /**
+     * Returns the CIE 1931 chromaticity of the reference white. By default it
+     * is projected from {@link #referenceWhite()}: x = X / (X + Y + Z),
+     * y = Y / (X + Y + Z). A space built from a published chromaticity
+     * returns that literal instead.
+     *
+     * @return array of {x, y}
+     */
+    default double[] whiteChromaticity() {
+        double[] white = referenceWhite();
+        double sum = white[0] + white[1] + white[2];
+
+        return new double[] {white[0] / sum, white[1] / sum};
+    }
 }

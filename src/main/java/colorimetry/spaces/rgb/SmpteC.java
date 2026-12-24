@@ -43,4 +43,17 @@ public final class SmpteC extends RgbConversionSpace implements RgbLike {
     public SmpteC gamma() {
         return GAMMA;
     }
+
+    /**
+     * Returns the luma weights published by SMPTE 170M-2004, section 6.1,
+     * p. 4: Y = 0.587 G + 0.114 B + 0.299 R on the gamma-corrected signals,
+     * stated there as precise values. They are not the Y row of the SMPTE C
+     * primaries.
+     *
+     * @return {0.299, 0.587, 0.114}
+     */
+    @Override
+    public double[] lumaCoefficients() {
+        return new double[] {0.299, 0.587, 0.114};
+    }
 }

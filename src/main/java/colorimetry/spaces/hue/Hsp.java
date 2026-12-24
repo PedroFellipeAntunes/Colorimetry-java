@@ -11,9 +11,14 @@ import colorimetry.types.RgbLike;
  * Source: D. R. Finley, "HSP Color Model - Alternative to HSV (HSB) and HSL",
  *         http://alienryderflex.com/hsp.html
  *
- * P = sqrt(0.299 R^2 + 0.587 G^2 + 0.114 B^2), with Finley's weights, which
- * are part of the model and do not depend on the parent. The parent only
- * decides which RGB values the formula reads: BT.709 Gamma (sRGB) by default.
+ * P = sqrt(0.299 R^2 + 0.587 G^2 + 0.114 B^2), with Finley's weights: the
+ * first formula of the page and the constants Pr, Pg, Pb of its C code
+ * (saved copy: references/finley-hsp.html). They are the model's
+ * definition, not the luma weights of the parent, so they do not depend
+ * on the parent and do not follow {@link RgbLike#lumaCoefficients()}.
+ * The page notes the author first used 0.241, 0.691 and 0.068 and adopted
+ * 0.299, 0.587 and 0.114 as more accurate. The parent only decides which
+ * RGB values the formula reads: BT.709 Gamma (sRGB) by default.
  */
 public final class Hsp extends RgbHueModel {
     public static final Hsp INSTANCE = new Hsp(Bt709.INSTANCE.gamma());

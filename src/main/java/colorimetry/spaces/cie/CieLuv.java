@@ -76,8 +76,8 @@ public final class CieLuv extends AbstractColorSpace implements LabLike {
      * @return the channel layout
      */
     private static ChannelLayout channels(boolean nominal) {
-        Channel u = Channel.of("u*", -U_MAX, U_MAX);
-        Channel v = Channel.of("v*", -V_MAX, V_MAX);
+        Channel u = Channel.of("u*", -U_MAX, U_MAX).withShortName("U");
+        Channel v = Channel.of("v*", -V_MAX, V_MAX).withShortName("V");
 
         return ChannelLayout.of(Channel.of("L*", 0.0, 100.0).withRole(ChannelRole.LIGHTNESS).withBound(), nominal ? u.withNominalRange() : u, nominal ? v.withNominalRange() : v);
     }

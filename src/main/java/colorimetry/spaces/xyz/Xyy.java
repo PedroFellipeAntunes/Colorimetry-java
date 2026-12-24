@@ -20,18 +20,17 @@ import colorimetry.types.XyzLike;
 public final class Xyy extends AbstractColorSpace {
     public static final Xyy INSTANCE = new Xyy(XyzD65.INSTANCE);
 
-    // Parent white point projected onto the chromaticity plane
+    // Parent white point chromaticity
     private final double whiteX;
     private final double whiteY;
 
     private Xyy(XyzLike parent) {
         super("xyY", parent, XyzD65.INSTANCE, XyzLike.class, channels());
 
-        double[] wp = parent.referenceWhite();
-        double sum = wp[0] + wp[1] + wp[2];
+        double[] xy = parent.whiteChromaticity();
 
-        this.whiteX = wp[0] / sum;
-        this.whiteY = wp[1] / sum;
+        this.whiteX = xy[0];
+        this.whiteY = xy[1];
     }
 
     /**

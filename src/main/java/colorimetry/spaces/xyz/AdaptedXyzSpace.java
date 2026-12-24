@@ -14,6 +14,9 @@ import colorimetry.types.XyzLike;
  * adaptation.
  */
 abstract class AdaptedXyzSpace extends AbstractColorSpace implements XyzLike {
+    // White point chromaticity, as published
+    private final double[] chromaticity;
+
     // White point tristimulus, from its chromaticity
     private final double[] neutral;
 
@@ -29,11 +32,12 @@ abstract class AdaptedXyzSpace extends AbstractColorSpace implements XyzLike {
      * @param y chromaticity y of the white
      */
     AdaptedXyzSpace(String displayName, double x, double y) {
-        this(displayName, ColorMath.xyToXyz(x, y, 1.0));
+        this(displayName, new double[] {x, y}, ColorMath.xyToXyz(x, y, 1.0));
     }
 
-    private AdaptedXyzSpace(String displayName, double[] neutral) {
+    private AdaptedXyzSpace(String displayName, double[] chromaticity, double[] neutral) {
         super(displayName, Xyz.INSTANCE, layoutOf(neutral));
+        this.chromaticity = chromaticity;
         this.neutral = neutral;
         this.toE = BradfordAdaptation.matrix(neutral, Xyz.WHITE);
         this.fromE = ColorMath.invert(toE);
@@ -49,6 +53,14 @@ abstract class AdaptedXyzSpace extends AbstractColorSpace implements XyzLike {
         String[] names = Xyz.INSTANCE.componentNames(true);
 
         return ChannelLayout.of(Channel.of(names[0], 0.0, neutral[0]), Channel.of(names[1], 0.0, neutral[1]), Channel.of(names[2], 0.0, neutral[2]));
+    }
+
+    /**
+     * @return x and y of the white, the literal the space is built from
+     */
+    @Override
+    public double[] whiteChromaticity() {
+        return chromaticity.clone();
     }
 
     @Override

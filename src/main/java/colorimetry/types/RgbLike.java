@@ -26,8 +26,9 @@ public interface RgbLike extends ColorSpace {
      * publishes luma weights returns them: BT.709 (ITU-R BT.709-6, item
      * 3.2: 0.2126, 0.7152, 0.0722), BT.2020 (ITU-R BT.2020-2, Table 4:
      * 0.2627, 0.6780, 0.0593), BT.601 (ITU-R BT.601-7, section 2.5.1:
-     * 0.299, 0.587, 0.114) and SMPTE 240M (SMPTE 240M-1999, section 5:
-     * 0.212, 0.701, 0.087). Every other space returns the default: the Y
+     * 0.299, 0.587, 0.114), SMPTE C (SMPTE 170M-2004, section 6.1: 0.299,
+     * 0.587, 0.114) and SMPTE 240M (SMPTE 240M-1999, section 5: 0.212,
+     * 0.701, 0.087). Every other space returns the default: the Y
      * row of {@link #linearMatrix()}, the relative luminance contribution
      * of each primary. Luma grayscales and HCY read this method, so the
      * weights apply everywhere.
