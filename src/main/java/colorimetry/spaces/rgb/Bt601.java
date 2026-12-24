@@ -12,7 +12,7 @@ import colorimetry.types.RgbLike;
  *         White point: D65.
  *         Gamma: the overall opto-electronic transfer characteristic of
  *         BT.601-7 item 2.6.4 (p. 6): E = 1.099 L^0.45 - 0.099 for
- *         L >= 0.018, E = 4.500 L below, the curve of BT.709.
+ *         L at or above 0.018, E = 4.500 L below, the curve of BT.709.
  *
  * BT.601 Linear and BT.601 Gamma (the 525-line variant) are the same
  * conversions as SMPTE C Linear and SMPTE C Gamma: same primaries, white

@@ -17,10 +17,12 @@ import java.util.Arrays;
  * {@code convertToParent} receives raw values in this space's ranges and
  * returns raw values in the parent's ranges; {@code convertFromParent} is
  * its inverse. The final {@link #toParent(double[])} and
- * {@link #fromParent(double[])} call them. Both return
- * new arrays and do not keep their argument. {@link #parentScale()}
- * gives the parent's channel maximum for conversions that scale to the
- * parent's raw range.
+ * {@link #fromParent(double[])} call them, after the rules for non-finite
+ * input, negative radial values and achromatic colors that they document.
+ * Both return new arrays and do not keep their argument.
+ * {@link #parentToUnit(double[])} and {@link #unitToParent(double[])} map
+ * the parent's raw values to [0, 1] by each parent channel's range and back,
+ * for conversions defined on unit values.
  *
  * Every method that answers from the name, the parent or the layout (names,
  * ranges, bounds, hue channel, formatting, normalization, and the bound
@@ -29,10 +31,9 @@ import java.util.Arrays;
  * exactly what it passed to the constructor.
  *
  * The parent is fixed at construction and must be fully constructed when it
- * is passed. Its metadata must not change afterwards: when the layout does
- * not declare its bounds, this class reads the parent's
- * {@link ColorSpace#isBounded()} once, in the constructor, and the parent's
- * {@link ColorSpace#componentMax(int)} for {@link #parentScale()} likewise.
+ * is passed. Its metadata must not change afterwards: this class reads the
+ * parent's channel ranges, roles and hue maximum once, in the constructor.
+ * Bounds are not inherited from the parent: the layout states them.
  */
 public abstract class AbstractColorSpace implements ColorSpace {
     private final String displayName;
@@ -56,7 +57,7 @@ public abstract class AbstractColorSpace implements ColorSpace {
     /**
      * Radial value below which a color counts as achromatic, as a fraction of
      * the radial channel's range: 3,500 times the largest rounding residual
-     * of a gray in any space (2.8e-13, OK HSL) and 34,000 times below the
+     * of a gray in any space (2.8e-13, Okhsl) and 34,000 times below the
      * smallest radial value a model gives a gray of the 8-bit sRGB cube
      * (3.4e-5, JzCzHz at gray 1).
      */
