@@ -114,15 +114,7 @@ The anchor is chosen in this order:
 
 At each bisection step of a descent, the mapper asks the destination `isWithinBoundsFromParent(values, 1e-6, 0)`: whether the parent values convert inside its bounds. The answer is all the bisection needs, so the mapper does not convert and check. By default the method is `isWithinBounds(fromParent(values), ...)`. RYB answers from its Newton iteration, without its exact solver. `fromParent` computes the mapped point itself.
 
-The mapping works step by step: it keeps lightness and hue in the step's source space. A conversion whose out-of-gamut step starts from a space without roles does not keep the original space's lightness and hue. CIE LCh, OkLCh and JzCzHz reach sRGB through CIE XYZ D65 and BT.709 Linear, so the step that maps them starts from XYZ. Measured over out-of-gamut inputs to sRGB, with lightness in % of the range:
-
-| Source | Lightness error, max / mean | Hue error, max |
-|--------|-----------------------------|----------------|
-| CIE LCh | 45.49 / 11.97 | 32.7 degrees |
-| OkLCh | 36.55 / 8.74 | 71.6 degrees |
-| JzCzHz | 22.48 / 8.14 | 64.5 degrees |
-
-For example, CIE Lab (60, 120, -100) maps to LCh (70.46, 63.83, 315.6), where chroma reduction at constant L and h would give (60, 95.49, 320.2).
+The mapping keeps the hue of the space the mapping step starts from. When a source with a hue (CIE LCh, OkLCh, JzCzHz, the CAMs) reaches a bounded target through a space without one, such as CIE XYZ D65 on the way to sRGB, the source's hue can change. Hue-preserving alternatives, chroma reduction at constant lightness and hue-preserving minimum distance (CIE 156:2004), were measured and gave a larger color difference in most cases.
 
 In a partially bounded space only the bounded channels are clamped. In CAM16, for example, J and h are bounded and C is not. Full gamut mapping does not run there, because `isBounded()` returns false: a space is bounded when every channel is.
 

@@ -68,10 +68,10 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `HsiHueTests` | HSI hue follows Gonzalez and Woods and round-trips near the primary axes. |
 | `RybTests` | RYB matches the paper's corners and example and inverts on the 8-bit grid. |
 | `RegistryConcurrencyTests` | Registrations from many threads are all kept, each once. |
-| `ViewingConditionsTests` (package `colorimetry.spaces.cam`` | CIECAM02 and CAM16 built with the default conditions match the public instances. |
-| `CamReferenceTests` (package `colorimetry.spaces.cam`` | CIECAM02, CAM16 and ZCAM match published worked examples. |
-| `HctReferenceTests` (package `colorimetry.spaces.cam`` | HCT matches the tests of material-color-utilities. |
-| `TransferCurveContinuityTests` (package `colorimetry.spaces.rgb`` | The BT.709 curve's segments meet in value and slope. |
+| `ViewingConditionsTests` (package `colorimetry.spaces.cam`) | CIECAM02 and CAM16 built with the default conditions match the public instances. |
+| `CamReferenceTests` (package `colorimetry.spaces.cam`) | CIECAM02, CAM16 and ZCAM match published worked examples. |
+| `HctReferenceTests` (package `colorimetry.spaces.cam`) | HCT matches the tests of material-color-utilities. |
+| `TransferCurveContinuityTests` (package `colorimetry.spaces.rgb`) | The BT.709 curve's segments meet in value and slope. |
 | `GoldenConversionTests` | Every snapshot space gives the bits of the golden snapshot and its later entries, conversions, metadata and channel roles included. |
 | `CodeStyleTests` | No braced body in `src/main` or `src/test` shares the line of its declaration or condition, except an empty body. Reads the sources as text and names each file and line. |
 | `PackageCycleTests` | The packages of `src/main` have no dependency cycle, read from imports and qualified names. Names the file and line of each dependency that closes a cycle. |
