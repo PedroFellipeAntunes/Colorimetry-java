@@ -84,8 +84,10 @@ Gamut mapping is checked at every step whose bound applies, on the way up and on
 | Result | Handling |
 |--------|----------|
 | In gamut | The values pass through untouched. |
-| Nearly in gamut: overshoot within 1% of the channel's range | The space's `clipToBounds()` clamps them. In a cylindrical space the hue is wrapped instead of clamped, also when the space declares it unbounded. |
-| Significantly out of gamut, in a fully bounded space (`isBounded()` is true) | `GamutMapper` bisects, as described below. |
+| Out of gamut in a fully bounded space (`isBounded()` is true), by any amount beyond the tolerance | `GamutMapper` bisects, as described below. A small overshoot is mapped too, not clamped, since a clamp in RGB turns the hue. |
+| Out of range in a partially bounded space | The space's `clipToBounds()` clamps the bounded channels. In a cylindrical space the hue is wrapped instead of clamped, also when the space declares it unbounded. |
+
+The step up and the step down go through one mapping path each, with the anchor and the achromatic check verified the first time the step is mapped; `ColorConverter.mapToParent` uses the step-up path.
 
 The bound of a step into a bounded space applies when every space after it on the path, up to the target, is bounded, or every space before it, back to the source and the source included, is bounded. A step into a space that is not bounded always applies its bounded channels. Otherwise the step lies between two unbounded spaces of the path, and its values pass unchecked. XYB and ICtCp are the only unbounded spaces with a bounded parent (BT.709 Linear and BT.2020 Linear), so the rule matters on the paths into and out of them:
 
@@ -142,7 +144,7 @@ The gamut of a bounded space is not always its box of channel bounds. HCB's chro
 | `ERROR` | Throws `IllegalArgumentException`: "HCB: [127.25, 7.47, 6.08] is within the channel ranges but not a color of sRGB". |
 | `RESOLVE` | After `clipToBounds`, the step to the parent is gamut mapped with `ColorConverter.mapToParent`, the parent's values are resolved into the parent's gamut the same way, and the result is converted back. HCB (127.25, 7.47, 6.08) resolves to (127.25, 6.08, 6.08). |
 
-`mapToParent` is the step to the parent as a conversion maps it, with the same verified anchor and achromatic check, bisecting in the space so that its hue is kept. Unlike a conversion, it maps a small overshoot too instead of clamping it, since a clamp in RGB turns the hue. A value whose clipped form is in the gamut resolves to that clipped form, as before. Conversions do not read the definition: each step checks its own bounds, and the step to a bounded parent already maps.
+`mapToParent` is the step to the parent as a conversion maps it, with the same verified anchor and achromatic check, bisecting in the space so that its hue is kept. A value whose clipped form is in the gamut resolves to that clipped form, as before. Conversions do not read the definition: each step checks its own bounds, and the step to a bounded parent already maps.
 
 ## White points
 

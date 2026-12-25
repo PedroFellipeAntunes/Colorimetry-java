@@ -37,7 +37,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `HierarchyTests` | The tree of spaces, the RGB variants and the hue and radial channels are consistent. |
 | `MetricTests` | Every registered metric is zero on itself, never negative and symmetric. |
 | `NaNDetectionTests` | NaN from finite input throws with the failing step; non-finite input never gives a finite result. |
-| `GamutMappingTests` | Every step into a bounded space maps far-out colors to the nearest in-gamut color at the same hue. |
+| `GamutMappingTests` | Every step into a bounded space maps far-out colors to the nearest in-gamut color at the same hue, and maps an overshoot of at most 1% at the input's hue instead of clipping it (`smallOvershootKeepsTheInputHue`, and HSP (306, 10, 95) in `smallOvershootOfHspIsMappedAtItsHue`). |
 | `SaturationSingularityTests` | Black, white and grays give finite values in every cylindrical space, and radial 0 at white where the channel is declared 0 on the achromatic axis. |
 | `WhitePointTests` | RGB white maps to the parent's white with exact inverse matrices, and white is neutral in CIE Lab and Oklab. |
 | `TransferCurveTests` | Every encoded RGB curve round-trips values outside [0, 1]. |
