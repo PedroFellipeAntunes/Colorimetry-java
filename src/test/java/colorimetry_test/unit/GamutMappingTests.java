@@ -4,9 +4,11 @@ import colorimetry.ChannelRole;
 import colorimetry.ColorSpace;
 import colorimetry.engine.ColorConverter;
 import colorimetry.spaces.cie.CieLab;
+import colorimetry.spaces.hue.Hsp;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD65;
 import colorimetry.value.ColorValue;
+import colorimetry_test.utils.BoxGrid;
 import colorimetry_test.utils.ColorTestUtil;
 import colorimetry_test.utils.GoldenConversionSnapshot;
 import colorimetry_test.utils.OffsetSpace;
@@ -41,7 +43,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * a* stays red. When the source's midpoint is outside, the destination's
  * midpoint taken to the source is the anchor. An anchor outside the
  * destination's gamut throws IllegalStateException on every call, and the
- * cached anchor check never hides it.
+ * cached anchor check never hides it. An overshoot of at most 1% of a
+ * channel's range is mapped as well, at the input's hue, not clipped.
  */
 class GamutMappingTests {
     private static final ColorSpace SRGB = Bt709.INSTANCE.gamma();
@@ -175,6 +178,48 @@ class GamutMappingTests {
             assertTrue(parent.isWithinBounds(mapped, 1e-6, 0.0), label);
             assertTrue(angle < 1e-6, () -> label + ": hue moved " + angle);
         }
+    }
+
+    // An overshoot of at most 1% of a channel's range is mapped too, not clipped: a clip in RGB turned the hue
+    @ParameterizedTest
+    @MethodSource("cylindricalBoundedSteps")
+    void smallOvershootKeepsTheInputHue(ColorSpace space) {
+        ColorSpace parent = space.parentSpace();
+        int hue = space.hueChannel();
+
+        for (double[] raw : BoxGrid.points(space, 21)) {
+            double[] converted = space.toParent(raw);
+
+            if (parent.isWithinBounds(converted, 1e-6, 0.0) || !parent.isWithinBounds(converted, 0.0, 0.01)) {
+                continue;
+            }
+
+            double[] mapped = ColorConverter.convert(space, parent, raw);
+            double[] back = space.fromParent(mapped);
+
+            if (space.hasRadialChannel() && back[space.radialChannel()] <= 0.01 * (space.componentMax(space.radialChannel()) - space.componentMin(space.radialChannel()))) {
+                continue;
+            }
+
+            double difference = Math.abs(back[hue] - raw[hue] % 360.0);
+            double angle = Math.min(difference, 360.0 - difference);
+            String label = Arrays.toString(raw) + " -> " + parent.displayName() + " " + Arrays.toString(mapped) + " -> " + Arrays.toString(back);
+
+            assertTrue(parent.isWithinBounds(mapped, 1e-6, 0.0), label);
+            assertTrue(angle < 1e-6, () -> label + ": hue moved " + angle);
+        }
+    }
+
+    // HSP (306, 10, 95) is sRGB (257.33, 231.60, 254.76): R over by 0.92% of its range. Mapping keeps hue and brightness
+    @Test
+    void smallOvershootOfHspIsMappedAtItsHue() {
+        double[] mapped = ColorConverter.convert(Hsp.INSTANCE, SRGB, new double[] {306.0, 10.0, 95.0});
+        double[] back = Hsp.INSTANCE.fromParent(mapped);
+
+        assertTrue(SRGB.isWithinBounds(mapped, 1e-6, 0.0), Arrays.toString(mapped));
+        assertTrue(Math.abs(back[0] - 306.0) < 1e-6, () -> "hue " + back[0]);
+        assertTrue(Math.abs(back[2] - 95.0) < 1e-6, () -> "perceived brightness " + back[2]);
+        assertTrue(back[1] > 8.0 && back[1] < 10.0, () -> "saturation " + back[1]);
     }
 
     // The anchor is the input's gray: mapping only reduces chroma, so lightness (clamped to its range) and hue stay

@@ -15,8 +15,10 @@ import java.util.Set;
  *
  * Both the walk-up and walk-down are checked for gamut violations at every
  * step whose bound applies. For fully bounded spaces (isBounded = true),
- * significant violations trigger gamut mapping via binary search. For
- * partially bounded spaces, out-of-range channels are clamped or wrapped.
+ * every value outside the bounds by more than the tolerance of 1e-6 per
+ * channel is gamut mapped via binary search, which keeps the hue; there is
+ * no clamp of small overshoots. For partially bounded spaces, out-of-range
+ * channels are clamped or wrapped.
  *
  * The bound of a step into a bounded space applies when every space after
  * it on the path, up to the target, is bounded, or every space before it,
@@ -44,12 +46,6 @@ import java.util.Set;
 public final class ColorConverter {
     /** Tolerance for the in-gamut check (absolute, per channel); also read by GamutMapper. */
     static final double GAMUT_EPSILON = 1e-6;
-
-    /**
-     * Maximum overshoot (as fraction of channel range) that is treated as
-     * floating point noise and clamped instead of gamut mapped.
-     */
-    private static final double CLIP_THRESHOLD = 0.01;
 
     // CHAIN CACHE
     private static final ThreadLocal<ChainCache> cache = new ThreadLocal<>();
@@ -210,13 +206,8 @@ public final class ColorConverter {
                     badStep = cs.displayName() + ".toParent()";
                 }
             } else if (checked[i + 1] && !parent.isWithinBounds(current, GAMUT_EPSILON, 0.0)) {
-                // Large overshoot on a fully bounded space: bisection gamut mapping
-                if (parent.isBounded() && !nearlyInGamut(parent, current)) {
-                    current = mapUp(cs, childValues);
-                } else {
-                    // Small overshoot or partially bounded: clamp/wrap
-                    current = parent.clipToBounds(current);
-                }
+                // Fully bounded: bisection gamut mapping; partially bounded: clamp/wrap
+                current = parent.isBounded() ? mapUp(cs, childValues) : parent.clipToBounds(current);
             }
         }
 
@@ -232,35 +223,8 @@ public final class ColorConverter {
                     badStep = child.displayName() + ".fromParent()";
                 }
             } else if (checked[srcLca + lcaIndex - i] && !child.isWithinBounds(current, GAMUT_EPSILON, 0.0)) {
-                // Large overshoot on a fully bounded space: bisection gamut mapping
-                if (child.isBounded() && !nearlyInGamut(child, current)) {
-                    // Anchor chosen and checked only the first time this step is mapped
-                    VerifiedAnchors verified = anchors.get();
-                    double[] anchor = verified.downAnchor(child);
-
-                    if (anchor == null) {
-                        anchor = GamutMapper.anchor(child.parentSpace(), child);
-                        verified.putDown(child, anchor);
-                    }
-
-                    // With a radial channel, the anchor at the input's hue is achromatic: checked once
-                    ColorSpace stepSource = child.parentSpace();
-                    Boolean achromatic = null;
-
-                    if (stepSource.hasRadialChannel()) {
-                        achromatic = verified.downAchromatic(child);
-
-                        if (achromatic == null) {
-                            achromatic = GamutMapper.achromaticAnchorInside(stepSource, child, anchor);
-                            verified.putDownAchromatic(child, achromatic);
-                        }
-                    }
-
-                    current = GamutMapper.map(parentValues, stepSource, child, anchor, achromatic);
-                } else {
-                    // Small overshoot or partially bounded: clamp/wrap
-                    current = child.clipToBounds(current);
-                }
+                // Fully bounded: bisection gamut mapping; partially bounded: clamp/wrap
+                current = child.isBounded() ? mapDown(child, parentValues) : child.clipToBounds(current);
             }
         }
 
@@ -277,12 +241,11 @@ public final class ColorConverter {
     /**
      * Maps raw values of a space to its parent, inside the parent's bounds:
      * the step to the parent as {@link #convert(ColorSpace, ColorSpace, double[])}
-     * maps it when the overshoot is large, with the same verified anchor
-     * and achromatic check, bisecting in this space so that a hue channel
-     * keeps its value. Values whose conversion is already within the
-     * parent's bounds (with the conversions' tolerance of 1e-6 per channel)
-     * are converted without mapping; a small overshoot is mapped too, not
-     * clamped. Non-finite input is converted without mapping.
+     * maps it, with the same verified anchor and achromatic check,
+     * bisecting in this space so that a hue channel keeps its value. Values
+     * whose conversion is already within the parent's bounds (with the
+     * conversions' tolerance of 1e-6 per channel) are converted without
+     * mapping. Non-finite input is converted without mapping.
      *
      * @param space color space of the values
      * @param raw values in the space's native units
@@ -339,6 +302,42 @@ public final class ColorConverter {
         }
 
         return GamutMapper.map(values, space, parent, anchor, achromatic);
+    }
+
+    /**
+     * Gamut maps the step from a bounded space's parent down to the space,
+     * bisecting in the parent. The anchor is chosen and checked only the
+     * first time the step is mapped, and with a radial channel in the
+     * parent so is whether the achromatic anchor at the input's hue is
+     * inside.
+     *
+     * @param space bounded color space the values go down to
+     * @param parentValues values in the space's parent, outside the space's
+     *        bounds once converted
+     * @return values in the space, within its bounds
+     */
+    private static double[] mapDown(ColorSpace space, double[] parentValues) {
+        ColorSpace parent = space.parentSpace();
+        VerifiedAnchors verified = anchors.get();
+        double[] anchor = verified.downAnchor(space);
+
+        if (anchor == null) {
+            anchor = GamutMapper.anchor(parent, space);
+            verified.putDown(space, anchor);
+        }
+
+        Boolean achromatic = null;
+
+        if (parent.hasRadialChannel()) {
+            achromatic = verified.downAchromatic(space);
+
+            if (achromatic == null) {
+                achromatic = GamutMapper.achromaticAnchorInside(parent, space, anchor);
+                verified.putDownAchromatic(space, achromatic);
+            }
+        }
+
+        return GamutMapper.map(parentValues, parent, space, anchor, achromatic);
     }
 
     /**
@@ -462,19 +461,6 @@ public final class ColorConverter {
         }
 
         return isFinite(raw) && isFinite(current) ? current : allNaN(current.length);
-    }
-
-    /**
-     * Tests whether raw values are only slightly outside the space's bounds.
-     * Returns true if every bounded channel's overshoot is within
-     * {@link #CLIP_THRESHOLD} of the channel's range.
-     *
-     * @param space color space
-     * @param raw values in the space's native units
-     * @return true if all overshoots are below the clip threshold
-     */
-    private static boolean nearlyInGamut(ColorSpace space, double[] raw) {
-        return space.isWithinBounds(raw, 0.0, CLIP_THRESHOLD);
     }
 
     /**
