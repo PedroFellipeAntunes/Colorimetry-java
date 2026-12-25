@@ -23,6 +23,9 @@ import colorimetry.types.XyzLike;
  * are not flagged nominal: the 8-bit sRGB cube exceeds them on a* by 5.02%
  * on CIE XYZ D65 (98.2374), 3.72% on D60 (97.0171) and 9.62% on DCI
  * (102.5364); b* stays inside.
+ *
+ * a* and b* are 0 on the achromatic axis: CIE 015 gives a* = b* = 0 for a
+ * color neutral to the reference white, the parent's white.
  */
 public final class CieLab extends AbstractColorSpace implements LabLike {
     public static final CieLab INSTANCE = new CieLab(XyzD50.INSTANCE);
@@ -65,8 +68,8 @@ public final class CieLab extends AbstractColorSpace implements LabLike {
      * @return the channel layout
      */
     private static ChannelLayout channels(boolean nominal) {
-        Channel a = Channel.of("Green-Red", -A_MAX, A_MAX).withShortName("A");
-        Channel b = Channel.of("Blue-Yellow", -B_MAX, B_MAX).withShortName("B");
+        Channel a = Channel.of("Green-Red", -A_MAX, A_MAX).withShortName("A").withZeroOnAchromaticAxis();
+        Channel b = Channel.of("Blue-Yellow", -B_MAX, B_MAX).withShortName("B").withZeroOnAchromaticAxis();
 
         return ChannelLayout.of(
             Channel.of("Lightness", 0.0, 100.0).withShortName("L").withRole(ChannelRole.LIGHTNESS).withBound(),

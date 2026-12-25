@@ -3,17 +3,6 @@ package colorimetry_test.unit;
 import colorimetry.ColorSpace;
 import colorimetry.engine.ColorConverter;
 import colorimetry.spaces.cie.CieLab;
-import colorimetry.spaces.hue.Hcb;
-import colorimetry.spaces.hue.Hcl;
-import colorimetry.spaces.hue.Hcy;
-import colorimetry.spaces.hue.Hpluv;
-import colorimetry.spaces.hue.Hsb;
-import colorimetry.spaces.hue.Hsi;
-import colorimetry.spaces.hue.Hsl;
-import colorimetry.spaces.hue.Hsluv;
-import colorimetry.spaces.hue.Hsp;
-import colorimetry.spaces.perceptual.OkHsl;
-import colorimetry.spaces.perceptual.OkHsv;
 import colorimetry.spaces.rgb.Bt2020;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.xyz.XyzD65;
@@ -38,8 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Black, white and the 254 sRGB grays in every cylindrical space, through
  * to() and convertRaw, from sources that add rounding noise (sRGB, XYZ D65,
  * CIE Lab, BT.2020). No value may be non-finite, the radial channel is 0 at
- * black and has one value at white whatever the source, and the saturation
- * models define their saturation or chroma as 0 at white (0/0 there).
+ * black and has one value at white whatever the source, and a radial
+ * channel declared 0 on the achromatic axis is 0 at white (0/0 there).
  */
 class SaturationSingularityTests {
     private static final ColorSpace SRGB = Bt709.INSTANCE.gamma();
@@ -62,16 +51,22 @@ class SaturationSingularityTests {
     }
 
     /**
-     * Models whose radial channel is a saturation or chroma defined as 0 at
-     * white. A documented convention: no public metadata says whether the
-     * radial channel is defined as 0 at white (the color appearance models
-     * give white a chroma), so the models are listed.
+     * Spaces whose radial channel is 0 for every neutral color by the
+     * model's definition ({@link ColorSpace#isZeroOnAchromaticAxis(int)}).
      *
      * @return named spaces
      */
     static Stream<Named<ColorSpace>> saturationModels() {
-        return TestSpaces.spaces(Arrays.asList(Hsb.INSTANCE, Hsl.INSTANCE, Hsi.INSTANCE, Hcb.INSTANCE, Hcl.INSTANCE, Hcy.INSTANCE,
-            Hsp.INSTANCE, Hsluv.INSTANCE, Hpluv.INSTANCE, OkHsl.INSTANCE, OkHsv.INSTANCE));
+        return TestSpaces.registered(SaturationSingularityTests::radialIsZeroOnAchromaticAxis);
+    }
+
+    /**
+     * @param space a color space
+     * @return true if the space has a radial channel declared 0 on the
+     *         achromatic axis
+     */
+    static boolean radialIsZeroOnAchromaticAxis(ColorSpace space) {
+        return space.hasRadialChannel() && space.isZeroOnAchromaticAxis(space.radialChannel());
     }
 
     /**
@@ -155,8 +150,7 @@ class SaturationSingularityTests {
     @ParameterizedTest(name = "{0}")
     @MethodSource("saturationModels")
     void saturationIsZeroAtWhite(ColorSpace space) {
-        // Documented convention of these models (ARCHITECTURE, saturation at
-        // black and white): saturation or chroma is 0 at white
+        // Declared by the model: the radial channel is 0 for every neutral color
         for (Map.Entry<String, Double> e : radialOfGray(space, 255).entrySet()) {
             assertEquals(0.0, e.getValue(), TOL, e::getKey);
         }

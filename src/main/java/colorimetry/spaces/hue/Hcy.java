@@ -13,6 +13,8 @@ import colorimetry.types.RgbLike;
  * RGB, the hue of the hexcone, C = max - min and Y = the parent's
  * {@link colorimetry.types.RgbLike#lumaCoefficients()} applied to the
  * encoded channels (BT.601's 0.299, 0.587, 0.114 on the default parent).
+ *
+ * Chroma is 0 on the achromatic axis: C = max - min, 0 when R = G = B.
  */
 public final class Hcy extends RgbHueModel {
     public static final Hcy INSTANCE = new Hcy(Bt601.INSTANCE.gamma());

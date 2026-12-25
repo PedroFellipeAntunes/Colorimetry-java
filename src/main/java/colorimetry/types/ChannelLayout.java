@@ -26,7 +26,8 @@ import java.util.Arrays;
  * needs a hue; a {@link ChannelRole#SATURATION} needs exactly one
  * {@link ChannelRole#LIGHTNESS} or {@link ChannelRole#VALUE}; whiteness
  * and blackness come together, with equal ranges, and need a hue; the hue
- * starts at 0.
+ * starts at 0; a channel declared 0 on the achromatic axis
+ * ({@link Channel#withZeroOnAchromaticAxis()}) is radial or has no role.
  */
 public final class ChannelLayout {
     private static final int NONE = -1;
@@ -107,6 +108,10 @@ public final class ChannelLayout {
                 }
 
                 radial = i;
+            }
+
+            if (channel.isZeroOnAchromaticAxis() && role != ChannelRole.NONE && !role.isRadial()) {
+                throw new IllegalArgumentException("A channel 0 on the achromatic axis is radial or has no role: " + channel.name());
             }
 
             bounded &= channel.isBounded();
@@ -339,6 +344,18 @@ public final class ChannelLayout {
      */
     public boolean isRangeNominal(int i) {
         return channels[i].isRangeNominal();
+    }
+
+    /**
+     * Returns true if channel i is 0 for every color neutral to the space's
+     * white, by the model's definition
+     * ({@link Channel#withZeroOnAchromaticAxis()}).
+     *
+     * @param i channel index
+     * @return true if channel i is declared 0 on the achromatic axis
+     */
+    public boolean isZeroOnAchromaticAxis(int i) {
+        return channels[i].isZeroOnAchromaticAxis();
     }
 
     /**

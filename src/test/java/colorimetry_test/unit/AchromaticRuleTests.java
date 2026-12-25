@@ -16,8 +16,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -37,9 +35,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * colorfulness 0.379 and HCT white chroma 2.869.
  */
 class AchromaticRuleTests {
-    // Spaces whose white has a radial value by definition (incomplete adaptation, white not neutral)
-    private static final Set<String> WHITE_HAS_CHROMA = new HashSet<>(Arrays.asList("CAM16", "CIECAM02", "HCT", "ZCAM", "JzCzHz"));
-
     /**
      * @return every registered space with a radial channel
      */
@@ -128,7 +123,8 @@ class AchromaticRuleTests {
     void whiteHasHueAndRadialZeroUnlessTheModelGivesItChroma(ColorSpace space) {
         double[] white = ColorConverter.convertRaw(Bt709.INSTANCE.gamma(), space, new double[] {255.0, 255.0, 255.0});
 
-        if (WHITE_HAS_CHROMA.contains(space.displayName())) {
+        // A model that does not declare its radial channel 0 on the achromatic axis gives white a chroma
+        if (!space.isZeroOnAchromaticAxis(space.radialChannel())) {
             assertTrue(white[space.radialChannel()] > 1e-6 * (space.componentMax(space.radialChannel()) - space.componentMin(space.radialChannel())), "model chroma of white");
             return;
         }

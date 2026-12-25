@@ -11,6 +11,12 @@ import colorimetry.types.ChannelLayout;
  * blackness are not radial).
  * The space and its channels are bounded as the parent RGB space is: the
  * channels are the same kind of values as the parent's.
+ *
+ * A radial second channel is declared 0 on the achromatic axis
+ * ({@link Channel#withZeroOnAchromaticAxis()}): every model built here
+ * with one defines its saturation or chroma as 0 when R = G = B, and each
+ * model's class gives its source. HWB's whiteness is not radial and is not
+ * declared.
  */
 final class HueModelLayout {
     // Hue in degrees, second and third channel in percent: the RGB hue models
@@ -31,6 +37,7 @@ final class HueModelLayout {
     static ChannelLayout ofRgb(String[] names, ChannelRole secondRole, ChannelRole thirdRole, boolean bounded) {
         Channel hue = Channel.of(names[0], 0.0, HUE_MAX).withRole(ChannelRole.HUE);
         Channel second = Channel.of(names[1], 0.0, PERCENT).withRole(secondRole);
+        second = secondRole.isRadial() ? second.withZeroOnAchromaticAxis() : second;
         Channel third = Channel.of(names[2], 0.0, PERCENT).withRole(thirdRole);
 
         return bounded

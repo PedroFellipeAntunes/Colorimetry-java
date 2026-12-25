@@ -38,7 +38,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `MetricTests` | Every registered metric is zero on itself, never negative and symmetric. |
 | `NaNDetectionTests` | NaN from finite input throws with the failing step; non-finite input never gives a finite result. |
 | `GamutMappingTests` | Every step into a bounded space maps far-out colors to the nearest in-gamut color at the same hue. |
-| `SaturationSingularityTests` | Black, white and grays give finite values in every cylindrical space, and saturation 0 at white. |
+| `SaturationSingularityTests` | Black, white and grays give finite values in every cylindrical space, and radial 0 at white where the channel is declared 0 on the achromatic axis. |
 | `WhitePointTests` | RGB white maps to the parent's white with exact inverse matrices, and white is neutral in CIE Lab and Oklab. |
 | `TransferCurveTests` | Every encoded RGB curve round-trips values outside [0, 1]. |
 | `ValidationTests` | `RESOLVE` clips into the gamut and wraps the hue, and `ERROR` rejects channels out of range. |
@@ -59,7 +59,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `ChannelLayoutTests` | `Channel` and `ChannelLayout` behave as immutable values with checked roles. |
 | `PolarLabSpaceTests` | `PolarLabSpace` and the `of(LabLike)` factories accept any Lab-like parent. |
 | `OfNullParentTests` | Every parent factory rejects a null parent. |
-| `AchromaticRuleTests` | Achromatic colors get the radial channel's achromatic end and hue 0. |
+| `AchromaticRuleTests` | Achromatic colors get the radial channel's achromatic end and hue 0, and a model without the zero declaration keeps its chroma at white. |
 | `ChannelRoleTests` | Channel roles follow their rules, variants keep them, and the hue and radial queries derive from them; the golden snapshot locks each model's roles. |
 | `DomainRuleTests` | Inputs outside a space's domain give a color or NaN and never throw. |
 | `CamDomainTests` | CIECAM02, CAM16 and HCT give defined values, not NaN, outside the model's domain. |

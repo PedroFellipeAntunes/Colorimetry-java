@@ -29,6 +29,7 @@ import colorimetry.math.ColorMath;
  *   isCylindrical     -- whether this space uses polar coordinates (hue + radius).
  *   hueChannel        -- index of the angular channel (0-360°). Throws if not cylindrical.
  *   radialChannel     -- index of the radial channel (chroma/saturation). Throws if not cylindrical.
+ *   isZeroOnAchromaticAxis -- whether channel i is 0 for every color neutral to the space's white.
  *
  * Bounds:
  *   isBounded         -- whether the space has a finite gamut that conversions map into.
@@ -451,6 +452,22 @@ public interface ColorSpace {
      */
     default int radialChannel() {
         throw new UnsupportedOperationException(displayName() + " is not cylindrical");
+    }
+
+    /**
+     * Whether channel i is 0 for every color neutral to this space's white,
+     * by the model's definition: the saturation of HSB, the chroma of
+     * CIE LCh. A color appearance model with incomplete adaptation gives
+     * its white a chroma, and answers false.
+     * {@link colorimetry.types.AbstractColorSpace} reads it from its layout
+     * ({@link colorimetry.types.Channel#withZeroOnAchromaticAxis()}).
+     *
+     * @param i channel index
+     * @return true if channel i is declared 0 on the achromatic axis; false
+     *         by default
+     */
+    default boolean isZeroOnAchromaticAxis(int i) {
+        return false;
     }
 
     /**

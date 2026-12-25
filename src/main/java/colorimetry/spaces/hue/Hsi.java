@@ -13,6 +13,9 @@ import colorimetry.types.RgbLike;
  * the book: on unit RGB, I = (R + G + B) / 3, S = 1 - min / I, and the hue
  * the angle of the opponent vector (R - (G + B) / 2, sqrt(3) / 2 (G - B)),
  * taken by atan2.
+ *
+ * Saturation is 0 on the achromatic axis: S = 1 - min / I, and min = I
+ * when R = G = B.
  */
 public final class Hsi extends RgbHueModel {
     public static final Hsi INSTANCE = new Hsi(Bt709.INSTANCE.gamma());

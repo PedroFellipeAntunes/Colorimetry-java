@@ -6,7 +6,8 @@ import java.util.Objects;
 
 /**
  * One channel of a color space: its name, short name, raw range, role,
- * and whether it is bounded, has a nominal range and is shown rounded.
+ * and whether it is bounded, has a nominal range, is shown rounded and is
+ * 0 on the achromatic axis.
  *
  * Immutable. Built with {@link #of(String, double, double)} and the
  * {@code with...} methods, each of which returns a new channel.
@@ -15,6 +16,12 @@ import java.util.Objects;
  * gamut. A nominal range is the extent of the 8-bit sRGB cube in the
  * space, rounded outward, rather than a range the model defines; values
  * outside it are valid colors, so a nominal channel is never bounded.
+ *
+ * A channel that is 0 on the achromatic axis is 0 for every color neutral
+ * to the space's white, by the model's definition: the saturation of HSB,
+ * the a* and b* of CIE Lab. A model that gives a neutral color a value
+ * there, such as a color appearance model with incomplete adaptation,
+ * does not declare it.
  */
 public final class Channel {
     private final String name;
@@ -25,8 +32,9 @@ public final class Channel {
     private final boolean bounded;
     private final boolean nominal;
     private final boolean rounded;
+    private final boolean zeroOnAchromaticAxis;
 
-    private Channel(String name, String shortName, double min, double max, ChannelRole role, boolean bounded, boolean nominal, boolean rounded) {
+    private Channel(String name, String shortName, double min, double max, ChannelRole role, boolean bounded, boolean nominal, boolean rounded, boolean zeroOnAchromaticAxis) {
         this.name = name;
         this.shortName = shortName;
         this.min = min;
@@ -35,12 +43,14 @@ public final class Channel {
         this.bounded = bounded;
         this.nominal = nominal;
         this.rounded = rounded;
+        this.zeroOnAchromaticAxis = zeroOnAchromaticAxis;
     }
 
     /**
      * Creates a channel from its name and raw range. The short name is the
      * uppercase letters of the name; the role is {@link ChannelRole#NONE};
-     * the channel is not bounded, has a defined range and is not rounded.
+     * the channel is not bounded, has a defined range, is not rounded and is
+     * not declared 0 on the achromatic axis.
      *
      * @param name full channel name
      * @param min raw minimum
@@ -62,7 +72,7 @@ public final class Channel {
             throw new IllegalArgumentException("Channel " + name + " minimum is above its maximum");
         }
 
-        return new Channel(name, shortOf(name), min, max, ChannelRole.NONE, false, false, false);
+        return new Channel(name, shortOf(name), min, max, ChannelRole.NONE, false, false, false, false);
     }
 
     /**
@@ -78,7 +88,7 @@ public final class Channel {
             throw new IllegalArgumentException("Short name must not be null");
         }
 
-        return new Channel(name, shortName, min, max, role, bounded, nominal, rounded);
+        return new Channel(name, shortName, min, max, role, bounded, nominal, rounded, zeroOnAchromaticAxis);
     }
 
     /**
@@ -94,7 +104,7 @@ public final class Channel {
             throw new IllegalArgumentException("Role must not be null");
         }
 
-        return new Channel(name, shortName, min, max, role, bounded, nominal, rounded);
+        return new Channel(name, shortName, min, max, role, bounded, nominal, rounded, zeroOnAchromaticAxis);
     }
 
     /**
@@ -108,7 +118,7 @@ public final class Channel {
             throw new IllegalStateException("A channel with a nominal range is not bounded: " + name);
         }
 
-        return new Channel(name, shortName, min, max, role, true, nominal, rounded);
+        return new Channel(name, shortName, min, max, role, true, nominal, rounded, zeroOnAchromaticAxis);
     }
 
     /**
@@ -123,7 +133,7 @@ public final class Channel {
             throw new IllegalStateException("A bounded channel has no nominal range: " + name);
         }
 
-        return new Channel(name, shortName, min, max, role, bounded, true, rounded);
+        return new Channel(name, shortName, min, max, role, bounded, true, rounded, zeroOnAchromaticAxis);
     }
 
     /**
@@ -133,7 +143,18 @@ public final class Channel {
      * @return a new channel
      */
     public Channel withRounding() {
-        return new Channel(name, shortName, min, max, role, bounded, nominal, true);
+        return new Channel(name, shortName, min, max, role, bounded, nominal, true, zeroOnAchromaticAxis);
+    }
+
+    /**
+     * Returns this channel declared 0 on the achromatic axis: 0 for every
+     * color neutral to the space's white, by the model's definition. The
+     * layout accepts it on a radial channel or a channel with no role.
+     *
+     * @return a new channel
+     */
+    public Channel withZeroOnAchromaticAxis() {
+        return new Channel(name, shortName, min, max, role, bounded, nominal, rounded, true);
     }
 
     /**
@@ -193,6 +214,14 @@ public final class Channel {
         return rounded;
     }
 
+    /**
+     * @return true if the channel is 0 for every color neutral to the
+     *         space's white, by the model's definition
+     */
+    public boolean isZeroOnAchromaticAxis() {
+        return zeroOnAchromaticAxis;
+    }
+
     @Override
     public boolean equals(Object other) {
         if (this == other) {
@@ -212,12 +241,13 @@ public final class Channel {
             && role == that.role
             && bounded == that.bounded
             && nominal == that.nominal
-            && rounded == that.rounded;
+            && rounded == that.rounded
+            && zeroOnAchromaticAxis == that.zeroOnAchromaticAxis;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, shortName, min, max, role, bounded, nominal, rounded);
+        return Objects.hash(name, shortName, min, max, role, bounded, nominal, rounded, zeroOnAchromaticAxis);
     }
 
     @Override
@@ -226,7 +256,8 @@ public final class Channel {
             + ", role=" + role
             + ", bounded=" + bounded
             + ", nominal=" + nominal
-            + ", rounded=" + rounded + "]";
+            + ", rounded=" + rounded
+            + ", zeroOnAchromaticAxis=" + zeroOnAchromaticAxis + "]";
     }
 
     /**

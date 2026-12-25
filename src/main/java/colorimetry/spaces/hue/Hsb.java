@@ -13,6 +13,9 @@ import colorimetry.types.RgbLike;
  * Its box lies within the parent's box by construction: for S and B in
  * [0, 1] the hexcone gives each RGB channel between B (1 - S) and B, so
  * inside [0, 1].
+ *
+ * Saturation is 0 on the achromatic axis: Smith defines S = (max - min) / max,
+ * and S = 0 when max = min.
  */
 public final class Hsb extends RgbHueModel {
     public static final Hsb INSTANCE = new Hsb(Bt709.INSTANCE.gamma());

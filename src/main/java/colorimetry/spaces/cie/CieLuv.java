@@ -32,6 +32,9 @@ import colorimetry.types.XyzLike;
  * same numbers, not measured for it, and are not flagged nominal: the 8-bit
  * sRGB cube exceeds them on u* by 0.015% on CIE XYZ D50 (175.0358), 0.094%
  * on D60 (175.1738) and 0.44% on DCI (175.7764); v* stays inside.
+ *
+ * u* and v* are 0 on the achromatic axis: CIE 015 defines them as 13 L*
+ * times the distance from the white's u'v', which a neutral color shares.
  */
 public final class CieLuv extends AbstractColorSpace implements LabLike {
     public static final CieLuv INSTANCE = new CieLuv(XyzD65.INSTANCE);
@@ -78,8 +81,8 @@ public final class CieLuv extends AbstractColorSpace implements LabLike {
      * @return the channel layout
      */
     private static ChannelLayout channels(boolean nominal) {
-        Channel u = Channel.of("u*", -U_MAX, U_MAX).withShortName("U");
-        Channel v = Channel.of("v*", -V_MAX, V_MAX).withShortName("V");
+        Channel u = Channel.of("u*", -U_MAX, U_MAX).withShortName("U").withZeroOnAchromaticAxis();
+        Channel v = Channel.of("v*", -V_MAX, V_MAX).withShortName("V").withZeroOnAchromaticAxis();
 
         return ChannelLayout.of(
             Channel.of("L*", 0.0, 100.0).withRole(ChannelRole.LIGHTNESS).withBound(),

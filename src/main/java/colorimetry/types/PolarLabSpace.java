@@ -17,6 +17,12 @@ import colorimetry.math.ColorMath;
  * chroma extent ({@link LabLike#chromaExtent()}), read once at
  * construction. The conversion, scaling and channel layout are fixed here,
  * so every polar form converts the same way.
+ *
+ * The chroma is sqrt(a^2 + b^2) of the parent's opponent channels, so it is
+ * 0 on the achromatic axis exactly when both of them are
+ * ({@link ColorSpace#isZeroOnAchromaticAxis(int)}): CIE LCh and CIE LCHuv
+ * on CIE Lab and CIE Luv (CIE 015), OkLCh on Oklab (Ottosson 2020), and not
+ * JzCzHz, whose Jzazbz gives D65 white a chroma.
  */
 public abstract class PolarLabSpace extends AbstractColorSpace {
     private static final double FULL_TURN = 360.0;
@@ -41,7 +47,8 @@ public abstract class PolarLabSpace extends AbstractColorSpace {
      * is; chroma in [0, the parent's chroma extent], not bounded; hue in
      * [0, 360), bounded. Lightness has a nominal range when the parent's
      * has; chroma when the parent's opponent channels have, whose extent
-     * the parent's chroma extent is.
+     * the parent's chroma extent is, and is 0 on the achromatic axis when
+     * both of them are.
      */
     private static ChannelLayout layoutOf(LabLike parent, String[] names) {
         if (parent == null) {
@@ -58,6 +65,7 @@ public abstract class PolarLabSpace extends AbstractColorSpace {
         lightness = parent.isChannelBounded(0) ? lightness.withBound() : lightness;
         lightness = parent.isRangeNominal(0) ? lightness.withNominalRange() : lightness;
         chroma = parent.isRangeNominal(1) && parent.isRangeNominal(2) ? chroma.withNominalRange() : chroma;
+        chroma = parent.isZeroOnAchromaticAxis(1) && parent.isZeroOnAchromaticAxis(2) ? chroma.withZeroOnAchromaticAxis() : chroma;
 
         return ChannelLayout.of(
             lightness,

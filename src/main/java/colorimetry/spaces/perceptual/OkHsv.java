@@ -29,6 +29,9 @@ import colorimetry.types.ChannelLayout;
  * within 1.9e-3 degrees and lightness within 7.6e-9. This space follows
  * the CSS Color 4 matrices, which define Oklab in this library (see
  * {@link Oklab}); ok_color.h prints 10-digit matrices.
+ *
+ * Saturation is 0 on the achromatic axis: Ottosson computes it from the
+ * Oklab chroma C = sqrt(a^2 + b^2), and it is 0 at C = 0.
  */
 public final class OkHsv extends AbstractColorSpace {
     public static final OkHsv INSTANCE = new OkHsv();
@@ -36,7 +39,7 @@ public final class OkHsv extends AbstractColorSpace {
     private OkHsv() {
         super("Okhsv", Oklab.INSTANCE, ChannelLayout.of(
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound(),
-            Channel.of("Saturation", 0.0, 1.0).withRole(ChannelRole.SATURATION),
+            Channel.of("Saturation", 0.0, 1.0).withRole(ChannelRole.SATURATION).withZeroOnAchromaticAxis(),
             Channel.of("Value", 0.0, 1.0).withRole(ChannelRole.VALUE)));
     }
 

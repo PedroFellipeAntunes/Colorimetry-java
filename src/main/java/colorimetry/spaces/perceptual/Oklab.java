@@ -28,6 +28,9 @@ import colorimetry.types.LabLike;
  * cube in Oklab (8 bits per channel): opponent channels symmetric at their
  * largest magnitude, other channels from 0 to their maximum, rounded outward
  * to 4 decimals.
+ *
+ * a and b are 0 on the achromatic axis: Ottosson fits the model so that
+ * D65 white, and so every color neutral to it, gives a = b = 0.
  */
 public final class Oklab extends LmsOpponentSpace implements LabLike {
     // Extent of the 8-bit sRGB cube: a -0.233888 to 0.276216, b -0.311528 to 0.198570
@@ -66,8 +69,8 @@ public final class Oklab extends LmsOpponentSpace implements LabLike {
     private Oklab() {
         super("Oklab", XyzD65.INSTANCE, ChannelLayout.of(
             Channel.of("Lightness", 0.0, 1.0).withRole(ChannelRole.LIGHTNESS).withBound(),
-            Channel.of("Green-Red", -A_MAX, A_MAX).withNominalRange(),
-            Channel.of("Blue-Yellow", -B_MAX, B_MAX).withNominalRange()),
+            Channel.of("Green-Red", -A_MAX, A_MAX).withNominalRange().withZeroOnAchromaticAxis(),
+            Channel.of("Blue-Yellow", -B_MAX, B_MAX).withNominalRange().withZeroOnAchromaticAxis()),
             LMS_TO_LAB, LAB_TO_LMS);
     }
 

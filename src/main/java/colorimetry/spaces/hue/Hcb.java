@@ -12,6 +12,8 @@ import colorimetry.types.RgbLike;
  * (A. R. Smith, SIGGRAPH 1978) by exposing the raw chroma instead of the
  * relative saturation, and its formulas are the definition: on unit RGB,
  * the hue of the hexcone, C = max - min and B = max.
+ *
+ * Chroma is 0 on the achromatic axis: C = max - min, 0 when R = G = B.
  */
 public final class Hcb extends RgbHueModel {
     public static final Hcb INSTANCE = new Hcb(Bt709.INSTANCE.gamma());

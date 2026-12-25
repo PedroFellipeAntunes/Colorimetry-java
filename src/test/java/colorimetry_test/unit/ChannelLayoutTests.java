@@ -56,6 +56,7 @@ class ChannelLayoutTests {
         assertFalse(channel.isBounded());
         assertFalse(channel.isRangeNominal());
         assertFalse(channel.isRounded());
+        assertFalse(channel.isZeroOnAchromaticAxis());
     }
 
     @Test
@@ -78,6 +79,7 @@ class ChannelLayoutTests {
         assertTrue(base.withBound().isBounded());
         assertTrue(base.withNominalRange().isRangeNominal());
         assertTrue(base.withRounding().isRounded());
+        assertTrue(base.withZeroOnAchromaticAxis().isZeroOnAchromaticAxis());
         assertEquals(Channel.of("Lightness", 0.0, 100.0), base);
     }
 
@@ -205,6 +207,20 @@ class ChannelLayoutTests {
         assertThrows(IllegalArgumentException.class, () -> layout.channelWithRole(null));
     }
 
+    // A channel 0 for every neutral color is a radial channel or one with no role, such as a*
+    @Test
+    void zeroOnAchromaticAxisIsRadialOrHasNoRole() {
+        Channel lightness = Channel.of("Lightness", 0.0, 100.0).withRole(ChannelRole.LIGHTNESS);
+        Channel a = Channel.of("A", -128.0, 127.0).withZeroOnAchromaticAxis();
+        ChannelLayout polar = ChannelLayout.of(lightness, chroma().withZeroOnAchromaticAxis(), hue());
+
+        assertTrue(polar.isZeroOnAchromaticAxis(1));
+        assertFalse(polar.isZeroOnAchromaticAxis(0));
+        assertTrue(ChannelLayout.of(lightness, a, a).isZeroOnAchromaticAxis(2));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(lightness.withZeroOnAchromaticAxis(), chroma(), hue()));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(lightness, chroma(), hue().withZeroOnAchromaticAxis()));
+    }
+
     @Test
     void hueAccessorsNeedTheRole() {
         assertThrows(IllegalStateException.class, () -> lab().hueChannel());
@@ -257,6 +273,7 @@ class ChannelLayoutTests {
         assertEquals(chroma().hashCode(), chroma().hashCode());
         assertNotEquals(lab(), ChannelLayout.of(lab().channel(0), lab().channel(1).withBound(), lab().channel(2)));
         assertNotEquals(chroma(), chroma().withNominalRange());
+        assertNotEquals(chroma(), chroma().withZeroOnAchromaticAxis());
         assertNotEquals(chroma(), chroma().withShortName("c"));
         assertTrue(lch().toString().contains("bounded=false"));
         assertTrue(chroma().toString().contains("role=RADIAL"));

@@ -39,7 +39,7 @@ The build requires Java 11 or later. The Maven Wrapper (`mvnw`, `mvnw.cmd`) down
 1. Create a class in the subpackage of its family under `colorimetry/spaces/`, such as `spaces/hue/`, `spaces/perceptual/` or `spaces/cam/`. [Extending](docs/EXTENDING.md#creating-a-color-space) describes the class: the base class, the constructor, the channel layout, configurable parents and the domain rules.
 2. Register the space in the static block of `ColorSpaceRegistry`.
 3. Run `mvn test`. The unit tests pick up the new space automatically. They check its round-trip accuracy, parent chain, name, channel roles, nominal ranges, non-finite input, validation and hex output. For a cylindrical space they also check the hue and radial channels, hue wrapping and the radial channel at black and white.
-   - One list is written by hand, because no metadata selects it: a hue model whose saturation or chroma is 0 at white goes in `SaturationSingularityTests.saturationModels()`.
+   - A radial channel that the model's source defines as 0 for every neutral color is declared with `Channel.withZeroOnAchromaticAxis()` (see [Extending](docs/EXTENDING.md#channel-layout)), and the tests then check it is 0 at white.
    - The golden snapshot fails on the new space's keys until they are added to the newest release's entries file (see [Testing](docs/TESTING.md#unit-tests)).
 4. Run `ColorSpaceAtlasTest`, `ColorSpaceTreeTest`, `ColorSpaceGamutExport` and `RoundTripTest`, and check the output visually. [Testing](docs/TESTING.md) describes each program and its arguments.
 

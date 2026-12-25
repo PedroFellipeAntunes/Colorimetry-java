@@ -95,6 +95,7 @@ A `ChannelLayout` is one `Channel` per channel. Each channel has a range, a role
 | `withNominalRange()` | Marks a range measured rather than defined by the model. Such a channel is never bounded. |
 | `withRounding()` | Shows raw values rounded. Every channel of a layout must agree. |
 | `withShortName(name)` | Replaces the short name derived from the full one. |
+| `withZeroOnAchromaticAxis()` | Declares the channel 0 for every color neutral to the space's white, by the model's definition, as HSB's saturation and CIE Lab's a\* and b\* are. Allowed on a radial channel or one with no role. Declare it only where the model's source defines it, and cite the source in the class Javadoc: a color appearance model with incomplete adaptation gives white a chroma and does not declare it. `ColorSpace.isZeroOnAchromaticAxis(i)` reads it, and the tests of the radial channel at white select spaces by it. A polar form of a Lab-like space derives it from the parent's two opponent channels. |
 
 `ChannelLayout.of` rejects inconsistent roles: a role twice, a radial channel without a hue, a saturation without exactly one lightness or value, and whiteness without blackness.
 

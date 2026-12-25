@@ -14,6 +14,9 @@ import colorimetry.types.RgbLike;
  * Its box lies within the parent's box by construction: for S and L in
  * [0, 1] the chroma is S (1 - |2L - 1|), at most 2 min(L, 1 - L), and each
  * RGB channel lies between L - C/2 and L + C/2, so inside [0, 1].
+ *
+ * Saturation is 0 on the achromatic axis: Joblove and Greenberg and Smith
+ * define it from max - min, and S = 0 when max = min.
  */
 public final class Hsl extends RgbHueModel {
     public static final Hsl INSTANCE = new Hsl(Bt709.INSTANCE.gamma());

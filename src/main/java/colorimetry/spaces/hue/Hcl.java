@@ -12,6 +12,8 @@ import colorimetry.types.RgbLike;
  * formulas are the definition: on unit RGB, the hue of the hexcone,
  * C = max - min and L = (max + min) / 2. It is not the HCL of Sarifuddin
  * and Missaoui (2005), nor the polar CIE Luv that some tools call HCL.
+ *
+ * Chroma is 0 on the achromatic axis: C = max - min, 0 when R = G = B.
  */
 public final class Hcl extends RgbHueModel {
     public static final Hcl INSTANCE = new Hcl(Bt709.INSTANCE.gamma());

@@ -23,6 +23,9 @@ import colorimetry.types.LabLike;
  * to 4 decimals.
  * The saturation angle keeps [0, 180]: that is its domain by definition,
  * not a measured extent.
+ *
+ * The saturation angle is 0 on the achromatic axis when the parent's two
+ * opponent channels are: Moreland gives s = 0 when a = b = 0.
  */
 public final class Msh extends AbstractColorSpace {
     public static final Msh INSTANCE = new Msh(CieLab.INSTANCE);
@@ -62,10 +65,12 @@ public final class Msh extends AbstractColorSpace {
 
         boolean nominal = parent.isRangeNominal(1) && parent.isRangeNominal(2);
         Channel magnitude = Channel.of("Magnitude", 0.0, parent.magnitudeExtent()).withRole(ChannelRole.MAGNITUDE);
+        Channel saturation = Channel.of("Saturation", 0.0, 180.0).withRole(ChannelRole.INCLINATION);
+        boolean neutralZero = parent.isZeroOnAchromaticAxis(1) && parent.isZeroOnAchromaticAxis(2);
 
         return ChannelLayout.of(
             nominal ? magnitude.withNominalRange() : magnitude,
-            Channel.of("Saturation", 0.0, 180.0).withRole(ChannelRole.INCLINATION),
+            neutralZero ? saturation.withZeroOnAchromaticAxis() : saturation,
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound());
     }
 

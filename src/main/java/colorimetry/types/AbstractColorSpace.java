@@ -246,6 +246,11 @@ public abstract class AbstractColorSpace implements ColorSpace {
     }
 
     @Override
+    public final boolean isZeroOnAchromaticAxis(int i) {
+        return layout.isZeroOnAchromaticAxis(i);
+    }
+
+    @Override
     public final double formatRaw(double value) {
         return layout.rounds() ? Math.round(value) : value;
     }

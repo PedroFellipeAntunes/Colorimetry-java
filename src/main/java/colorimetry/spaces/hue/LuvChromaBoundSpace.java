@@ -20,6 +20,10 @@ import colorimetry.types.ChannelLayout;
  *         1; the page gives no constants. Each line is derived here from
  *         the library's CIE Luv (its L* and white point) and the BT.709
  *         matrix, in place of the reference implementation's literals.
+ *
+ * Saturation is 0 on the achromatic axis: Boronine scales it as a
+ * percentage of the chroma bound, so it is 0 where the CIE LCHuv chroma
+ * is, for every color neutral to the white.
  */
 abstract class LuvChromaBoundSpace extends AbstractColorSpace {
     // XYZ D65 to linear sRGB [0, 1], read from the public conversion of BT.709 Linear
@@ -47,7 +51,7 @@ abstract class LuvChromaBoundSpace extends AbstractColorSpace {
      * @return the layout: hue, saturation, lightness
      */
     private static ChannelLayout layoutOf(boolean gamutBound) {
-        Channel saturation = Channel.of("Saturation", 0.0, 100.0).withRole(ChannelRole.SATURATION);
+        Channel saturation = Channel.of("Saturation", 0.0, 100.0).withRole(ChannelRole.SATURATION).withZeroOnAchromaticAxis();
 
         return ChannelLayout.of(
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE).withBound(),
