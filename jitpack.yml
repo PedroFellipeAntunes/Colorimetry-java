@@ -2,4 +2,5 @@ before_install:
   - sdk install java 11.0.32-tem
   - sdk use java 11.0.32-tem
 install:
+  - ./mvnw -v
   - ./mvnw install -DskipTests

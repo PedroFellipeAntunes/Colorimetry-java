@@ -83,7 +83,7 @@ mvn test-compile
 mvn exec:java -Dexec.mainClass=colorimetry_test.utils.GoldenConversionSnapshot -Dexec.args="write src/test/resources/golden/conversions-3.0.1.txt"
 ```
 
-The v3.0.1 snapshot, `conversions-3.0.1.txt`, is never rewritten. Each later release has its own entries file (`entries-3.1.0.txt`, `entries-3.2.0.txt`), applied in that order, each relative to the state before it (the snapshot and the earlier releases), in two sections:
+The v3.0.1 snapshot, `conversions-3.0.1.txt`, is never rewritten. Each later release has its own entries file (`entries-3.1.0.txt`, `entries-3.2.0.txt`, `entries-3.3.0.txt`), applied in that order, each relative to the state before it (the snapshot and the earlier releases), in two sections:
 
 - `CHANGED`: a line whose key is in that state with another hash, with a one-line reason after the hash (in 3.1.0 only the metadata of CIE LCHuv: accepted parent type LabLike, needed by `CieLchuv.of`).
 - `ADDED`: a line whose key is not in that state, such as the variants built by the `of(LabLike)` factories in 3.1.0, with an optional reason after the hash (a key renamed with the space keeps the reason of its old key).
@@ -97,7 +97,7 @@ To regenerate the entries of the newest release, add the key and a reason for ev
 
 ```shell
 mvn test-compile
-mvn exec:java -Dexec.mainClass=colorimetry_test.utils.GoldenConversionSnapshot -Dexec.args="entries src/test/resources/golden/entries-3.2.0.txt"
+mvn exec:java -Dexec.mainClass=colorimetry_test.utils.GoldenConversionSnapshot -Dexec.args="entries src/test/resources/golden/entries-3.3.0.txt"
 ```
 
 The command writes `CHANGED` with the new hashes and `ADDED` from the code, and stops if a line differs from the state before the release without a reason.
