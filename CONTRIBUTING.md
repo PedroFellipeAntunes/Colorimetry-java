@@ -66,9 +66,10 @@ The build requires Java 11 or later. The Maven Wrapper (`mvnw`, `mvnw.cmd`) down
 
 1. Set the version in `pom.xml`.
 2. Check that the release's golden entries file, `src/test/resources/golden/entries-X.Y.Z.txt`, holds every changed, added and removed line with its reason, and that the release is the last of `GoldenConversionSnapshot.ENTRY_RELEASES` (the golden snapshot is described under [Unit tests](docs/TESTING.md#unit-tests)).
-3. Run `./mvnw clean install` on JDK 11. It runs the tests and builds the Javadoc. JitPack builds with `-DskipTests` (see `jitpack.yml`), so this is the only run of the tests before the release is published.
-4. Tag the commit `vX.Y.Z` and push the tag: `git tag vX.Y.Z`, then `git push origin vX.Y.Z`.
-5. Check the JitPack build log at `https://jitpack.io/com/github/PedroFellipeAntunes/Colorimetry-java/vX.Y.Z/build.log`.
+3. Regenerate the public API baseline with the release's version: `./mvnw test-compile exec:java -Dexec.mainClass=colorimetry_test.utils.PublicApi -Dexec.args="src/test/resources/api/public-api.txt X.Y.Z"`. Between releases `PublicApiTests` fails on any change to a public type or to a public or protected member, so a commit that changes the API on purpose updates the baseline itself, as it adds golden entries (described under [Unit tests](docs/TESTING.md#unit-tests)).
+4. Run `./mvnw clean install` on JDK 11. It runs the tests and builds the Javadoc. JitPack builds with `-DskipTests` (see `jitpack.yml`), so this is the only run of the tests before the release is published.
+5. Tag the commit `vX.Y.Z` and push the tag: `git tag vX.Y.Z`, then `git push origin vX.Y.Z`.
+6. Check the JitPack build log at `https://jitpack.io/com/github/PedroFellipeAntunes/Colorimetry-java/vX.Y.Z/build.log`.
 
 ## Further reading
 

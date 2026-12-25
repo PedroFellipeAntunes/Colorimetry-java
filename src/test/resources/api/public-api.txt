@@ -1,0 +1,505 @@
+# Public API of v3.3.0: one line per public type, then its public and protected members.
+# Regenerate with colorimetry_test.utils.PublicApi only for an intended API change.
+public final enum colorimetry.ChannelRole extends java.lang.Enum<colorimetry.ChannelRole>
+  public boolean colorimetry.ChannelRole.isRadial()
+  public static colorimetry.ChannelRole colorimetry.ChannelRole.valueOf(java.lang.String)
+  public static colorimetry.ChannelRole[] colorimetry.ChannelRole.values()
+  public static final colorimetry.ChannelRole colorimetry.ChannelRole.BLACKNESS
+  public static final colorimetry.ChannelRole colorimetry.ChannelRole.HUE
+  public static final colorimetry.ChannelRole colorimetry.ChannelRole.INCLINATION
+  public static final colorimetry.ChannelRole colorimetry.ChannelRole.LIGHTNESS
+  public static final colorimetry.ChannelRole colorimetry.ChannelRole.MAGNITUDE
+  public static final colorimetry.ChannelRole colorimetry.ChannelRole.NONE
+  public static final colorimetry.ChannelRole colorimetry.ChannelRole.RADIAL
+  public static final colorimetry.ChannelRole colorimetry.ChannelRole.SATURATION
+  public static final colorimetry.ChannelRole colorimetry.ChannelRole.VALUE
+  public static final colorimetry.ChannelRole colorimetry.ChannelRole.WHITENESS
+public abstract interface colorimetry.ColorSpace
+  public abstract double colorimetry.ColorSpace.componentMax(int)
+  public abstract double colorimetry.ColorSpace.componentMin(int)
+  public abstract double[] colorimetry.ColorSpace.denormalize(double[])
+  public abstract double[] colorimetry.ColorSpace.normalize(double[])
+  public abstract int colorimetry.ColorSpace.componentCount()
+  public abstract java.lang.String colorimetry.ColorSpace.componentName(int,boolean)
+  public abstract java.lang.String colorimetry.ColorSpace.displayName()
+  public default boolean colorimetry.ColorSpace.hasRadialChannel()
+  public default boolean colorimetry.ColorSpace.isBounded()
+  public default boolean colorimetry.ColorSpace.isBoxWithinParentGamut()
+  public default boolean colorimetry.ColorSpace.isChannelBounded(int)
+  public default boolean colorimetry.ColorSpace.isCylindrical()
+  public default boolean colorimetry.ColorSpace.isRangeNominal(int)
+  public default boolean colorimetry.ColorSpace.isWithinBounds(double[],double,double)
+  public default boolean colorimetry.ColorSpace.isWithinBoundsFromParent(double[],double,double)
+  public default boolean colorimetry.ColorSpace.isWithinGamut(double[],double,double)
+  public default boolean colorimetry.ColorSpace.isWithinParentGamut(double[],double,double)
+  public default boolean colorimetry.ColorSpace.isZeroOnAchromaticAxis(int)
+  public default colorimetry.ChannelRole colorimetry.ColorSpace.channelRole(int)
+  public default colorimetry.ColorSpace colorimetry.ColorSpace.parentSpace()
+  public default double colorimetry.ColorSpace.formatRaw(double)
+  public default double[] colorimetry.ColorSpace.clipToBounds(double[])
+  public default double[] colorimetry.ColorSpace.fromParent(double[])
+  public default double[] colorimetry.ColorSpace.getMidPoint()
+  public default double[] colorimetry.ColorSpace.toParent(double[])
+  public default int colorimetry.ColorSpace.hueChannel()
+  public default int colorimetry.ColorSpace.radialChannel()
+  public default java.lang.Class<? extends colorimetry.ColorSpace> colorimetry.ColorSpace.acceptedParentType()
+  public default java.lang.String[] colorimetry.ColorSpace.componentNames(boolean)
+  public static java.lang.String colorimetry.ColorSpace.nameWithParent(java.lang.String,colorimetry.ColorSpace,colorimetry.ColorSpace)
+public abstract interface colorimetry.DistanceMetric
+  public abstract double colorimetry.DistanceMetric.compute(double[],double[])
+  public abstract java.lang.String colorimetry.DistanceMetric.displayName()
+public abstract interface colorimetry.Grayscale
+  public abstract colorimetry.ColorSpace colorimetry.Grayscale.nativeSpace()
+  public abstract double[] colorimetry.Grayscale.toGray(colorimetry.ColorSpace,double[])
+  public abstract double[] colorimetry.Grayscale.toGrayNative(double[])
+  public abstract java.lang.String colorimetry.Grayscale.displayName()
+public final enum colorimetry.ValidationMode extends java.lang.Enum<colorimetry.ValidationMode>
+  public static colorimetry.ValidationMode colorimetry.ValidationMode.valueOf(java.lang.String)
+  public static colorimetry.ValidationMode[] colorimetry.ValidationMode.values()
+  public static final colorimetry.ValidationMode colorimetry.ValidationMode.ERROR
+  public static final colorimetry.ValidationMode colorimetry.ValidationMode.NONE
+  public static final colorimetry.ValidationMode colorimetry.ValidationMode.RESOLVE
+public final class colorimetry.bridge.ColorAwt
+  public static colorimetry.value.ColorValue colorimetry.bridge.ColorAwt.fromAWT(java.awt.Color)
+  public static java.awt.Color colorimetry.bridge.ColorAwt.toAWT(colorimetry.value.ColorValue)
+public final class colorimetry.bridge.ColorHex
+  public static colorimetry.value.ColorValue colorimetry.bridge.ColorHex.parse(java.lang.String)
+  public static java.lang.String colorimetry.bridge.ColorHex.toHex(colorimetry.value.ColorValue)
+public final class colorimetry.engine.ColorConverter
+  public static double[] colorimetry.engine.ColorConverter.convert(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
+  public static double[] colorimetry.engine.ColorConverter.convertRaw(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
+  public static double[] colorimetry.engine.ColorConverter.mapToParent(colorimetry.ColorSpace,double[])
+public final class colorimetry.engine.GamutMapper
+  public static double[] colorimetry.engine.GamutMapper.map(double[],colorimetry.ColorSpace,colorimetry.ColorSpace)
+public abstract class colorimetry.grayscale.AbstractGrayscale implements colorimetry.Grayscale
+  protected colorimetry.grayscale.AbstractGrayscale(colorimetry.ColorSpace,java.lang.String)
+  public colorimetry.ColorSpace colorimetry.grayscale.AbstractGrayscale.nativeSpace()
+  public double[] colorimetry.grayscale.AbstractGrayscale.toGray(colorimetry.ColorSpace,double[])
+  public java.lang.String colorimetry.grayscale.AbstractGrayscale.displayName()
+public abstract class colorimetry.grayscale.ChannelGrayscale extends colorimetry.grayscale.AbstractGrayscale
+  protected colorimetry.grayscale.ChannelGrayscale(colorimetry.ColorSpace,int,colorimetry.grayscale.ChannelGrayscaleFill,java.lang.String)
+  public double[] colorimetry.grayscale.ChannelGrayscale.toGrayNative(double[])
+public final enum colorimetry.grayscale.ChannelGrayscaleFill extends java.lang.Enum<colorimetry.grayscale.ChannelGrayscaleFill>
+  public static colorimetry.grayscale.ChannelGrayscaleFill colorimetry.grayscale.ChannelGrayscaleFill.valueOf(java.lang.String)
+  public static colorimetry.grayscale.ChannelGrayscaleFill[] colorimetry.grayscale.ChannelGrayscaleFill.values()
+  public static final colorimetry.grayscale.ChannelGrayscaleFill colorimetry.grayscale.ChannelGrayscaleFill.REPLICATE
+  public static final colorimetry.grayscale.ChannelGrayscaleFill colorimetry.grayscale.ChannelGrayscaleFill.ZERO_OTHERS
+public final class colorimetry.grayscale.channel.BlueChannel extends colorimetry.grayscale.ChannelGrayscale
+  public static final colorimetry.grayscale.channel.BlueChannel colorimetry.grayscale.channel.BlueChannel.INSTANCE
+public final class colorimetry.grayscale.channel.GreenChannel extends colorimetry.grayscale.ChannelGrayscale
+  public static final colorimetry.grayscale.channel.GreenChannel colorimetry.grayscale.channel.GreenChannel.INSTANCE
+public final class colorimetry.grayscale.channel.HslLightness extends colorimetry.grayscale.ChannelGrayscale
+  public static final colorimetry.grayscale.channel.HslLightness colorimetry.grayscale.channel.HslLightness.INSTANCE
+public final class colorimetry.grayscale.channel.RedChannel extends colorimetry.grayscale.ChannelGrayscale
+  public static final colorimetry.grayscale.channel.RedChannel colorimetry.grayscale.channel.RedChannel.INSTANCE
+public final class colorimetry.grayscale.luma.Bt2020Luma extends colorimetry.grayscale.luma.LumaGrayscale
+  public static final colorimetry.grayscale.luma.Bt2020Luma colorimetry.grayscale.luma.Bt2020Luma.INSTANCE
+public final class colorimetry.grayscale.luma.Bt601Luma extends colorimetry.grayscale.luma.LumaGrayscale
+  public static final colorimetry.grayscale.luma.Bt601Luma colorimetry.grayscale.luma.Bt601Luma.INSTANCE
+public final class colorimetry.grayscale.luma.Bt709Luma extends colorimetry.grayscale.luma.LumaGrayscale
+  public static final colorimetry.grayscale.luma.Bt709Luma colorimetry.grayscale.luma.Bt709Luma.INSTANCE
+public final class colorimetry.grayscale.luma.RelativeLuminance extends colorimetry.grayscale.AbstractGrayscale
+  public double[] colorimetry.grayscale.luma.RelativeLuminance.toGrayNative(double[])
+  public static final colorimetry.grayscale.luma.RelativeLuminance colorimetry.grayscale.luma.RelativeLuminance.INSTANCE
+public final class colorimetry.grayscale.luma.Smpte240mLuma extends colorimetry.grayscale.luma.LumaGrayscale
+  public static final colorimetry.grayscale.luma.Smpte240mLuma colorimetry.grayscale.luma.Smpte240mLuma.INSTANCE
+public final class colorimetry.grayscale.perceptual.CieLightness extends colorimetry.grayscale.ChannelGrayscale
+  public static final colorimetry.grayscale.perceptual.CieLightness colorimetry.grayscale.perceptual.CieLightness.INSTANCE
+public final class colorimetry.grayscale.perceptual.HspBrightness extends colorimetry.grayscale.ChannelGrayscale
+  public static final colorimetry.grayscale.perceptual.HspBrightness colorimetry.grayscale.perceptual.HspBrightness.INSTANCE
+public final class colorimetry.grayscale.perceptual.OklabLightness extends colorimetry.grayscale.ChannelGrayscale
+  public static final colorimetry.grayscale.perceptual.OklabLightness colorimetry.grayscale.perceptual.OklabLightness.INSTANCE
+public final class colorimetry.grayscale.simple.Average extends colorimetry.grayscale.simple.SimpleGrayscale
+  public double[] colorimetry.grayscale.simple.Average.toGrayNative(double[])
+  public static final colorimetry.grayscale.simple.Average colorimetry.grayscale.simple.Average.INSTANCE
+public final class colorimetry.grayscale.simple.Max extends colorimetry.grayscale.simple.SimpleGrayscale
+  public double[] colorimetry.grayscale.simple.Max.toGrayNative(double[])
+  public static final colorimetry.grayscale.simple.Max colorimetry.grayscale.simple.Max.INSTANCE
+public final class colorimetry.grayscale.simple.Median extends colorimetry.grayscale.simple.SimpleGrayscale
+  public double[] colorimetry.grayscale.simple.Median.toGrayNative(double[])
+  public static final colorimetry.grayscale.simple.Median colorimetry.grayscale.simple.Median.INSTANCE
+public final class colorimetry.grayscale.simple.Min extends colorimetry.grayscale.simple.SimpleGrayscale
+  public double[] colorimetry.grayscale.simple.Min.toGrayNative(double[])
+  public static final colorimetry.grayscale.simple.Min colorimetry.grayscale.simple.Min.INSTANCE
+public final class colorimetry.math.ColorMath
+  public static double colorimetry.math.ColorMath.chroma(double,double)
+  public static double colorimetry.math.ColorMath.clamp(double,double,double)
+  public static double colorimetry.math.ColorMath.dot(double[],double,double,double)
+  public static double colorimetry.math.ColorMath.hueDegrees(double,double)
+  public static double colorimetry.math.ColorMath.hueDegreesOfRadians(double)
+  public static double colorimetry.math.ColorMath.pqDecode(double,double)
+  public static double colorimetry.math.ColorMath.pqEncode(double,double)
+  public static double colorimetry.math.ColorMath.wrap(double,double)
+  public static double[] colorimetry.math.ColorMath.multiply(double[][],double[])
+  public static double[] colorimetry.math.ColorMath.pqDecode(double[],double)
+  public static double[] colorimetry.math.ColorMath.pqEncode(double[],double)
+  public static double[] colorimetry.math.ColorMath.toCartesian(double,double,double)
+  public static double[] colorimetry.math.ColorMath.xyToXyz(double,double,double)
+  public static double[][] colorimetry.math.ColorMath.invert(double[][])
+  public static double[][] colorimetry.math.ColorMath.matrixOf(java.util.function.UnaryOperator<double[]>)
+  public static double[][] colorimetry.math.ColorMath.multiply(double[][],double[][])
+  public static double[][] colorimetry.math.ColorMath.scale(double[][],double)
+public final class colorimetry.metric.BrayCurtis implements colorimetry.DistanceMetric
+  public double colorimetry.metric.BrayCurtis.compute(double[],double[])
+  public java.lang.String colorimetry.metric.BrayCurtis.displayName()
+  public static final colorimetry.metric.BrayCurtis colorimetry.metric.BrayCurtis.INSTANCE
+public final class colorimetry.metric.Canberra implements colorimetry.DistanceMetric
+  public double colorimetry.metric.Canberra.compute(double[],double[])
+  public java.lang.String colorimetry.metric.Canberra.displayName()
+  public static final colorimetry.metric.Canberra colorimetry.metric.Canberra.INSTANCE
+public final class colorimetry.metric.Chebyshev implements colorimetry.DistanceMetric
+  public double colorimetry.metric.Chebyshev.compute(double[],double[])
+  public java.lang.String colorimetry.metric.Chebyshev.displayName()
+  public static final colorimetry.metric.Chebyshev colorimetry.metric.Chebyshev.INSTANCE
+public final class colorimetry.metric.Correlation implements colorimetry.DistanceMetric
+  public double colorimetry.metric.Correlation.compute(double[],double[])
+  public java.lang.String colorimetry.metric.Correlation.displayName()
+  public static final colorimetry.metric.Correlation colorimetry.metric.Correlation.INSTANCE
+public final class colorimetry.metric.Cosine implements colorimetry.DistanceMetric
+  public double colorimetry.metric.Cosine.compute(double[],double[])
+  public java.lang.String colorimetry.metric.Cosine.displayName()
+  public static final colorimetry.metric.Cosine colorimetry.metric.Cosine.INSTANCE
+public final class colorimetry.metric.Euclidean implements colorimetry.DistanceMetric
+  public double colorimetry.metric.Euclidean.compute(double[],double[])
+  public java.lang.String colorimetry.metric.Euclidean.displayName()
+  public static final colorimetry.metric.Euclidean colorimetry.metric.Euclidean.INSTANCE
+public final class colorimetry.metric.Manhattan implements colorimetry.DistanceMetric
+  public double colorimetry.metric.Manhattan.compute(double[],double[])
+  public java.lang.String colorimetry.metric.Manhattan.displayName()
+  public static final colorimetry.metric.Manhattan colorimetry.metric.Manhattan.INSTANCE
+public final class colorimetry.metric.SquaredEuclidean implements colorimetry.DistanceMetric
+  public double colorimetry.metric.SquaredEuclidean.compute(double[],double[])
+  public java.lang.String colorimetry.metric.SquaredEuclidean.displayName()
+  public static final colorimetry.metric.SquaredEuclidean colorimetry.metric.SquaredEuclidean.INSTANCE
+public final class colorimetry.registry.ColorSpaceRegistry
+  public static final colorimetry.registry.Registry<colorimetry.ColorSpace> colorimetry.registry.ColorSpaceRegistry.INSTANCE
+public final class colorimetry.registry.GrayscaleRegistry
+  public static final colorimetry.registry.Registry<colorimetry.Grayscale> colorimetry.registry.GrayscaleRegistry.INSTANCE
+public final class colorimetry.registry.MetricRegistry
+  public static final colorimetry.registry.Registry<colorimetry.DistanceMetric> colorimetry.registry.MetricRegistry.INSTANCE
+public final class colorimetry.registry.Registry<T>
+  public boolean colorimetry.registry.Registry.contains(T)
+  public colorimetry.registry.Registry(java.lang.String,java.util.function.Function<T, java.lang.String>)
+  public int colorimetry.registry.Registry.size()
+  public java.util.List<T> colorimetry.registry.Registry.getEntries()
+  public void colorimetry.registry.Registry.clear()
+  public void colorimetry.registry.Registry.register(T)
+  public void colorimetry.registry.Registry.unregister(T)
+public final class colorimetry.spaces.cam.Cam02 extends colorimetry.spaces.cam.CieCamSpace
+  protected double[] colorimetry.spaces.cam.Cam02.convertFromParent(double[])
+  public static final colorimetry.spaces.cam.Cam02 colorimetry.spaces.cam.Cam02.INSTANCE
+public final class colorimetry.spaces.cam.Cam02Ucs extends colorimetry.spaces.cam.CamUcsSpace
+  public static final colorimetry.spaces.cam.Cam02Ucs colorimetry.spaces.cam.Cam02Ucs.INSTANCE
+public final class colorimetry.spaces.cam.Cam16 extends colorimetry.spaces.cam.CieCamSpace
+  protected double[] colorimetry.spaces.cam.Cam16.convertFromParent(double[])
+  public static final colorimetry.spaces.cam.Cam16 colorimetry.spaces.cam.Cam16.INSTANCE
+public final class colorimetry.spaces.cam.Cam16Ucs extends colorimetry.spaces.cam.CamUcsSpace
+  public static final colorimetry.spaces.cam.Cam16Ucs colorimetry.spaces.cam.Cam16Ucs.INSTANCE
+public final class colorimetry.spaces.cam.Hct extends colorimetry.types.AbstractColorSpace
+  protected double[] colorimetry.spaces.cam.Hct.convertFromParent(double[])
+  protected double[] colorimetry.spaces.cam.Hct.convertToParent(double[])
+  public static final colorimetry.spaces.cam.Hct colorimetry.spaces.cam.Hct.INSTANCE
+public final class colorimetry.spaces.cam.Zcam extends colorimetry.types.AbstractColorSpace
+  protected double[] colorimetry.spaces.cam.Zcam.convertFromParent(double[])
+  protected double[] colorimetry.spaces.cam.Zcam.convertToParent(double[])
+  public static final colorimetry.spaces.cam.Zcam colorimetry.spaces.cam.Zcam.INSTANCE
+public final class colorimetry.spaces.cie.CieLab extends colorimetry.types.AbstractColorSpace implements colorimetry.types.LabLike
+  protected double[] colorimetry.spaces.cie.CieLab.convertFromParent(double[])
+  protected double[] colorimetry.spaces.cie.CieLab.convertToParent(double[])
+  public double colorimetry.spaces.cie.CieLab.chromaExtent()
+  public double colorimetry.spaces.cie.CieLab.magnitudeExtent()
+  public static colorimetry.spaces.cie.CieLab colorimetry.spaces.cie.CieLab.of(colorimetry.types.XyzLike)
+  public static double colorimetry.spaces.cie.CieLab.lightnessOf(double)
+  public static double colorimetry.spaces.cie.CieLab.relativeYOf(double)
+  public static final colorimetry.spaces.cie.CieLab colorimetry.spaces.cie.CieLab.INSTANCE
+public final class colorimetry.spaces.cie.CieLch extends colorimetry.types.PolarLabSpace
+  public static colorimetry.spaces.cie.CieLch colorimetry.spaces.cie.CieLch.of(colorimetry.types.LabLike)
+  public static final colorimetry.spaces.cie.CieLch colorimetry.spaces.cie.CieLch.INSTANCE
+public final class colorimetry.spaces.cie.CieLchuv extends colorimetry.types.PolarLabSpace
+  public static colorimetry.spaces.cie.CieLchuv colorimetry.spaces.cie.CieLchuv.of(colorimetry.types.LabLike)
+  public static final colorimetry.spaces.cie.CieLchuv colorimetry.spaces.cie.CieLchuv.INSTANCE
+public final class colorimetry.spaces.cie.CieLuv extends colorimetry.types.AbstractColorSpace implements colorimetry.types.LabLike
+  protected double[] colorimetry.spaces.cie.CieLuv.convertFromParent(double[])
+  protected double[] colorimetry.spaces.cie.CieLuv.convertToParent(double[])
+  public double colorimetry.spaces.cie.CieLuv.chromaExtent()
+  public double colorimetry.spaces.cie.CieLuv.magnitudeExtent()
+  public static colorimetry.spaces.cie.CieLuv colorimetry.spaces.cie.CieLuv.of(colorimetry.types.XyzLike)
+  public static final colorimetry.spaces.cie.CieLuv colorimetry.spaces.cie.CieLuv.INSTANCE
+public final class colorimetry.spaces.hue.Hcb extends colorimetry.spaces.hue.RgbHueModel
+  public static colorimetry.spaces.hue.Hcb colorimetry.spaces.hue.Hcb.of(colorimetry.types.RgbLike)
+  public static final colorimetry.spaces.hue.Hcb colorimetry.spaces.hue.Hcb.INSTANCE
+public final class colorimetry.spaces.hue.Hcl extends colorimetry.spaces.hue.RgbHueModel
+  public static colorimetry.spaces.hue.Hcl colorimetry.spaces.hue.Hcl.of(colorimetry.types.RgbLike)
+  public static final colorimetry.spaces.hue.Hcl colorimetry.spaces.hue.Hcl.INSTANCE
+public final class colorimetry.spaces.hue.Hcy extends colorimetry.spaces.hue.RgbHueModel
+  public static colorimetry.spaces.hue.Hcy colorimetry.spaces.hue.Hcy.of(colorimetry.types.RgbLike)
+  public static final colorimetry.spaces.hue.Hcy colorimetry.spaces.hue.Hcy.INSTANCE
+public final class colorimetry.spaces.hue.Hpluv extends colorimetry.spaces.hue.LuvChromaBoundSpace
+  public static final colorimetry.spaces.hue.Hpluv colorimetry.spaces.hue.Hpluv.INSTANCE
+public final class colorimetry.spaces.hue.Hsb extends colorimetry.spaces.hue.RgbHueModel
+  public static colorimetry.spaces.hue.Hsb colorimetry.spaces.hue.Hsb.of(colorimetry.types.RgbLike)
+  public static final colorimetry.spaces.hue.Hsb colorimetry.spaces.hue.Hsb.INSTANCE
+public final class colorimetry.spaces.hue.Hsi extends colorimetry.spaces.hue.RgbHueModel
+  public static colorimetry.spaces.hue.Hsi colorimetry.spaces.hue.Hsi.of(colorimetry.types.RgbLike)
+  public static final colorimetry.spaces.hue.Hsi colorimetry.spaces.hue.Hsi.INSTANCE
+public final class colorimetry.spaces.hue.Hsl extends colorimetry.spaces.hue.RgbHueModel
+  public static colorimetry.spaces.hue.Hsl colorimetry.spaces.hue.Hsl.of(colorimetry.types.RgbLike)
+  public static final colorimetry.spaces.hue.Hsl colorimetry.spaces.hue.Hsl.INSTANCE
+public final class colorimetry.spaces.hue.Hsluv extends colorimetry.spaces.hue.LuvChromaBoundSpace
+  public static final colorimetry.spaces.hue.Hsluv colorimetry.spaces.hue.Hsluv.INSTANCE
+public final class colorimetry.spaces.hue.Hsp extends colorimetry.spaces.hue.RgbHueModel
+  public static colorimetry.spaces.hue.Hsp colorimetry.spaces.hue.Hsp.of(colorimetry.types.RgbLike)
+  public static final colorimetry.spaces.hue.Hsp colorimetry.spaces.hue.Hsp.INSTANCE
+public final class colorimetry.spaces.hue.Hwb extends colorimetry.spaces.hue.RgbHueModel
+  public static colorimetry.spaces.hue.Hwb colorimetry.spaces.hue.Hwb.of(colorimetry.types.RgbLike)
+  public static final colorimetry.spaces.hue.Hwb colorimetry.spaces.hue.Hwb.INSTANCE
+public final class colorimetry.spaces.perceptual.ICtCp extends colorimetry.spaces.perceptual.LmsOpponentSpace
+  public static final colorimetry.spaces.perceptual.ICtCp colorimetry.spaces.perceptual.ICtCp.INSTANCE
+public final class colorimetry.spaces.perceptual.IgPgTg extends colorimetry.spaces.perceptual.LmsOpponentSpace
+  public static final colorimetry.spaces.perceptual.IgPgTg colorimetry.spaces.perceptual.IgPgTg.INSTANCE
+public final class colorimetry.spaces.perceptual.Ipt extends colorimetry.spaces.perceptual.LmsOpponentSpace
+  public static final colorimetry.spaces.perceptual.Ipt colorimetry.spaces.perceptual.Ipt.INSTANCE
+public final class colorimetry.spaces.perceptual.JzAzBz extends colorimetry.spaces.perceptual.LmsOpponentSpace implements colorimetry.types.LabLike
+  public double colorimetry.spaces.perceptual.JzAzBz.chromaExtent()
+  public double colorimetry.spaces.perceptual.JzAzBz.magnitudeExtent()
+  public static final colorimetry.spaces.perceptual.JzAzBz colorimetry.spaces.perceptual.JzAzBz.INSTANCE
+public final class colorimetry.spaces.perceptual.JzCzHz extends colorimetry.types.PolarLabSpace
+  public static colorimetry.spaces.perceptual.JzCzHz colorimetry.spaces.perceptual.JzCzHz.of(colorimetry.types.LabLike)
+  public static final colorimetry.spaces.perceptual.JzCzHz colorimetry.spaces.perceptual.JzCzHz.INSTANCE
+public final class colorimetry.spaces.perceptual.LmsHpeD65 extends colorimetry.types.AbstractColorSpace
+  protected double[] colorimetry.spaces.perceptual.LmsHpeD65.convertFromParent(double[])
+  protected double[] colorimetry.spaces.perceptual.LmsHpeD65.convertToParent(double[])
+  public static final colorimetry.spaces.perceptual.LmsHpeD65 colorimetry.spaces.perceptual.LmsHpeD65.INSTANCE
+public final class colorimetry.spaces.perceptual.Msh extends colorimetry.types.AbstractColorSpace
+  protected double[] colorimetry.spaces.perceptual.Msh.convertFromParent(double[])
+  protected double[] colorimetry.spaces.perceptual.Msh.convertToParent(double[])
+  public static colorimetry.spaces.perceptual.Msh colorimetry.spaces.perceptual.Msh.of(colorimetry.types.LabLike)
+  public static final colorimetry.spaces.perceptual.Msh colorimetry.spaces.perceptual.Msh.INSTANCE
+public final class colorimetry.spaces.perceptual.OkHsl extends colorimetry.types.AbstractColorSpace
+  protected double[] colorimetry.spaces.perceptual.OkHsl.convertFromParent(double[])
+  protected double[] colorimetry.spaces.perceptual.OkHsl.convertToParent(double[])
+  public static final colorimetry.spaces.perceptual.OkHsl colorimetry.spaces.perceptual.OkHsl.INSTANCE
+public final class colorimetry.spaces.perceptual.OkHsv extends colorimetry.types.AbstractColorSpace
+  protected double[] colorimetry.spaces.perceptual.OkHsv.convertFromParent(double[])
+  protected double[] colorimetry.spaces.perceptual.OkHsv.convertToParent(double[])
+  public static final colorimetry.spaces.perceptual.OkHsv colorimetry.spaces.perceptual.OkHsv.INSTANCE
+public final class colorimetry.spaces.perceptual.Oklab extends colorimetry.spaces.perceptual.LmsOpponentSpace implements colorimetry.types.LabLike
+  public double colorimetry.spaces.perceptual.Oklab.chromaExtent()
+  public double colorimetry.spaces.perceptual.Oklab.magnitudeExtent()
+  public static final colorimetry.spaces.perceptual.Oklab colorimetry.spaces.perceptual.Oklab.INSTANCE
+public final class colorimetry.spaces.perceptual.Oklch extends colorimetry.types.PolarLabSpace
+  public static colorimetry.spaces.perceptual.Oklch colorimetry.spaces.perceptual.Oklch.of(colorimetry.types.LabLike)
+  public static final colorimetry.spaces.perceptual.Oklch colorimetry.spaces.perceptual.Oklch.INSTANCE
+public final class colorimetry.spaces.perceptual.Safdar2017PqLms
+  public static double[] colorimetry.spaces.perceptual.Safdar2017PqLms.decode(double[])
+  public static double[] colorimetry.spaces.perceptual.Safdar2017PqLms.encode(double[])
+  public static double[] colorimetry.spaces.perceptual.Safdar2017PqLms.lmsOf(double[])
+  public static double[] colorimetry.spaces.perceptual.Safdar2017PqLms.xyzOf(double[])
+  public static double[][] colorimetry.spaces.perceptual.Safdar2017PqLms.opponentMatrix(double[])
+public final class colorimetry.spaces.perceptual.Xyb extends colorimetry.spaces.perceptual.LmsOpponentSpace
+  public static final colorimetry.spaces.perceptual.Xyb colorimetry.spaces.perceptual.Xyb.INSTANCE
+public final class colorimetry.spaces.rgb.Aces2065 extends colorimetry.spaces.rgb.SceneLinearRgbSpace
+  public static final colorimetry.spaces.rgb.Aces2065 colorimetry.spaces.rgb.Aces2065.INSTANCE
+public final class colorimetry.spaces.rgb.AcesCg extends colorimetry.spaces.rgb.SceneLinearRgbSpace
+  public static final colorimetry.spaces.rgb.AcesCg colorimetry.spaces.rgb.AcesCg.INSTANCE
+public final class colorimetry.spaces.rgb.AdobeRgb extends colorimetry.spaces.rgb.RgbConversionSpace implements colorimetry.types.RgbLike
+  public colorimetry.spaces.rgb.AdobeRgb colorimetry.spaces.rgb.AdobeRgb.gamma()
+  public colorimetry.spaces.rgb.AdobeRgb colorimetry.spaces.rgb.AdobeRgb.linear()
+  public static final colorimetry.spaces.rgb.AdobeRgb colorimetry.spaces.rgb.AdobeRgb.INSTANCE
+public final class colorimetry.spaces.rgb.Bt2020 extends colorimetry.spaces.rgb.RgbConversionSpace implements colorimetry.types.RgbLike
+  public colorimetry.spaces.rgb.Bt2020 colorimetry.spaces.rgb.Bt2020.gamma()
+  public colorimetry.spaces.rgb.Bt2020 colorimetry.spaces.rgb.Bt2020.linear()
+  public double[] colorimetry.spaces.rgb.Bt2020.lumaCoefficients()
+  public static final colorimetry.spaces.rgb.Bt2020 colorimetry.spaces.rgb.Bt2020.INSTANCE
+public final class colorimetry.spaces.rgb.Bt601 extends colorimetry.spaces.rgb.RgbConversionSpace implements colorimetry.types.RgbLike
+  public colorimetry.spaces.rgb.Bt601 colorimetry.spaces.rgb.Bt601.gamma()
+  public colorimetry.spaces.rgb.Bt601 colorimetry.spaces.rgb.Bt601.linear()
+  public double[] colorimetry.spaces.rgb.Bt601.lumaCoefficients()
+  public static final colorimetry.spaces.rgb.Bt601 colorimetry.spaces.rgb.Bt601.INSTANCE
+public final class colorimetry.spaces.rgb.Bt709 extends colorimetry.spaces.rgb.RgbConversionSpace implements colorimetry.types.RgbLike
+  public colorimetry.spaces.rgb.Bt709 colorimetry.spaces.rgb.Bt709.gamma()
+  public colorimetry.spaces.rgb.Bt709 colorimetry.spaces.rgb.Bt709.linear()
+  public double[] colorimetry.spaces.rgb.Bt709.lumaCoefficients()
+  public static final colorimetry.spaces.rgb.Bt709 colorimetry.spaces.rgb.Bt709.INSTANCE
+public final class colorimetry.spaces.rgb.Cmy extends colorimetry.types.AbstractColorSpace
+  protected double[] colorimetry.spaces.rgb.Cmy.convertFromParent(double[])
+  protected double[] colorimetry.spaces.rgb.Cmy.convertToParent(double[])
+  public static colorimetry.spaces.rgb.Cmy colorimetry.spaces.rgb.Cmy.of(colorimetry.types.RgbLike)
+  public static final colorimetry.spaces.rgb.Cmy colorimetry.spaces.rgb.Cmy.INSTANCE
+public final class colorimetry.spaces.rgb.Cmyk extends colorimetry.types.AbstractColorSpace
+  protected double[] colorimetry.spaces.rgb.Cmyk.convertFromParent(double[])
+  protected double[] colorimetry.spaces.rgb.Cmyk.convertToParent(double[])
+  public static final colorimetry.spaces.rgb.Cmyk colorimetry.spaces.rgb.Cmyk.INSTANCE
+public final class colorimetry.spaces.rgb.DaVinciWideGamut extends colorimetry.spaces.rgb.SceneLinearRgbSpace
+  public static final colorimetry.spaces.rgb.DaVinciWideGamut colorimetry.spaces.rgb.DaVinciWideGamut.INSTANCE
+public final class colorimetry.spaces.rgb.DciP3 extends colorimetry.spaces.rgb.RgbConversionSpace implements colorimetry.types.RgbLike
+  public colorimetry.spaces.rgb.DciP3 colorimetry.spaces.rgb.DciP3.gamma()
+  public colorimetry.spaces.rgb.DciP3 colorimetry.spaces.rgb.DciP3.linear()
+  public static final colorimetry.spaces.rgb.DciP3 colorimetry.spaces.rgb.DciP3.INSTANCE
+public final class colorimetry.spaces.rgb.DisplayP3 extends colorimetry.spaces.rgb.RgbConversionSpace implements colorimetry.types.RgbLike
+  public colorimetry.spaces.rgb.DisplayP3 colorimetry.spaces.rgb.DisplayP3.gamma()
+  public colorimetry.spaces.rgb.DisplayP3 colorimetry.spaces.rgb.DisplayP3.linear()
+  public static final colorimetry.spaces.rgb.DisplayP3 colorimetry.spaces.rgb.DisplayP3.INSTANCE
+public final class colorimetry.spaces.rgb.EbuTech3213 extends colorimetry.spaces.rgb.RgbConversionSpace implements colorimetry.types.RgbLike
+  public colorimetry.spaces.rgb.EbuTech3213 colorimetry.spaces.rgb.EbuTech3213.gamma()
+  public colorimetry.spaces.rgb.EbuTech3213 colorimetry.spaces.rgb.EbuTech3213.linear()
+  public static final colorimetry.spaces.rgb.EbuTech3213 colorimetry.spaces.rgb.EbuTech3213.INSTANCE
+public final class colorimetry.spaces.rgb.ProPhotoRgb extends colorimetry.spaces.rgb.RgbConversionSpace implements colorimetry.types.RgbLike
+  public colorimetry.spaces.rgb.ProPhotoRgb colorimetry.spaces.rgb.ProPhotoRgb.gamma()
+  public colorimetry.spaces.rgb.ProPhotoRgb colorimetry.spaces.rgb.ProPhotoRgb.linear()
+  public static final colorimetry.spaces.rgb.ProPhotoRgb colorimetry.spaces.rgb.ProPhotoRgb.INSTANCE
+public final class colorimetry.spaces.rgb.Ryb extends colorimetry.types.AbstractColorSpace
+  protected double[] colorimetry.spaces.rgb.Ryb.convertFromParent(double[])
+  protected double[] colorimetry.spaces.rgb.Ryb.convertToParent(double[])
+  public boolean colorimetry.spaces.rgb.Ryb.isWithinBoundsFromParent(double[],double,double)
+  public static final colorimetry.spaces.rgb.Ryb colorimetry.spaces.rgb.Ryb.INSTANCE
+public final class colorimetry.spaces.rgb.Smpte240m extends colorimetry.spaces.rgb.RgbConversionSpace implements colorimetry.types.RgbLike
+  public colorimetry.spaces.rgb.Smpte240m colorimetry.spaces.rgb.Smpte240m.gamma()
+  public colorimetry.spaces.rgb.SmpteC colorimetry.spaces.rgb.Smpte240m.linear()
+  public double[] colorimetry.spaces.rgb.Smpte240m.lumaCoefficients()
+  public static final colorimetry.spaces.rgb.Smpte240m colorimetry.spaces.rgb.Smpte240m.INSTANCE
+public final class colorimetry.spaces.rgb.SmpteC extends colorimetry.spaces.rgb.RgbConversionSpace implements colorimetry.types.RgbLike
+  public colorimetry.spaces.rgb.SmpteC colorimetry.spaces.rgb.SmpteC.gamma()
+  public colorimetry.spaces.rgb.SmpteC colorimetry.spaces.rgb.SmpteC.linear()
+  public double[] colorimetry.spaces.rgb.SmpteC.lumaCoefficients()
+  public static final colorimetry.spaces.rgb.SmpteC colorimetry.spaces.rgb.SmpteC.INSTANCE
+public final class colorimetry.spaces.xyz.Xyy extends colorimetry.types.AbstractColorSpace
+  protected double[] colorimetry.spaces.xyz.Xyy.convertFromParent(double[])
+  protected double[] colorimetry.spaces.xyz.Xyy.convertToParent(double[])
+  public static colorimetry.spaces.xyz.Xyy colorimetry.spaces.xyz.Xyy.of(colorimetry.types.XyzLike)
+  public static final colorimetry.spaces.xyz.Xyy colorimetry.spaces.xyz.Xyy.INSTANCE
+public final class colorimetry.spaces.xyz.XyzD50 extends colorimetry.spaces.xyz.AdaptedXyzSpace
+  public static final colorimetry.spaces.xyz.XyzD50 colorimetry.spaces.xyz.XyzD50.INSTANCE
+public final class colorimetry.spaces.xyz.XyzD60 extends colorimetry.spaces.xyz.AdaptedXyzSpace
+  public static final colorimetry.spaces.xyz.XyzD60 colorimetry.spaces.xyz.XyzD60.INSTANCE
+public final class colorimetry.spaces.xyz.XyzD65 extends colorimetry.spaces.xyz.AdaptedXyzSpace
+  public static final colorimetry.spaces.xyz.XyzD65 colorimetry.spaces.xyz.XyzD65.INSTANCE
+public final class colorimetry.spaces.xyz.XyzDci extends colorimetry.spaces.xyz.AdaptedXyzSpace
+  public static final colorimetry.spaces.xyz.XyzDci colorimetry.spaces.xyz.XyzDci.INSTANCE
+public final class colorimetry.spaces.xyz.XyzE extends colorimetry.types.AbstractColorSpace
+  protected double[] colorimetry.spaces.xyz.XyzE.convertFromParent(double[])
+  protected double[] colorimetry.spaces.xyz.XyzE.convertToParent(double[])
+  public static final colorimetry.spaces.xyz.XyzE colorimetry.spaces.xyz.XyzE.INSTANCE
+public abstract class colorimetry.types.AbstractColorSpace implements colorimetry.ColorSpace
+  protected abstract double[] colorimetry.types.AbstractColorSpace.convertFromParent(double[])
+  protected abstract double[] colorimetry.types.AbstractColorSpace.convertToParent(double[])
+  protected colorimetry.types.AbstractColorSpace(java.lang.String,colorimetry.ColorSpace,colorimetry.ColorSpace,java.lang.Class<? extends colorimetry.ColorSpace>,colorimetry.types.ChannelLayout)
+  protected colorimetry.types.AbstractColorSpace(java.lang.String,colorimetry.ColorSpace,colorimetry.types.ChannelLayout)
+  protected final colorimetry.types.ChannelLayout colorimetry.types.AbstractColorSpace.layout()
+  protected final double[] colorimetry.types.AbstractColorSpace.parentToUnit(double[])
+  protected final double[] colorimetry.types.AbstractColorSpace.unitToParent(double[])
+  protected static final boolean colorimetry.types.AbstractColorSpace.isBlack(double,double)
+  protected static final boolean colorimetry.types.AbstractColorSpace.isLightnessExtreme(double)
+  protected static final boolean colorimetry.types.AbstractColorSpace.isWhite(double,double)
+  protected static final double colorimetry.types.AbstractColorSpace.LIGHTNESS_EPSILON
+  public final boolean colorimetry.types.AbstractColorSpace.hasRadialChannel()
+  public final boolean colorimetry.types.AbstractColorSpace.isBounded()
+  public final boolean colorimetry.types.AbstractColorSpace.isBoxWithinParentGamut()
+  public final boolean colorimetry.types.AbstractColorSpace.isChannelBounded(int)
+  public final boolean colorimetry.types.AbstractColorSpace.isCylindrical()
+  public final boolean colorimetry.types.AbstractColorSpace.isRangeNominal(int)
+  public final boolean colorimetry.types.AbstractColorSpace.isWithinBounds(double[],double,double)
+  public final boolean colorimetry.types.AbstractColorSpace.isWithinGamut(double[],double,double)
+  public final boolean colorimetry.types.AbstractColorSpace.isWithinParentGamut(double[],double,double)
+  public final boolean colorimetry.types.AbstractColorSpace.isZeroOnAchromaticAxis(int)
+  public final colorimetry.ChannelRole colorimetry.types.AbstractColorSpace.channelRole(int)
+  public final colorimetry.ColorSpace colorimetry.types.AbstractColorSpace.parentSpace()
+  public final double colorimetry.types.AbstractColorSpace.componentMax(int)
+  public final double colorimetry.types.AbstractColorSpace.componentMin(int)
+  public final double colorimetry.types.AbstractColorSpace.formatRaw(double)
+  public final double[] colorimetry.types.AbstractColorSpace.clipToBounds(double[])
+  public final double[] colorimetry.types.AbstractColorSpace.denormalize(double[])
+  public final double[] colorimetry.types.AbstractColorSpace.fromParent(double[])
+  public final double[] colorimetry.types.AbstractColorSpace.normalize(double[])
+  public final double[] colorimetry.types.AbstractColorSpace.toParent(double[])
+  public final int colorimetry.types.AbstractColorSpace.componentCount()
+  public final int colorimetry.types.AbstractColorSpace.hueChannel()
+  public final int colorimetry.types.AbstractColorSpace.radialChannel()
+  public final java.lang.Class<? extends colorimetry.ColorSpace> colorimetry.types.AbstractColorSpace.acceptedParentType()
+  public final java.lang.String colorimetry.types.AbstractColorSpace.componentName(int,boolean)
+  public final java.lang.String colorimetry.types.AbstractColorSpace.displayName()
+public final class colorimetry.types.Channel
+  public boolean colorimetry.types.Channel.equals(java.lang.Object)
+  public boolean colorimetry.types.Channel.isBounded()
+  public boolean colorimetry.types.Channel.isRangeNominal()
+  public boolean colorimetry.types.Channel.isRounded()
+  public boolean colorimetry.types.Channel.isZeroOnAchromaticAxis()
+  public colorimetry.ChannelRole colorimetry.types.Channel.role()
+  public colorimetry.types.Channel colorimetry.types.Channel.withBound()
+  public colorimetry.types.Channel colorimetry.types.Channel.withNominalRange()
+  public colorimetry.types.Channel colorimetry.types.Channel.withRole(colorimetry.ChannelRole)
+  public colorimetry.types.Channel colorimetry.types.Channel.withRounding()
+  public colorimetry.types.Channel colorimetry.types.Channel.withShortName(java.lang.String)
+  public colorimetry.types.Channel colorimetry.types.Channel.withZeroOnAchromaticAxis()
+  public double colorimetry.types.Channel.max()
+  public double colorimetry.types.Channel.min()
+  public int colorimetry.types.Channel.hashCode()
+  public java.lang.String colorimetry.types.Channel.name()
+  public java.lang.String colorimetry.types.Channel.shortName()
+  public java.lang.String colorimetry.types.Channel.toString()
+  public static colorimetry.types.Channel colorimetry.types.Channel.of(java.lang.String,double,double)
+public final class colorimetry.types.ChannelLayout
+  public boolean colorimetry.types.ChannelLayout.equals(java.lang.Object)
+  public boolean colorimetry.types.ChannelLayout.hasRadialChannel()
+  public boolean colorimetry.types.ChannelLayout.isBounded()
+  public boolean colorimetry.types.ChannelLayout.isBoxWithinParentBounds()
+  public boolean colorimetry.types.ChannelLayout.isChannelBounded(int)
+  public boolean colorimetry.types.ChannelLayout.isCylindrical()
+  public boolean colorimetry.types.ChannelLayout.isRangeNominal(int)
+  public boolean colorimetry.types.ChannelLayout.isZeroOnAchromaticAxis(int)
+  public boolean colorimetry.types.ChannelLayout.rounds()
+  public colorimetry.ChannelRole colorimetry.types.ChannelLayout.role(int)
+  public colorimetry.types.Channel colorimetry.types.ChannelLayout.channel(int)
+  public colorimetry.types.ChannelLayout colorimetry.types.ChannelLayout.withBoxWithinParentBounds()
+  public double colorimetry.types.ChannelLayout.max(int)
+  public double colorimetry.types.ChannelLayout.min(int)
+  public int colorimetry.types.ChannelLayout.channelWithRole(colorimetry.ChannelRole)
+  public int colorimetry.types.ChannelLayout.count()
+  public int colorimetry.types.ChannelLayout.hashCode()
+  public int colorimetry.types.ChannelLayout.hueChannel()
+  public int colorimetry.types.ChannelLayout.radialChannel()
+  public java.lang.String colorimetry.types.ChannelLayout.name(int)
+  public java.lang.String colorimetry.types.ChannelLayout.shortName(int)
+  public java.lang.String colorimetry.types.ChannelLayout.toString()
+  public static colorimetry.types.ChannelLayout colorimetry.types.ChannelLayout.of(colorimetry.types.Channel...)
+public abstract interface colorimetry.types.LabLike extends colorimetry.ColorSpace
+  public abstract double colorimetry.types.LabLike.chromaExtent()
+  public abstract double colorimetry.types.LabLike.magnitudeExtent()
+public abstract class colorimetry.types.PolarLabSpace extends colorimetry.types.AbstractColorSpace
+  protected colorimetry.types.PolarLabSpace(java.lang.String,colorimetry.types.LabLike,colorimetry.types.LabLike,java.lang.String[])
+  protected final double[] colorimetry.types.PolarLabSpace.convertFromParent(double[])
+  protected final double[] colorimetry.types.PolarLabSpace.convertToParent(double[])
+public abstract interface colorimetry.types.RgbLike extends colorimetry.ColorSpace
+  public abstract colorimetry.types.RgbLike colorimetry.types.RgbLike.gamma()
+  public abstract colorimetry.types.RgbLike colorimetry.types.RgbLike.linear()
+  public default boolean colorimetry.types.RgbLike.isBounded()
+  public default double[] colorimetry.types.RgbLike.lumaCoefficients()
+  public default double[][] colorimetry.types.RgbLike.linearMatrix()
+public abstract interface colorimetry.types.XyzLike extends colorimetry.ColorSpace
+  public abstract double[] colorimetry.types.XyzLike.referenceWhite()
+  public default double[] colorimetry.types.XyzLike.whiteChromaticity()
+public final class colorimetry.value.ColorValue
+  public colorimetry.ColorSpace colorimetry.value.ColorValue.getSpace()
+  public colorimetry.ValidationMode colorimetry.value.ColorValue.mode()
+  public colorimetry.value.ColorValue colorimetry.value.ColorValue.lerp(colorimetry.value.ColorValue,double)
+  public colorimetry.value.ColorValue colorimetry.value.ColorValue.to(colorimetry.ColorSpace)
+  public colorimetry.value.ColorValue colorimetry.value.ColorValue.toGrayscale(colorimetry.Grayscale)
+  public colorimetry.value.ColorValue colorimetry.value.ColorValue.withMode(colorimetry.ValidationMode)
+  public double colorimetry.value.ColorValue.alpha()
+  public double colorimetry.value.ColorValue.distance(colorimetry.value.ColorValue,colorimetry.DistanceMetric)
+  public double colorimetry.value.ColorValue.get(int)
+  public double colorimetry.value.ColorValue.getNormalized(int)
+  public double[] colorimetry.value.ColorValue.get()
+  public double[] colorimetry.value.ColorValue.getNormalized()
+  public java.lang.String colorimetry.value.ColorValue.toString()
+  public static colorimetry.value.ColorValue colorimetry.value.ColorValue.of(colorimetry.ColorSpace,double...)
+  public static colorimetry.value.ColorValue colorimetry.value.ColorValue.of(colorimetry.ColorSpace,double[],double)
+  public static colorimetry.value.ColorValue colorimetry.value.ColorValue.of(colorimetry.ValidationMode,colorimetry.ColorSpace,double...)
+  public static colorimetry.value.ColorValue colorimetry.value.ColorValue.of(colorimetry.ValidationMode,colorimetry.ColorSpace,double[],double)
+  public static colorimetry.value.ColorValue colorimetry.value.ColorValue.ofNormalized(colorimetry.ColorSpace,double...)
+  public static colorimetry.value.ColorValue colorimetry.value.ColorValue.ofNormalized(colorimetry.ColorSpace,double[],double)
+  public static colorimetry.value.ColorValue colorimetry.value.ColorValue.ofNormalized(colorimetry.ValidationMode,colorimetry.ColorSpace,double...)
+  public static colorimetry.value.ColorValue colorimetry.value.ColorValue.ofNormalized(colorimetry.ValidationMode,colorimetry.ColorSpace,double[],double)
+  public static final double colorimetry.value.ColorValue.ALPHA_MAX
+  public static final double colorimetry.value.ColorValue.ALPHA_MIN
+  public static final java.lang.String colorimetry.value.ColorValue.ALPHA_LABEL

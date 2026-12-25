@@ -73,6 +73,9 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `HctReferenceTests` (package `colorimetry.spaces.cam`` | HCT matches the tests of material-color-utilities. |
 | `TransferCurveContinuityTests` (package `colorimetry.spaces.rgb`` | The BT.709 curve's segments meet in value and slope. |
 | `GoldenConversionTests` | Every snapshot space gives the bits of the golden snapshot and its later entries, conversions, metadata and channel roles included. |
+| `CodeStyleTests` | No braced body in `src/main` or `src/test` shares the line of its declaration or condition, except an empty body. Reads the sources as text and names each file and line. |
+| `PackageCycleTests` | The packages of `src/main` have no dependency cycle, read from imports and qualified names. Names the file and line of each dependency that closes a cycle. |
+| `PublicApiTests` | The public API equals the baseline of the last release (below). Names the baseline line of each removed or changed element and the source line of each new one. |
 
 Unit test classes end in `Tests`. Test programs end in `Test` and are not run by `mvn test`.
 
@@ -103,6 +106,13 @@ mvn exec:java -Dexec.mainClass=colorimetry_test.utils.GoldenConversionSnapshot -
 The command writes `CHANGED` with the new hashes and `ADDED` from the code, and stops if a line differs from the state before the release without a reason.
 
 When the test fails, it names every line that differs. To see the values of one line, run the same command with `-Dexec.args="dump OPERATION SOURCE TARGET"` (names with spaces in single quotes, as in `dump convert 'CIE XYZ D65' HSB`; target `-` for `samples`, `metadata`, `channelRoles`, `normalize`, `denormalize`, `denormalizeOfNormalize` and `formatRaw`) on both versions and compare the output.
+
+The public API baseline, `src/test/resources/api/public-api.txt`, has one line per public type, with its supertypes, then one line per public or protected constructor, method and field the type declares, indented by two spaces and sorted. Each line is the element's reflective generic string. A change to the API is made on purpose: the commit that makes it regenerates the baseline, as golden entries are, and each release regenerates it with its version in the header:
+
+```shell
+mvn test-compile
+mvn exec:java -Dexec.mainClass=colorimetry_test.utils.PublicApi -Dexec.args="src/test/resources/api/public-api.txt 3.3.0"
+```
 
 ## ColorSpaceAtlasTest
 
