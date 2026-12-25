@@ -228,25 +228,26 @@ All are defined on gamma-encoded RGB and accept any `RgbLike` parent. The defaul
 | HSI | H, S [0, 100], I [0, 100] | Yes | Library-defined after Gonzalez and Woods, Digital Image Processing, 1992 |
 | HCB | H, C [0, 100], B [0, 100] | Yes | Library-defined: HSB with raw chroma |
 | HCL | H, C [0, 100], L [0, 100] | Yes | Library-defined: HSL with raw chroma |
-| HCY | H, C [0, 100], L [0, 100] | Yes | Library-defined: raw chroma and the parent's luma |
+| HCY | H, C [0, 100], L [0, 100] | Yes | Shapran, Colour space viewer (code, 2011-2013, GPL-3), mainwindow.cpp, `rgb_to_hcy` and `hcy_to_rgba` |
 | HWB | H, W [0, 100], B [0, 100] | Yes | Smith, 1996; CSS Color 4, section 8.1 |
 | HSP | H, S [0, 100], PB [0, 100] | Yes | Finley, HSP Color Model, P = sqrt(0.299 R² + 0.587 G² + 0.114 B²) |
 
 </div>
 
-HSP keeps Finley's weights whatever its parent, since they are the model's definition. HCY reads its parent's `lumaCoefficients()`. HCY's third channel is the luma, the Y of the model's name. HSP's third channel is Finley's perceived brightness, P.
+HSP keeps Finley's weights whatever its parent, since they are the model's definition. HCY reads its parent's `lumaCoefficients()`: Shapran fixes BT.601's 0.299, 0.587 and 0.114, the luma of the default parent, and another parent uses its own. Shapran's code is HCY's only source; no paper on it was found. HCY's third channel is the luma, the Y of the model's name. HSP's third channel is Finley's perceived brightness, P.
 
-The box of HCB, HCL, HCY, HSI and HSP is larger than their parent's gamut: a value inside every channel's range can be no color. HCB needs C <= B, HCL needs C <= 2 min(L, 100 - L), HCY's limit depends on the hue and the luma, and HSI's and HSP's saturation is not relative to the largest one at that hue and intensity or brightness. On a 21-point grid over each box, the share outside the gamut is:
+HCY's chroma is max - min divided by its largest value at the hue and luma: Y / Y_peak below Y_peak, the luma of the color of largest chroma at that hue, and (1 - Y) / (1 - Y_peak) above it. Chroma 100 is the boundary of the RGB cube at every hue and luma, so HCY's box is the gamut. RGB (0.6, 0.4, 0.4) has Y = 45.98 and chroma 25.95, where max - min is 20.
+
+The box of HCB, HCL, HSI and HSP is larger than their parent's gamut: a value inside every channel's range can be no color. HCB needs C <= B, HCL needs C <= 2 min(L, 100 - L), and HSI's and HSP's saturation is not relative to the largest one at that hue and intensity or brightness. On a 21-point grid over each box, the share outside the gamut is:
 
 | Space | Share of the box outside the gamut |
 |-------|------------------------------------|
 | HSI | 32.19% |
 | HCB | 47.62% |
 | HCL | 49.89% |
-| HCY | 52.15% |
 | HSP | 22.36% |
 
-`ERROR` rejects such a value and `RESOLVE` brings it into the gamut at the same hue: HCB (127.25, 7.47, 6.08), which is sRGB (-3.54, 15.50, -1.24), resolves to (127.25, 6.08, 6.08). HSB, HSL and HWB declare their box within the parent's box, so their validation is the box check. See [Gamut of a space](ARCHITECTURE.md#gamut-of-a-space).
+`ERROR` rejects such a value and `RESOLVE` brings it into the gamut at the same hue: HCB (127.25, 7.47, 6.08), which is sRGB (-3.54, 15.50, -1.24), resolves to (127.25, 6.08, 6.08). HSB, HSL, HCY and HWB declare their box within the parent's box, so their validation is the box check. See [Gamut of a space](ARCHITECTURE.md#gamut-of-a-space).
 
 ## CIE perceptual
 
@@ -326,7 +327,6 @@ These models have no verified source. Their formulas, as implemented, are the de
 |-------|-----------------------|-------|
 | HCB (hue, chroma, brightness; also called HCV) | Hue of the hexcone, C = max - min, B = max, on unit RGB | Derived from HSB by exposing the raw chroma. |
 | HCL (hue, chroma, lightness) | Hue of the hexcone, C = max - min, L = (max + min) / 2 | Derived from HSL by exposing the raw chroma. It is not the HCL of Sarifuddin and Missaoui (2005), nor the polar CIE Luv that some tools call HCL. |
-| HCY (hue, chroma, luma) | Hue of the hexcone, C = max - min, Y = the parent's luma of the encoded channels | The name follows Shapran's HCY (2009), which was not found. |
 | HSI (hue, saturation, intensity) | I = (R + G + B) / 3, S = 1 - min / I, hue by atan2 of the opponent axes | As in Gonzalez and Woods (1992), not checked against the book. |
 | CMY | The complement of unit RGB | |
 | CMYK | K = min(C, M, Y), and C, M and Y rescaled by 1 - K, from CMY | It is not a printing model or an ICC profile. |

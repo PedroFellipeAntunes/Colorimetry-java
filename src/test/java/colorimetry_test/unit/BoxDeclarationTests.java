@@ -3,7 +3,6 @@ package colorimetry_test.unit;
 import colorimetry.ColorSpace;
 import colorimetry.spaces.hue.Hcb;
 import colorimetry.spaces.hue.Hcl;
-import colorimetry.spaces.hue.Hcy;
 import colorimetry.spaces.hue.Hsi;
 import colorimetry.spaces.hue.Hsp;
 import colorimetry_test.utils.BoxGrid;
@@ -25,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * parent variant that has it, every point of an 11-point grid over the box,
  * corners and edges included, converts into the parent's gamut.
  *
- * HCB, HCL, HCY, HSI and HSP do not have it, and the same grid finds points
+ * HCB, HCL, HSI and HSP do not have it, and the same grid finds points
  * of their box outside the parent's gamut: the check would catch the
  * declaration made by mistake.
  */
@@ -57,7 +56,7 @@ class BoxDeclarationTests {
      * @return the spaces whose box is larger than the parent's gamut
      */
     static Stream<Named<ColorSpace>> largerBoxes() {
-        return TestSpaces.spaces(Arrays.<ColorSpace>asList(Hcb.INSTANCE, Hcl.INSTANCE, Hcy.INSTANCE, Hsi.INSTANCE, Hsp.INSTANCE));
+        return TestSpaces.spaces(Arrays.<ColorSpace>asList(Hcb.INSTANCE, Hcl.INSTANCE, Hsi.INSTANCE, Hsp.INSTANCE));
     }
 
     @ParameterizedTest(name = "{0}")

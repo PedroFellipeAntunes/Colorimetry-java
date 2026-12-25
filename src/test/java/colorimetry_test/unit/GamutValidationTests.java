@@ -4,7 +4,6 @@ import colorimetry.ColorSpace;
 import colorimetry.ValidationMode;
 import colorimetry.spaces.hue.Hcb;
 import colorimetry.spaces.hue.Hcl;
-import colorimetry.spaces.hue.Hcy;
 import colorimetry.spaces.hue.Hsb;
 import colorimetry.spaces.hue.Hsi;
 import colorimetry.spaces.hue.Hsp;
@@ -37,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * parent's gamut. ERROR rejects HCB (127.25, 7.47, 6.08), sRGB
  * (-3.54, 15.50, -1.24), naming the parent.
  *
- * For HCB, HCL, HCY, HSI and HSP, on the golden samples and a 21-point grid
+ * For HCB, HCL, HSI and HSP, on the golden samples and a 21-point grid
  * over the box: every RESOLVE result of finite input is in the gamut, ERROR
  * rejects every value of the box outside it, a value in the gamut is
  * returned as it is, and RESOLVE keeps the hue of a chromatic result. Fixed
@@ -71,7 +70,7 @@ class GamutValidationTests {
      * @return the spaces whose box is larger than the parent's gamut
      */
     static Stream<Named<ColorSpace>> largerBoxes() {
-        return TestSpaces.spaces(Arrays.<ColorSpace>asList(Hcb.INSTANCE, Hcl.INSTANCE, Hcy.INSTANCE, Hsi.INSTANCE, Hsp.INSTANCE));
+        return TestSpaces.spaces(Arrays.<ColorSpace>asList(Hcb.INSTANCE, Hcl.INSTANCE, Hsi.INSTANCE, Hsp.INSTANCE));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -118,7 +117,6 @@ class GamutValidationTests {
             resolveCase(Hcb.INSTANCE, new double[] {127.25, 7.47, 6.08}, new double[] {127.25, 6.08, 6.08}),
             resolveCase(Hcb.INSTANCE, new double[] {200.0, 80.0, 30.0}, new double[] {200.0, 30.0, 30.0}),
             resolveCase(Hcl.INSTANCE, new double[] {200.0, 80.0, 30.0}, new double[] {200.0, 60.0, 30.0}),
-            resolveCase(Hcy.INSTANCE, new double[] {120.0, 60.0, 95.0}, new double[] {120.0, 12.1065, 95.0}),
             resolveCase(Hsi.INSTANCE, new double[] {120.0, 60.0, 95.0}, new double[] {120.0, 2.6316, 95.0}),
             resolveCase(Hsp.INSTANCE, new double[] {120.0, 60.0, 95.0}, new double[] {120.0, 12.5973, 95.0}),
             resolveCase(Hsi.INSTANCE, new double[] {30.0, 100.0, 100.0}, new double[] {0.0, 0.0, 100.0}));

@@ -42,7 +42,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `WhitePointTests` | RGB white maps to the parent's white with exact inverse matrices, and white is neutral in CIE Lab and Oklab. |
 | `TransferCurveTests` | Every encoded RGB curve round-trips values outside [0, 1]. |
 | `ValidationTests` | `RESOLVE` clips into the gamut and wraps the hue, and `ERROR` rejects channels out of range. |
-| `GamutValidationTests` | Validation of HCB, HCL, HCY, HSI and HSP follows their gamut, not only their box. |
+| `GamutValidationTests` | Validation of HCB, HCL, HSI and HSP follows their gamut, not only their box. |
 | `BoxDeclarationTests` | Every space that declares its box within its parent's gamut converts its whole box into that gamut. |
 | `BoundedPathTests` | Only the steps on a path's bounded start or bounded end apply their bound. |
 | `LumaTests` | `lumaCoefficients()` sums to 1 and is the published or derived weights. |
