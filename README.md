@@ -40,7 +40,7 @@ Clone the repository and install it locally:
 ```shell
 git clone https://github.com/PedroFellipeAntunes/Colorimetry-java.git
 cd Colorimetry-java
-mvn install
+./mvnw install
 ```
 
 Colorimetry requires Java 11 or later.

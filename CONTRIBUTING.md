@@ -8,6 +8,7 @@
 - [Adding a color space](#adding-a-color-space)
 - [Adding a grayscale method](#adding-a-grayscale-method)
 - [Pull requests](#pull-requests)
+- [Releasing](#releasing)
 - [Further reading](#further-reading)
 
 ## Reporting bugs
@@ -28,10 +29,10 @@ Open an issue that describes the use case before writing code. For a new color s
 ```shell
 git clone https://github.com/PedroFellipeAntunes/Colorimetry-java.git
 cd Colorimetry-java
-mvn compile
+./mvnw compile
 ```
 
-The build requires Java 11 or later.
+The build requires Java 11 or later. The Maven Wrapper (`mvnw`, `mvnw.cmd`) downloads the Maven version the project pins, 3.9.16, so local builds and JitPack use the same one.
 
 ## Adding a color space
 
@@ -60,6 +61,14 @@ The build requires Java 11 or later.
 - Run the test programs that cover what you changed, and check their output before submitting (see [Adding a color space](#adding-a-color-space) or [Adding a grayscale method](#adding-a-grayscale-method)).
 - If the change can affect speed or allocation (conversion code, a space's math, gamut mapping), run the benchmarks before and after the change on the same machine, one case per JVM with `--per-case` (see [Reading and comparing benchmark results](docs/TESTING.md#reading-and-comparing-benchmark-results)). Put both results in the PR description, and do not commit them.
 - Describe what was changed and why in the PR description.
+
+## Releasing
+
+1. Set the version in `pom.xml`.
+2. Check that the release's golden entries file, `src/test/resources/golden/entries-X.Y.Z.txt`, holds every changed, added and removed line with its reason, and that the release is the last of `GoldenConversionSnapshot.ENTRY_RELEASES` (the golden snapshot is described under [Unit tests](docs/TESTING.md#unit-tests)).
+3. Run `./mvnw clean install` on JDK 11. It runs the tests and builds the Javadoc. JitPack builds with `-DskipTests` (see `jitpack.yml`), so this is the only run of the tests before the release is published.
+4. Tag the commit `vX.Y.Z` and push the tag: `git tag vX.Y.Z`, then `git push origin vX.Y.Z`.
+5. Check the JitPack build log at `https://jitpack.io/com/github/PedroFellipeAntunes/Colorimetry-java/vX.Y.Z/build.log`.
 
 ## Further reading
 
