@@ -1,5 +1,6 @@
 package colorimetry_test.unit;
 
+import colorimetry.ChannelRole;
 import colorimetry.ColorSpace;
 import colorimetry.engine.ColorConverter;
 import colorimetry.registry.ColorSpaceRegistry;
@@ -20,9 +21,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -34,8 +38,8 @@ import static org.junit.jupiter.api.Assertions.fail;
  * space must reach the XyzE root without loops, have a registered parent,
  * and have a unique display name. Every RgbLike space must have consistent,
  * registered linear() and gamma() variants. Every cylindrical space must
- * have hue and radial channels that are distinct channels of the space. HWB
- * has a hue and no radial channel, and the MSH radial channel is the
+ * have hue and radial channels that are distinct channels of the space. A
+ * space with a whiteness channel (HWB) has a hue and no radial channel, and the MSH radial channel is the
  * saturation, 0 for a gray.
  *
  * New spaces are covered automatically once registered.
@@ -139,11 +143,23 @@ class HierarchyTests {
     // Whiteness and blackness are not the distance from the achromatic axis
     @Test
     void hwbHasHueAndNoRadialChannel() {
-        ColorSpace hwb = TestSpaces.registered(s -> s.displayName().equals("HWB")).findFirst().get().getPayload();
+        List<ColorSpace> whiteness = TestSpaces.registered(HierarchyTests::hasWhiteness).map(Named::getPayload).collect(Collectors.toList());
 
-        assertTrue(hwb.isCylindrical(), "HWB has a hue channel");
-        assertTrue(!hwb.hasRadialChannel(), "HWB has no radial channel");
-        assertThrows(UnsupportedOperationException.class, hwb::radialChannel);
+        assertFalse(whiteness.isEmpty(), "a registered space has a whiteness channel");
+
+        for (ColorSpace space : whiteness) {
+            assertTrue(space.isCylindrical(), () -> space.displayName() + " has a hue channel");
+            assertFalse(space.hasRadialChannel(), () -> space.displayName() + " has no radial channel");
+            assertThrows(UnsupportedOperationException.class, space::radialChannel);
+        }
+    }
+
+    /**
+     * @param space a color space
+     * @return true if a channel of the space has the WHITENESS role
+     */
+    private static boolean hasWhiteness(ColorSpace space) {
+        return IntStream.range(0, space.componentCount()).anyMatch(i -> space.channelRole(i) == ChannelRole.WHITENESS);
     }
 
     @Test

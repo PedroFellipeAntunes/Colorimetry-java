@@ -2,8 +2,18 @@ package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
 import colorimetry.engine.ColorConverter;
-import colorimetry.registry.ColorSpaceRegistry;
+import colorimetry.spaces.cam.Cam02;
+import colorimetry.spaces.cam.Cam02Ucs;
+import colorimetry.spaces.cam.Cam16;
+import colorimetry.spaces.cam.Cam16Ucs;
 import colorimetry.spaces.cam.Hct;
+import colorimetry.spaces.cie.CieLab;
+import colorimetry.spaces.cie.CieLch;
+import colorimetry.spaces.cie.CieLchuv;
+import colorimetry.spaces.perceptual.JzAzBz;
+import colorimetry.spaces.perceptual.Msh;
+import colorimetry.spaces.perceptual.Oklch;
+import colorimetry.spaces.perceptual.Xyb;
 
 import org.junit.jupiter.api.Test;
 
@@ -28,6 +38,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 class CamDomainTests {
     private static final String REGRESSION_SET = "/cam/domain-regression-145.tsv";
 
+    // The spaces the regression set names, as source or target
+    private static final List<ColorSpace> SPACES = Arrays.asList(
+        Cam02.INSTANCE, Cam02Ucs.INSTANCE, Cam16.INSTANCE, Cam16Ucs.INSTANCE, Hct.INSTANCE,
+        CieLab.INSTANCE, CieLch.INSTANCE, CieLchuv.INSTANCE, JzAzBz.INSTANCE, Msh.INSTANCE, Oklch.INSTANCE, Xyb.INSTANCE);
+
     /**
      * @return lines of the regression set: source, target, raw, model
      * @throws IOException if the resource cannot be read
@@ -50,17 +65,17 @@ class CamDomainTests {
     }
 
     /**
-     * @param name display name of a registered space
-     * @return the space
+     * @param name display name as the regression set writes it
+     * @return the space of that name
      */
-    private static ColorSpace byName(String name) {
-        for (ColorSpace space : ColorSpaceRegistry.INSTANCE.getEntries()) {
+    private static ColorSpace space(String name) {
+        for (ColorSpace space : SPACES) {
             if (space.displayName().equals(name)) {
                 return space;
             }
         }
 
-        throw new IllegalArgumentException("No registered space named " + name);
+        throw new IllegalArgumentException("The regression set names an unlisted space: " + name);
     }
 
     /**
@@ -97,8 +112,8 @@ class CamDomainTests {
 
         assertEquals(145, rows.size(), "entries");
         for (String[] row : rows) {
-            ColorSpace source = byName(row[0]);
-            ColorSpace target = byName(row[1]);
+            ColorSpace source = space(row[0]);
+            ColorSpace target = space(row[1]);
             double[] raw = parse(row[2]);
             String label = row[0] + " -> " + row[1] + " " + row[2];
 
@@ -125,10 +140,8 @@ class CamDomainTests {
     void nanStaysNaN() {
         double[] nan = {Double.NaN, 0.5, 0.5};
 
-        for (String name : new String[] {"CIECAM02", "CAM16", "HCT"}) {
-            ColorSpace space = byName(name);
-
-            assertEquals(true, hasNaN(space.fromParent(nan.clone())), name);
+        for (ColorSpace space : new ColorSpace[] {Cam02.INSTANCE, Cam16.INSTANCE, Hct.INSTANCE}) {
+            assertEquals(true, hasNaN(space.fromParent(nan.clone())), space.displayName());
         }
     }
 }
