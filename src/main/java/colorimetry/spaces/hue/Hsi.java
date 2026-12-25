@@ -8,11 +8,21 @@ import colorimetry.types.RgbLike;
 /**
  * HSI (Hue, Saturation, Intensity) color space descriptor.
  *
- * Library-defined after R. Gonzalez and R. Woods, "Digital Image
- * Processing", Addison-Wesley, 1992, whose formulas were not checked against
- * the book: on unit RGB, I = (R + G + B) / 3, S = 1 - min / I, and the hue
- * the angle of the opponent vector (R - (G + B) / 2, sqrt(3) / 2 (G - B)),
- * taken by atan2.
+ * After R. Gonzalez and R. Woods, "Digital Image Processing", 2nd edition,
+ * Prentice Hall, 2002: on unit RGB, I = (R + G + B) / 3, S = 1 - min / I,
+ * and the hue the angle of the opponent vector
+ * (R - (G + B) / 2, sqrt(3) / 2 (G - B)), taken by atan2.
+ *
+ * Checked against the equations as reproduced, with citation of the book,
+ * by B. Mac Namee, "Digital Image Processing: Color Image Processing",
+ * lecture slides, 2014; the book itself was not checked. The forward
+ * equations match: atan2 of the opponent vector gives the same angle as
+ * the slides' arccos with H = 360 - theta when B is greater than G. The
+ * inverse uses the reduced sector form in all three 120 degree sectors,
+ * cos(H') / cos(60 - H') with H' the hue less 0, 120 or 240 degrees, which
+ * is consistent across the sectors. The slides print the green-blue and
+ * blue-red sectors with the hue not reduced, which does not agree with
+ * their red-green sector.
  *
  * Saturation is 0 on the achromatic axis: S = 1 - min / I, and min = I
  * when R = G = B.

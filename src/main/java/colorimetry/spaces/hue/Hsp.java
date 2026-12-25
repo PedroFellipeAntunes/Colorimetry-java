@@ -22,6 +22,14 @@ import colorimetry.types.RgbLike;
  *
  * Saturation is 0 on the achromatic axis: Finley's code sets S = 0 when
  * R = G = B, and otherwise gives HSB's saturation.
+ *
+ * Checked against the page's C code, RGBtoHSP and HSPtoRGB: the same
+ * weights, hue, saturation and brightness, and the same inverse. Values
+ * outside the ranges are handled differently by design. Finley's
+ * HSPtoRGB uses the S = 1 formulas for any S of at least 1 and neither
+ * clamps nor wraps; here a saturation above 100 is not limited, and the
+ * converter's gamut mapping brings the result into the parent's gamut.
+ * The hue is wrapped into [0, 360).
  */
 public final class Hsp extends RgbHueModel {
     public static final Hsp INSTANCE = new Hsp(Bt709.INSTANCE.gamma());

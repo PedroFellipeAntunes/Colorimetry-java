@@ -225,7 +225,7 @@ All are defined on gamma-encoded RGB and accept any `RgbLike` parent. The defaul
 |------|----------|---------|--------|
 | HSB | H, S [0, 100], B [0, 100] | Yes | Smith, Color gamut transform pairs, SIGGRAPH 1978 (which calls it HSV) |
 | HSL | H, S [0, 100], L [0, 100] | Yes | Joblove and Greenberg, SIGGRAPH 1978; CSS Color 4, section 7.1 |
-| HSI | H, S [0, 100], I [0, 100] | Yes | Library-defined after Gonzalez and Woods, Digital Image Processing, 1992 |
+| HSI | H, S [0, 100], I [0, 100] | Yes | Gonzalez and Woods, Digital Image Processing, 2nd edition, 2002, as reproduced by Mac Namee (lecture slides, 2014) |
 | HCB | H, C [0, 100], B [0, 100] | Yes | Library-defined: HSB with raw chroma |
 | HCL | H, C [0, 100], L [0, 100] | Yes | Library-defined: HSL with raw chroma |
 | HCY | H, C [0, 100], L [0, 100] | Yes | Shapran, Colour space viewer (code, 2011-2013, GPL-3), mainwindow.cpp, `rgb_to_hcy` and `hcy_to_rgba` |
@@ -234,7 +234,7 @@ All are defined on gamma-encoded RGB and accept any `RgbLike` parent. The defaul
 
 </div>
 
-HSP keeps Finley's weights whatever its parent, since they are the model's definition. HCY reads its parent's `lumaCoefficients()`: Shapran fixes BT.601's 0.299, 0.587 and 0.114, the luma of the default parent, and another parent uses its own. Shapran's code is HCY's only source; no paper on it was found. HCY's third channel is the luma, the Y of the model's name. HSP's third channel is Finley's perceived brightness, P.
+HSP keeps Finley's weights whatever its parent, since they are the model's definition. HSP was checked against the C code on Finley's page. Out-of-range values are handled differently by design: a saturation above 100 is not limited, and the converter's gamut mapping brings the result into the parent's gamut, while Finley's code uses the saturation 1 formulas; the hue is wrapped into [0, 360). HSI was checked against the equations as Mac Namee (2014) reproduces them, citing Gonzalez and Woods (2002); the book itself was not checked. The library's inverse uses the reduced form cos(H') / cos(60 - H'), with H' the hue less 0, 120 or 240 degrees, in all three sectors; the slides print the hue not reduced in two sectors, which does not agree with the first. HCY reads its parent's `lumaCoefficients()`: Shapran fixes BT.601's 0.299, 0.587 and 0.114, the luma of the default parent, and another parent uses its own. Shapran's code is HCY's only source; no paper on it was found. HCY's third channel is the luma, the Y of the model's name. HSP's third channel is Finley's perceived brightness, P.
 
 HCY's chroma is max - min divided by its largest value at the hue and luma: Y / Y_peak below Y_peak, the luma of the color of largest chroma at that hue, and (1 - Y) / (1 - Y_peak) above it. Chroma 100 is the boundary of the RGB cube at every hue and luma, so HCY's box is the gamut. RGB (0.6, 0.4, 0.4) has Y = 45.98 and chroma 25.95, where max - min is 20.
 
@@ -327,7 +327,6 @@ These models have no verified source. Their formulas, as implemented, are the de
 |-------|-----------------------|-------|
 | HCB (hue, chroma, brightness; also called HCV) | Hue of the hexcone, C = max - min, B = max, on unit RGB | Derived from HSB by exposing the raw chroma. |
 | HCL (hue, chroma, lightness) | Hue of the hexcone, C = max - min, L = (max + min) / 2 | Derived from HSL by exposing the raw chroma. It is not the HCL of Sarifuddin and Missaoui (2005), nor the polar CIE Luv that some tools call HCL. |
-| HSI (hue, saturation, intensity) | I = (R + G + B) / 3, S = 1 - min / I, hue by atan2 of the opponent axes | As in Gonzalez and Woods (1992), not checked against the book. |
 | CMY | The complement of unit RGB | |
 | CMYK | K = min(C, M, Y), and C, M and Y rescaled by 1 - K, from CMY | It is not a printing model or an ICC profile. |
 
