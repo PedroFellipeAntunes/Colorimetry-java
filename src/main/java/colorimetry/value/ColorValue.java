@@ -42,9 +42,11 @@ import java.util.Arrays;
  * ColorAwt).
  *
  * Each value carries a {@link ValidationMode}, chosen at creation (NONE
- * unless given). The factories validate the values with it; to, lerp and
- * toGrayscale pass it to their result, and distance and lerp use it to
- * resolve a color of another space.
+ * unless given). The factories validate the values with it against the
+ * space's gamut ({@link ColorSpace#isWithinGamut(double[], double, double)}):
+ * ERROR rejects values outside it, RESOLVE brings them into it. to, lerp
+ * and toGrayscale pass the mode to their result, and distance and lerp use
+ * it to resolve a color of another space.
  */
 public final class ColorValue {
     // Basic metadata for alpha channel used in all colorspaces

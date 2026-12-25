@@ -82,7 +82,7 @@ The class follows these rules:
 
 Where the formulas stop holding, the space follows [Domain of a conversion](ARCHITECTURE.md#domain-of-a-conversion). An input with no color is stated in the class Javadoc under "Domain of the inverse" and listed in `src/test/resources/domain/documented-nan.txt`. The formula does not clamp: mapping an out-of-gamut result is the conversion engine's job.
 
-Everything else comes from the name, the parent and the layout, through final methods: channel names and ranges, bounds, channel roles, the hue and radial channels, `normalize` and `denormalize`, `formatRaw`, and the bound checks `isWithinBounds` and `clipToBounds` that gamut handling and `RESOLVE` use.
+Everything else comes from the name, the parent and the layout, through final methods: channel names and ranges, bounds, channel roles, the hue and radial channels, `normalize` and `denormalize`, `formatRaw`, the bound checks `isWithinBounds` and `clipToBounds` that gamut handling and `RESOLVE` use, and the gamut checks `isWithinParentGamut` and `isWithinGamut` that validation uses.
 
 ## Channel layout
 
@@ -97,6 +97,8 @@ A `ChannelLayout` is one `Channel` per channel. Each channel has a range, a role
 | `withShortName(name)` | Replaces the short name derived from the full one. |
 
 `ChannelLayout.of` rejects inconsistent roles: a role twice, a radial channel without a hue, a saturation without exactly one lightness or value, and whiteness without blackness.
+
+`withBoxWithinParentBounds()`, on the layout, returns a copy that declares the box within the parent's box: every value within the bounds converts, through `toParent`, to a value within the parent's bounds, whatever parent the space accepts. Validation then stops its gamut check at the space when the parent's box is also the parent's gamut (see [Gamut of a space](ARCHITECTURE.md#gamut-of-a-space)). Declare it only where it holds by the model's construction or its source, and give the reason in the class Javadoc. HSB declares it because the hexcone gives every RGB channel between B (1 - S) and B; an RGB space's encoded variant, because its transfer curve maps [0, 1] onto [0, 1]. A model whose channels can combine past the parent's gamut does not declare it: HCB's chroma can exceed its brightness. Without the declaration the check converts to the parent, which is always correct and costs one conversion. `BoxDeclarationTests` checks every declaration on a grid over the box.
 
 ## Configurable parents
 
@@ -124,7 +126,7 @@ A space whose inverse is costly outside its gamut can override `isWithinBoundsFr
 
 ## Implementing ColorSpace directly
 
-A space can also implement `ColorSpace` directly. Its metadata methods are then written by hand, and the interface's defaults cover the rest: bounds inherited from the parent, channel roles from `isCylindrical`, `hueChannel` and `radialChannel`, `isWithinBounds`, `clipToBounds` and the midpoint. The domain rules are then the implementation's own.
+A space can also implement `ColorSpace` directly. Its metadata methods are then written by hand, and the interface's defaults cover the rest: bounds inherited from the parent, channel roles from `isCylindrical`, `hueChannel` and `radialChannel`, `isWithinBounds`, `clipToBounds`, `isWithinGamut` and the midpoint. `isBoxWithinParentGamut()` answers false unless overridden, so the gamut check goes on to the parent. The domain rules are then the implementation's own.
 
 ## Creating a grayscale method
 

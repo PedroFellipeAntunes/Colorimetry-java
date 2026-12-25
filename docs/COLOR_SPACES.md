@@ -236,6 +236,18 @@ All are defined on gamma-encoded RGB and accept any `RgbLike` parent. The defaul
 
 HSP keeps Finley's weights whatever its parent, since they are the model's definition. HCY reads its parent's `lumaCoefficients()`. HCY's third channel is the luma, the Y of the model's name. HSP's third channel is Finley's perceived brightness, P.
 
+The box of HCB, HCL, HCY, HSI and HSP is larger than their parent's gamut: a value inside every channel's range can be no color. HCB needs C <= B, HCL needs C <= 2 min(L, 100 - L), HCY's limit depends on the hue and the luma, and HSI's and HSP's saturation is not relative to the largest one at that hue and intensity or brightness. On a 21-point grid over each box, the share outside the gamut is:
+
+| Space | Share of the box outside the gamut |
+|-------|------------------------------------|
+| HSI | 32.19% |
+| HCB | 47.62% |
+| HCL | 49.89% |
+| HCY | 52.15% |
+| HSP | 22.36% |
+
+`ERROR` rejects such a value and `RESOLVE` brings it into the gamut at the same hue: HCB (127.25, 7.47, 6.08), which is sRGB (-3.54, 15.50, -1.24), resolves to (127.25, 6.08, 6.08). HSB, HSL and HWB declare their box within the parent's box, so their validation is the box check. See [Gamut of a space](ARCHITECTURE.md#gamut-of-a-space).
+
 ## CIE perceptual
 
 <div align="center">

@@ -41,7 +41,10 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `SaturationSingularityTests` | Black, white and the 254 sRGB grays, from four sources, never give non-finite values in any cylindrical space, and the radial channel is 0 at black and has one value at white. The saturation models (HSB, HSL, HSI, HCB, HCL, HCY, HSP, HSLuv, HPLuv, Okhsl, Okhsv, listed) give saturation 0 at white. |
 | `WhitePointTests` | The linear variant of every `RgbLike` space maps white to the parent's `referenceWhite()`, with an exact inverse matrix. White is neutral in CIE Lab in those spaces and in every bounded space built on them. |
 | `TransferCurveTests` | Every encoded RGB space: negative and over-range values round-trip exactly and `convertRaw` never returns NaN. |
-| `ValidationTests` | In every registered space, `RESOLVE` gives the same result as `ColorSpace.clipToBounds`, and in every cylindrical space it wraps a hue below 0 or above a full turn, also on an unbounded hue channel. `ERROR` rejects every bounded channel out of range, and an alpha out of [0, 1]. |
+| `ValidationTests` | In every registered space, `RESOLVE` gives the same result as `ColorSpace.clipToBounds` when the clipped values are in the space's gamut, and a result in the gamut otherwise, and in every cylindrical space it wraps a hue below 0 or above a full turn, also on an unbounded hue channel. `ERROR` rejects every bounded channel out of range, and an alpha out of [0, 1]. |
+| `GamutValidationTests` | `ERROR` rejects HCB (127.25, 7.47, 6.08) with a message that names sRGB. In HCB, HCL, HCY, HSI and HSP, on the golden samples and a 21-point grid over the box, every `RESOLVE` result is in the gamut, `ERROR` rejects every value of the box outside it, a value in the gamut comes back unchanged, and `RESOLVE` keeps the hue of a chromatic result; fixed `RESOLVE` results of each space. `isBoxWithinParentGamut` is derived from the layout and the parent, and a test space on top of HCB (`ScaledHcbSpace`) is checked through HCB to sRGB, declared or not. |
+| `BoxDeclarationTests` | Every registered space and parent variant whose `isBoxWithinParentGamut()` is true converts every point of an 11-point grid over its box into its parent's gamut. HCB, HCL, HCY, HSI and HSP do not declare it, and the grid finds points of their box outside the gamut. |
+| `BoundedPathTests` | Which steps of a path apply their bound: round trips from Display P3 Gamma, BT.2020 Gamma and ACEScg through XYB and ICtCp are exact, and for every ordered pair of registered spaces, converting in one go gives the same bits as converting in two parts split at the ends of the path's bounded start and bounded end. |
 | `LumaTests` | `lumaCoefficients()` sums to 1 for every `RgbLike` space, and is the published weights where the standard publishes them, otherwise the Y row of `linearMatrix()`. The luma grayscales and HCY read it, and HSP keeps Finley's weights whatever its parent. |
 | `ColorMathTests` | The helpers of `ColorMath` at fixed values, NaN, infinity and -0.0 included: matrix inversion and `matrixOf`, `xyToXyz`, the polar functions, the PQ curve with both values of m2, and `clamp`. |
 | `NameWithParentTests` | `ColorSpace.nameWithParent` gives the name alone with the default parent (compared by identity), adds the parent's display name in parentheses with another parent, and throws `IllegalArgumentException` for a null name, parent or default parent. |
@@ -455,6 +458,10 @@ Thread-safe error accumulator with deduplication and capped output.
 ### RoundTrip
 
 Round-trip measurement shared by `RoundTripTest` and `RoundTripTests`. `run()` returns a `RoundTripResult` with max/mean error, clip and exception counts, whose `tag()` categorizes it as a `RoundTripTag`: PASS, CLIP, WARN or FAIL. Holds the thresholds, so both use the same criteria.
+
+### BoxGrid
+
+Points of a space's channel box: a regular grid over every channel's range, corners and edges included. `GamutValidationTests` and `BoxDeclarationTests` sample boxes with it.
 
 ### TestSpaces
 

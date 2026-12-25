@@ -8,6 +8,7 @@ Internal design of the Colorimetry conversion engine.
 - [Domain of a conversion](#domain-of-a-conversion)
 - [Achromatic rule](#achromatic-rule)
 - [Gamut mapping](#gamut-mapping)
+- [Gamut of a space](#gamut-of-a-space)
 - [White points](#white-points)
 - [Code organization](#code-organization)
 
@@ -78,13 +79,28 @@ The rule applies at every intermediate step of a chain. A radial value below the
 
 ## Gamut mapping
 
-Gamut mapping is checked at every step, on the way up and on the way down. At each step the target space tests the result against its own channel bounds, with `isWithinBounds()` at an absolute tolerance of 1e-6 per channel. There are three outcomes:
+Gamut mapping is checked at every step whose bound applies, on the way up and on the way down. At each such step the target space tests the result against its own channel bounds, with `isWithinBounds()` at an absolute tolerance of 1e-6 per channel. There are three outcomes:
 
 | Result | Handling |
 |--------|----------|
 | In gamut | The values pass through untouched. |
 | Nearly in gamut: overshoot within 1% of the channel's range | The space's `clipToBounds()` clamps them. In a cylindrical space the hue is wrapped instead of clamped, also when the space declares it unbounded. |
 | Significantly out of gamut, in a fully bounded space (`isBounded()` is true) | `GamutMapper` bisects, as described below. |
+
+The bound of a step into a bounded space applies when every space after it on the path, up to the target, is bounded, or every space before it, back to the source and the source included, is bounded. A step into a space that is not bounded always applies its bounded channels. Otherwise the step lies between two unbounded spaces of the path, and its values pass unchecked. XYB and ICtCp are the only unbounded spaces with a bounded parent (BT.709 Linear and BT.2020 Linear), so the rule matters on the paths into and out of them:
+
+```
+Oklab → XYB
+  Oklab ──▷ CIE XYZ D65 ──▷ BT.709 Linear (not checked) ──▷ XYB
+
+Display P3 Gamma → XYB
+  Display P3 Gamma ──▷ Display P3 Linear ──▷ CIE XYZ D65 ──▷ BT.709 Linear (not checked) ──▷ XYB
+
+sRGB → XYB
+  sRGB ──▷ BT.709 Linear (checked: every space before it is bounded) ──▷ XYB
+```
+
+A color of Display P3 outside the BT.709 gamut keeps its XYB values instead of being cut on the way, so the round trip through XYB or ICtCp is exact. Every other path checks every step, as when every space on it is bounded. The rule reads only `isBounded()` along the path, and is computed once per cached chain, for both directions.
 
 `GamutMapper` bisects in the source space, the space that produced the out-of-gamut values. It searches between the out-of-gamut point and an anchor inside the destination's gamut, and checks the gamut in the destination space at each iteration. Bisection stops when the bracket is narrower than 1e-6 of each channel's range in the source space, with a cap of 64 iterations. The cap is enough for inputs up to about 1e13 ranges away. Each iteration halves the bracket, so the number of iterations is computed once from the initial width, instead of measuring the bracket at every iteration. The mapper deduces the direction (ascent with `toParent` or descent with `fromParent`) from the parent-child relation between source and destination.
 
@@ -108,7 +124,25 @@ For example, CIE Lab (60, 120, -100) maps to LCh (70.46, 63.83, 315.6), where ch
 
 In a partially bounded space only the bounded channels are clamped. In CAM16, for example, J and h are bounded and C is not. Full gamut mapping does not run there, because `isBounded()` returns false: a space is bounded when every channel is.
 
-Gamut mapping is separate from `ValidationMode`, which catches invalid user input when a color is created (for example an HSB hue of 400). Gamut mapping handles colors that are valid in one space but fall outside the gamut of another.
+Gamut mapping is separate from `ValidationMode`, which catches invalid user input when a color is created (for example an HSB hue of 400). Gamut mapping handles colors that are valid in one space but fall outside the gamut of another. Validation checks the gamut of the space itself, as the next section describes.
+
+## Gamut of a space
+
+The gamut of a bounded space is not always its box of channel bounds. HCB's chroma can exceed its brightness, for example, so HCB (127.25, 7.47, 6.08), inside every channel's range, is sRGB (-3.54, 15.50, -1.24): not a color. `ColorSpace.isWithinGamut(raw, absoluteTolerance, rangeTolerance)` is the definition:
+
+1. The values are within the space's bounds (`isWithinBounds`).
+2. `isWithinParentGamut` holds. It is true when the space or its parent is not bounded, or when `isBoxWithinParentGamut()` is true; otherwise `toParent` of the values must be in the parent's gamut, by the same definition, up the bounded ancestors.
+
+`isBoxWithinParentGamut()` says that every value within the box converts into the parent's gamut, so the check stops there. `AbstractColorSpace` derives it once: the layout declares its box within the parent's box (`ChannelLayout.withBoxWithinParentBounds()`), and the parent's box is the parent's gamut (the parent is not bounded, its own parent is absent or not bounded, or its `isBoxWithinParentGamut()` is true). The layout states a fact of the model, true for any parent; the derivation adds the parent, so a factory variant on another parent gets the right answer. The display RGB spaces, CMY, CMYK, RYB, HSB, HSL and HWB declare it. HCB, HCL, HCY, HSI and HSP do not, since their box is larger than the RGB gamut (see [Hue-based](COLOR_SPACES.md#hue-based-cylindrical-from-rgb)).
+
+`ValidationMode` uses the definition. Validation checks the box first and then asks only `isWithinParentGamut`:
+
+| Mode | Value within the box but outside the gamut |
+|------|--------------------------------------------|
+| `ERROR` | Throws `IllegalArgumentException`: "HCB: [127.25, 7.47, 6.08] is within the channel ranges but not a color of sRGB". |
+| `RESOLVE` | After `clipToBounds`, the step to the parent is gamut mapped with `ColorConverter.mapToParent`, the parent's values are resolved into the parent's gamut the same way, and the result is converted back. HCB (127.25, 7.47, 6.08) resolves to (127.25, 6.08, 6.08). |
+
+`mapToParent` is the step to the parent as a conversion maps it, with the same verified anchor and achromatic check, bisecting in the space so that its hue is kept. Unlike a conversion, it maps a small overshoot too instead of clamping it, since a clamp in RGB turns the hue. A value whose clipped form is in the gamut resolves to that clipped form, as before. Conversions do not read the definition: each step checks its own bounds, and the step to a bounded parent already maps.
 
 ## White points
 
