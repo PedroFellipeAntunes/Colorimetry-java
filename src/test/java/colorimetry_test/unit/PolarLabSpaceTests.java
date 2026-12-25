@@ -52,12 +52,13 @@ class PolarLabSpaceTests {
         assertThrows(IllegalArgumentException.class, () -> SamplePolarSpace.of("Sample", CieLab.INSTANCE, CieLab.INSTANCE, four));
     }
 
-    // Chroma is nominal when the parent's opponent channels are: CIE Lab on another white is not measured
+    // Chroma is nominal when the parent's opponent channels are: CIE Lab is measured on every white
     @Test
     void chromaIsNominalWhenTheParentsOpponentChannelsAre() {
         assertTrue(SamplePolarSpace.of("Sample", CieLab.INSTANCE, CieLab.INSTANCE, NAMES).isRangeNominal(1));
         assertTrue(SamplePolarSpace.of("Sample", Oklab.INSTANCE, CieLab.INSTANCE, NAMES).isRangeNominal(1));
-        assertFalse(SamplePolarSpace.of("Sample", CieLab.of(XyzD65.INSTANCE), CieLab.INSTANCE, NAMES).isRangeNominal(1));
+        assertTrue(SamplePolarSpace.of("Sample", CieLab.of(XyzD65.INSTANCE), CieLab.INSTANCE, NAMES).isRangeNominal(1));
+        assertFalse(SamplePolarSpace.of("Sample", SampleLabSpace.INSTANCE, CieLab.INSTANCE, NAMES).isRangeNominal(1));
     }
 
     @Test

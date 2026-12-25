@@ -1,7 +1,10 @@
 package colorimetry.spaces.cie;
 
 import colorimetry.ChannelRole;
+import colorimetry.spaces.xyz.XyzD50;
+import colorimetry.spaces.xyz.XyzD60;
 import colorimetry.spaces.xyz.XyzD65;
+import colorimetry.spaces.xyz.XyzDci;
 import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.Channel;
 import colorimetry.types.ChannelLayout;
@@ -28,10 +31,9 @@ import colorimetry.types.XyzLike;
  * Nominal ranges of u* and v* come from the extent of the sRGB cube in
  * CIE Luv (8 bits per channel), symmetric at their largest magnitude and
  * rounded outward to 4 decimals. The chroma and magnitude extents are
- * measured the same way. On a parent with another white the ranges are the
- * same numbers, not measured for it, and are not flagged nominal: the 8-bit
- * sRGB cube exceeds them on u* by 0.015% on CIE XYZ D50 (175.0358), 0.094%
- * on D60 (175.1738) and 0.44% on DCI (175.7764); v* stays inside.
+ * measured the same way. They are measured per white: constants for the
+ * whites of the registered XYZ spaces (D65, D50, D60 and DCI), and
+ * measured by {@link #of(XyzLike)} for any other white.
  *
  * u* and v* are 0 on the achromatic axis: CIE 015 defines them as 13 L*
  * times the distance from the white's u'v', which a neutral color shares.
@@ -47,6 +49,15 @@ public final class CieLuv extends AbstractColorSpace implements LabLike {
     private static final double CHROMA_EXTENT = 179.0381;
     private static final double MAGNITUDE_EXTENT = 186.7856;
 
+    // On CIE XYZ D50: u* -84.926085 to 175.035820, v* -125.878632 to 87.236204, chroma 0 to 176.949549, magnitude 0 to 185.090804
+    private static final double[] EXTENT_D50 = {175.0359, 125.8787, 176.9496, 185.0909};
+
+    // On CIE XYZ D60: u* -83.578005 to 175.173820, v* -132.063776 to 101.514341, chroma 0 to 178.503093, magnitude 0 to 186.355975
+    private static final double[] EXTENT_D60 = {175.1739, 132.0638, 178.5031, 186.3560};
+
+    // On CIE XYZ DCI: u* -85.341008 to 175.776412, v* -131.027128 to 98.266648, chroma 0 to 178.419736, magnitude 0 to 186.049758
+    private static final double[] EXTENT_DCI = {175.7765, 131.0272, 178.4198, 186.0498};
+
     // |L*| below this (1e-9 of its range) gives black: u* and v* there have no defined color
     private static final double LIGHTNESS_FLOOR = 1e-9 * 100.0;
 
@@ -55,8 +66,16 @@ public final class CieLuv extends AbstractColorSpace implements LabLike {
     private final double UN;
     private final double VN;
 
+    // Largest |u*|, largest |v*|, chroma extent and magnitude extent on the parent's white
+    private final double[] extent;
+
     private CieLuv(XyzLike parent) {
-        super("CIE Luv", parent, XyzD65.INSTANCE, XyzLike.class, channels(parent == XyzD65.INSTANCE));
+        this(parent, extentOn(parent));
+    }
+
+    private CieLuv(XyzLike parent, double[] extent) {
+        super("CIE Luv", parent, XyzD65.INSTANCE, XyzLike.class, channels(extent));
+        this.extent = extent;
         double[] w = parent.referenceWhite();
         this.Yn = w[1];
         double denom = w[0] + 15.0 * w[1] + 3.0 * w[2];
@@ -66,7 +85,14 @@ public final class CieLuv extends AbstractColorSpace implements LabLike {
 
     /**
      * Creates an instance whose parent is the given adapted XYZ space.
-     * The white point chromaticity is derived from the parent.
+     * The white point chromaticity is derived from the parent. The
+     * nominal ranges of u* and v*, and the chroma and magnitude extents,
+     * are those of the parent's white: constants for the registered XYZ
+     * spaces, and otherwise measured here on the 8-bit sRGB cube's surface
+     * and cached per parent space. On JDK 11 with one thread the
+     * measurement takes about 165 ms for the first white in a JVM (cold)
+     * and about 75 ms for each later one (warm); a parent space already
+     * measured adds nothing.
      *
      * @param parent the adapted XYZ space this Luv derives from
      * @return a new CIE Luv descriptor parented to the given XYZ
@@ -77,17 +103,41 @@ public final class CieLuv extends AbstractColorSpace implements LabLike {
     }
 
     /**
-     * @param nominal whether u* and v* ranges are the measured sRGB extent (white D65)
+     * @param parent the parent XYZ space, may be null (rejected by the super constructor)
+     * @return {largest |u*|, largest |v*|, chroma extent, magnitude extent} of the 8-bit sRGB cube on the parent's white
+     */
+    private static double[] extentOn(XyzLike parent) {
+        if (parent == null || parent == XyzD65.INSTANCE) {
+            return new double[] {U_MAX, V_MAX, CHROMA_EXTENT, MAGNITUDE_EXTENT};
+        }
+
+        if (parent == XyzD50.INSTANCE) {
+            return EXTENT_D50.clone();
+        }
+
+        if (parent == XyzD60.INSTANCE) {
+            return EXTENT_D60.clone();
+        }
+
+        if (parent == XyzDci.INSTANCE) {
+            return EXTENT_DCI.clone();
+        }
+
+        double[] w = parent.referenceWhite();
+        double denom = w[0] + 15.0 * w[1] + 3.0 * w[2];
+
+        return SrgbCubeExtent.of(1, parent, xyz -> fromXyz(xyz, w[1], 4.0 * w[0] / denom, 9.0 * w[1] / denom));
+    }
+
+    /**
+     * @param extent {largest |u*|, largest |v*|, ...}: the nominal ranges of u* and v*
      * @return the channel layout
      */
-    private static ChannelLayout channels(boolean nominal) {
-        Channel u = Channel.of("u*", -U_MAX, U_MAX).withShortName("U").withZeroOnAchromaticAxis();
-        Channel v = Channel.of("v*", -V_MAX, V_MAX).withShortName("V").withZeroOnAchromaticAxis();
-
+    private static ChannelLayout channels(double[] extent) {
         return ChannelLayout.of(
             Channel.of("L*", 0.0, 100.0).withRole(ChannelRole.LIGHTNESS).withBound(),
-            nominal ? u.withNominalRange() : u,
-            nominal ? v.withNominalRange() : v);
+            Channel.of("u*", -extent[0], extent[0]).withShortName("U").withZeroOnAchromaticAxis().withNominalRange(),
+            Channel.of("v*", -extent[1], extent[1]).withShortName("V").withZeroOnAchromaticAxis().withNominalRange());
     }
 
     // ===== PARENT HIERARCHY =====
@@ -119,9 +169,20 @@ public final class CieLuv extends AbstractColorSpace implements LabLike {
 
     @Override
     protected double[] convertFromParent(double[] parentRaw) {
-        double X = parentRaw[0];
-        double Y = parentRaw[1];
-        double Z = parentRaw[2];
+        return fromXyz(parentRaw, Yn, UN, VN);
+    }
+
+    /**
+     * @param xyz XYZ in the parent, adapted to its white
+     * @param yn Y of the white
+     * @param un u' of the white
+     * @param vn v' of the white
+     * @return L*, u*, v*
+     */
+    private static double[] fromXyz(double[] xyz, double yn, double un, double vn) {
+        double X = xyz[0];
+        double Y = xyz[1];
+        double Z = xyz[2];
 
         // Denominator for u'v' projection
         double denom = X + 15.0 * Y + 3.0 * Z;
@@ -137,11 +198,11 @@ public final class CieLuv extends AbstractColorSpace implements LabLike {
         double vPrime = Double.isInfinite(denom) ? Double.NaN : 9.0 * Y / denom;
 
         // L* from Y: the CIE Lab lightness
-        double L = CieLab.lightnessOf(Y / Yn);
+        double L = CieLab.lightnessOf(Y / yn);
 
         // u*, v* = chromaticity difference from white point, scaled by L*
-        double u = 13.0 * L * (uPrime - UN);
-        double v = 13.0 * L * (vPrime - VN);
+        double u = 13.0 * L * (uPrime - un);
+        double v = 13.0 * L * (vPrime - vn);
 
         return new double[] {L, u, v};
     }
@@ -149,18 +210,18 @@ public final class CieLuv extends AbstractColorSpace implements LabLike {
     // ===== COLORSPACE OVERRIDES =====
 
     /**
-     * @return {@value #CHROMA_EXTENT}, the largest chroma of the 8-bit sRGB cube in CIE Luv on CIE XYZ D65; on another white, the same values, not measured
+     * @return the largest chroma of the 8-bit sRGB cube in CIE Luv on the parent's white, rounded outward to 4 decimals: {@value #CHROMA_EXTENT} on CIE XYZ D65
      */
     @Override
     public double chromaExtent() {
-        return CHROMA_EXTENT;
+        return extent[2];
     }
 
     /**
-     * @return {@value #MAGNITUDE_EXTENT}, the largest magnitude of the 8-bit sRGB cube in CIE Luv on CIE XYZ D65; on another white, the same values, not measured
+     * @return the largest magnitude of the 8-bit sRGB cube in CIE Luv on the parent's white, rounded outward to 4 decimals: {@value #MAGNITUDE_EXTENT} on CIE XYZ D65
      */
     @Override
     public double magnitudeExtent() {
-        return MAGNITUDE_EXTENT;
+        return extent[3];
     }
 }

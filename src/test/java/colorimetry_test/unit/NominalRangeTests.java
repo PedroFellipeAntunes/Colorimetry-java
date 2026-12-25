@@ -2,9 +2,12 @@ package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
 import colorimetry.engine.ColorConverter;
+import colorimetry.spaces.cie.CieLab;
+import colorimetry.spaces.cie.CieLuv;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.types.LabLike;
 import colorimetry_test.utils.TestSpaces;
+import colorimetry_test.utils.TestWhiteXyz;
 
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
@@ -16,6 +19,8 @@ import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Nominal ranges, selected by metadata: every channel whose range is
@@ -26,7 +31,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  * (radial and lightness channels). A nominal channel is never bounded.
  * Every Lab-like space with nominal opponent channels declares its chroma
  * and magnitude extents by the same rule; the polar forms and MSH, on any
- * of them, take their chroma and magnitude ranges from it.
+ * of them, take their chroma and magnitude ranges from it. CIE Lab and
+ * CIE Luv on every white are nominal: the snapshot's variants cover the
+ * registered whites, and a test-only white covers a white CIE Lab and
+ * CIE Luv measure when they are built.
  */
 class NominalRangeTests {
     // Rounding noise ignored by the outward rounding, in units of the 4th decimal
@@ -63,13 +71,44 @@ class NominalRangeTests {
             .map(space -> (LabLike) space.getPayload())
             .collect(Collectors.toList());
 
-        assertEquals(4, labs.size());
+        // CIE Lab on D50, D65, D60 and DCI, CIE Luv on the same four, Oklab and JzAzBz
+        assertEquals(10, labs.size());
 
         for (LabLike lab : labs) {
             double[] extent = chromaAndMagnitude(lab);
 
             assertEquals(Math.ceil(extent[0] * 1e4 - NOISE) / 1e4, lab.chromaExtent(), 0.0, lab.displayName() + " chroma, extent " + extent[0]);
             assertEquals(Math.ceil(extent[1] * 1e4 - NOISE) / 1e4, lab.magnitudeExtent(), 0.0, lab.displayName() + " magnitude, extent " + extent[1]);
+        }
+    }
+
+    // The two test whites share D55 and differ in the adaptation: each parent gets its own measurement
+    @Test
+    void userSuppliedWhiteIsMeasuredWhenBuilt() {
+        List<ColorSpace> spaces = Arrays.asList(
+            CieLab.of(TestWhiteXyz.D55),
+            CieLab.of(TestWhiteXyz.D55_BRADFORD),
+            CieLuv.of(TestWhiteXyz.D55),
+            CieLuv.of(TestWhiteXyz.D55_BRADFORD));
+
+        assertNotEquals(spaces.get(0).componentMax(1), spaces.get(1).componentMax(1), 0.0, "CIE Lab a* on the two adaptations");
+        assertNotEquals(spaces.get(2).componentMax(1), spaces.get(3).componentMax(1), 0.0, "CIE Luv u* on the two adaptations");
+
+        for (ColorSpace space : spaces) {
+            double[][] extent = extent(space);
+            double[] chromaAndMagnitude = chromaAndMagnitude((LabLike) space);
+
+            for (int i = 1; i < 3; i++) {
+                String label = space.displayName() + " " + space.componentName(i, true) + ", extent " + extent[0][i] + " to " + extent[1][i];
+                double expected = Math.ceil(Math.max(-extent[0][i], extent[1][i]) * 1e4 - NOISE) / 1e4;
+
+                assertTrue(space.isRangeNominal(i), label + ": nominal");
+                assertEquals(expected, space.componentMax(i), 0.0, label + ": maximum");
+                assertEquals(-expected, space.componentMin(i), 0.0, label + ": minimum");
+            }
+
+            assertEquals(Math.ceil(chromaAndMagnitude[0] * 1e4 - NOISE) / 1e4, ((LabLike) space).chromaExtent(), 0.0, space.displayName() + " chroma");
+            assertEquals(Math.ceil(chromaAndMagnitude[1] * 1e4 - NOISE) / 1e4, ((LabLike) space).magnitudeExtent(), 0.0, space.displayName() + " magnitude");
         }
     }
 

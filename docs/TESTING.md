@@ -63,7 +63,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `ChannelRoleTests` | Channel roles follow their rules, variants keep them, and the hue and radial queries derive from them; the golden snapshot locks each model's roles. |
 | `DomainRuleTests` | Inputs outside a space's domain give a color or NaN and never throw. |
 | `CamDomainTests` | CIECAM02, CAM16 and HCT give defined values, not NaN, outside the model's domain. |
-| `NominalRangeTests` | Every nominal range is the rounded extent of the 8-bit sRGB cube. |
+| `NominalRangeTests` | Every nominal range is the rounded extent of the 8-bit sRGB cube, including CIE Lab and CIE Luv on a white the library does not register. |
 | `DerivedInverseTests` | ICtCp and ZCAM return to their parent through their derived inverse matrices. |
 | `HsiHueTests` | HSI hue follows Gonzalez and Woods and round-trips near the primary axes. |
 | `RybTests` | RYB matches the paper's corners and example and inverts on the 8-bit grid. |

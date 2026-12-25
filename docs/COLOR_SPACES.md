@@ -150,7 +150,7 @@ A space built on its default parent has the plain display name. On any other par
 
 ## Nominal ranges
 
-Some ranges are not defined by the model. The opponent and chroma channels of the perceptual spaces span the extent of the 8-bit sRGB cube in that space, rounded outward to 4 decimals. An opponent channel's range is symmetric, at its largest magnitude. This covers CIE Lab a\*, b\* and C, Oklab, Jzazbz, ICtCp, IPT, IgPgTg, XYB, the CAMs and their UCS forms, and MSH's magnitude.
+Some ranges are not defined by the model. The opponent and chroma channels of the perceptual spaces span the extent of the 8-bit sRGB cube in that space, rounded outward to 4 decimals. An opponent channel's range is symmetric, at its largest magnitude. This covers CIE Lab a\*, b\* and C and CIE Luv u\*, v\* and C on every white (see [Choices of the library](#choices-of-the-library)), Oklab, Jzazbz, ICtCp, IPT, IgPgTg, XYB, the CAMs and their UCS forms, and MSH's magnitude.
 
 The tables mark these ranges with \*. `isRangeNominal(i)` is true for these channels, and they are never bounded. A wider-gamut color can lie outside a nominal range: the range sets `normalize`, not a limit.
 
@@ -346,13 +346,15 @@ BT.709-6 item 1.2 and SMPTE 170M print the BT.709 OETF constants as 1.099 and 0.
 
 CIECAM02 and CAM16 use an average surround, D65 adopted white, La = 64 cd/m², Yb = 20 and Yw = 100, on relative XYZ. The value of La is the library's choice, because no checked source fixes it. ZCAM uses Lw = 203 cd/m² (BT.2408 reference white) and La = Lw Yb / 100 = 40.6 (Safdar 2021, p. 6040), on absolute XYZ. HCT uses material-color-utilities' default: La = 200 / pi times Y at L\* 50 / 100, with background L\* 50.
 
-CIE Lab and CIE Luv built on a white other than their default (`CieLab.of`, `CieLuv.of`) keep the default white's ranges. These ranges are not measured for that white and not flagged nominal. The 8-bit sRGB cube exceeds them on a\* and u\*, and stays inside on b\* and v\*:
+CIE Lab and CIE Luv measure their nominal ranges per white. On the whites of the registered XYZ spaces (D50, D65, D60 and DCI) the ranges of the opponent channels and the chroma and magnitude extents are constants, measured by the same rule as the default white's. On any other white, `CieLab.of` and `CieLuv.of` measure them when the space is built, on the surface of the 8-bit sRGB cube, where the extremes lie, and cache them per parent space, since they depend on how that space adapts XYZ to its white and not only on the white:
 
-| Space | White | Largest value in the cube | Excess |
-|-------|-------|---------------------------|--------|
-| CIE Lab a\* | D65 | 98.2374 | 5.02% |
-| CIE Lab a\* | D60 | 97.0171 | 3.72% |
-| CIE Lab a\* | DCI | 102.5364 | 9.62% |
-| CIE Luv u\* | D50 | 175.0358 | 0.015% |
-| CIE Luv u\* | D60 | 175.1738 | 0.094% |
-| CIE Luv u\* | DCI | 175.7764 | 0.44% |
+| Space | White | Opponent ranges | Chroma | Magnitude |
+|-------|-------|-----------------|--------|-----------|
+| CIE Lab | D50 (default) | a\* ±93.5396, b\* ±112.0298 | 131.2015 | 143.3741 |
+| CIE Lab | D65 | a\* ±98.2375, b\* ±107.8555 | 133.8085 | 148.4750 |
+| CIE Lab | D60 | a\* ±97.0172, b\* ±109.0961 | 133.0859 | 147.0631 |
+| CIE Lab | DCI | a\* ±102.5365, b\* ±109.9048 | 135.4717 | 149.7884 |
+| CIE Luv | D65 (default) | u\* ±175.0099, v\* ±134.1099 | 179.0381 | 186.7856 |
+| CIE Luv | D50 | u\* ±175.0359, v\* ±125.8787 | 176.9496 | 185.0909 |
+| CIE Luv | D60 | u\* ±175.1739, v\* ±132.0638 | 178.5031 | 186.3560 |
+| CIE Luv | DCI | u\* ±175.7765, v\* ±131.0272 | 178.4198 | 186.0498 |
