@@ -331,8 +331,7 @@ public abstract class AbstractColorSpace implements ColorSpace {
      * each within {@code 1e-9} of the channel's range, comparisons
      * inclusive:
      * <ul>
-     * <li>the radial channel is at an end where it is achromatic: 0, or for
-     * an {@link ChannelRole#INCLINATION} also its maximum;</li>
+     * <li>the radial channel is at 0;</li>
      * <li>the radial channel is a {@link ChannelRole#SATURATION} and the
      * {@link ChannelRole#LIGHTNESS} is at or beyond either end, or the
      * {@link ChannelRole#VALUE} at or below its minimum: the largest chroma
@@ -341,8 +340,7 @@ public abstract class AbstractColorSpace implements ColorSpace {
      * <li>{@link ChannelRole#WHITENESS} plus {@link ChannelRole#BLACKNESS}
      * reaches the whiteness maximum.</li>
      * </ul>
-     * An achromatic color gets the radial channel's nearest achromatic end
-     * and hue 0; no other channel changes. Any other finite hue outside
+     * An achromatic color gets radial 0 and hue 0; no other channel changes. Any other finite hue outside
      * [0, max) is wrapped into it. A NaN hue stays NaN. Radial values a
      * model gives grays (CAM16 white chroma 1.71, ZCAM white colorfulness
      * 0.379) are far above the tolerance and stay. Before all this, a NaN or
@@ -396,10 +394,7 @@ public abstract class AbstractColorSpace implements ColorSpace {
 
         if (isAchromatic(raw)) {
             if (layout.hasRadialChannel()) {
-                int radial = layout.radialChannel();
-                boolean upper = layout.role(radial) == ChannelRole.INCLINATION && raw[radial] > maxs[radial] / 2.0;
-
-                raw[radial] = upper ? maxs[radial] : 0.0;
+                raw[layout.radialChannel()] = 0.0;
             }
 
             raw[hue] = 0.0;
@@ -425,7 +420,7 @@ public abstract class AbstractColorSpace implements ColorSpace {
             ChannelRole role = layout.role(radial);
             double value = raw[radial];
 
-            if (Math.abs(value) <= tolerance(radial) || role == ChannelRole.INCLINATION && Math.abs(maxs[radial] - value) <= tolerance(radial)) {
+            if (Math.abs(value) <= tolerance(radial)) {
                 return true;
             }
 

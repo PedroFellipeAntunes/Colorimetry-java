@@ -75,7 +75,7 @@ public final class GoldenConversionSnapshot {
     public static final String RESOURCE = "/golden/conversions-3.0.1.txt";
 
     /** Releases with an entries file (changed and added lines), in the order they apply. */
-    public static final List<String> ENTRY_RELEASES = Collections.unmodifiableList(Arrays.asList("3.1.0", "3.2.0", "3.3.0"));
+    public static final List<String> ENTRY_RELEASES = Collections.unmodifiableList(Arrays.asList("3.1.0", "3.2.0", "3.3.0", "3.4.0"));
 
     private static final String CHANGED_SECTION = "[CHANGED]";
     private static final String ADDED_SECTION = "[ADDED]";

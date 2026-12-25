@@ -174,7 +174,7 @@ class ChannelLayoutTests {
         // One radial channel, of any radial role, starting at 0
         assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(hue(), chroma(), saturation, lightness));
         assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(hue(), Channel.of("C", -1.0, 1.0).withRole(ChannelRole.RADIAL)));
-        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(Channel.of("M", 0.0, 1.0), Channel.of("S", 0.0, 180.0).withRole(ChannelRole.INCLINATION)));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(Channel.of("M", 0.0, 1.0), Channel.of("S", 0.0, 90.0).withRole(ChannelRole.RADIAL)));
 
         // A saturation needs exactly one lightness or value
         assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(hue(), saturation, a));
@@ -195,7 +195,7 @@ class ChannelLayoutTests {
     void rolesAreReadByIndexAndByRole() {
         ChannelLayout layout = ChannelLayout.of(
             Channel.of("M", 0.0, 1.0).withRole(ChannelRole.MAGNITUDE),
-            Channel.of("S", 0.0, 180.0).withRole(ChannelRole.INCLINATION),
+            Channel.of("S", 0.0, 90.0).withRole(ChannelRole.RADIAL),
             hue());
 
         assertEquals(ChannelRole.MAGNITUDE, layout.role(0));

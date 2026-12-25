@@ -77,13 +77,13 @@ class AchromaticRuleTests {
     }
 
     // A gray with a tiny negative Y reaches MSH as a tiny magnitude pointing down (saturation 180): the
-    // magnitude at its minimum makes it achromatic, saturation keeps its nearer end 180 and the hue is 0
+    // magnitude at its minimum makes it achromatic, so saturation and hue are 0
     @Test
     void mshOfTinyNegativeLuminanceIsAchromatic() {
         double[] msh = ColorConverter.convertRaw(Xyy.INSTANCE, Msh.INSTANCE, new double[] {0.5, 0.5, -1e-12});
 
         assertTrue(msh[0] > 0.0 && msh[0] < 1e-7, "magnitude " + msh[0]);
-        assertEquals(180.0, msh[1], 0.0, "saturation");
+        assertEquals(0.0, msh[1], 0.0, "saturation");
         assertEquals(0.0, msh[2], 0.0, "hue");
     }
 

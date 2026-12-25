@@ -21,8 +21,11 @@ import colorimetry.types.LabLike;
  * The range of M is the parent's magnitude extent: for CIE Lab, the extent
  * of the sRGB cube (8 bits per channel), 0 to its maximum, rounded outward
  * to 4 decimals.
- * The saturation angle keeps [0, 180]: that is its domain by definition,
- * not a measured extent.
+ * The saturation angle is [0, 90] by definition: s = arccos(L / M), and
+ * L is not negative for any color, so s is at most 90 degrees. The range
+ * is the same for every parent and is not a measured extent. A value
+ * above 90 has a negative L and is not a color; it still converts, as the
+ * channel is unbounded.
  *
  * The saturation angle is 0 on the achromatic axis when the parent's two
  * opponent channels are: Moreland gives s = 0 when a = b = 0.
@@ -49,7 +52,7 @@ public final class Msh extends AbstractColorSpace {
 
     /**
      * Magnitude in [0, the parent's magnitude extent] and saturation in
-     * [0, 180], unbounded; hue in [0, 360), bounded. Saturation is the
+     * [0, 90], unbounded; hue in [0, 360), bounded. Saturation is the
      * inclination from the L axis, the chroma analog (Moreland 2009).
      * Magnitude has a nominal range when the parent's channels have, whose
      * extent the parent's magnitude extent is.
@@ -65,7 +68,7 @@ public final class Msh extends AbstractColorSpace {
 
         boolean nominal = parent.isRangeNominal(1) && parent.isRangeNominal(2);
         Channel magnitude = Channel.of("Magnitude", 0.0, parent.magnitudeExtent()).withRole(ChannelRole.MAGNITUDE);
-        Channel saturation = Channel.of("Saturation", 0.0, 180.0).withRole(ChannelRole.INCLINATION);
+        Channel saturation = Channel.of("Saturation", 0.0, 90.0).withRole(ChannelRole.RADIAL);
         boolean neutralZero = parent.isZeroOnAchromaticAxis(1) && parent.isZeroOnAchromaticAxis(2);
 
         return ChannelLayout.of(

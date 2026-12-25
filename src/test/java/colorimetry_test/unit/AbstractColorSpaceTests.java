@@ -60,8 +60,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * without a clamp, and denormalize wraps the hue into [0, 360). Bounds come
  * from the layout and are not inherited from the parent.
  *
- * The achromatic rule is checked for saturation, inclination, magnitude and
- * whiteness plus blackness. parentToUnit maps the parent's values by each
+ * The achromatic rule is checked for saturation, magnitude and whiteness
+ * plus blackness. parentToUnit maps the parent's values by each
  * parent channel's range. Both naming constructors name the space and
  * reject invalid arguments, and every public method is final.
  */
@@ -317,15 +317,16 @@ class AbstractColorSpaceTests {
     }
 
     @Test
-    void inclinationTakesItsNearerEndAndMagnitudeMakesBlack() {
+    void magnitudeAtItsMinimumMakesBlackAndSaturationIsAchromaticAtZeroOnly() {
         ChannelLayout msh = ChannelLayout.of(
             Channel.of("Magnitude", 0.0, 100.0).withRole(ChannelRole.MAGNITUDE),
-            Channel.of("Saturation", 0.0, 180.0).withRole(ChannelRole.INCLINATION),
+            Channel.of("Saturation", 0.0, 90.0).withRole(ChannelRole.RADIAL),
             Channel.of("Hue", 0.0, 360.0).withRole(ChannelRole.HUE));
 
-        assertArrayEquals(new double[] {50.0, 180.0, 0.0}, ruleOf(msh, 50.0, 180.0 - 1e-7, 75.0));
-        assertArrayEquals(new double[] {50.0, 0.0, 0.0}, ruleOf(msh, 50.0, 1e-7, 75.0));
-        assertArrayEquals(new double[] {1e-8, 180.0, 0.0}, ruleOf(msh, 1e-8, 120.0, 75.0));
+        assertArrayEquals(new double[] {50.0, 0.0, 0.0}, ruleOf(msh, 50.0, 1e-8, 75.0));
+        assertArrayEquals(new double[] {50.0, 90.0, 75.0}, ruleOf(msh, 50.0, 90.0, 75.0));
+        assertArrayEquals(new double[] {50.0, 180.0, 75.0}, ruleOf(msh, 50.0, 180.0, 75.0));
+        assertArrayEquals(new double[] {1e-8, 0.0, 0.0}, ruleOf(msh, 1e-8, 120.0, 75.0));
         assertArrayEquals(new double[] {1e-8, 0.0, 0.0}, ruleOf(msh, 1e-8, 60.0, 75.0));
         assertArrayEquals(new double[] {50.0, 60.0, 75.0}, ruleOf(msh, 50.0, 60.0, 75.0));
     }

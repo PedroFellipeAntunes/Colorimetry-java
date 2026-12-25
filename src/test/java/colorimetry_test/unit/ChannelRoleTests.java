@@ -107,10 +107,10 @@ class ChannelRoleTests {
     }
 
     @Test
-    void radialRolesAreTheThreeMeasuredFromTheAxis() {
+    void radialRolesAreTheTwoMeasuredFromTheAxis() {
         List<ChannelRole> radial = Arrays.stream(ChannelRole.values()).filter(ChannelRole::isRadial).collect(Collectors.toList());
 
-        assertEquals(Arrays.asList(ChannelRole.RADIAL, ChannelRole.SATURATION, ChannelRole.INCLINATION), radial);
+        assertEquals(Arrays.asList(ChannelRole.RADIAL, ChannelRole.SATURATION), radial);
         assertFalse(ChannelRole.HUE.isRadial());
     }
 }

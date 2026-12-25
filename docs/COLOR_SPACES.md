@@ -291,7 +291,7 @@ The CIE symbols are L\*, a\*, b\*, C\*ab and hab for CIE Lab and CIE LCh, and L\
 | JzCzHz | J [0, 0.2221]\*, C [0, 0.1903]\*, H | No | Safdar et al., 2017: polar Jzazbz |
 | ICtCp | I [0, 1], T [-0.2813, 0.2813]\*, P [-0.2788, 0.2788]\* | No | ITU-R BT.2100-3 (2025), Tables 4 and 7; on BT.2020 Linear |
 | XYB | X [-0.0282, 0.0282]\*, Y [0, 0.8454]\*, B [0, 0.8454]\* | No | JPEG XL (ISO/IEC 18181-1) as defined by libjxl, opsin_params.h; on BT.709 Linear |
-| MSH | M [0, 143.3741]\*, S [0, 180] unbounded, H | No | Moreland, Diverging color maps for scientific visualization, ISVC 2009; on CIE Lab |
+| MSH | M [0, 143.3741]\*, S [0, 90] unbounded, H | No | Moreland, Diverging color maps for scientific visualization, ISVC 2009; on CIE Lab |
 
 </div>
 

@@ -32,8 +32,8 @@ import colorimetry.ColorSpace;
  * achromatic axis or around it bisects from the input's achromatic
  * projection when that projection is inside the destination's gamut: the
  * hue is kept; a lightness, value, magnitude or blackness is clamped to
- * its channel's range; a radial or saturation goes to 0, an inclination to
- * its nearest end, and a whiteness to the maximum minus the blackness. The
+ * its channel's range; a radial or saturation goes to 0, and a whiteness
+ * to the maximum minus the blackness. The
  * input's lightness, value, magnitude or blackness is clamped the same
  * way, so every bisection point and the result keep the input's hue and
  * clamped lightness: the mapping only reduces chroma. A source with a
@@ -199,8 +199,8 @@ public final class GamutMapper {
     /**
      * The input's achromatic projection, from the source's channel roles: the
      * hue kept; a lightness, value, magnitude or blackness clamped to its
-     * channel's range; a radial or saturation at 0; an inclination at its
-     * nearest end; a whiteness at the maximum minus the blackness.
+     * channel's range; a radial or saturation at 0; a whiteness at the
+     * maximum minus the blackness.
      *
      * @param raw finite input in the source's raw units
      * @param source space where bisection occurs
@@ -226,9 +226,6 @@ public final class GamutMapper {
                 projected[i] = Math.max(min, Math.min(max, raw[i]));
             } else if (role == ChannelRole.RADIAL || role == ChannelRole.SATURATION) {
                 projected[i] = 0.0;
-                onAxis = true;
-            } else if (role == ChannelRole.INCLINATION) {
-                projected[i] = raw[i] - min > max - raw[i] ? max : min;
                 onAxis = true;
             } else if (role == ChannelRole.WHITENESS) {
                 whiteness = i;

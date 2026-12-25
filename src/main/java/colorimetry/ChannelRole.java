@@ -7,13 +7,13 @@ package colorimetry;
  * it.
  *
  * A color is achromatic (gray, black or white) when one of these holds,
- * each within 1e-9 of the channel's range: a radial channel is at an end
- * where it is achromatic; a {@link #SATURATION} is paired with a
+ * each within 1e-9 of the channel's range: a radial channel is at 0; a
+ * {@link #SATURATION} is paired with a
  * {@link #LIGHTNESS} at or beyond either end, or with a {@link #VALUE} at
  * or below its minimum; a {@link #MAGNITUDE} is at or below its minimum;
  * {@link #WHITENESS} plus {@link #BLACKNESS} reaches the maximum. A space
- * whose layout extends AbstractColorSpace then gives the radial channel
- * its achromatic end and the hue 0.
+ * whose layout extends AbstractColorSpace then gives the radial channel 0
+ * and the hue 0.
  */
 public enum ChannelRole {
     /** None of the roles below. */
@@ -22,7 +22,10 @@ public enum ChannelRole {
     /** The hue angle, from 0 to the channel's maximum (a full turn). */
     HUE,
 
-    /** Distance from the achromatic axis, 0 on it (chroma, colorfulness). */
+    /**
+     * Distance from the achromatic axis, 0 on it (chroma, colorfulness), or
+     * the angle from it (MSH saturation).
+     */
     RADIAL,
 
     /**
@@ -32,12 +35,6 @@ public enum ChannelRole {
      * paired with.
      */
     SATURATION,
-
-    /**
-     * Radial as the angle from the achromatic axis, from 0 to the channel's
-     * maximum: achromatic at both ends (MSH saturation, 0 to 180 degrees).
-     */
-    INCLINATION,
 
     /** Lightness: a saturation is achromatic at both of its ends. */
     LIGHTNESS,
@@ -55,11 +52,11 @@ public enum ChannelRole {
     MAGNITUDE;
 
     /**
-     * @return true for {@link #RADIAL}, {@link #SATURATION} and
-     *         {@link #INCLINATION}: the channel is measured from the
+     * @return true for {@link #RADIAL} and {@link #SATURATION}: the
+     *         channel is measured from the
      *         achromatic axis, 0 on it
      */
     public boolean isRadial() {
-        return this == RADIAL || this == SATURATION || this == INCLINATION;
+        return this == RADIAL || this == SATURATION;
     }
 }
