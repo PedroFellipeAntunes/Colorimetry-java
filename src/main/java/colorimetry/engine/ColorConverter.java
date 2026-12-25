@@ -212,28 +212,7 @@ public final class ColorConverter {
             } else if (checked[i + 1] && !parent.isWithinBounds(current, GAMUT_EPSILON, 0.0)) {
                 // Large overshoot on a fully bounded space: bisection gamut mapping
                 if (parent.isBounded() && !nearlyInGamut(parent, current)) {
-                    // Anchor chosen and checked only the first time this step is mapped
-                    VerifiedAnchors verified = anchors.get();
-                    double[] anchor = verified.upAnchor(cs);
-
-                    if (anchor == null) {
-                        anchor = GamutMapper.anchor(cs, parent);
-                        verified.putUp(cs, anchor);
-                    }
-
-                    // With a radial channel, the anchor at the input's hue is achromatic: checked once
-                    Boolean achromatic = null;
-
-                    if (cs.hasRadialChannel()) {
-                        achromatic = verified.upAchromatic(cs);
-
-                        if (achromatic == null) {
-                            achromatic = GamutMapper.achromaticAnchorInside(cs, parent, anchor);
-                            verified.putUpAchromatic(cs, achromatic);
-                        }
-                    }
-
-                    current = GamutMapper.map(childValues, cs, parent, anchor, achromatic);
+                    current = mapUp(cs, childValues);
                 } else {
                     // Small overshoot or partially bounded: clamp/wrap
                     current = parent.clipToBounds(current);
@@ -293,6 +272,73 @@ public final class ColorConverter {
         }
 
         return isFinite(raw) && isFinite(current) ? current : allNaN(current.length);
+    }
+
+    /**
+     * Maps raw values of a space to its parent, inside the parent's bounds:
+     * the step to the parent as {@link #convert(ColorSpace, ColorSpace, double[])}
+     * maps it when the overshoot is large, with the same verified anchor
+     * and achromatic check, bisecting in this space so that a hue channel
+     * keeps its value. Values whose conversion is already within the
+     * parent's bounds (with the conversions' tolerance of 1e-6 per channel)
+     * are converted without mapping; a small overshoot is mapped too, not
+     * clamped. Non-finite input is converted without mapping.
+     *
+     * @param space color space of the values
+     * @param raw values in the space's native units
+     * @return values in the parent's native units, within its bounds for
+     *         finite input
+     * @throws IllegalArgumentException if the space has no parent or its
+     *         parent is not bounded
+     */
+    public static double[] mapToParent(ColorSpace space, double[] raw) {
+        ColorSpace parent = space.parentSpace();
+
+        if (parent == null || !parent.isBounded()) {
+            throw new IllegalArgumentException(space.displayName() + " has no bounded parent to map into");
+        }
+
+        double[] converted = space.toParent(raw);
+
+        if (!isFinite(raw) || parent.isWithinBounds(converted, GAMUT_EPSILON, 0.0)) {
+            return converted;
+        }
+
+        return mapUp(space, raw);
+    }
+
+    /**
+     * Gamut maps the step from a space to its bounded parent. The anchor is
+     * chosen and checked only the first time the step is mapped, and with a
+     * radial channel so is whether the achromatic anchor at the input's hue
+     * is inside.
+     *
+     * @param space color space of the values
+     * @param values values in the space, outside the parent's bounds once converted
+     * @return values in the parent, within its bounds
+     */
+    private static double[] mapUp(ColorSpace space, double[] values) {
+        ColorSpace parent = space.parentSpace();
+        VerifiedAnchors verified = anchors.get();
+        double[] anchor = verified.upAnchor(space);
+
+        if (anchor == null) {
+            anchor = GamutMapper.anchor(space, parent);
+            verified.putUp(space, anchor);
+        }
+
+        Boolean achromatic = null;
+
+        if (space.hasRadialChannel()) {
+            achromatic = verified.upAchromatic(space);
+
+            if (achromatic == null) {
+                achromatic = GamutMapper.achromaticAnchorInside(space, parent, anchor);
+                verified.putUpAchromatic(space, achromatic);
+            }
+        }
+
+        return GamutMapper.map(values, space, parent, anchor, achromatic);
     }
 
     /**

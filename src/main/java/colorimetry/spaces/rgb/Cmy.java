@@ -10,6 +10,10 @@ import colorimetry.types.RgbLike;
  *
  * Subtractive complement of RGB: C = 100 - R%, M = 100 - G%, Y = 100 - B%.
  * Library-defined: no source is cited, and this formula is the definition.
+ *
+ * Its box lies within the parent's box by construction: each channel in
+ * [0, 100] gives the parent's channel 100 minus it, in percent of the
+ * parent's range, so inside [0, max] of any RGB parent.
  */
 public final class Cmy extends AbstractColorSpace {
     public static final Cmy INSTANCE = new Cmy(Bt709.INSTANCE.gamma());
@@ -31,7 +35,7 @@ public final class Cmy extends AbstractColorSpace {
             channels[i] = bounded ? channels[i].withBound() : channels[i];
         }
 
-        return ChannelLayout.of(channels);
+        return ChannelLayout.of(channels).withBoxWithinParentBounds();
     }
 
     private Cmy(RgbLike parent) {

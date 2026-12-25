@@ -16,6 +16,10 @@ import java.util.Arrays;
  * hue and radial channel queries derive from the roles. Rounding is the
  * same for every channel, since {@code formatRaw} takes no channel index.
  *
+ * A layout can declare that its box lies within its parent's box
+ * ({@link #withBoxWithinParentBounds()}): a fact of the model, true for
+ * every parent the space accepts.
+ *
  * Roles are checked when the layout is built: each role other than
  * {@link ChannelRole#NONE} is held by at most one channel; at most one
  * channel is radial ({@link ChannelRole#isRadial()}), it starts at 0 and
@@ -39,12 +43,16 @@ public final class ChannelLayout {
     // Index of the radial channel, whichever radial role it holds, or NONE: derived from the roles
     private final int radialIndex;
 
-    private ChannelLayout(Channel[] channels, boolean bounded, boolean rounds, int[] roleIndex, int radialIndex) {
+    // Whether every value within the bounds converts to a value within the parent's bounds: declared
+    private final boolean boxWithinParentBounds;
+
+    private ChannelLayout(Channel[] channels, boolean bounded, boolean rounds, int[] roleIndex, int radialIndex, boolean boxWithinParentBounds) {
         this.channels = channels;
         this.bounded = bounded;
         this.rounds = rounds;
         this.roleIndex = roleIndex;
         this.radialIndex = radialIndex;
+        this.boxWithinParentBounds = boxWithinParentBounds;
     }
 
     /**
@@ -110,7 +118,23 @@ public final class ChannelLayout {
 
         checkRoles(channels, roleIndex, radial);
 
-        return new ChannelLayout(channels.clone(), bounded, channels[0].isRounded(), roleIndex, radial);
+        return new ChannelLayout(channels.clone(), bounded, channels[0].isRounded(), roleIndex, radial, false);
+    }
+
+    /**
+     * Returns this layout declaring that its box lies within the parent's
+     * box: every value within the bounds of a space with this layout
+     * converts, through toParent, to a value within the parent's bounds,
+     * whatever parent the space accepts. Declare it only where it holds by
+     * the model's construction or its source, and say why in the space's
+     * class description. With it, the space's gamut stops at its own box
+     * when the parent's box is the parent's gamut (see
+     * {@link colorimetry.ColorSpace#isBoxWithinParentGamut()}).
+     *
+     * @return a new layout with the same channels and the declaration
+     */
+    public ChannelLayout withBoxWithinParentBounds() {
+        return new ChannelLayout(channels, bounded, rounds, roleIndex, radialIndex, true);
     }
 
     /**
@@ -318,6 +342,16 @@ public final class ChannelLayout {
     }
 
     /**
+     * Returns true if the layout declares that its box lies within the
+     * parent's box ({@link #withBoxWithinParentBounds()}).
+     *
+     * @return true if declared
+     */
+    public boolean isBoxWithinParentBounds() {
+        return boxWithinParentBounds;
+    }
+
+    /**
      * Returns true if raw values are shown rounded to the nearest integer.
      *
      * @return true if every channel is rounded
@@ -338,16 +372,16 @@ public final class ChannelLayout {
 
         ChannelLayout that = (ChannelLayout) other;
 
-        return Arrays.equals(channels, that.channels);
+        return boxWithinParentBounds == that.boxWithinParentBounds && Arrays.equals(channels, that.channels);
     }
 
     @Override
     public int hashCode() {
-        return Arrays.hashCode(channels);
+        return 31 * Arrays.hashCode(channels) + Boolean.hashCode(boxWithinParentBounds);
     }
 
     @Override
     public String toString() {
-        return "ChannelLayout[bounded=" + bounded + ", channels=" + Arrays.toString(channels) + "]";
+        return "ChannelLayout[bounded=" + bounded + ", boxWithinParentBounds=" + boxWithinParentBounds + ", channels=" + Arrays.toString(channels) + "]";
     }
 }

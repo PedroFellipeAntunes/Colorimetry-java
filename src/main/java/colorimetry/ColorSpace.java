@@ -36,6 +36,9 @@ import colorimetry.math.ColorMath;
  *   isRangeNominal    -- whether channel i's range is the measured sRGB extent, not defined by the model.
  *   isWithinBounds    -- whether raw values are inside the bounded channels, with a tolerance.
  *   isWithinBoundsFromParent -- whether parent values convert to values inside the bounded channels.
+ *   isBoxWithinParentGamut -- whether every value inside the bounds converts into the parent's gamut.
+ *   isWithinParentGamut -- whether raw values convert into the parent's gamut, where the bounds do not imply it.
+ *   isWithinGamut     -- isWithinBounds and isWithinParentGamut: whether raw values are a color of this space.
  *   clipToBounds      -- raw values clamped to the bounded channels, hue wrapped.
  */
 public interface ColorSpace {
@@ -178,6 +181,70 @@ public interface ColorSpace {
      */
     default boolean isWithinBoundsFromParent(double[] parentRaw, double absoluteTolerance, double rangeTolerance) {
         return isWithinBounds(fromParent(parentRaw), absoluteTolerance, rangeTolerance);
+    }
+
+    /**
+     * Whether every value within this space's bounds converts, through
+     * {@link #toParent(double[])}, to a value in the parent's gamut (see
+     * {@link #isWithinGamut(double[], double, double)}). When true, this
+     * space's gamut is its box and the gamut check stops here. This default
+     * answers false, so the check goes on to the parent;
+     * {@link colorimetry.types.AbstractColorSpace} derives it from its
+     * layout's declaration
+     * ({@link colorimetry.types.ChannelLayout#withBoxWithinParentBounds()})
+     * and its parent.
+     *
+     * @return true if the box lies within the parent's gamut
+     */
+    default boolean isBoxWithinParentGamut() {
+        return false;
+    }
+
+    /**
+     * The parent part of {@link #isWithinGamut(double[], double, double)},
+     * for values already known to be within this space's bounds: true when
+     * {@link #isBoxWithinParentGamut()} is true or this space or its parent
+     * is not bounded; otherwise whether {@link #toParent(double[])} of them
+     * is in the parent's gamut. Validation checks the bounds itself and
+     * then asks only this.
+     *
+     * @param raw values in this space's native units, within its bounds
+     * @param absoluteTolerance margin added to every bound, in raw units
+     * @param rangeTolerance margin added to every bound, as a fraction of
+     *        the channel's range
+     * @return true if no bounded ancestor the check reaches rejects them
+     */
+    default boolean isWithinParentGamut(double[] raw, double absoluteTolerance, double rangeTolerance) {
+        ColorSpace parent = parentSpace();
+
+        if (isBoxWithinParentGamut() || !isBounded() || parent == null || !parent.isBounded()) {
+            return true;
+        }
+
+        return parent.isWithinGamut(toParent(raw), absoluteTolerance, rangeTolerance);
+    }
+
+    /**
+     * Whether raw values are in this space's gamut: within its bounds
+     * ({@link #isWithinBounds(double[], double, double)}) and in its
+     * parent's gamut where the bounds do not imply it
+     * ({@link #isWithinParentGamut(double[], double, double)}), recursively
+     * up the bounded ancestors. A space whose box is larger than its
+     * parent's gamut (HCB's chroma can exceed its brightness, for example)
+     * holds values within its bounds that are not colors: HCB
+     * (127.25, 7.47, 6.08) is sRGB (-3.54, 15.50, -1.24). The tolerances
+     * apply at every level. Validation reads this check; conversions check
+     * each step's bounds.
+     *
+     * @param raw values in this space's native units
+     * @param absoluteTolerance margin added to every bound, in raw units
+     * @param rangeTolerance margin added to every bound, as a fraction of
+     *        the channel's range
+     * @return true if the values are within the bounds of this space and of
+     *         every bounded ancestor the check reaches
+     */
+    default boolean isWithinGamut(double[] raw, double absoluteTolerance, double rangeTolerance) {
+        return isWithinBounds(raw, absoluteTolerance, rangeTolerance) && isWithinParentGamut(raw, absoluteTolerance, rangeTolerance);
     }
 
     /**

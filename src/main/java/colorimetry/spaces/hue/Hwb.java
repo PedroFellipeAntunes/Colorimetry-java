@@ -9,13 +9,18 @@ import colorimetry.types.RgbLike;
  *
  * Source: A. R. Smith, "HWB - A More Intuitive Hue-Based Color Model",
  *         Journal of Graphics Tools, Vol. 1, No. 1, 1996.
+ *
+ * Its box lies within the parent's box by construction: HWB is HSB with
+ * B = 1 - blackness and S = 1 - whiteness / B, both in [0, 1] while
+ * whiteness and blackness sum below 1, and a sum of 1 or more gives the
+ * gray W / (W + B), also in [0, 1].
  */
 public final class Hwb extends RgbHueModel {
     public static final Hwb INSTANCE = new Hwb(Bt709.INSTANCE.gamma());
 
     private Hwb(RgbLike parent) {
         // Whiteness and blackness are not the distance from the achromatic axis: no radial channel
-        super("HWB", parent, Bt709.INSTANCE.gamma(), HueModelLayout.ofRgb(new String[] {"Hue", "Whiteness", "Blackness"}, ChannelRole.WHITENESS, ChannelRole.BLACKNESS, HueModelLayout.boundedAs(parent)));
+        super("HWB", parent, Bt709.INSTANCE.gamma(), HueModelLayout.ofRgb(new String[] {"Hue", "Whiteness", "Blackness"}, ChannelRole.WHITENESS, ChannelRole.BLACKNESS, HueModelLayout.boundedAs(parent)).withBoxWithinParentBounds());
     }
 
     /**

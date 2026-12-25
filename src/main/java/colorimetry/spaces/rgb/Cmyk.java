@@ -11,6 +11,10 @@ import colorimetry.types.ChannelLayout;
  * of C, M, Y becomes (X - K) / (1 - K) on [0, 1]. Library-defined: no source
  * is cited, and this formula is the definition. It is not a printing model
  * or an ICC profile.
+ *
+ * Its box lies within CMY's box by construction: each CMY channel is
+ * X (1 - K) + K, a weighted mean of X and 1 with weights in [0, 1], so
+ * inside [0, 1] for X and K in [0, 1].
  */
 public final class Cmyk extends AbstractColorSpace {
     public static final Cmyk INSTANCE = new Cmyk();
@@ -36,7 +40,7 @@ public final class Cmyk extends AbstractColorSpace {
             channels[i] = parent.isBounded() ? Channel.of(names[i], min, max).withBound() : Channel.of(names[i], min, max);
         }
 
-        return ChannelLayout.of(channels);
+        return ChannelLayout.of(channels).withBoxWithinParentBounds();
     }
 
     // ===== PARENT HIERARCHY =====

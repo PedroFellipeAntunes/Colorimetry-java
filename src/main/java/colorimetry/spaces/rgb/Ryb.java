@@ -17,6 +17,11 @@ import colorimetry.types.ChannelLayout;
  * wheel for subtractive paint mixing. Parent is the gamma-encoded BT.709
  * variant (sRGB).
  *
+ * Its box lies within sRGB's box by construction: trilinear interpolation
+ * gives each RGB channel as a weighted mean of the corners' values, with
+ * weights in [0, 1] summing to 1 for RYB in its box, and every corner is in
+ * [0, 1].
+ *
  * Inverse: the paper gives none. RGB to RYB returns the solution of the
  * trilinear system nearest the RYB cube (the smallest largest distance
  * outside [0, 1] on any axis). Inside the RYB gamut (32.0% of the 8-bit
@@ -80,7 +85,7 @@ public final class Ryb extends AbstractColorSpace {
         super("RYB", Bt709.INSTANCE.gamma(), ChannelLayout.of(
             Channel.of("Red", 0.0, MAX).withBound().withRounding(),
             Channel.of("Yellow", 0.0, MAX).withBound().withRounding(),
-            Channel.of("Blue", 0.0, MAX).withBound().withRounding()));
+            Channel.of("Blue", 0.0, MAX).withBound().withRounding()).withBoxWithinParentBounds());
     }
 
     // ===== MATH =====

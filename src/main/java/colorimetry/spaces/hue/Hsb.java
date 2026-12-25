@@ -9,12 +9,16 @@ import colorimetry.types.RgbLike;
  * Also known as HSV (Hue, Saturation, Value).
  *
  * Source: A. R. Smith, "Color Gamut Transform Pairs", SIGGRAPH 1978.
+ *
+ * Its box lies within the parent's box by construction: for S and B in
+ * [0, 1] the hexcone gives each RGB channel between B (1 - S) and B, so
+ * inside [0, 1].
  */
 public final class Hsb extends RgbHueModel {
     public static final Hsb INSTANCE = new Hsb(Bt709.INSTANCE.gamma());
 
     private Hsb(RgbLike parent) {
-        super("HSB", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Saturation", "Brightness"}, ChannelRole.SATURATION, ChannelRole.VALUE);
+        super("HSB", parent, Bt709.INSTANCE.gamma(), HueModelLayout.ofRgb(new String[] {"Hue", "Saturation", "Brightness"}, ChannelRole.SATURATION, ChannelRole.VALUE, HueModelLayout.boundedAs(parent)).withBoxWithinParentBounds());
     }
 
     /**

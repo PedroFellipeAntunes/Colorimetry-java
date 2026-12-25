@@ -25,10 +25,16 @@ import java.util.Arrays;
  * for conversions defined on unit values.
  *
  * Every method that answers from the name, the parent or the layout (names,
- * ranges, bounds, hue channel, formatting, normalization, and the bound
+ * ranges, bounds, hue channel, formatting, normalization, the bound
  * checks {@link #isWithinBounds(double[], double, double)} and
- * {@link #clipToBounds(double[])}) is final, so a space's metadata is
- * exactly what it passed to the constructor.
+ * {@link #clipToBounds(double[])}, and the gamut checks
+ * {@link #isWithinParentGamut(double[], double, double)} and
+ * {@link #isWithinGamut(double[], double, double)}) is final, so a space's
+ * metadata is exactly what it passed to the constructor.
+ * {@link #isBoxWithinParentGamut()} is derived once: the layout declares
+ * its box within the parent's box, and the parent's box is the parent's
+ * gamut (the parent is not bounded, its own parent is not bounded or
+ * absent, or its {@code isBoxWithinParentGamut()} is true).
  *
  * The parent is fixed at construction and must be fully constructed when it
  * is passed. Its metadata must not change afterwards: this class reads the
@@ -53,6 +59,9 @@ public abstract class AbstractColorSpace implements ColorSpace {
     private final boolean[] zeroMin;
     private final boolean bounded;
     private final boolean[] channelBounded;
+
+    // Derived once from the layout's declaration and the parent
+    private final boolean boxWithinParentGamut;
 
     /**
      * Radial value below which a color counts as achromatic, as a fraction of
@@ -139,6 +148,20 @@ public abstract class AbstractColorSpace implements ColorSpace {
         this.parentHueChannel = parentPolar ? parent.hueChannel() : -1;
         this.parentRadialChannel = parentPolar ? parent.radialChannel() : -1;
         this.parentHueMax = parentPolar ? parent.componentMax(parentHueChannel) : Double.NaN;
+        this.boxWithinParentGamut = layout.isBoxWithinParentBounds() && parent != null && isBoxTheGamut(parent);
+    }
+
+    /**
+     * Whether a space's box is its gamut: it is not bounded, its parent is
+     * absent or not bounded, or its box lies within its parent's gamut.
+     *
+     * @param space color space
+     * @return true if every value within the space's bounds is in its gamut
+     */
+    private static boolean isBoxTheGamut(ColorSpace space) {
+        ColorSpace parent = space.parentSpace();
+
+        return !space.isBounded() || parent == null || !parent.isBounded() || space.isBoxWithinParentGamut();
     }
 
     // ===== METADATA =====
@@ -246,6 +269,21 @@ public abstract class AbstractColorSpace implements ColorSpace {
         }
 
         return true;
+    }
+
+    @Override
+    public final boolean isBoxWithinParentGamut() {
+        return boxWithinParentGamut;
+    }
+
+    @Override
+    public final boolean isWithinParentGamut(double[] raw, double absoluteTolerance, double rangeTolerance) {
+        return ColorSpace.super.isWithinParentGamut(raw, absoluteTolerance, rangeTolerance);
+    }
+
+    @Override
+    public final boolean isWithinGamut(double[] raw, double absoluteTolerance, double rangeTolerance) {
+        return isWithinBounds(raw, absoluteTolerance, rangeTolerance) && isWithinParentGamut(raw, absoluteTolerance, rangeTolerance);
     }
 
     @Override

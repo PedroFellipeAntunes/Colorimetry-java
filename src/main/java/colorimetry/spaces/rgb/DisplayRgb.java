@@ -7,13 +7,19 @@ import colorimetry.types.XyzLike;
  * What the display RGB spaces share: raw values in [0, 255], shown rounded,
  * bounded, and the two conversions of each pair (linear variant to its
  * white's XYZ, encoded variant to the linear one).
+ *
+ * The layout declares its box within the parent's box: every transfer curve
+ * maps [0, 1] onto [0, 1], so an encoded variant's box decodes into its
+ * linear parent's box (SMPTE 240M's parent is SMPTE C Linear, the linear
+ * form of its own primaries and white). A linear variant's parent, an XYZ
+ * space, is not bounded, so there the declaration adds nothing.
  */
 final class DisplayRgb {
     /** Raw value of a full channel. */
     static final double MAX = 255.0;
 
-    /** Red, green and blue in [0, 255], bounded, shown rounded. */
-    static final ChannelLayout LAYOUT = RgbConversionSpace.rgbLayout(MAX, true, true);
+    /** Red, green and blue in [0, 255], bounded, shown rounded, box within the parent's box. */
+    static final ChannelLayout LAYOUT = RgbConversionSpace.rgbLayout(MAX, true, true).withBoxWithinParentBounds();
 
     private DisplayRgb() {}
 

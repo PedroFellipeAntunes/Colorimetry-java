@@ -10,12 +10,16 @@ import colorimetry.types.RgbLike;
  * Source: A. R. Smith, "Color Gamut Transform Pairs", SIGGRAPH 1978.
  *         G. H. Joblove and D. Greenberg, "Color Spaces for Computer
  *         Graphics", SIGGRAPH 1978.
+ *
+ * Its box lies within the parent's box by construction: for S and L in
+ * [0, 1] the chroma is S (1 - |2L - 1|), at most 2 min(L, 1 - L), and each
+ * RGB channel lies between L - C/2 and L + C/2, so inside [0, 1].
  */
 public final class Hsl extends RgbHueModel {
     public static final Hsl INSTANCE = new Hsl(Bt709.INSTANCE.gamma());
 
     private Hsl(RgbLike parent) {
-        super("HSL", parent, Bt709.INSTANCE.gamma(), new String[] {"Hue", "Saturation", "Lightness"}, ChannelRole.SATURATION, ChannelRole.LIGHTNESS);
+        super("HSL", parent, Bt709.INSTANCE.gamma(), HueModelLayout.ofRgb(new String[] {"Hue", "Saturation", "Lightness"}, ChannelRole.SATURATION, ChannelRole.LIGHTNESS, HueModelLayout.boundedAs(parent)).withBoxWithinParentBounds());
     }
 
     /**

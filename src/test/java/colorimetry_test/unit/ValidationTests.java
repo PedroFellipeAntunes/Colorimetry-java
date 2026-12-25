@@ -20,12 +20,17 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * ValidationMode: RESOLVE gives the same result as ColorSpace.clipToBounds
- * (clamp, hue wrapped), ERROR throws for out-of-range bounded channels.
+ * (clamp, hue wrapped) when the clipped values are in the space's gamut, and
+ * a result in the gamut otherwise; ERROR throws for out-of-range bounded
+ * channels.
  */
 class ValidationTests {
+    private static final double GAMUT_TOLERANCE = 1e-6;
+
     /**
      * Supplies every registered color space, named by its display name.
      *
@@ -63,7 +68,11 @@ class ValidationTests {
             double[] resolved = ColorValue.of(ValidationMode.RESOLVE, space, raw).get();
             double[] clipped = space.clipToBounds(raw);
 
-            assertArrayEquals(clipped, resolved, 1e-12, () -> Arrays.toString(raw));
+            if (space.isWithinGamut(clipped, GAMUT_TOLERANCE, 0.0)) {
+                assertArrayEquals(clipped, resolved, 1e-12, () -> Arrays.toString(raw));
+            } else {
+                assertTrue(space.isWithinGamut(resolved, GAMUT_TOLERANCE, 0.0), () -> Arrays.toString(raw) + " resolved to " + Arrays.toString(resolved));
+            }
         }
     }
 

@@ -7,6 +7,8 @@ import colorimetry.ValidationMode;
 import colorimetry.engine.ColorConverter;
 import colorimetry.math.ColorMath;
 
+import java.util.Arrays;
+
 /**
  * An immutable color value in a specific color space, stored as raw doubles
  * in the native units of that space. Every operation returns a new instance.
@@ -49,6 +51,9 @@ public final class ColorValue {
     public static final String ALPHA_LABEL = "Alpha";
     public static final double ALPHA_MIN = 0.0;
     public static final double ALPHA_MAX = 1.0;
+
+    // Tolerance of the gamut check, per channel in raw units: the conversions' tolerance
+    private static final double GAMUT_TOLERANCE = 1e-6;
 
     private final double[] raw;
     private final ColorSpace space;
@@ -105,12 +110,13 @@ public final class ColorValue {
     }
 
     /**
-     * Validates raw channel values against the space's bounds.
-     * ERROR throws for a non-finite value in any channel and for a bounded
-     * channel ({@link ColorSpace#isChannelBounded(int)}) out of range.
-     * RESOLVE resolves through {@link ColorSpace#clipToBounds(double[])},
-     * which clamps linear channels, wraps the hue channel and leaves
-     * non-finite values as they are (they propagate through conversions).
+     * Validates raw channel values against the space's gamut.
+     * ERROR throws for a non-finite value in any channel, for a bounded
+     * channel ({@link ColorSpace#isChannelBounded(int)}) out of range, and
+     * for values within the ranges that are not in the space's gamut
+     * ({@link ColorSpace#isWithinParentGamut(double[], double, double)},
+     * after the ranges are checked).
+     * RESOLVE resolves through {@link #resolveToGamut(ColorSpace, double[])}.
      * The channel label of the error message is built only when a check
      * fails.
      *
@@ -119,14 +125,15 @@ public final class ColorValue {
      * @param values raw channel values
      * @return validated values (a new array unless the mode is NONE)
      * @throws IllegalArgumentException in ERROR mode if a value is not
-     *         finite or a bounded channel is outside its range
+     *         finite, a bounded channel is outside its range, or the values
+     *         are not in the space's gamut
      */
     private static double[] validate(ValidationMode mode, ColorSpace space, double[] values) {
         if (mode == ValidationMode.NONE) {
             return values;
         }
 
-        // Only ERROR checks; RESOLVE goes straight to clip
+        // ERROR rejects what is not a color; RESOLVE brings it into the gamut
         if (mode == ValidationMode.ERROR) {
             for (int i = 0; i < values.length; i++) {
                 double value = values[i];
@@ -139,9 +146,61 @@ public final class ColorValue {
                     throw outOfRange(channelLabel(space, i), value, space.componentMin(i), space.componentMax(i));
                 }
             }
+
+            if (!space.isWithinParentGamut(values, GAMUT_TOLERANCE, 0.0)) {
+                throw notAColor(space, values);
+            }
+
+            return space.clipToBounds(values);
         }
 
-        return space.clipToBounds(values);
+        return resolveToGamut(space, values);
+    }
+
+    /**
+     * Raw values brought into the space's gamut. Clamped and wrapped by
+     * {@link ColorSpace#clipToBounds(double[])} first, which puts them
+     * within the bounds; if they are not in the parent's gamut
+     * ({@link ColorSpace#isWithinParentGamut(double[], double, double)}),
+     * the step to the parent is gamut mapped by
+     * {@link ColorConverter#mapToParent(ColorSpace, double[])}, bisecting in
+     * this space so that its hue is kept, the parent's values are brought
+     * into the parent's gamut the same way, and the result is converted
+     * back and clamped to the bounds against rounding. Non-finite values
+     * are left as clipToBounds leaves them: they propagate through
+     * conversions.
+     *
+     * @param space color space descriptor
+     * @param values raw channel values
+     * @return new array of values in the space's gamut, for finite input
+     */
+    private static double[] resolveToGamut(ColorSpace space, double[] values) {
+        double[] clipped = space.clipToBounds(values);
+
+        // A space whose box lies in its parent's gamut answers at once; non-finite values have no color to map to
+        if (space.isWithinParentGamut(clipped, GAMUT_TOLERANCE, 0.0) || !isFinite(clipped)) {
+            return clipped;
+        }
+
+        // Outside the gamut within the bounds: the parent is bounded, and its values go into its own gamut before coming back
+        ColorSpace parent = space.parentSpace();
+        double[] parentValues = resolveToGamut(parent, ColorConverter.mapToParent(space, clipped));
+
+        return space.clipToBounds(space.fromParent(parentValues));
+    }
+
+    /**
+     * @param values values to test
+     * @return true if every value is finite
+     */
+    private static boolean isFinite(double[] values) {
+        for (double value : values) {
+            if (!Double.isFinite(value)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -164,6 +223,19 @@ public final class ColorValue {
      */
     private static IllegalArgumentException notFinite(String label, double value) {
         return new IllegalArgumentException(label + ": " + value + " is not a finite number");
+    }
+
+    /**
+     * Error for values within the channel ranges that are not a color of
+     * the parent space.
+     *
+     * @param space color space
+     * @param values rejected values
+     * @return exception to throw
+     */
+    private static IllegalArgumentException notAColor(ColorSpace space, double[] values) {
+        return new IllegalArgumentException(space.displayName() + ": " + Arrays.toString(values) + " is within the channel ranges but not a color of "
+            + space.parentSpace().displayName());
     }
 
     /**
