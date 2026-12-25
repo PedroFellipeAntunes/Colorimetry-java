@@ -29,52 +29,50 @@ There are two kinds of tests:
 mvn test
 ```
 
-JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate over the registries, so a newly registered color space or distance metric is tested automatically without writing any test code.
+JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate over the registries, so a newly registered color space or distance metric is tested automatically without writing any test code. Each class's Javadoc describes what it checks in detail.
 
 | Class | What it checks |
 |-------|----------------|
-| `RoundTripTests` | Every registered space: sRGB cube (step 17) converted to the space and back throws no exceptions and does not get a FAIL result. Same measurement and thresholds as [RoundTripTest](#roundtriptest). |
-| `HierarchyTests` | Every registered space reaches the `XyzE` root without loops through registered parents, and has a unique display name. The `linear()` and `gamma()` variants of every `RgbLike` space and the hue and radial channels of every cylindrical space are consistent. |
-| `MetricTests` | Every registered metric: distance from a vector to itself is 0, distances are never negative, and `d(a, b) = d(b, a)`. |
-| `NaNDetectionTests` | A NaN result from finite input throws `ArithmeticException`, with a message that names the failing step and the conversion chain. Non-finite input never gives a finite result in `NONE` and `RESOLVE` mode, from every space to every space, and `ERROR` rejects it. |
-| `GamutMappingTests` | Every step into a bounded space maps a color far outside the gamut to the nearest in-gamut color, and keeps the hue, and the lightness when the source has channel roles. An anchor outside the destination's gamut throws `IllegalStateException` on every call. |
-| `SaturationSingularityTests` | Black, white and the 254 sRGB grays, from four sources, never give non-finite values in any cylindrical space, and the radial channel is 0 at black and has one value at white. The saturation models (HSB, HSL, HSI, HCB, HCL, HCY, HSP, HSLuv, HPLuv, Okhsl, Okhsv, listed) give saturation 0 at white. |
-| `WhitePointTests` | The linear variant of every `RgbLike` space maps white to the parent's `referenceWhite()`, with an exact inverse matrix. White is neutral in CIE Lab in those spaces and in every bounded space built on them. |
-| `TransferCurveTests` | Every encoded RGB space: negative and over-range values round-trip exactly and `convertRaw` never returns NaN. |
-| `ValidationTests` | In every registered space, `RESOLVE` gives the same result as `ColorSpace.clipToBounds` when the clipped values are in the space's gamut, and a result in the gamut otherwise, and in every cylindrical space it wraps a hue below 0 or above a full turn, also on an unbounded hue channel. `ERROR` rejects every bounded channel out of range, and an alpha out of [0, 1]. |
-| `GamutValidationTests` | `ERROR` rejects HCB (127.25, 7.47, 6.08) with a message that names sRGB. In HCB, HCL, HCY, HSI and HSP, on the golden samples and a 21-point grid over the box, every `RESOLVE` result is in the gamut, `ERROR` rejects every value of the box outside it, a value in the gamut comes back unchanged, and `RESOLVE` keeps the hue of a chromatic result; fixed `RESOLVE` results of each space. `isBoxWithinParentGamut` is derived from the layout and the parent, and a test space on top of HCB (`ScaledHcbSpace`) is checked through HCB to sRGB, declared or not. |
-| `BoxDeclarationTests` | Every registered space and parent variant whose `isBoxWithinParentGamut()` is true converts every point of an 11-point grid over its box into its parent's gamut. HCB, HCL, HCY, HSI and HSP do not declare it, and the grid finds points of their box outside the gamut. |
-| `BoundedPathTests` | Which steps of a path apply their bound: round trips from Display P3 Gamma, BT.2020 Gamma and ACEScg through XYB and ICtCp are exact, and for every ordered pair of registered spaces, converting in one go gives the same bits as converting in two parts split at the ends of the path's bounded start and bounded end. |
-| `LumaTests` | `lumaCoefficients()` sums to 1 for every `RgbLike` space, and is the published weights where the standard publishes them, otherwise the Y row of `linearMatrix()`. The luma grayscales and HCY read it, and HSP keeps Finley's weights whatever its parent. |
-| `ColorMathTests` | The helpers of `ColorMath` at fixed values, NaN, infinity and -0.0 included: matrix inversion and `matrixOf`, `xyToXyz`, the polar functions, the PQ curve with both values of m2, and `clamp`. |
-| `NameWithParentTests` | `ColorSpace.nameWithParent` gives the name alone with the default parent (compared by identity), adds the parent's display name in parentheses with another parent, and throws `IllegalArgumentException` for a null name, parent or default parent. |
-| `CieLightnessTests` | `CieLab.lightnessOf` and `CieLab.relativeYOf` give fixed values bit for bit, at zero, both sides of the segment boundary, the white, above the white and non-finite input. The L* channel of CIE Lab is `lightnessOf(Y / Yn)`, and its Y is `relativeYOf(L*) * Yn`. |
-| `DefaultParentTests` | Every space built on any RGB space (`acceptedParentType()` is `RgbLike`) defaults to a gamma-encoded parent; the documented defaults are BT.601 Gamma for HCY and sRGB for the others (HSB/HSL hue, CMY, HSL Lightness reference values). |
-| `BridgeTests` | Hex parsing accepts only `#RRGGBB` and `#RRGGBBAA`, with or without `#`, and hex and AWT output is valid for any alpha. `toHex` matches the v3.0.1 format under several locales, and NaN or infinity in any channel or the alpha throws in every validation mode. |
-| `ParentConversionContractTests` | `toParent` and `fromParent` of every space the golden snapshot covers never change their input, return a new array and keep earlier results, on the midpoint, values outside the range and special values. This is the contract the gamut mapper relies on, and each check fails on a space that breaks its rule. |
-| `ParentScaleTests` | HSB, HSL, HSI, HCB, HCL, HCY, HSP, HWB and CMY read their parent's raw values by each parent channel's own range. On a [0, 255], a [0, 1] and a [16, 235] parent, the same colors give the same result and convert back. |
-| `ReflectiveAccessTests` | Every public instance method of every registered space and parent variant can be invoked by reflection, as scripting languages and bean tools call it. |
-| `ReferenceTests` | Published reference values (Lindbloom, Ottosson, hsluv.org), neutral white and grays, and CIE Lab continuity. |
-| `AbstractColorSpaceTests` | `AbstractColorSpace` built from data alone, through a minimal subclass (`SampleLayoutSpace`): metadata, scaling, bounds and the achromatic rule come from the layout. Both constructors validate their arguments, and every public method is final. |
-| `ChannelLayoutTests` | `Channel` and `ChannelLayout` as values: what `Channel.of()` derives, what each `with` method changes and rejects, and the role checks of `ChannelLayout.of()`. Inputs are copied, values never change, and equality is by content. |
-| `PolarLabSpaceTests` | `PolarLabSpace`, through a minimal subclass (`SamplePolarSpace`): argument checks, the layout built from the parent, and the display name. The `of(LabLike)` factories of CIE LCh, CIE LCHuv, OkLCh and JzCzHz accept any `LabLike` parent, CIE Luv included. |
-| `OfNullParentTests` | Every parent factory, found by reflection with no exception list, rejects a null parent with `IllegalArgumentException`. |
-| `AchromaticRuleTests` | The achromatic rule of `AbstractColorSpace.fromParent`, derived from the channel roles: an achromatic color gets the radial channel's achromatic end and hue 0, and every other hue is in [0, 360). Radial values a model gives grays stay. |
-| `ChannelRoleTests` | The role of every channel of every registered space and factory variant, as each model declares it, with variants keeping their model's roles. The hue and radial queries derive from the roles. |
-| `DomainRuleTests` | Every space, given non-finite channels and channels below and above its range, gives a color or NaN in every channel and never throws. The inputs in `src/test/resources/domain/documented-nan.txt` give NaN in every channel, and the list matches the Javadocs that state a domain with no color. |
-| `CamDomainTests` | CIECAM02, CAM16 and HCT outside the model's domain: a regression set of inputs whose achromatic response or chroma base is negative gives J = 0 or C = 0 and hue 0, not NaN; NaN input stays NaN. |
-| `NominalRangeTests` | Every nominal channel of every registered space and factory variant is the extent of the 8-bit sRGB cube in the space, rounded outward to 4 decimals, and is never bounded. Lab-like spaces declare their chroma and magnitude extents by the same rule. |
-| `DerivedInverseTests` | ICtCp and ZCAM, whose inverse matrices are derived from their forward matrices, return to their parent within 1e-12 relative. |
-| `OklabWhiteTests` | D65 white and sRGB white map to Oklab (1, 0, 0) within rounding, with CSS Color 4's XYZ to LMS matrix. |
-| `HsiHueTests` | HSI hue is Gonzalez and Woods' angle where arccos is well conditioned, and round-trips near a primary axis, where it is taken by atan2. |
-| `RybTests` | RYB's corners and the paper's worked example, in both directions, and the inverse on the 8-bit grid with step 15 and on colors that were hard to invert. `isWithinBoundsFromParent` agrees with converting and checking, and (300, -255, -150) gives NaN. |
-| `ColorValueStringTests` | `ColorValue.toString` names the space by its display name and ends with the alpha. |
-| `RegistryConcurrencyTests` | Registrations from many threads are all kept while other threads read, and one entry registered by many threads at once is added once. |
-| `ViewingConditionsTests` (package `colorimetry.spaces.cam`) | CIECAM02 and CAM16 built with D65 and the default viewing conditions give the public instances' results bit for bit. |
-| `CamReferenceTests` (package `colorimetry.spaces.cam`) | Worked examples of CIECAM02, CAM16 and ZCAM in both directions (colour-science doctests, under their viewing conditions). |
-| `HctReferenceTests` (package `colorimetry.spaces.cam`) | HCT against the tests of material-color-utilities, which defines it. |
-| `TransferCurveContinuityTests` (package `colorimetry.spaces.rgb`) | The BT.709 OETF constants of BT.2020-2 make the linear and power segments meet in value and slope. |
-| `GoldenConversionTests` | Every registered space, and every variant on a non-default registered parent, gives the same bits as the snapshot in `src/test/resources/golden/` on fixed samples, or as a later release's entry. The check covers conversions, the space's own steps, scaling, `formatRaw` and the public metadata, and compares exceptions by class and message. |
+| `RoundTripTests` | Every registered space converts the sRGB cube there and back without a FAIL result. |
+| `HierarchyTests` | The tree of spaces, the RGB variants and the hue and radial channels are consistent. |
+| `MetricTests` | Every registered metric is zero on itself, never negative and symmetric. |
+| `NaNDetectionTests` | NaN from finite input throws with the failing step; non-finite input never gives a finite result. |
+| `GamutMappingTests` | Every step into a bounded space maps far-out colors to the nearest in-gamut color at the same hue. |
+| `SaturationSingularityTests` | Black, white and grays give finite values in every cylindrical space, and saturation 0 at white. |
+| `WhitePointTests` | RGB white maps to the parent's white with exact inverse matrices, and white is neutral in CIE Lab and Oklab. |
+| `TransferCurveTests` | Every encoded RGB curve round-trips values outside [0, 1]. |
+| `ValidationTests` | `RESOLVE` clips into the gamut and wraps the hue, and `ERROR` rejects channels out of range. |
+| `GamutValidationTests` | Validation of HCB, HCL, HCY, HSI and HSP follows their gamut, not only their box. |
+| `BoxDeclarationTests` | Every space that declares its box within its parent's gamut converts its whole box into that gamut. |
+| `BoundedPathTests` | Only the steps on a path's bounded start or bounded end apply their bound. |
+| `LumaTests` | `lumaCoefficients()` sums to 1 and is the published or derived weights. |
+| `ColorMathTests` | The `ColorMath` helpers give fixed values, special values included. |
+| `DisplayNameTests` | `ColorSpace.nameWithParent` and `ColorValue.toString` name spaces by their display names. |
+| `CieLightnessTests` | `CieLab.lightnessOf` and `relativeYOf` give fixed values bit for bit. |
+| `DefaultParentTests` | Every space built on an RGB space defaults to the documented gamma-encoded parent. |
+| `BridgeTests` | Hex and AWT input and output are valid, and non-finite values throw. |
+| `ParentConversionContractTests` | `toParent` and `fromParent` never change their input and return new arrays. |
+| `ParentScaleTests` | The RGB-derived models read their parent by each parent channel's own range. |
+| `ReflectiveAccessTests` | Every public method of every space can be invoked by reflection. |
+| `ReferenceTests` | Published reference values match. |
+| `AbstractColorSpaceTests` | `AbstractColorSpace` built from data alone gets its behavior from the layout. |
+| `ChannelLayoutTests` | `Channel` and `ChannelLayout` behave as immutable values with checked roles. |
+| `PolarLabSpaceTests` | `PolarLabSpace` and the `of(LabLike)` factories accept any Lab-like parent. |
+| `OfNullParentTests` | Every parent factory rejects a null parent. |
+| `AchromaticRuleTests` | Achromatic colors get the radial channel's achromatic end and hue 0. |
+| `ChannelRoleTests` | Channel roles follow their rules, variants keep them, and the hue and radial queries derive from them; the golden snapshot locks each model's roles. |
+| `DomainRuleTests` | Inputs outside a space's domain give a color or NaN and never throw. |
+| `CamDomainTests` | CIECAM02, CAM16 and HCT give defined values, not NaN, outside the model's domain. |
+| `NominalRangeTests` | Every nominal range is the rounded extent of the 8-bit sRGB cube. |
+| `DerivedInverseTests` | ICtCp and ZCAM return to their parent through their derived inverse matrices. |
+| `HsiHueTests` | HSI hue follows Gonzalez and Woods and round-trips near the primary axes. |
+| `RybTests` | RYB matches the paper's corners and example and inverts on the 8-bit grid. |
+| `RegistryConcurrencyTests` | Registrations from many threads are all kept, each once. |
+| `ViewingConditionsTests` (package `colorimetry.spaces.cam`` | CIECAM02 and CAM16 built with the default conditions match the public instances. |
+| `CamReferenceTests` (package `colorimetry.spaces.cam`` | CIECAM02, CAM16 and ZCAM match published worked examples. |
+| `HctReferenceTests` (package `colorimetry.spaces.cam`` | HCT matches the tests of material-color-utilities. |
+| `TransferCurveContinuityTests` (package `colorimetry.spaces.rgb`` | The BT.709 curve's segments meet in value and slope. |
+| `GoldenConversionTests` | Every snapshot space gives the bits of the golden snapshot and its later entries, conversions, metadata and channel roles included. |
 
 Unit test classes end in `Tests`. Test programs end in `Test` and are not run by `mvn test`.
 
@@ -104,7 +102,7 @@ mvn exec:java -Dexec.mainClass=colorimetry_test.utils.GoldenConversionSnapshot -
 
 The command writes `CHANGED` with the new hashes and `ADDED` from the code, and stops if a line differs from the state before the release without a reason.
 
-When the test fails, it names every line that differs. To see the values of one line, run the same command with `-Dexec.args="dump OPERATION SOURCE TARGET"` (names with spaces in single quotes, as in `dump convert 'CIE XYZ D65' HSB`; target `-` for `samples`, `metadata`, `normalize`, `denormalize`, `denormalizeOfNormalize` and `formatRaw`) on both versions and compare the output.
+When the test fails, it names every line that differs. To see the values of one line, run the same command with `-Dexec.args="dump OPERATION SOURCE TARGET"` (names with spaces in single quotes, as in `dump convert 'CIE XYZ D65' HSB`; target `-` for `samples`, `metadata`, `channelRoles`, `normalize`, `denormalize`, `denormalizeOfNormalize` and `formatRaw`) on both versions and compare the output.
 
 ## ColorSpaceAtlasTest
 

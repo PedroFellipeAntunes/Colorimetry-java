@@ -10,7 +10,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,39 +21,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The role of every channel of every registered space and factory variant:
- * the roles each model declares, the rules they follow, and the hue and
- * radial queries derived from them.
+ * The rules the channel roles of every registered space and factory
+ * variant follow, variants keeping their model's roles, and the hue and
+ * radial queries derived from the roles. The roles each model declares are
+ * locked by the golden snapshot (operation channelRoles).
  */
 class ChannelRoleTests {
-    // Roles of the registered spaces with at least one role; every other registered space has none
-    private static final Map<String, String> ROLES = new HashMap<>();
-
-    static {
-        ROLES.put("HSB", "HUE SATURATION VALUE");
-        ROLES.put("HSL", "HUE SATURATION LIGHTNESS");
-        ROLES.put("HSI", "HUE SATURATION VALUE");
-        ROLES.put("HSP", "HUE SATURATION VALUE");
-        ROLES.put("HCB", "HUE RADIAL VALUE");
-        ROLES.put("HCL", "HUE RADIAL LIGHTNESS");
-        ROLES.put("HCY", "HUE RADIAL LIGHTNESS");
-        ROLES.put("HWB", "HUE WHITENESS BLACKNESS");
-        ROLES.put("HSLuv", "HUE SATURATION LIGHTNESS");
-        ROLES.put("HPLuv", "HUE SATURATION LIGHTNESS");
-        ROLES.put("Okhsl", "HUE SATURATION LIGHTNESS");
-        ROLES.put("Okhsv", "HUE SATURATION VALUE");
-        ROLES.put("HCT", "HUE RADIAL LIGHTNESS");
-        ROLES.put("MSH", "MAGNITUDE INCLINATION HUE");
-
-        for (String polar : new String[] {"CIE LCh", "CIE LCHuv", "OkLCh", "JzCzHz", "CAM16", "CIECAM02", "ZCAM"}) {
-            ROLES.put(polar, "LIGHTNESS RADIAL HUE");
-        }
-
-        for (String opponent : new String[] {"CIE Lab", "CIE Luv", "Oklab", "IPT", "IgPgTg", "Jzazbz", "ICtCp", "CAM16-UCS", "CAM02-UCS"}) {
-            ROLES.put(opponent, "LIGHTNESS NONE NONE");
-        }
-    }
-
     /**
      * @param space a color space
      * @return its roles, separated by spaces
@@ -70,17 +42,6 @@ class ChannelRoleTests {
      */
     private static int[] channelsWith(ColorSpace space, ChannelRole role) {
         return IntStream.range(0, space.componentCount()).filter(i -> space.channelRole(i) == role).toArray();
-    }
-
-    @Test
-    void registeredSpacesDeclareTheirModelsRoles() {
-        for (ColorSpace space : ColorSpaceRegistry.INSTANCE.getEntries()) {
-            String expected = ROLES.getOrDefault(space.displayName(), String.join(" ", Collections.nCopies(space.componentCount(), "NONE")));
-
-            assertEquals(expected, rolesOf(space), space.displayName());
-        }
-
-        assertTrue(ColorSpaceRegistry.INSTANCE.getEntries().stream().map(ColorSpace::displayName).collect(Collectors.toSet()).containsAll(ROLES.keySet()));
     }
 
     // A variant is the same model on another parent: it keeps the model's roles

@@ -41,7 +41,7 @@ import java.util.function.Supplier;
  * fromParent (on the parent's samples). The same samples go through
  * normalize, denormalize, denormalize of normalize, and formatRaw (with fixed
  * values around rounding halves added); the metadata of each space is one
- * more line.
+ * more line, and the role of each of its channels one more.
  *
  * Variants: for every registered space with an accepted parent type that has
  * a public static factory taking that type, one variant per registered space
@@ -68,7 +68,7 @@ import java.util.function.Supplier;
  *   GoldenConversionSnapshot entries FILE              write the entries of the newest release; every
  *                                                       changed key needs a reason in its current file
  *   GoldenConversionSnapshot dump OPERATION SOURCE TARGET  print the raw results of one line
- *                                                       (metadata: the metadata text)
+ *                                                       (metadata, channelRoles: the text)
  */
 public final class GoldenConversionSnapshot {
     /** Classpath resource the tests compare against. */
@@ -88,6 +88,7 @@ public final class GoldenConversionSnapshot {
     private static final String TO_PARENT = "toParent";
     private static final String FROM_PARENT = "fromParent";
     private static final String METADATA = "metadata";
+    private static final String CHANNEL_ROLES = "channelRoles";
     private static final String NORMALIZE = "normalize";
     private static final String DENORMALIZE = "denormalize";
     private static final String DENORMALIZE_OF_NORMALIZE = "denormalizeOfNormalize";
@@ -190,6 +191,7 @@ public final class GoldenConversionSnapshot {
 
         put(lines, key(SAMPLES, source, null), hash(samples, sample -> sample));
         put(lines, key(METADATA, source, null), hashText(metadata(source, false)));
+        put(lines, key(CHANNEL_ROLES, source, null), hashText(channelRoles(source)));
 
         for (String operation : new String[] {NORMALIZE, DENORMALIZE, DENORMALIZE_OF_NORMALIZE, FORMAT_RAW}) {
             put(lines, key(operation, source, null), hash(inputs(operation, source, null), step(operation, source, null)));
@@ -319,6 +321,23 @@ public final class GoldenConversionSnapshot {
 
         if (space instanceof XyzLike) {
             entry(text, "referenceWhite", ((XyzLike) space)::referenceWhite, readable);
+        }
+
+        return text.toString();
+    }
+
+    /**
+     * The role of every channel of a space as text, one channel per line.
+     *
+     * @param space color space
+     * @return roles text
+     */
+    public static String channelRoles(ColorSpace space) {
+        StringBuilder text = new StringBuilder();
+
+        for (int i = 0; i < space.componentCount(); i++) {
+            int channel = i;
+            entry(text, "channelRole(" + i + ")", () -> space.channelRole(channel), false);
         }
 
         return text.toString();
@@ -645,6 +664,11 @@ public final class GoldenConversionSnapshot {
 
         if (operation.equals(METADATA)) {
             out.print(metadata(source, true));
+            return;
+        }
+
+        if (operation.equals(CHANNEL_ROLES)) {
+            out.print(channelRoles(source));
             return;
         }
 
