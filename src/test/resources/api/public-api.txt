@@ -1,4 +1,4 @@
-# Public API of v3.4.0: one line per public type, then its public and protected members.
+# Public API of v3.5.0: one line per public type, then its public and protected members.
 # Regenerate with colorimetry_test.utils.PublicApi only for an intended API change.
 public final enum colorimetry.ChannelRole extends java.lang.Enum<colorimetry.ChannelRole>
   public boolean colorimetry.ChannelRole.isRadial()
@@ -68,6 +68,7 @@ public final class colorimetry.engine.ColorConverter
   public static double[] colorimetry.engine.ColorConverter.convert(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
   public static double[] colorimetry.engine.ColorConverter.convertRaw(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
   public static double[] colorimetry.engine.ColorConverter.mapToParent(colorimetry.ColorSpace,double[])
+  public static final double colorimetry.engine.ColorConverter.GAMUT_TOLERANCE
 public final class colorimetry.engine.GamutMapper
   public static double[] colorimetry.engine.GamutMapper.map(double[],colorimetry.ColorSpace,colorimetry.ColorSpace)
 public abstract class colorimetry.grayscale.AbstractGrayscale implements colorimetry.Grayscale

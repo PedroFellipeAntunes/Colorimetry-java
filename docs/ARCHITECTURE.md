@@ -79,7 +79,7 @@ The rule applies at every intermediate step of a chain. A radial value below the
 
 ## Gamut mapping
 
-Gamut mapping is checked at every step whose bound applies, on the way up and on the way down. At each such step the target space tests the result against its own channel bounds, with `isWithinBounds()` at an absolute tolerance of 1e-6 per channel. There are three outcomes:
+Gamut mapping is checked at every step whose bound applies, on the way up and on the way down. At each such step the target space tests the result against its own channel bounds, with `isWithinBounds()` at a tolerance of `ColorConverter.GAMUT_TOLERANCE`, 1e-8 of each channel's range, so the same overshoot counts the same in every space whatever its units. Validation in `ColorValue` uses the same tolerance. A step that amplifies an overshoot within the tolerance, such as a transfer curve's steep slope near 0 or a saturation that divides by a small value, can carry it past the next space's tolerance, and there it is mapped. There are three outcomes:
 
 | Result | Handling |
 |--------|----------|
@@ -112,7 +112,7 @@ The anchor is chosen in this order:
 2. The input's hue. Otherwise, a source with a hue channel moves the step's anchor to the input's hue (with radial 0 when it has a radial channel), when that point is inside the destination's gamut.
 3. The step's anchor. This is the source's midpoint (`getMidPoint()`) when its image is inside the destination's gamut, and otherwise the destination's midpoint expressed in the source space. A fully bounded destination is a box of channel bounds, so its midpoint is inside its gamut. If neither point is inside, the mapper throws an `IllegalStateException` that names both spaces. This choice depends only on the step. It runs the first time a thread maps that step and is remembered per thread, apart from the chain cache.
 
-At each bisection step of a descent, the mapper asks the destination `isWithinBoundsFromParent(values, 1e-6, 0)`: whether the parent values convert inside its bounds. The answer is all the bisection needs, so the mapper does not convert and check. By default the method is `isWithinBounds(fromParent(values), ...)`. RYB answers from its Newton iteration, without its exact solver. `fromParent` computes the mapped point itself.
+At each bisection step of a descent, the mapper asks the destination `isWithinBoundsFromParent(values, 0, GAMUT_TOLERANCE)`: whether the parent values convert inside its bounds. The answer is all the bisection needs, so the mapper does not convert and check. By default the method is `isWithinBounds(fromParent(values), ...)`. RYB answers from its Newton iteration, without its exact solver. `fromParent` computes the mapped point itself.
 
 The mapping keeps the hue of the space the mapping step starts from. When a source with a hue (CIE LCh, OkLCh, JzCzHz, the CAMs) reaches a bounded target through a space without one, such as CIE XYZ D65 on the way to sRGB, the source's hue can change. Hue-preserving alternatives, chroma reduction at constant lightness and hue-preserving minimum distance (CIE 156:2004), were measured and gave a larger color difference in most cases.
 

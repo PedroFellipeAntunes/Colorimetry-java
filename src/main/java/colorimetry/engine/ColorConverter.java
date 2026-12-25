@@ -15,9 +15,12 @@ import java.util.Set;
  *
  * Both the walk-up and walk-down are checked for gamut violations at every
  * step whose bound applies. For fully bounded spaces (isBounded = true),
- * every value outside the bounds by more than the tolerance of 1e-6 per
- * channel is gamut mapped via binary search, which keeps the hue; there is
- * no clamp of small overshoots. For partially bounded spaces, out-of-range
+ * every value outside the bounds by more than {@link #GAMUT_TOLERANCE} of
+ * each channel's range is gamut mapped via binary search, which keeps the
+ * hue; there is no clamp of small overshoots. A step that amplifies an
+ * overshoot within the tolerance (a transfer curve's slope near 0, a
+ * saturation's division by a small value) can carry it past the tolerance
+ * of the next space, where it is mapped. For partially bounded spaces, out-of-range
  * channels are clamped or wrapped.
  *
  * The bound of a step into a bounded space applies when every space after
@@ -44,8 +47,20 @@ import java.util.Set;
  * explains. It names the step and the full conversion chain.
  */
 public final class ColorConverter {
-    /** Tolerance for the in-gamut check (absolute, per channel); also read by GamutMapper. */
-    static final double GAMUT_EPSILON = 1e-6;
+    /**
+     * Tolerance of the gamut checks, as a fraction of each channel's range:
+     * a value counts as within a bounded channel when it is outside the
+     * bounds by at most 1e-8 of the channel's range (2.55e-6 on a 0 to 255
+     * channel, 1e-6 on 0 to 100, 3.6e-6 on a hue of 0 to 360). Pass it as
+     * the rangeTolerance of
+     * {@link colorimetry.ColorSpace#isWithinBounds(double[], double, double)},
+     * {@link colorimetry.ColorSpace#isWithinGamut(double[], double, double)}
+     * and
+     * {@link colorimetry.ColorSpace#isWithinParentGamut(double[], double, double)},
+     * with an absoluteTolerance of 0, to check as the conversions and
+     * validation do.
+     */
+    public static final double GAMUT_TOLERANCE = 1e-8;
 
     // CHAIN CACHE
     private static final ThreadLocal<ChainCache> cache = new ThreadLocal<>();
@@ -205,7 +220,7 @@ public final class ColorConverter {
                 if (badStep == null && isFinite(childValues) && !isAllNaN(current)) {
                     badStep = cs.displayName() + ".toParent()";
                 }
-            } else if (checked[i + 1] && !parent.isWithinBounds(current, GAMUT_EPSILON, 0.0)) {
+            } else if (checked[i + 1] && !parent.isWithinBounds(current, 0.0, GAMUT_TOLERANCE)) {
                 // Fully bounded: bisection gamut mapping; partially bounded: clamp/wrap
                 current = parent.isBounded() ? mapUp(cs, childValues) : parent.clipToBounds(current);
             }
@@ -222,7 +237,7 @@ public final class ColorConverter {
                 if (badStep == null && isFinite(parentValues) && !isAllNaN(current)) {
                     badStep = child.displayName() + ".fromParent()";
                 }
-            } else if (checked[srcLca + lcaIndex - i] && !child.isWithinBounds(current, GAMUT_EPSILON, 0.0)) {
+            } else if (checked[srcLca + lcaIndex - i] && !child.isWithinBounds(current, 0.0, GAMUT_TOLERANCE)) {
                 // Fully bounded: bisection gamut mapping; partially bounded: clamp/wrap
                 current = child.isBounded() ? mapDown(child, parentValues) : child.clipToBounds(current);
             }
@@ -244,7 +259,8 @@ public final class ColorConverter {
      * maps it, with the same verified anchor and achromatic check,
      * bisecting in this space so that a hue channel keeps its value. Values
      * whose conversion is already within the parent's bounds (with the
-     * conversions' tolerance of 1e-6 per channel) are converted without
+     * conversions' tolerance, {@link #GAMUT_TOLERANCE} of each channel's
+     * range) are converted without
      * mapping. Non-finite input is converted without mapping.
      *
      * @param space color space of the values
@@ -263,7 +279,7 @@ public final class ColorConverter {
 
         double[] converted = space.toParent(raw);
 
-        if (!isFinite(raw) || parent.isWithinBounds(converted, GAMUT_EPSILON, 0.0)) {
+        if (!isFinite(raw) || parent.isWithinBounds(converted, 0.0, GAMUT_TOLERANCE)) {
             return converted;
         }
 

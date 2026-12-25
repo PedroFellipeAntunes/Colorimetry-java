@@ -2,6 +2,7 @@ package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
 import colorimetry.ValidationMode;
+import colorimetry.engine.ColorConverter;
 import colorimetry.grayscale.luma.Bt709Luma;
 import colorimetry.metric.Euclidean;
 import colorimetry.spaces.cie.CieLab;
@@ -29,8 +30,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * channels.
  */
 class ValidationTests {
-    private static final double GAMUT_TOLERANCE = 1e-6;
-
     /**
      * Raw values below the minimum (low = true) or above the maximum of
      * every channel.
@@ -59,10 +58,10 @@ class ValidationTests {
             double[] resolved = ColorValue.of(ValidationMode.RESOLVE, space, raw).get();
             double[] clipped = space.clipToBounds(raw);
 
-            if (space.isWithinGamut(clipped, GAMUT_TOLERANCE, 0.0)) {
+            if (space.isWithinGamut(clipped, 0.0, ColorConverter.GAMUT_TOLERANCE)) {
                 assertArrayEquals(clipped, resolved, 1e-12, () -> Arrays.toString(raw));
             } else {
-                assertTrue(space.isWithinGamut(resolved, GAMUT_TOLERANCE, 0.0), () -> Arrays.toString(raw) + " resolved to " + Arrays.toString(resolved));
+                assertTrue(space.isWithinGamut(resolved, 0.0, ColorConverter.GAMUT_TOLERANCE), () -> Arrays.toString(raw) + " resolved to " + Arrays.toString(resolved));
             }
         }
     }

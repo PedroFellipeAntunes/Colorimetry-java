@@ -54,9 +54,6 @@ public final class ColorValue {
     public static final double ALPHA_MIN = 0.0;
     public static final double ALPHA_MAX = 1.0;
 
-    // Tolerance of the gamut check, per channel in raw units: the conversions' tolerance
-    private static final double GAMUT_TOLERANCE = 1e-6;
-
     private final double[] raw;
     private final ColorSpace space;
     private final double alpha;
@@ -149,7 +146,7 @@ public final class ColorValue {
                 }
             }
 
-            if (!space.isWithinParentGamut(values, GAMUT_TOLERANCE, 0.0)) {
+            if (!space.isWithinParentGamut(values, 0.0, ColorConverter.GAMUT_TOLERANCE)) {
                 throw notAColor(space, values);
             }
 
@@ -180,7 +177,7 @@ public final class ColorValue {
         double[] clipped = space.clipToBounds(values);
 
         // A space whose box lies in its parent's gamut answers at once; non-finite values have no color to map to
-        if (space.isWithinParentGamut(clipped, GAMUT_TOLERANCE, 0.0) || !isFinite(clipped)) {
+        if (space.isWithinParentGamut(clipped, 0.0, ColorConverter.GAMUT_TOLERANCE) || !isFinite(clipped)) {
             return clipped;
         }
 
