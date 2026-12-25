@@ -14,9 +14,20 @@ import java.util.Set;
  * from XyzE, every pair always has an LCA.
  *
  * Both the walk-up and walk-down are checked for gamut violations at every
- * step. For fully bounded spaces (isBounded = true), significant violations
- * trigger gamut mapping via binary search. For partially bounded spaces,
- * out-of-range channels are clamped or wrapped.
+ * step whose bound applies. For fully bounded spaces (isBounded = true),
+ * significant violations trigger gamut mapping via binary search. For
+ * partially bounded spaces, out-of-range channels are clamped or wrapped.
+ *
+ * The bound of a step into a bounded space applies when every space after
+ * it on the path, up to the target, is bounded, or every space before it,
+ * back to the source and the source included, is bounded. Otherwise the
+ * step lies between two unbounded spaces of the path, its values pass
+ * unchecked, and only the spaces whose bound applies limit the result: a
+ * color of XYB or ICtCp outside the gamut of their bounded parent (BT.709
+ * Linear, BT.2020 Linear) is not cut on its way to or from an unbounded
+ * space. A step into a space that is not bounded is always checked (its
+ * bounded channels are clamped or wrapped). The rule reads only
+ * isBounded() along the path and is computed once per cached chain.
  *
  * Chain resolution is cached per thread. Repeated conversions between the
  * same pair of spaces skip chain building entirely.
@@ -87,14 +98,65 @@ public final class ColorConverter {
             }
         }
 
+        c.checkedAToB = checkedSteps(c.chainA, c.lcaInA, c.chainB, c.lcaInB);
+        c.checkedBToA = checkedSteps(c.chainB, c.lcaInB, c.chainA, c.lcaInA);
         cache.set(c);
 
         return c;
     }
 
     /**
+     * Whether the bound of each step of a path applies. The path goes from
+     * the source up to the LCA, then down to the target; position k is the
+     * k-th space on it, the source at 0. A step into a space that is not
+     * bounded always applies; a step into a bounded space applies when
+     * every later space is bounded or every earlier space, the source
+     * included, is bounded.
+     *
+     * @param srcChain source ancestor chain (source to root)
+     * @param srcLca index of the LCA in the source chain
+     * @param tgtChain target ancestor chain (target to root)
+     * @param tgtLca index of the LCA in the target chain
+     * @return per position of the path, whether the step that produces it
+     *         is checked; position 0 (the source) is false
+     */
+    private static boolean[] checkedSteps(List<ColorSpace> srcChain, int srcLca, List<ColorSpace> tgtChain, int tgtLca) {
+        int length = srcLca + tgtLca + 1;
+        ColorSpace[] path = new ColorSpace[length];
+
+        for (int k = 0; k <= srcLca; k++) {
+            path[k] = srcChain.get(k);
+        }
+
+        for (int k = 1; k <= tgtLca; k++) {
+            path[srcLca + k] = tgtChain.get(tgtLca - k);
+        }
+
+        boolean[] checked = new boolean[length];
+        boolean laterBounded = true;
+
+        // From the target back: a step is checked while every later space is bounded
+        for (int k = length - 1; k >= 1; k--) {
+            boolean bounded = path[k].isBounded();
+            checked[k] = !bounded || laterBounded;
+            laterBounded = laterBounded && bounded;
+        }
+
+        boolean earlierBounded = path[0].isBounded();
+
+        // From the source on: a step is also checked while every earlier space is bounded
+        for (int k = 1; k < length; k++) {
+            checked[k] = checked[k] || earlierBounded;
+            earlierBounded = earlierBounded && path[k].isBounded();
+        }
+
+        return checked;
+    }
+
+    /**
      * Converts raw values from one color space to another.
-     * Checks gamut at every step during both walk-up and walk-down.
+     * Checks gamut at every step whose bound applies (see the class
+     * description), during both walk-up and walk-down.
      *
      * A step that produces a non-finite value (NaN or infinity) skips gamut
      * handling, so no color is invented for it, and the result is NaN in
@@ -121,13 +183,15 @@ public final class ColorConverter {
         List<ColorSpace> srcChain = forward ? c.chainA : c.chainB;
         List<ColorSpace> tgtChain = forward ? c.chainB : c.chainA;
         int lcaIndex = forward ? c.lcaInB : c.lcaInA;
+        int srcLca = forward ? c.lcaInA : c.lcaInB;
+        boolean[] checked = forward ? c.checkedAToB : c.checkedBToA;
 
         double[] current = raw.clone();
 
         // First step that turned finite values into a non-finite result no rule explains
         String badStep = null;
 
-        // Walk source up to LCA via toParent(), checking gamut at each step
+        // Walk source up to LCA via toParent(), checking gamut at each step whose bound applies
         for (int i = 0; i < srcChain.size(); i++) {
             ColorSpace cs = srcChain.get(i);
 
@@ -145,7 +209,7 @@ public final class ColorConverter {
                 if (badStep == null && isFinite(childValues) && !isAllNaN(current)) {
                     badStep = cs.displayName() + ".toParent()";
                 }
-            } else if (!parent.isWithinBounds(current, GAMUT_EPSILON, 0.0)) {
+            } else if (checked[i + 1] && !parent.isWithinBounds(current, GAMUT_EPSILON, 0.0)) {
                 // Large overshoot on a fully bounded space: bisection gamut mapping
                 if (parent.isBounded() && !nearlyInGamut(parent, current)) {
                     // Anchor chosen and checked only the first time this step is mapped
@@ -177,7 +241,7 @@ public final class ColorConverter {
             }
         }
 
-        // Walk LCA down to target via fromParent(), checking gamut at each step
+        // Walk LCA down to target via fromParent(), checking gamut at each step whose bound applies
         for (int i = lcaIndex - 1; i >= 0; i--) {
             ColorSpace child = tgtChain.get(i);
             double[] parentValues = current;
@@ -188,7 +252,7 @@ public final class ColorConverter {
                 if (badStep == null && isFinite(parentValues) && !isAllNaN(current)) {
                     badStep = child.displayName() + ".fromParent()";
                 }
-            } else if (!child.isWithinBounds(current, GAMUT_EPSILON, 0.0)) {
+            } else if (checked[srcLca + lcaIndex - i] && !child.isWithinBounds(current, GAMUT_EPSILON, 0.0)) {
                 // Large overshoot on a fully bounded space: bisection gamut mapping
                 if (child.isBounded() && !nearlyInGamut(child, current)) {
                     // Anchor chosen and checked only the first time this step is mapped

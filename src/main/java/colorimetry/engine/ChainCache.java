@@ -16,4 +16,10 @@ final class ChainCache {
     List<ColorSpace> chainB;
     int lcaInA;
     int lcaInB;
+
+    // Per step of the path from A to B (index = position of the step's result on the path, 0 unused): whether its bound applies
+    boolean[] checkedAToB;
+
+    // The same for the path from B to A
+    boolean[] checkedBToA;
 }
