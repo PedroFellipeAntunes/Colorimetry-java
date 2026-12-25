@@ -8,15 +8,12 @@ import colorimetry.spaces.rgb.Bt709;
 import colorimetry.value.ColorValue;
 import colorimetry_test.utils.ColorTestUtil;
 import colorimetry_test.utils.BrokenSpace;
-import colorimetry_test.utils.TestSpaces;
 
-import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Arrays;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -48,15 +45,6 @@ class NaNDetectionTests {
 
     /** Fractions of every channel's range that place the base colors of the direct conversion tests. */
     private static final double[] BASE_FRACTIONS = {0.25, 0.5, 0.75};
-
-    /**
-     * Supplies every registered space.
-     *
-     * @return named spaces
-     */
-    static Stream<Named<ColorSpace>> spaces() {
-        return TestSpaces.registered();
-    }
 
     /**
      * Converts colors of a source space with one non-finite channel to every
@@ -98,13 +86,13 @@ class NaNDetectionTests {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("spaces")
+    @MethodSource("colorimetry_test.utils.TestSpaces#registered")
     void nonFiniteInputPropagatesFromEverySpaceInNone(ColorSpace source) {
         assertPropagatesFrom(ValidationMode.NONE, source);
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("spaces")
+    @MethodSource("colorimetry_test.utils.TestSpaces#registered")
     void nonFiniteInputPropagatesFromEverySpaceInResolve(ColorSpace source) {
         assertPropagatesFrom(ValidationMode.RESOLVE, source);
     }
@@ -223,7 +211,7 @@ class NaNDetectionTests {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("spaces")
+    @MethodSource("colorimetry_test.utils.TestSpaces#registered")
     void directConversionKeepsNonFiniteInput(ColorSpace space) {
         // toParent and fromParent alone, without the converter's propagation:
         // a non-finite value in a channel that counts never gives a finite result
@@ -282,7 +270,7 @@ class NaNDetectionTests {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("spaces")
+    @MethodSource("colorimetry_test.utils.TestSpaces#registered")
     void directConversionKeepsNaNInDependentChannels(ColorSpace space) {
         // Stronger than a non-finite result: NaN reaches every output channel
         // that depends on the NaN input channel around the base color
@@ -312,7 +300,7 @@ class NaNDetectionTests {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("spaces")
+    @MethodSource("colorimetry_test.utils.TestSpaces#registered")
     void resolveKeepsNonFiniteValues(ColorSpace space) {
         for (int channel = 0; channel < space.componentCount(); channel++) {
             for (double bad : BAD) {
@@ -333,7 +321,7 @@ class NaNDetectionTests {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("spaces")
+    @MethodSource("colorimetry_test.utils.TestSpaces#registered")
     void errorRejectsNonFiniteValues(ColorSpace space) {
         for (double bad : BAD) {
             for (int channel = 0; channel < space.componentCount(); channel++) {

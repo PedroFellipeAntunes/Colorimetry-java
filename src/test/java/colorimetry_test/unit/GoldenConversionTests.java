@@ -3,10 +3,8 @@ package colorimetry_test.unit;
 import colorimetry.ColorSpace;
 import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry_test.utils.GoldenConversionSnapshot;
-import colorimetry_test.utils.TestSpaces;
 
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -53,15 +51,6 @@ class GoldenConversionTests {
     }
 
     /**
-     * Supplies every registered space and every variant.
-     *
-     * @return named spaces
-     */
-    static Stream<Named<ColorSpace>> snapshotSpaces() {
-        return TestSpaces.snapshot();
-    }
-
-    /**
      * Supplies the releases with an entries file.
      *
      * @return releases in the order they apply
@@ -71,7 +60,7 @@ class GoldenConversionTests {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("snapshotSpaces")
+    @MethodSource("colorimetry_test.utils.TestSpaces#snapshot")
     void conversionsMatchSnapshot(ColorSpace source) {
         Map<String, String> actual = GoldenConversionSnapshot.lines(source, ColorSpaceRegistry.INSTANCE.getEntries());
         List<String> differences = new ArrayList<>();

@@ -7,9 +7,7 @@ import colorimetry.bridge.ColorHex;
 import colorimetry.spaces.hue.Hsb;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.value.ColorValue;
-import colorimetry_test.utils.TestSpaces;
 
-import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -21,7 +19,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -49,15 +46,6 @@ class BridgeTests {
     private static final double[] BAD = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY};
 
     /**
-     * Supplies every registered color space.
-     *
-     * @return registered spaces as named arguments
-     */
-    static Stream<Named<ColorSpace>> registeredSpaces() {
-        return TestSpaces.registered();
-    }
-
-    /**
      * Builds colors of a space with one non-finite value: in each channel of
      * the midpoint, and in the alpha. Only NONE and RESOLVE can hold them:
      * ERROR rejects them at construction.
@@ -82,7 +70,7 @@ class BridgeTests {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("registeredSpaces")
+    @MethodSource("colorimetry_test.utils.TestSpaces#registered")
     void nonFiniteValuesThrow(ColorSpace space) {
         for (ValidationMode mode : new ValidationMode[] {ValidationMode.NONE, ValidationMode.RESOLVE}) {
             for (double bad : BAD) {

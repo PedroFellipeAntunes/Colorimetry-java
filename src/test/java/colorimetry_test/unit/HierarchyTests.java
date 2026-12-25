@@ -42,15 +42,6 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 class HierarchyTests {
     /**
-     * Supplies every registered color space, named by its display name.
-     *
-     * @return registered spaces as named arguments
-     */
-    static Stream<Named<ColorSpace>> registeredSpaces() {
-        return TestSpaces.registered();
-    }
-
-    /**
      * Supplies every registered space with a radial channel.
      *
      * @return spaces with a radial channel as named arguments
@@ -69,7 +60,7 @@ class HierarchyTests {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("registeredSpaces")
+    @MethodSource("colorimetry_test.utils.TestSpaces#registered")
     void chainReachesRootWithoutLoops(ColorSpace space) {
         Set<ColorSpace> visited = new HashSet<>();
         ColorSpace current = space;
@@ -90,7 +81,7 @@ class HierarchyTests {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("registeredSpaces")
+    @MethodSource("colorimetry_test.utils.TestSpaces#registered")
     void parentIsRegistered(ColorSpace space) {
         ColorSpace parent = space.parentSpace();
         boolean known = parent == XyzE.INSTANCE || ColorSpaceRegistry.INSTANCE.contains(parent);

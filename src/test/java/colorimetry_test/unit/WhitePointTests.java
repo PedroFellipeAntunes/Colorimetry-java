@@ -2,7 +2,6 @@ package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
 import colorimetry.engine.ColorConverter;
-import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.cie.CieLab;
 import colorimetry.spaces.rgb.Bt601;
 import colorimetry.spaces.rgb.SmpteC;
@@ -15,9 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -36,30 +33,13 @@ class WhitePointTests {
     private static final double TOL = 1e-12;
 
     /**
-     * Linear RGB spaces built from primaries and the parent's white: the
-     * linear variant of every registered RgbLike space.
-     *
-     * @return linear RGB spaces
-     */
-    private static List<ColorSpace> linearRgb() {
-        List<ColorSpace> spaces = new ArrayList<>();
-
-        for (ColorSpace space : ColorSpaceRegistry.INSTANCE.getEntries()) {
-            if (TestSpaces.isLinearRgb(space)) {
-                spaces.add(space);
-            }
-        }
-
-        return spaces;
-    }
-
-    /**
-     * Supplies the linear RGB spaces.
+     * Supplies the linear RGB spaces, built from primaries and the parent's
+     * white: the linear variant of every registered RgbLike space.
      *
      * @return named linear RGB spaces
      */
     static Stream<Named<ColorSpace>> linearRgbSpaces() {
-        return TestSpaces.spaces(linearRgb());
+        return TestSpaces.registered(TestSpaces::isLinearRgb);
     }
 
     /**
@@ -69,16 +49,7 @@ class WhitePointTests {
      * @return named RGB spaces
      */
     static Stream<Named<ColorSpace>> rgbSpaces() {
-        List<ColorSpace> linear = linearRgb();
-        List<ColorSpace> spaces = new ArrayList<>(linear);
-
-        for (ColorSpace space : ColorSpaceRegistry.INSTANCE.getEntries()) {
-            if (space.isBounded() && linear.contains(space.parentSpace())) {
-                spaces.add(space);
-            }
-        }
-
-        return TestSpaces.spaces(spaces);
+        return Stream.concat(linearRgbSpaces(), TestSpaces.registered(space -> space.isBounded() && space.parentSpace() != null && TestSpaces.isLinearRgb(space.parentSpace())));
     }
 
     @ParameterizedTest(name = "{0}")

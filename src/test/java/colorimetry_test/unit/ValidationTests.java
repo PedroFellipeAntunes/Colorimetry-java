@@ -32,15 +32,6 @@ class ValidationTests {
     private static final double GAMUT_TOLERANCE = 1e-6;
 
     /**
-     * Supplies every registered color space, named by its display name.
-     *
-     * @return registered spaces as named arguments
-     */
-    static Stream<Named<ColorSpace>> registeredSpaces() {
-        return TestSpaces.registered();
-    }
-
-    /**
      * Raw values below the minimum (low = true) or above the maximum of
      * every channel.
      *
@@ -61,7 +52,7 @@ class ValidationTests {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("registeredSpaces")
+    @MethodSource("colorimetry_test.utils.TestSpaces#registered")
     void resolveMatchesClip(ColorSpace space) {
         for (boolean low : new boolean[] {true, false}) {
             double[] raw = outOfRange(space, low);
@@ -102,7 +93,7 @@ class ValidationTests {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("registeredSpaces")
+    @MethodSource("colorimetry_test.utils.TestSpaces#registered")
     void errorRejectsBoundedChannelsOutOfRange(ColorSpace space) {
         for (int channel = 0; channel < space.componentCount(); channel++) {
             if (!space.isChannelBounded(channel)) {
@@ -121,7 +112,7 @@ class ValidationTests {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("registeredSpaces")
+    @MethodSource("colorimetry_test.utils.TestSpaces#registered")
     void errorMessagesNameChannelAndValue(ColorSpace space) {
         for (int channel = 0; channel < space.componentCount(); channel++) {
             String label = space.displayName() + " " + space.componentName(channel, false);

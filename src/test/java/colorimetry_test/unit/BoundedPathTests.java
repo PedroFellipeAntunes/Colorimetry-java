@@ -90,15 +90,8 @@ class BoundedPathTests {
         }
     }
 
-    /**
-     * @return every registered space
-     */
-    static Stream<Named<ColorSpace>> registeredSpaces() {
-        return TestSpaces.registered();
-    }
-
     @ParameterizedTest(name = "{0}")
-    @MethodSource("registeredSpaces")
+    @MethodSource("colorimetry_test.utils.TestSpaces#registered")
     void stepsOnABoundedSideAreChecked(ColorSpace source) {
         List<double[]> samples = GoldenConversionSnapshot.samples(source);
 

@@ -2,14 +2,13 @@ package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
 import colorimetry.engine.ColorConverter;
-import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.types.LabLike;
-import colorimetry_test.utils.GoldenConversionSnapshot;
+import colorimetry_test.utils.TestSpaces;
 
+import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -60,12 +59,8 @@ class NominalRangeTests {
 
     @Test
     void labLikeExtentsAreTheRoundedSrgbExtent() {
-        List<ColorSpace> all = new ArrayList<>(ColorSpaceRegistry.INSTANCE.getEntries());
-        all.addAll(GoldenConversionSnapshot.variants());
-
-        List<LabLike> labs = all.stream()
-            .filter(space -> space instanceof LabLike && space.isRangeNominal(1) && space.isRangeNominal(2))
-            .map(space -> (LabLike) space)
+        List<LabLike> labs = TestSpaces.snapshot(space -> space instanceof LabLike && space.isRangeNominal(1) && space.isRangeNominal(2))
+            .map(space -> (LabLike) space.getPayload())
             .collect(Collectors.toList());
 
         assertEquals(4, labs.size());
@@ -119,11 +114,8 @@ class NominalRangeTests {
      * @return registered spaces and factory variants with at least one nominal channel
      */
     private static List<ColorSpace> withNominalRange() {
-        List<ColorSpace> all = new ArrayList<>(ColorSpaceRegistry.INSTANCE.getEntries());
-        all.addAll(GoldenConversionSnapshot.variants());
-
-        return all.stream()
-            .filter(space -> IntStream.range(0, space.componentCount()).anyMatch(space::isRangeNominal))
+        return TestSpaces.snapshot(space -> IntStream.range(0, space.componentCount()).anyMatch(space::isRangeNominal))
+            .map(Named::getPayload)
             .collect(Collectors.toList());
     }
 

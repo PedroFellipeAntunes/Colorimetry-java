@@ -1,9 +1,7 @@
 package colorimetry_test.unit;
 
 import colorimetry.ColorSpace;
-import colorimetry_test.utils.TestSpaces;
 
-import org.junit.jupiter.api.Named;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
@@ -12,7 +10,6 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -25,17 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * the concrete class.
  */
 class ReflectiveAccessTests {
-    /**
-     * Every registered space and every parent variant.
-     *
-     * @return named spaces
-     */
-    static Stream<Named<ColorSpace>> spaces() {
-        return TestSpaces.snapshot();
-    }
-
     @ParameterizedTest(name = "{0}")
-    @MethodSource("spaces")
+    @MethodSource("colorimetry_test.utils.TestSpaces#snapshot")
     void publicMethodsAreInvocableByReflection(ColorSpace space) {
         List<String> refused = new ArrayList<>();
 

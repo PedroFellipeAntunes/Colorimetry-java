@@ -5,12 +5,10 @@ import colorimetry.ColorSpace;
 import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry_test.utils.GoldenConversionSnapshot;
 
-import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -18,7 +16,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -56,16 +53,6 @@ class ChannelRoleTests {
         for (String opponent : new String[] {"CIE Lab", "CIE Luv", "Oklab", "IPT", "IgPgTg", "Jzazbz", "ICtCp", "CAM16-UCS", "CAM02-UCS"}) {
             ROLES.put(opponent, "LIGHTNESS NONE NONE");
         }
-    }
-
-    /**
-     * @return every registered space and factory variant
-     */
-    static Stream<Named<ColorSpace>> allSpaces() {
-        List<ColorSpace> all = new ArrayList<>(ColorSpaceRegistry.INSTANCE.getEntries());
-        all.addAll(GoldenConversionSnapshot.variants());
-
-        return all.stream().map(space -> Named.of(space.displayName(), space));
     }
 
     /**
@@ -111,7 +98,7 @@ class ChannelRoleTests {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("allSpaces")
+    @MethodSource("colorimetry_test.utils.TestSpaces#snapshot")
     void rolesAreConsistent(ColorSpace space) {
         int[] hue = channelsWith(space, ChannelRole.HUE);
         int radial = (int) IntStream.range(0, space.componentCount()).filter(i -> space.channelRole(i).isRadial()).count();
@@ -141,7 +128,7 @@ class ChannelRoleTests {
 
     // isCylindrical, hueChannel, hasRadialChannel and radialChannel come from the roles
     @ParameterizedTest(name = "{0}")
-    @MethodSource("allSpaces")
+    @MethodSource("colorimetry_test.utils.TestSpaces#snapshot")
     void hueAndRadialQueriesDeriveFromTheRoles(ColorSpace space) {
         int[] hue = channelsWith(space, ChannelRole.HUE);
         int[] radial = IntStream.range(0, space.componentCount()).filter(i -> space.channelRole(i).isRadial()).toArray();

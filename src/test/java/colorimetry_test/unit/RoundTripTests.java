@@ -6,13 +6,9 @@ import colorimetry_test.utils.CubeSampler;
 import colorimetry_test.utils.RoundTrip;
 import colorimetry_test.utils.RoundTripResult;
 import colorimetry_test.utils.RoundTripTag;
-import colorimetry_test.utils.TestSpaces;
 
-import org.junit.jupiter.api.Named;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -33,17 +29,8 @@ class RoundTripTests {
 
     private static final CubeSampler SAMPLER = new CubeSampler(STEP);
 
-    /**
-     * Supplies every registered color space, named by its display name.
-     *
-     * @return registered spaces as named arguments
-     */
-    static Stream<Named<ColorSpace>> registeredSpaces() {
-        return TestSpaces.registered();
-    }
-
     @ParameterizedTest(name = "sRGB <-> {0}")
-    @MethodSource("registeredSpaces")
+    @MethodSource("colorimetry_test.utils.TestSpaces#registered")
     void roundTripDoesNotFail(ColorSpace target) {
         RoundTripResult result = RoundTrip.run(Bt709.INSTANCE.gamma(), target, SAMPLER, false);
 
