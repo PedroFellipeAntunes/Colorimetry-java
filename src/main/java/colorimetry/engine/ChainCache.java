@@ -22,4 +22,10 @@ final class ChainCache {
 
     // The same for the path from B to A
     boolean[] checkedBToA;
+
+    // Per step of the path from A to B: the snap of its result onto the bounds, null when the step is not checked or its space not fully bounded
+    SnapLimits[] snapAToB;
+
+    // The same for the path from B to A
+    SnapLimits[] snapBToA;
 }

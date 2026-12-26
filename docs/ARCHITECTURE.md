@@ -27,7 +27,7 @@ HSB → Oklab (cross-family, LCA = CIE XYZ D65)
   HSB ──toParent──▷ sRGB ──toParent──▷ BT.709 Linear ──toParent──▷ CIE XYZ D65 ──fromParent──▷ Oklab
 ```
 
-Chain resolution (building the ancestor lists and finding the LCA) is cached per thread in a `ThreadLocal<ChainCache>`. Repeated conversions between the same pair of spaces skip chain building entirely. The cache does not depend on the direction: converting A to B and then B to A reuses the same cached chains. The converter also provides `convertRaw()`, the math without gamut checks, which the gamut mapper uses.
+Chain resolution (building the ancestor lists and finding the LCA) is cached per thread in a `ThreadLocal<ChainCache>`. Repeated conversions between the same pair of spaces skip chain building entirely, and so the work of finding which steps are checked and what each snaps to. The cache does not depend on the direction: converting A to B and then B to A reuses the same cached chains. The converter also provides `convertRaw()`, the math without gamut checks, which the gamut mapper uses.
 
 Non-finite values (NaN and infinity) are never turned into a color. A step that produces one skips gamut handling. The result of the conversion then depends on where the value came from.
 
@@ -79,7 +79,7 @@ The rule applies at every intermediate step of a chain. A radial value below the
 
 ## Gamut mapping
 
-Gamut mapping is checked at every step whose bound applies, on the way up and on the way down. At each such step the target space tests the result against its own channel bounds, with `isWithinBounds()` at a tolerance of `ColorConverter.GAMUT_TOLERANCE`, 1e-8 of each channel's range, so the same overshoot counts the same in every space whatever its units. Validation in `ColorValue` uses the same tolerance. A step that amplifies an overshoot within the tolerance, such as a transfer curve's steep slope near 0 or a saturation that divides by a small value, can carry it past the next space's tolerance, and there it is mapped. There are three outcomes:
+Gamut mapping is checked at every step whose bound applies, on the way up and on the way down. At each such step the target space tests the result against its own channel bounds, with `isWithinBounds()` at a tolerance of `ColorConverter.GAMUT_TOLERANCE`, 1e-8 of each channel's range, so the same overshoot counts the same in every space whatever its units. Validation in `ColorValue` uses the same tolerance. In a fully bounded space, every bounded channel other than the hue that the check leaves within the tolerance of a bound, on either side, is then set to the bound, and so is a mapped result. Float noise around a bound would otherwise pass the check and be amplified by a later step: sRGB red is -3.4e-15 off the green bound of Adobe RGB (1998) Linear, on 0 to 255, and the power curve of the gamma variant turned that into 0.47, which was then gamut mapped, so the color came back as (254.9999, 0.0031, 0.0031). Set onto the bound, it comes back as (255, 0, 0). The snap moves a value by at most the tolerance. Partially bounded spaces are not snapped: their bounded channels are lightness-like, and a lightness just above 0 is a real color, which a snap would turn black. There are three outcomes:
 
 | Result | Handling |
 |--------|----------|
@@ -169,7 +169,8 @@ Helpers of one package live in it and are package-private:
 
 | Helper | Package | Role |
 |--------|---------|------|
-| `ChainCache` | `engine` | The resolved chain of a pair of spaces, kept per thread for both directions. |
+| `ChainCache` | `engine` | The resolved chain of a pair of spaces, kept per thread for both directions, with the steps whose bound applies and the snap limits of each. |
+| `SnapLimits` | `engine` | The bounds of a fully bounded space, widened and narrowed by `GAMUT_TOLERANCE`, read once into one array, so one pass over the channels both checks a step's values and sets those near a bound onto it, in place: a step's result is a new array, never the caller's. |
 | `VerifiedAnchors` | `engine` | The gamut mapping anchor of each step, verified once and kept per thread. |
 | `ColorBytes` | `bridge` | The 8-bit quantization shared by `ColorHex` and `ColorAwt`. |
 | `LabDifference` | `metric` | The lightness, chroma and hue differences that CIE94 and CMC weight. |

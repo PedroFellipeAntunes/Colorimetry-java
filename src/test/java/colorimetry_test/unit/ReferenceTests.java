@@ -153,7 +153,7 @@ class ReferenceTests {
 
     // Definition: hsluv.org/math. HSLuv saturation is chroma as a percentage of the largest sRGB chroma
     // at the same L* and hue, so saturation 100 is the sRGB gamut boundary: convert leaves the sRGB
-    // grid unchanged and maps a color outside sRGB to saturation 100 at most, which is inside BT.709.
+    // grid unchanged, up to the snap onto a bound, and maps a color outside sRGB to saturation 100 at most, which is inside BT.709.
     @Test
     void hsluvIsTheSrgbGamut() {
         ColorSpace srgb = Bt709.INSTANCE.gamma();
@@ -165,8 +165,9 @@ class ReferenceTests {
             assertTrue(Hsluv.INSTANCE.isChannelBounded(c), "channel " + c);
         }
 
+        // Saturation and lightness range over 100; the snap sets a value within GAMUT_TOLERANCE of a bound onto it, as 99.99999999999997 at sRGB (0, 0, 34)
         for (double[] rgb : srgbGrid()) {
-            assertArrayEquals(ColorConverter.convertRaw(srgb, Hsluv.INSTANCE, rgb.clone()), ColorConverter.convert(srgb, Hsluv.INSTANCE, rgb.clone()), Arrays.toString(rgb));
+            assertArrayEquals(ColorConverter.convertRaw(srgb, Hsluv.INSTANCE, rgb.clone()), ColorConverter.convert(srgb, Hsluv.INSTANCE, rgb.clone()), ColorConverter.GAMUT_TOLERANCE * 100.0, Arrays.toString(rgb));
         }
 
         for (double[] rgb : new double[][] {{255.0, 0.0, 0.0}, {0.0, 255.0, 0.0}, {0.0, 0.0, 255.0}, {255.0, 255.0, 0.0}, {0.0, 255.0, 255.0}, {255.0, 0.0, 255.0}}) {

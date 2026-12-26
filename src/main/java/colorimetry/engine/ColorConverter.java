@@ -18,10 +18,20 @@ import java.util.Set;
  * every value outside the bounds by more than {@link #GAMUT_TOLERANCE} of
  * each channel's range is gamut mapped via binary search, which keeps the
  * hue; there is no clamp of small overshoots. A step that amplifies an
- * overshoot within the tolerance (a transfer curve's slope near 0, a
- * saturation's division by a small value) can carry it past the tolerance
- * of the next space, where it is mapped. For partially bounded spaces, out-of-range
+ * overshoot left within the tolerance of a space that is not snapped (see
+ * below), such as a transfer curve's slope near 0 or a saturation's
+ * division by a small value, can carry it past the tolerance of the next
+ * space, where it is mapped. For partially bounded spaces, out-of-range
  * channels are clamped or wrapped.
+ *
+ * In a fully bounded space, every bounded channel other than the hue that
+ * a checked step leaves within {@link #GAMUT_TOLERANCE} of a bound, on
+ * either side, is set to the bound before the next step. Float noise
+ * around a bound (sRGB red is -3.4e-15 off the green bound, on 0 to 255, of Adobe
+ * RGB (1998) Linear) would otherwise pass the check and be amplified by a
+ * later transfer curve whose slope is steep near 0, then gamut mapped.
+ * Partially bounded spaces are not snapped: their bounded channels are
+ * lightness-like, and a lightness near 0 is a real color.
  *
  * The bound of a step into a bounded space applies when every space after
  * it on the path, up to the target, is bounded, or every space before it,
@@ -109,31 +119,29 @@ public final class ColorConverter {
             }
         }
 
-        c.checkedAToB = checkedSteps(c.chainA, c.lcaInA, c.chainB, c.lcaInB);
-        c.checkedBToA = checkedSteps(c.chainB, c.lcaInB, c.chainA, c.lcaInA);
+        ColorSpace[] pathAToB = path(c.chainA, c.lcaInA, c.chainB, c.lcaInB);
+        ColorSpace[] pathBToA = path(c.chainB, c.lcaInB, c.chainA, c.lcaInA);
+        c.checkedAToB = checkedSteps(pathAToB);
+        c.checkedBToA = checkedSteps(pathBToA);
+        c.snapAToB = snapSteps(pathAToB, c.checkedAToB);
+        c.snapBToA = snapSteps(pathBToA, c.checkedBToA);
         cache.set(c);
 
         return c;
     }
 
     /**
-     * Whether the bound of each step of a path applies. The path goes from
-     * the source up to the LCA, then down to the target; position k is the
-     * k-th space on it, the source at 0. A step into a space that is not
-     * bounded always applies; a step into a bounded space applies when
-     * every later space is bounded or every earlier space, the source
-     * included, is bounded.
+     * The path from the source up to the LCA, then down to the target;
+     * position k is the k-th space on it, the source at 0.
      *
      * @param srcChain source ancestor chain (source to root)
      * @param srcLca index of the LCA in the source chain
      * @param tgtChain target ancestor chain (target to root)
      * @param tgtLca index of the LCA in the target chain
-     * @return per position of the path, whether the step that produces it
-     *         is checked; position 0 (the source) is false
+     * @return the spaces of the path
      */
-    private static boolean[] checkedSteps(List<ColorSpace> srcChain, int srcLca, List<ColorSpace> tgtChain, int tgtLca) {
-        int length = srcLca + tgtLca + 1;
-        ColorSpace[] path = new ColorSpace[length];
+    private static ColorSpace[] path(List<ColorSpace> srcChain, int srcLca, List<ColorSpace> tgtChain, int tgtLca) {
+        ColorSpace[] path = new ColorSpace[srcLca + tgtLca + 1];
 
         for (int k = 0; k <= srcLca; k++) {
             path[k] = srcChain.get(k);
@@ -143,6 +151,21 @@ public final class ColorConverter {
             path[srcLca + k] = tgtChain.get(tgtLca - k);
         }
 
+        return path;
+    }
+
+    /**
+     * Whether the bound of each step of a path applies. A step into a space
+     * that is not bounded always applies; a step into a bounded space
+     * applies when every later space is bounded or every earlier space, the
+     * source included, is bounded.
+     *
+     * @param path spaces of the path, source first
+     * @return per position of the path, whether the step that produces it
+     *         is checked; position 0 (the source) is false
+     */
+    private static boolean[] checkedSteps(ColorSpace[] path) {
+        int length = path.length;
         boolean[] checked = new boolean[length];
         boolean laterBounded = true;
 
@@ -162,6 +185,24 @@ public final class ColorConverter {
         }
 
         return checked;
+    }
+
+    /**
+     * The snap onto the bounds of each checked step of a path.
+     *
+     * @param path spaces of the path, source first
+     * @param checked per position, whether the step that produces it is checked
+     * @return per position, the snap limits of a checked step into a fully
+     *         bounded space, otherwise null
+     */
+    private static SnapLimits[] snapSteps(ColorSpace[] path, boolean[] checked) {
+        SnapLimits[] snaps = new SnapLimits[path.length];
+
+        for (int k = 1; k < path.length; k++) {
+            snaps[k] = checked[k] ? SnapLimits.of(path[k]) : null;
+        }
+
+        return snaps;
     }
 
     /**
@@ -196,6 +237,7 @@ public final class ColorConverter {
         int lcaIndex = forward ? c.lcaInB : c.lcaInA;
         int srcLca = forward ? c.lcaInA : c.lcaInB;
         boolean[] checked = forward ? c.checkedAToB : c.checkedBToA;
+        SnapLimits[] snaps = forward ? c.snapAToB : c.snapBToA;
 
         double[] current = raw.clone();
 
@@ -220,9 +262,18 @@ public final class ColorConverter {
                 if (badStep == null && isFinite(childValues) && !isAllNaN(current)) {
                     badStep = cs.displayName() + ".toParent()";
                 }
-            } else if (checked[i + 1] && !parent.isWithinBounds(current, 0.0, GAMUT_TOLERANCE)) {
-                // Fully bounded: bisection gamut mapping; partially bounded: clamp/wrap
-                current = parent.isBounded() ? mapUp(cs, childValues) : parent.clipToBounds(current);
+            } else if (checked[i + 1]) {
+                SnapLimits snap = snaps[i + 1];
+
+                if (snap != null) {
+                    // Fully bounded: checked and snapped in place in one pass (the step's result is a new array); outside, bisection gamut mapping
+                    if (!snap.checkAndSnap(current)) {
+                        current = snap.apply(mapUp(cs, childValues));
+                    }
+                } else if (!parent.isWithinBounds(current, 0.0, GAMUT_TOLERANCE)) {
+                    // Partially bounded: clamp/wrap
+                    current = parent.clipToBounds(current);
+                }
             }
         }
 
@@ -237,9 +288,18 @@ public final class ColorConverter {
                 if (badStep == null && isFinite(parentValues) && !isAllNaN(current)) {
                     badStep = child.displayName() + ".fromParent()";
                 }
-            } else if (checked[srcLca + lcaIndex - i] && !child.isWithinBounds(current, 0.0, GAMUT_TOLERANCE)) {
-                // Fully bounded: bisection gamut mapping; partially bounded: clamp/wrap
-                current = child.isBounded() ? mapDown(child, parentValues) : child.clipToBounds(current);
+            } else if (checked[srcLca + lcaIndex - i]) {
+                SnapLimits snap = snaps[srcLca + lcaIndex - i];
+
+                if (snap != null) {
+                    // Fully bounded: checked and snapped in place in one pass (the step's result is a new array); outside, bisection gamut mapping
+                    if (!snap.checkAndSnap(current)) {
+                        current = snap.apply(mapDown(child, parentValues));
+                    }
+                } else if (!child.isWithinBounds(current, 0.0, GAMUT_TOLERANCE)) {
+                    // Partially bounded: clamp/wrap
+                    current = child.clipToBounds(current);
+                }
             }
         }
 
@@ -261,7 +321,9 @@ public final class ColorConverter {
      * whose conversion is already within the parent's bounds (with the
      * conversions' tolerance, {@link #GAMUT_TOLERANCE} of each channel's
      * range) are converted without
-     * mapping. Non-finite input is converted without mapping.
+     * mapping. Non-finite input is converted without mapping. As in a
+     * conversion, every bounded channel other than the hue within the
+     * tolerance of a bound is then set to the bound.
      *
      * @param space color space of the values
      * @param raw values in the space's native units
@@ -279,11 +341,14 @@ public final class ColorConverter {
 
         double[] converted = space.toParent(raw);
 
-        if (!isFinite(raw) || parent.isWithinBounds(converted, 0.0, GAMUT_TOLERANCE)) {
+        if (!isFinite(raw)) {
             return converted;
         }
 
-        return mapUp(space, raw);
+        // The step's result is a new array, so it is snapped in place; the caller's array is never written
+        SnapLimits snap = SnapLimits.of(parent);
+
+        return snap.checkAndSnap(converted) ? converted : snap.apply(mapUp(space, raw));
     }
 
     /**

@@ -206,7 +206,9 @@ class GamutMappingTests {
             String label = Arrays.toString(raw) + " -> " + parent.displayName() + " " + Arrays.toString(mapped) + " -> " + Arrays.toString(back);
 
             assertTrue(parent.isWithinBounds(mapped, 0.0, ColorConverter.GAMUT_TOLERANCE), label);
-            assertTrue(angle < 1e-6, () -> label + ": hue moved " + angle);
+
+            // The snap sets a channel within GAMUT_TOLERANCE of a bound onto it, which turns the hue by up to about 1e-6 degrees near a corner (HSP (18, 10, 95): 1.5e-6)
+            assertTrue(angle < 1e-5, () -> label + ": hue moved " + angle);
         }
     }
 
@@ -253,11 +255,13 @@ class GamutMappingTests {
                     String label = Arrays.toString(raw) + " -> " + Arrays.toString(out) + " -> " + Arrays.toString(back);
 
                     mapped++;
-                    assertTrue(Math.abs(back[lightness] - expected) <= 1e-9 * lightnessRange, () -> label + ": lightness moved");
 
-                    // A result on the achromatic axis has no hue to keep
+                    // The snap moves a channel by at most GAMUT_TOLERANCE of its range, and the lightness with it (HSL (60, 125, 95): 6.3e-9)
+                    assertTrue(Math.abs(back[lightness] - expected) <= ColorConverter.GAMUT_TOLERANCE * lightnessRange, () -> label + ": lightness moved");
+
+                    // A result on the achromatic axis has no hue to keep; the snap turns the hue as it moves the lightness (HSL (255, 125, 95): 9.5e-7 degrees)
                     if (back[radial] > 1e-6 * radialRange) {
-                        assertTrue(angle <= 1e-9 * source.componentMax(hue), () -> label + ": hue moved " + angle);
+                        assertTrue(angle <= ColorConverter.GAMUT_TOLERANCE * source.componentMax(hue), () -> label + ": hue moved " + angle);
                     }
                 }
             }
