@@ -55,6 +55,11 @@ public abstract interface colorimetry.Grayscale
   public abstract double[] colorimetry.Grayscale.toGray(colorimetry.ColorSpace,double[])
   public abstract double[] colorimetry.Grayscale.toGrayNative(double[])
   public abstract java.lang.String colorimetry.Grayscale.displayName()
+public abstract interface colorimetry.Harmony
+  public abstract colorimetry.ColorSpace colorimetry.Harmony.nativeSpace()
+  public abstract double[][] colorimetry.Harmony.harmony(colorimetry.ColorSpace,double[],colorimetry.MappingMode)
+  public abstract double[][] colorimetry.Harmony.harmonyNative(double[])
+  public abstract java.lang.String colorimetry.Harmony.displayName()
 public abstract interface colorimetry.MappingMode
   public abstract double[] colorimetry.MappingMode.map(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
   public abstract java.lang.String colorimetry.MappingMode.displayName()
@@ -128,6 +133,33 @@ public final class colorimetry.grayscale.simple.Median extends colorimetry.grays
 public final class colorimetry.grayscale.simple.Min extends colorimetry.grayscale.simple.SimpleGrayscale
   public double[] colorimetry.grayscale.simple.Min.toGrayNative(double[])
   public static final colorimetry.grayscale.simple.Min colorimetry.grayscale.simple.Min.INSTANCE
+public abstract class colorimetry.harmony.AbstractHarmony implements colorimetry.Harmony
+  protected colorimetry.harmony.AbstractHarmony(colorimetry.ColorSpace,java.lang.String,double[],double[])
+  public colorimetry.ColorSpace colorimetry.harmony.AbstractHarmony.nativeSpace()
+  public double colorimetry.harmony.AbstractHarmony.hueOffset(int)
+  public double colorimetry.harmony.AbstractHarmony.lightnessMix(int)
+  public double[][] colorimetry.harmony.AbstractHarmony.harmony(colorimetry.ColorSpace,double[],colorimetry.MappingMode)
+  public double[][] colorimetry.harmony.AbstractHarmony.harmonyNative(double[])
+  public int colorimetry.harmony.AbstractHarmony.memberCount()
+  public java.lang.String colorimetry.harmony.AbstractHarmony.displayName()
+public final class colorimetry.harmony.Analogous extends colorimetry.harmony.AbstractHarmony
+  public static final colorimetry.harmony.Analogous colorimetry.harmony.Analogous.INSTANCE
+public final class colorimetry.harmony.Complementary extends colorimetry.harmony.AbstractHarmony
+  public static final colorimetry.harmony.Complementary colorimetry.harmony.Complementary.INSTANCE
+public final class colorimetry.harmony.DoubleSplitComplementary extends colorimetry.harmony.AbstractHarmony
+  public static final colorimetry.harmony.DoubleSplitComplementary colorimetry.harmony.DoubleSplitComplementary.INSTANCE
+public final class colorimetry.harmony.Monochromatic extends colorimetry.harmony.AbstractHarmony
+  public static final colorimetry.harmony.Monochromatic colorimetry.harmony.Monochromatic.INSTANCE
+public final class colorimetry.harmony.Shades extends colorimetry.harmony.AbstractHarmony
+  public static final colorimetry.harmony.Shades colorimetry.harmony.Shades.INSTANCE
+public final class colorimetry.harmony.SplitComplementary extends colorimetry.harmony.AbstractHarmony
+  public static final colorimetry.harmony.SplitComplementary colorimetry.harmony.SplitComplementary.INSTANCE
+public final class colorimetry.harmony.Square extends colorimetry.harmony.AbstractHarmony
+  public static final colorimetry.harmony.Square colorimetry.harmony.Square.INSTANCE
+public final class colorimetry.harmony.Tetradic extends colorimetry.harmony.AbstractHarmony
+  public static final colorimetry.harmony.Tetradic colorimetry.harmony.Tetradic.INSTANCE
+public final class colorimetry.harmony.Triadic extends colorimetry.harmony.AbstractHarmony
+  public static final colorimetry.harmony.Triadic colorimetry.harmony.Triadic.INSTANCE
 public final class colorimetry.mapping.HuePreserving implements colorimetry.MappingMode
   public double[] colorimetry.mapping.HuePreserving.map(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
   public java.lang.String colorimetry.mapping.HuePreserving.displayName()
@@ -215,6 +247,8 @@ public final class colorimetry.registry.ColorSpaceRegistry
   public static final colorimetry.registry.Registry<colorimetry.ColorSpace> colorimetry.registry.ColorSpaceRegistry.INSTANCE
 public final class colorimetry.registry.GrayscaleRegistry
   public static final colorimetry.registry.Registry<colorimetry.Grayscale> colorimetry.registry.GrayscaleRegistry.INSTANCE
+public final class colorimetry.registry.HarmonyRegistry
+  public static final colorimetry.registry.Registry<colorimetry.Harmony> colorimetry.registry.HarmonyRegistry.INSTANCE
 public final class colorimetry.registry.MappingModeRegistry
   public static final colorimetry.registry.Registry<colorimetry.MappingMode> colorimetry.registry.MappingModeRegistry.INSTANCE
 public final class colorimetry.registry.MetricRegistry
@@ -535,6 +569,8 @@ public final class colorimetry.value.ColorValue
   public double[] colorimetry.value.ColorValue.get()
   public double[] colorimetry.value.ColorValue.getNormalized()
   public java.lang.String colorimetry.value.ColorValue.toString()
+  public java.util.List<colorimetry.value.ColorValue> colorimetry.value.ColorValue.harmony(colorimetry.Harmony)
+  public java.util.List<colorimetry.value.ColorValue> colorimetry.value.ColorValue.harmony(colorimetry.Harmony,colorimetry.MappingMode)
   public static colorimetry.value.ColorValue colorimetry.value.ColorValue.of(colorimetry.ColorSpace,double...)
   public static colorimetry.value.ColorValue colorimetry.value.ColorValue.of(colorimetry.ColorSpace,double[],double)
   public static colorimetry.value.ColorValue colorimetry.value.ColorValue.of(colorimetry.ValidationMode,colorimetry.ColorSpace,double...)

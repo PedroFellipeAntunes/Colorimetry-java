@@ -152,7 +152,7 @@ Reference values computed with the ASTM whites, such as Bruce Lindbloom's calcul
 
 | Package | Holds |
 |---------|-------|
-| `colorimetry` | The interfaces `ColorSpace`, `Grayscale`, `DistanceMetric` and `MappingMode`, and the enums `ChannelRole` and `ValidationMode`. |
+| `colorimetry` | The interfaces `ColorSpace`, `Grayscale`, `DistanceMetric`, `MappingMode` and `Harmony`, and the enums `ChannelRole` and `ValidationMode`. |
 | `colorimetry.types` | The base `AbstractColorSpace`, `Channel` and `ChannelLayout`, `PolarLabSpace`, and the parent types `RgbLike`, `XyzLike` and `LabLike`. |
 | `colorimetry.engine` | `ColorConverter` and `GamutMapper`. |
 | `colorimetry.value` | `ColorValue`. |
@@ -160,7 +160,8 @@ Reference values computed with the ASTM whites, such as Bruce Lindbloom's calcul
 | `colorimetry.grayscale` | `AbstractGrayscale` and `ChannelGrayscale`, with the methods in the subpackages `channel`, `simple`, `luma` and `perceptual`. |
 | `colorimetry.metric` | `AbstractDistanceMetric` and every distance metric, generic and color-difference. |
 | `colorimetry.mapping` | The gamut mapping modes `Stepwise` and `HuePreserving`. |
-| `colorimetry.registry` | `Registry` and the four registries of spaces, grayscale methods, metrics and mapping modes. |
+| `colorimetry.harmony` | `AbstractHarmony` and every color harmony. |
+| `colorimetry.registry` | `Registry` and the five registries of spaces, grayscale methods, metrics, mapping modes and harmonies. |
 | `colorimetry.bridge` | `ColorHex` and `ColorAwt`. |
 | `colorimetry.math` | `ColorMath`. |
 

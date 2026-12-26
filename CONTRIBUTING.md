@@ -8,6 +8,7 @@
 - [Adding a color space](#adding-a-color-space)
 - [Adding a grayscale method](#adding-a-grayscale-method)
 - [Adding a distance metric](#adding-a-distance-metric)
+- [Adding a harmony](#adding-a-harmony)
 - [Pull requests](#pull-requests)
 - [Releasing](#releasing)
 - [Further reading](#further-reading)
@@ -58,6 +59,13 @@ The build requires Java 11 or later. The Maven Wrapper (`mvnw`, `mvnw.cmd`) down
 3. Run `./mvnw test`. `MetricTests` picks up the new metric automatically: it checks that the distance from a color to itself is 0, that no distance is negative, and the symmetry the metric declares.
 4. Add a test of the formula against values its source publishes, as `ColorDifferenceTests` does for CIEDE2000 with the test data of Sharma, Wu and Dalal.
 5. Run `DistanceTest` and check the output. [Testing](docs/TESTING.md#distancetest) describes the program.
+
+## Adding a harmony
+
+1. Create a class in `colorimetry/harmony/` that extends `AbstractHarmony`, with its native space, its display name and its members, the first with hue offset 0 and lightness mix 0. [Extending](docs/EXTENDING.md#creating-a-harmony) describes the class.
+2. Give its source in the class Javadoc, or say that it is a convention, and add it to [Harmonies](docs/HARMONIES.md).
+3. Register the harmony in the static block of `HarmonyRegistry`.
+4. Run `./mvnw test`. `HarmonyTests` picks up the new harmony automatically: it checks the members against the offsets and mixes, the first member, and the hue and lightness of members mapped with `HuePreserving`. Add the name to the list in `theRegistryHoldsTheNineHarmonies`.
 
 ## Pull requests
 

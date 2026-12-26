@@ -4,7 +4,7 @@
 
 <p align="center"><a href="https://jitpack.io/#PedroFellipeAntunes/Colorimetry-java"><img src="https://jitpack.io/v/PedroFellipeAntunes/Colorimetry-java.svg" alt="JitPack" /></a></p>
 
-Colorimetry is a Java library for color space conversion and grayscale transformation. It converts a color from any of its spaces to any other, through a hierarchy of spaces rooted at CIE XYZ E. It also turns any color gray with one of several grayscale methods, and measures the difference between two colors with color-difference formulas such as CIEDE2000 and with generic distance metrics.
+Colorimetry is a Java library for color space conversion and grayscale transformation. It converts a color from any of its spaces to any other, through a hierarchy of spaces rooted at CIE XYZ E. It also turns any color gray with one of several grayscale methods, builds color harmonies, and measures the difference between two colors with color-difference formulas such as CIEDE2000 and with generic distance metrics.
 
 ## Installation
 
@@ -95,13 +95,15 @@ ColorValue checked = loose.withMode(ValidationMode.ERROR);
 
 `toGrayscale(method)` gives the gray of a color with a grayscale method, in the color's own space. [Grayscale methods](docs/GRAYSCALE_METHODS.md) lists every method with its native space and formula.
 
-## Distance and interpolation
+## Distance, interpolation and harmonies
 
 ```java
+import colorimetry.harmony.Triadic;
 import colorimetry.metric.Ciede2000;
 import colorimetry.metric.Euclidean;
 import colorimetry.spaces.perceptual.Oklch;
 import colorimetry.spaces.rgb.Bt709;
+import java.util.List;
 
 ColorValue sea = ColorValue.of(Bt709.INSTANCE.gamma(), 20, 110, 160);
 
@@ -113,17 +115,21 @@ double euclidean = sky.to(Oklab.INSTANCE).distance(sea.to(Oklab.INSTANCE), Eucli
 
 // lerp interpolates in the first color's space; a hue takes the shorter arc
 ColorValue middle = sky.to(Oklch.INSTANCE).lerp(sea.to(Oklch.INSTANCE), 0.5);
+
+// A harmony rotates the hue in OkLCh; a member outside sRGB keeps its hue and lightness, giving up chroma
+List<ColorValue> triad = sea.harmony(Triadic.INSTANCE); // sea first, then the hues 120 and 240 degrees away
 ```
 
-A metric that is not symmetric, such as CIE94 or CMC, takes the first color as the reference. A generic metric and `lerp` given a color in another space follow the first color's mode: `RESOLVE` converts it, `ERROR` throws and `NONE` uses its values as they are. [Distance metrics](docs/DISTANCE_METRICS.md) lists every metric with its native space, symmetry and source.
+[Distance metrics](docs/DISTANCE_METRICS.md) lists every metric with its native space, symmetry and source, and [Harmonies](docs/HARMONIES.md) every harmony with its members, source and mapping.
 
 ## Documentation
 
 - [Color spaces](docs/COLOR_SPACES.md): every space with its channels, ranges and sources.
 - [Grayscale methods](docs/GRAYSCALE_METHODS.md): the formula and source of every method.
 - [Distance metrics](docs/DISTANCE_METRICS.md): the native space, symmetry and source of every metric.
-- [Extending](docs/EXTENDING.md): how to create a color space, a grayscale method or a distance metric.
-- [Contributing](CONTRIBUTING.md): how to report bugs, add spaces, methods or metrics, and submit pull requests.
+- [Harmonies](docs/HARMONIES.md): the members and source of every harmony.
+- [Extending](docs/EXTENDING.md): how to create a color space, a grayscale method, a distance metric or a harmony.
+- [Contributing](CONTRIBUTING.md): how to report bugs, add spaces, methods, metrics or harmonies, and submit pull requests.
 - [Code style](docs/CODE_STYLE.md): formatting rules and comment conventions.
 - [Architecture](docs/ARCHITECTURE.md): the conversion pipeline, the domain rules and gamut mapping.
 - [Testing](docs/TESTING.md): the unit tests (`./mvnw test`) and the test programs, with their arguments and examples.

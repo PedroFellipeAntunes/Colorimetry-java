@@ -1,6 +1,6 @@
 # Extending Colorimetry
 
-How to create a color space, a grayscale method or a distance metric. [Contributing](../CONTRIBUTING.md) covers the rest of the workflow for a change to the library: where the class goes, registration, the tests to run and pull requests.
+How to create a color space, a grayscale method, a distance metric or a harmony. [Contributing](../CONTRIBUTING.md) covers the rest of the workflow for a change to the library: where the class goes, registration, the tests to run and pull requests.
 
 ## Table of contents
 
@@ -12,6 +12,7 @@ How to create a color space, a grayscale method or a distance metric. [Contribut
 - [Implementing ColorSpace directly](#implementing-colorspace-directly)
 - [Creating a grayscale method](#creating-a-grayscale-method)
 - [Creating a distance metric](#creating-a-distance-metric)
+- [Creating a harmony](#creating-a-harmony)
 
 ## Creating a color space
 
@@ -244,3 +245,54 @@ The metric follows these rules:
 - `isSymmetric()` returns the symmetry given to the constructor, and `MetricTests` checks it.
 
 A generic metric, which computes in the colors' own space, passes null as the native space, as `Euclidean` does: `super(null, "Euclidean", true)`. For two colors in different spaces, `ColorValue.distance` then follows the first color's `ValidationMode`: `RESOLVE` converts the other color into the first color's space, `ERROR` throws and `NONE` uses the other color's values as they are. `MetricTests` checks every registered metric, and checks symmetry for the metrics that declare it.
+
+## Creating a harmony
+
+A harmony extends `AbstractHarmony` (package `colorimetry.harmony`) and is registered. It passes its native space and its members to the constructor, and the base builds the members and converts to and from the native space:
+
+```java
+import colorimetry.harmony.AbstractHarmony;
+import colorimetry.spaces.perceptual.Oklch;
+
+/**
+ * The color, its complement, and both a quarter of the way toward black.
+ */
+public final class MyHarmony extends AbstractHarmony {
+    public static final MyHarmony INSTANCE = new MyHarmony();
+
+    private MyHarmony() {
+        // The native space, the display name, then each member's hue offset in degrees and lightness mix in [-1, 1]
+        super(Oklch.INSTANCE, "My Harmony", new double[] {0, 180, 0, 180}, new double[] {0, 0, -0.25, -0.25});
+    }
+}
+```
+
+The harmony is registered once, and then applies to a color in any space:
+
+```java
+import colorimetry.registry.HarmonyRegistry;
+import colorimetry.spaces.hue.Hsb;
+import colorimetry.value.ColorValue;
+
+public final class MyHarmonyExample {
+    public static void main(String[] args) {
+        HarmonyRegistry.INSTANCE.register(MyHarmony.INSTANCE);
+
+        ColorValue sky = ColorValue.of(Hsb.INSTANCE, 210, 80, 90);
+        // Prints the four members in HSB, the color first:
+        // HSB[210.0, 80.0, 90.0] alpha=1.0
+        // HSB[39.1033653264933, 99.99988700943405, 72.27913887376015] alpha=1.0
+        // HSB[207.17247155542952, 99.99998034393741, 65.13390035812333] alpha=1.0
+        // HSB[38.39179898292065, 99.99985604523582, 48.78622869874816] alpha=1.0
+        sky.harmony(MyHarmony.INSTANCE).forEach(System.out::println);
+    }
+}
+```
+
+The harmony follows these rules:
+
+- A `public static final INSTANCE` singleton holds the harmony.
+- The constructor receives the native space, the display name, and one hue offset and one lightness mix per member. The native space needs a channel with the hue role and one with the lightness or value role; `AbstractHarmony` finds them by role, so OkLCh, CIE LCh, HSB and HSL all work, and rejects a space without them.
+- The first member has offset 0 and mix 0: `harmony()` returns the input color itself there. The constructor rejects any other first member.
+- An offset is added to the hue and wrapped; a negative mix moves the lightness toward the channel's minimum, a positive one toward its maximum (see [Harmonies](HARMONIES.md#members)). Every other channel is kept.
+- `ColorValue.harmony(h)` brings a member outside the color's gamut into it with `HuePreserving`, and `harmony(h, mode)` with any mapping mode.

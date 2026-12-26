@@ -3,12 +3,17 @@ package colorimetry.value;
 import colorimetry.ColorSpace;
 import colorimetry.DistanceMetric;
 import colorimetry.Grayscale;
+import colorimetry.Harmony;
 import colorimetry.MappingMode;
 import colorimetry.ValidationMode;
 import colorimetry.engine.ColorConverter;
+import colorimetry.mapping.HuePreserving;
 import colorimetry.math.ColorMath;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * An immutable color value in a specific color space, stored as raw doubles
@@ -441,6 +446,41 @@ public final class ColorValue {
      */
     public ColorValue toGrayscale(Grayscale method) {
         return new ColorValue(method.toGray(space, raw), space, alpha, mode);
+    }
+
+    /**
+     * Builds a color harmony from this color, mapping a member outside this
+     * space's gamut with {@link HuePreserving}, so every member keeps the
+     * hue and lightness the harmony asks for. Delegates to
+     * {@link Harmony#harmony(ColorSpace, double[], MappingMode)}.
+     *
+     * @param harmony the harmony to build
+     * @return the members in this color's space, this color first, alpha and
+     *         mode preserved, in an unmodifiable list
+     */
+    public List<ColorValue> harmony(Harmony harmony) {
+        return harmony(harmony, HuePreserving.INSTANCE);
+    }
+
+    /**
+     * Builds a color harmony from this color, mapping a member outside this
+     * space's gamut with the given mode. Delegates to
+     * {@link Harmony#harmony(ColorSpace, double[], MappingMode)}.
+     *
+     * @param harmony the harmony to build
+     * @param mapping how a member outside this space's gamut is brought into it
+     * @return the members in this color's space, this color first, alpha and
+     *         mode preserved, in an unmodifiable list
+     */
+    public List<ColorValue> harmony(Harmony harmony, MappingMode mapping) {
+        double[][] members = harmony.harmony(space, raw, mapping);
+        List<ColorValue> colors = new ArrayList<>(members.length);
+
+        for (double[] member : members) {
+            colors.add(new ColorValue(member, space, alpha, mode));
+        }
+
+        return Collections.unmodifiableList(colors);
     }
 
     // ===== COMPARISON =====
