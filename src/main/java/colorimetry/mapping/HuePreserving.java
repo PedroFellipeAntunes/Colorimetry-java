@@ -12,14 +12,14 @@ import colorimetry.spaces.perceptual.Oklch;
  * ({@link ColorConverter#convertIfInGamut(ColorSpace, ColorSpace, double[])}
  * gives a result) converts as in {@link Stepwise}, bit for bit. Any other
  * color is converted to OkLCh, and its chroma is bisected at constant
- * lightness and hue, until the interval is narrower than 1e-7; each
- * candidate is converted to the target with the same method. The largest
- * chroma that converts without mapping is then converted again without
- * the snap ({@link ColorConverter#convertRaw(ColorSpace, ColorSpace, double[])}),
- * since a snap near black moves lightness and hue; if that result is
- * outside the target's gamut, a search below that chroma, by steps of
- * 1e-7 that double until inside and then a bisection of the last step,
- * finds the largest chroma whose result without the snap is inside.
+ * lightness and hue, until the interval is narrower than 1e-7. Each
+ * candidate is converted to the target without mapping or snap
+ * ({@link ColorConverter#convertRaw(ColorSpace, ColorSpace, double[])}) and
+ * tested with {@link ColorSpace#isWithinGamut(double[], double, double)}
+ * and {@link ColorConverter#GAMUT_TOLERANCE}; the result of the largest
+ * chroma inside is returned. Without the snap the lightness and hue stay
+ * exact: near black a snap of 1e-8 of a channel's range moved OkLCh
+ * lightness by up to 9.7e-4 in ROMM RGB.
  *
  * When the gray of the color's lightness is itself outside the target's
  * gamut (an OkLCh lightness above the target's white or below its black),
@@ -75,11 +75,11 @@ public final class HuePreserving implements MappingMode {
 
         // A hue given outside [0, 360) (an OkLCh source out of its range) is the same angle
         double hue = ColorMath.wrap(lch[2], Oklch.INSTANCE.componentMax(2));
-        double[] best = attempt(target, lightness, 0.0, hue);
+        double[] best = unsnapped(target, lightness, 0.0, hue);
 
         if (best == null) {
             lightness = nearestGray(target, lightness, hue);
-            best = Double.isNaN(lightness) ? null : attempt(target, lightness, 0.0, hue);
+            best = Double.isNaN(lightness) ? null : unsnapped(target, lightness, 0.0, hue);
 
             if (best == null) {
                 // No gray of OkLCh is inside the target's gamut
@@ -92,7 +92,7 @@ public final class HuePreserving implements MappingMode {
 
         while (outside - inside > EPSILON) {
             double chroma = 0.5 * (inside + outside);
-            double[] candidate = attempt(target, lightness, chroma, hue);
+            double[] candidate = unsnapped(target, lightness, chroma, hue);
 
             if (candidate != null) {
                 inside = chroma;
@@ -102,46 +102,7 @@ public final class HuePreserving implements MappingMode {
             }
         }
 
-        // The snap of a conversion moves a channel near a bound by up to 1e-8 of its range, which Oklab's cube root
-        // made 9.7e-4 of lightness near black in ROMM RGB: the result is the unsnapped conversion of the kept chroma
-        double[] exact = unsnapped(target, lightness, inside, hue);
-
-        if (exact != null) {
-            return exact;
-        }
-
-        // Unsnapped, the kept chroma is outside: a later transfer curve amplified what the snap removed (sRGB's slope
-        // of 12.92 near 0 takes a BT.709 Linear value 2.55e-6 below 0 to 3.3e-5). That happens only just below the
-        // kept chroma: step back by EPSILON, doubling the step until inside, then bisect the last step
-        double high = inside;
-        double step = EPSILON;
-        double low = Math.max(0.0, inside - step);
-        double[] found = unsnapped(target, lightness, low, hue);
-
-        while (found == null && low > 0.0) {
-            high = low;
-            step *= 2.0;
-            low = Math.max(0.0, inside - step);
-            found = unsnapped(target, lightness, low, hue);
-        }
-
-        if (found == null) {
-            return best;
-        }
-
-        while (high - low > EPSILON) {
-            double chroma = 0.5 * (low + high);
-            double[] candidate = unsnapped(target, lightness, chroma, hue);
-
-            if (candidate != null) {
-                low = chroma;
-                found = candidate;
-            } else {
-                high = chroma;
-            }
-        }
-
-        return found;
+        return best;
     }
 
     /**
@@ -157,18 +118,6 @@ public final class HuePreserving implements MappingMode {
         double[] values = ColorConverter.convertRaw(Oklch.INSTANCE, target, new double[] {lightness, chroma, hue});
 
         return isFinite(values) && target.isWithinGamut(values, 0.0, ColorConverter.GAMUT_TOLERANCE) ? values : null;
-    }
-
-    /**
-     * @param target target space
-     * @param lightness OkLCh lightness
-     * @param chroma OkLCh chroma
-     * @param hue OkLCh hue
-     * @return the OkLCh color in the target, if it converts without mapping
-     *         to a finite result inside the target's gamut, otherwise null
-     */
-    private static double[] attempt(ColorSpace target, double lightness, double chroma, double hue) {
-        return withoutMapping(Oklch.INSTANCE, target, new double[] {lightness, chroma, hue});
     }
 
     /**
@@ -224,13 +173,13 @@ public final class HuePreserving implements MappingMode {
     private static double nearestGray(ColorSpace target, double lightness, double hue) {
         double inside = Double.NaN;
 
-        if (attempt(target, MID_GRAY, 0.0, hue) != null) {
+        if (unsnapped(target, MID_GRAY, 0.0, hue) != null) {
             inside = MID_GRAY;
         } else {
             for (int k = 0; k <= GRAY_STEPS; k++) {
                 double candidate = (double) k / GRAY_STEPS;
 
-                if (attempt(target, candidate, 0.0, hue) != null && (Double.isNaN(inside) || Math.abs(candidate - lightness) < Math.abs(inside - lightness))) {
+                if (unsnapped(target, candidate, 0.0, hue) != null && (Double.isNaN(inside) || Math.abs(candidate - lightness) < Math.abs(inside - lightness))) {
                     inside = candidate;
                 }
             }
@@ -245,7 +194,7 @@ public final class HuePreserving implements MappingMode {
         while (Math.abs(outside - inside) > EPSILON) {
             double mid = 0.5 * (inside + outside);
 
-            if (attempt(target, mid, 0.0, hue) != null) {
+            if (unsnapped(target, mid, 0.0, hue) != null) {
                 inside = mid;
             } else {
                 outside = mid;
