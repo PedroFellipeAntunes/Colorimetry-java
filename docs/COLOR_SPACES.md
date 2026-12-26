@@ -9,7 +9,7 @@ In the tables:
 - A hue is in degrees, in [0, 360).
 - "Bounded" means the space has a gamut that conversions map into: every channel is limited to its range.
 
-A `ColorValue` stores a color in the native units of its space. HSB stores the hue in degrees (0 to 360) and saturation and brightness in percent (0 to 100). sRGB stores channels in 0 to 255 and shows them rounded. CIE Lab stores L\* in 0 to 100 and a\* and b\* without bounds. `toString` prints the space's display name, the values and the alpha, for example `sRGB[255.0, 0.0, 0.0] alpha=1.0`.
+A `ColorValue` stores a color in the native units of its space. HSB stores the hue in degrees (0 to 360) and saturation and brightness in percent (0 to 100). sRGB stores channels in 0 to 255. CIE Lab stores L\* in 0 to 100 and a\* and b\* without bounds. `get()` and `get(i)` return each value formatted by the space: the RGB spaces on 0 to 255 (sRGB and the other display RGB spaces, linear and encoded, and RYB) round it to an integer, and every other space returns it as stored. `toString` prints the space's display name, the stored values and the alpha, for example `sRGB[255.0, 0.0, 0.0] alpha=1.0`, and `equals` compares the stored values.
 
 ## Table of contents
 

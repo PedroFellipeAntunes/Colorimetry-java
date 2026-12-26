@@ -475,7 +475,7 @@ public interface ColorSpace {
      * or {@code null} if this space has a fixed parent.
      *
      * Enables runtime discovery of valid parents via the registry:
-     * {@code registry.getSpaces().stream().filter(type::isInstance)}
+     * {@code ColorSpaceRegistry.INSTANCE.getEntries().stream().filter(type::isInstance)}
      *
      * @return parent type class, or null if parent is not configurable
      */
