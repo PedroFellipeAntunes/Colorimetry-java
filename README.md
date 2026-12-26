@@ -1,22 +1,14 @@
 # Colorimetry
 
-<p align="center">
-  <img src="/images/logo.jpg" alt="Colorimetry Logo" />
-</p>
+<p align="center"><img src="/images/logo.jpg" alt="Colorimetry Logo" /></p>
 
-<p align="center">
-  <a href="https://jitpack.io/#PedroFellipeAntunes/Colorimetry-java">
-    <img src="https://jitpack.io/v/PedroFellipeAntunes/Colorimetry-java.svg" alt="JitPack" />
-  </a>
-</p>
+<p align="center"><a href="https://jitpack.io/#PedroFellipeAntunes/Colorimetry-java"><img src="https://jitpack.io/v/PedroFellipeAntunes/Colorimetry-java.svg" alt="JitPack" /></a></p>
 
-Colorimetry is a Java library for color space conversion and grayscale transformation. It converts a color from any of its spaces to any other, through a hierarchy of spaces rooted at CIE XYZ E. It also turns any color gray with one of several grayscale methods.
+Colorimetry is a Java library for color space conversion and grayscale transformation. It converts a color from any of its spaces to any other, through a hierarchy of spaces rooted at CIE XYZ E. It also turns any color gray with one of several grayscale methods, and measures the difference between two colors with color-difference formulas such as CIEDE2000 and with generic distance metrics.
 
 ## Installation
 
-### JitPack
-
-Add the JitPack repository and the dependency to your `pom.xml`:
+With JitPack, add the repository and the dependency to your `pom.xml`:
 
 ```xml
 <repositories>
@@ -29,13 +21,11 @@ Add the JitPack repository and the dependency to your `pom.xml`:
 <dependency>
     <groupId>com.github.PedroFellipeAntunes</groupId>
     <artifactId>Colorimetry-java</artifactId>
-    <version>LATEST</version>
+    <version>v3.6.0</version>
 </dependency>
 ```
 
-### Manual
-
-Clone the repository and install it locally:
+Or clone the repository and install it locally:
 
 ```shell
 git clone https://github.com/PedroFellipeAntunes/Colorimetry-java.git
@@ -84,35 +74,48 @@ ColorValue back = ColorAwt.fromAWT(awt);
 ColorValue gray = sky.toGrayscale(Bt709Luma.INSTANCE);
 ```
 
-A `ColorValue` stores a color in the native units of its space. HSB stores the hue in degrees (0 to 360) and saturation and brightness in percent (0 to 100). sRGB stores channels in 0 to 255 and shows them rounded. CIE Lab stores L\* in 0 to 100 and a\* and b\* without bounds. `toString` prints the space's display name, the values and the alpha, for example `sRGB[255.0, 0.0, 0.0] alpha=1.0`.
-
-`normalize` and `denormalize` give a uniform scale from 0 to 1 when native units are not needed. `normalize` maps each channel's `[min, max]` onto `[0, 1]` without clamping, so a value outside the range maps outside `[0, 1]`. The hue becomes a fraction of a turn. `denormalize` is the exact inverse and wraps the hue into `[0, 360)`.
-
 ## Validation
 
-`ValidationMode` sets how a color handles invalid or incompatible input, such as an out-of-range value on a bounded channel or an operation between colors in different spaces. Each color carries its own mode, chosen when it is created. The default lets such input through unchanged. The mode never affects an unbounded channel, such as CIE Lab a\* or b\*.
+`ValidationMode` sets how a color handles invalid or incompatible input, such as an out-of-range value on a bounded channel or an operation between colors in different spaces. Each color carries its own mode, chosen when it is created. The default lets such input through unchanged. The mode never affects an unbounded channel, such as CIE Lab a\* or b\*. `ERROR` and `RESOLVE` also handle values inside every channel's range that are not colors, as in HCB (see [Gamut of a space](docs/ARCHITECTURE.md#gamut-of-a-space)).
 
 ```java
 // Resolve issues silently (clamps values, converts spaces, etc.)
 ColorValue resolved = ColorValue.of(ValidationMode.RESOLVE, Hsb.INSTANCE, 210, 120, 90); // saturation 100
-
 // Or throw an exception on invalid input
 ColorValue strict = ColorValue.of(ValidationMode.ERROR, Hsb.INSTANCE, 210, 80, 90);
-
 // Disable (default, same as ColorValue.of(space, values))
 ColorValue loose = ColorValue.of(ValidationMode.NONE, Hsb.INSTANCE, 210, 80, 90);
-
 // Conversions, lerp and grayscale keep the mode; withMode revalidates with another one
 ColorValue checked = loose.withMode(ValidationMode.ERROR);
 ```
 
-## Color conversion
+## Color conversion and grayscale
 
 `to(targetSpace)` converts a color, as in the example above. All color spaces form a tree rooted at `XyzE` (CIE XYZ E, with Illuminant E). Each space declares its parent and converts between its own raw values and the parent's with `toParent()` and `fromParent()`. A conversion walks the tree from the source to the target. On the way, a color that falls outside the gamut of a bounded space is mapped into it. The [hierarchy tree](docs/COLOR_SPACES.md#hierarchy) shows every space and its parent. [Architecture](docs/ARCHITECTURE.md) describes the conversion pipeline and gamut mapping.
 
-## Grayscale
-
 `toGrayscale(method)` gives the gray of a color with a grayscale method, in the color's own space. [Grayscale methods](docs/GRAYSCALE_METHODS.md) lists every method with its native space and formula.
+
+## Distance and interpolation
+
+```java
+import colorimetry.metric.Ciede2000;
+import colorimetry.metric.Euclidean;
+import colorimetry.spaces.perceptual.Oklch;
+import colorimetry.spaces.rgb.Bt709;
+
+ColorValue sea = ColorValue.of(Bt709.INSTANCE.gamma(), 20, 110, 160);
+
+// A color-difference metric converts both colors into its native space (CIE Lab here), whatever their spaces
+double deltaE = sky.distance(sea, Ciede2000.INSTANCE);
+
+// A generic metric computes in the first color's space, so give both colors the same space
+double euclidean = sky.to(Oklab.INSTANCE).distance(sea.to(Oklab.INSTANCE), Euclidean.INSTANCE);
+
+// lerp interpolates in the first color's space; a hue takes the shorter arc
+ColorValue middle = sky.to(Oklch.INSTANCE).lerp(sea.to(Oklch.INSTANCE), 0.5);
+```
+
+A metric that is not symmetric, such as CIE94 or CMC, takes the first color as the reference. A generic metric and `lerp` given a color in another space follow the first color's mode: `RESOLVE` converts it, `ERROR` throws and `NONE` uses its values as they are. [Distance metrics](docs/DISTANCE_METRICS.md) lists every metric with its native space, symmetry and source.
 
 ## Documentation
 
@@ -120,7 +123,7 @@ ColorValue checked = loose.withMode(ValidationMode.ERROR);
 - [Grayscale methods](docs/GRAYSCALE_METHODS.md): the formula and source of every method.
 - [Distance metrics](docs/DISTANCE_METRICS.md): the native space, symmetry and source of every metric.
 - [Extending](docs/EXTENDING.md): how to create a color space, a grayscale method or a distance metric.
-- [Contributing](CONTRIBUTING.md): how to report bugs, add spaces or methods, and submit pull requests.
+- [Contributing](CONTRIBUTING.md): how to report bugs, add spaces, methods or metrics, and submit pull requests.
 - [Code style](docs/CODE_STYLE.md): formatting rules and comment conventions.
 - [Architecture](docs/ARCHITECTURE.md): the conversion pipeline, the domain rules and gamut mapping.
-- [Testing](docs/TESTING.md): the unit tests (`mvn test`) and the test programs, with their arguments and examples.
+- [Testing](docs/TESTING.md): the unit tests (`./mvnw test`) and the test programs, with their arguments and examples.

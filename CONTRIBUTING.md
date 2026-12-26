@@ -7,6 +7,7 @@
 - [Setup](#setup)
 - [Adding a color space](#adding-a-color-space)
 - [Adding a grayscale method](#adding-a-grayscale-method)
+- [Adding a distance metric](#adding-a-distance-metric)
 - [Pull requests](#pull-requests)
 - [Releasing](#releasing)
 - [Further reading](#further-reading)
@@ -38,7 +39,7 @@ The build requires Java 11 or later. The Maven Wrapper (`mvnw`, `mvnw.cmd`) down
 
 1. Create a class in the subpackage of its family under `colorimetry/spaces/`, such as `spaces/hue/`, `spaces/perceptual/` or `spaces/cam/`. [Extending](docs/EXTENDING.md#creating-a-color-space) describes the class: the base class, the constructor, the channel layout, configurable parents and the domain rules.
 2. Register the space in the static block of `ColorSpaceRegistry`.
-3. Run `mvn test`. The unit tests pick up the new space automatically. They check its round-trip accuracy, parent chain, name, channel roles, nominal ranges, non-finite input, validation and hex output. For a cylindrical space they also check the hue and radial channels, hue wrapping and the radial channel at black and white.
+3. Run `./mvnw test`. The unit tests pick up the new space automatically. They check its round-trip accuracy, parent chain, name, channel roles, nominal ranges, non-finite input, validation and hex output. For a cylindrical space they also check the hue and radial channels, hue wrapping and the radial channel at black and white.
    - A radial channel that the model's source defines as 0 for every neutral color is declared with `Channel.withZeroOnAchromaticAxis()` (see [Extending](docs/EXTENDING.md#channel-layout)), and the tests then check it is 0 at white.
    - The golden snapshot fails on the new space's keys until they are added to the newest release's entries file (see [Testing](docs/TESTING.md#unit-tests)).
 4. Run `ColorSpaceAtlasTest`, `ColorSpaceTreeTest`, `ColorSpaceGamutExport` and `RoundTripTest`, and check the output visually. [Testing](docs/TESTING.md) describes each program and its arguments.
@@ -47,33 +48,42 @@ The build requires Java 11 or later. The Maven Wrapper (`mvnw`, `mvnw.cmd`) down
 
 1. Create a class in the subpackage of its kind under `colorimetry/grayscale/`: `grayscale/luma/`, `grayscale/perceptual/`, `grayscale/simple/` or `grayscale/channel/`. [Extending](docs/EXTENDING.md#creating-a-grayscale-method) describes the class.
 2. Register the method in the static block of `GrayscaleRegistry`.
-3. Run `mvn test` to check that nothing else broke.
+3. Run `./mvnw test` to check that nothing else broke.
 4. Run `GrayscaleGradientTest` and `GrayscaleAtlasTest`, and check the result visually. [Testing](docs/TESTING.md) describes both programs.
+
+## Adding a distance metric
+
+1. Create a class in `colorimetry/metric/` that extends `AbstractDistanceMetric`. A color-difference formula passes its native space to the constructor; a generic metric passes null. [Extending](docs/EXTENDING.md#creating-a-distance-metric) describes the class.
+2. Register the metric in the static block of `MetricRegistry`.
+3. Run `./mvnw test`. `MetricTests` picks up the new metric automatically: it checks that the distance from a color to itself is 0, that no distance is negative, and the symmetry the metric declares.
+4. Add a test of the formula against values its source publishes, as `ColorDifferenceTests` does for CIEDE2000 with the test data of Sharma, Wu and Dalal.
+5. Run `DistanceTest` and check the output. [Testing](docs/TESTING.md#distancetest) describes the program.
 
 ## Pull requests
 
 - One feature per PR.
 - Branch from `main`.
 - Follow the [code style](docs/CODE_STYLE.md).
-- Run `mvn test`. It must pass.
+- Run `./mvnw test`. It must pass.
 - Write a test for a general property once, over the registry. Select spaces by type (`instanceof RgbLike`, `XyzLike`, `LabLike`) and by metadata (`isCylindrical()`, `channelRole()`, `hueChannel()`, `radialChannel()`, `isChannelBounded()`, `isRangeNominal()`, `parentSpace()`, `acceptedParentType()`), never by display name, channel name or package.
 - Keep specific tests for published reference values and documented facts.
-- Run the test programs that cover what you changed, and check their output before submitting (see [Adding a color space](#adding-a-color-space) or [Adding a grayscale method](#adding-a-grayscale-method)).
+- Run the test programs that cover what you changed, and check their output before submitting (see [Adding a color space](#adding-a-color-space), [Adding a grayscale method](#adding-a-grayscale-method) or [Adding a distance metric](#adding-a-distance-metric)).
 - If the change can affect speed or allocation (conversion code, a space's math, gamut mapping), run the benchmarks before and after the change on the same machine, one case per JVM with `--per-case` (see [Reading and comparing benchmark results](docs/TESTING.md#reading-and-comparing-benchmark-results)). Put both results in the PR description, and do not commit them.
 - Describe what was changed and why in the PR description.
 
 ## Releasing
 
 1. Set the version in `pom.xml`.
-2. Check that the release's golden entries file, `src/test/resources/golden/entries-X.Y.Z.txt`, holds every changed, added and removed line with its reason, and that the release is the last of `GoldenConversionSnapshot.ENTRY_RELEASES` (the golden snapshot is described under [Unit tests](docs/TESTING.md#unit-tests)).
-3. Regenerate the public API baseline with the release's version: `./mvnw test-compile exec:java -Dexec.mainClass=colorimetry_test.utils.PublicApi -Dexec.args="src/test/resources/api/public-api.txt X.Y.Z"`. Between releases `PublicApiTests` fails on any change to a public type or to a public or protected member, so a commit that changes the API on purpose updates the baseline itself, as it adds golden entries (described under [Unit tests](docs/TESTING.md#unit-tests)).
-4. Run `./mvnw clean install` on JDK 11. It runs the tests and builds the Javadoc. JitPack builds with `-DskipTests` (see `jitpack.yml`), so this is the only run of the tests before the release is published.
-5. Tag the commit `vX.Y.Z` and push the tag: `git tag vX.Y.Z`, then `git push origin vX.Y.Z`.
-6. Check the JitPack build log at `https://jitpack.io/com/github/PedroFellipeAntunes/Colorimetry-java/vX.Y.Z/build.log`.
+2. Set the dependency version in the README's Installation section to the new tag, `vX.Y.Z`, so the release commit carries it.
+3. If the release changes results, check that its golden entries file, `src/test/resources/golden/entries-X.Y.Z.txt`, holds every changed, added and removed line with its reason, and that the release is the last of `GoldenConversionSnapshot.ENTRY_RELEASES` (the golden snapshot is described under [Unit tests](docs/TESTING.md#unit-tests)). A release that changes no result has no entries file, as 3.6.0 has none.
+4. Regenerate the public API baseline with the release's version: `./mvnw test-compile exec:java -Dexec.mainClass=colorimetry_test.utils.PublicApi -Dexec.args="src/test/resources/api/public-api.txt X.Y.Z"`. Between releases `PublicApiTests` fails on any change to a public type or to a public or protected member, so a commit that changes the API on purpose updates the baseline itself, as it adds golden entries (described under [Unit tests](docs/TESTING.md#unit-tests)).
+5. Commit the changes as "release: X.Y.Z". Run `./mvnw clean install` on JDK 11 in a clean clone of that commit, so that no ignored or untracked file takes part. It runs the tests and builds the Javadoc. JitPack builds with `-DskipTests` (see `jitpack.yml`), so this is the only run of the tests before the release is published.
+6. Tag the commit with an annotated tag and push both: `git tag -a vX.Y.Z -m "release: X.Y.Z"`, then `git push origin main` and `git push origin vX.Y.Z`.
+7. Check the JitPack build log at `https://jitpack.io/com/github/PedroFellipeAntunes/Colorimetry-java/vX.Y.Z/build.log`: Maven 3.9.16, Java 11, BUILD SUCCESS, and the jar, sources jar, javadoc jar and pom among the build artifacts.
 
 ## Further reading
 
-- [Extending](docs/EXTENDING.md): how to create a color space or a grayscale method.
+- [Extending](docs/EXTENDING.md): how to create a color space, a grayscale method or a distance metric.
 - [Code style](docs/CODE_STYLE.md): formatting rules, section headers and comment conventions.
 - [Architecture](docs/ARCHITECTURE.md): the conversion pipeline, gamut mapping and the internal design.
 - [Testing](docs/TESTING.md): every test program, what it does and how to run it.

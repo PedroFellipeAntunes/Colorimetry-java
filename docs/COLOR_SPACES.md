@@ -9,6 +9,8 @@ In the tables:
 - A hue is in degrees, in [0, 360).
 - "Bounded" means the space has a gamut that conversions map into: every channel is limited to its range.
 
+A `ColorValue` stores a color in the native units of its space. HSB stores the hue in degrees (0 to 360) and saturation and brightness in percent (0 to 100). sRGB stores channels in 0 to 255 and shows them rounded. CIE Lab stores L\* in 0 to 100 and a\* and b\* without bounds. `toString` prints the space's display name, the values and the alpha, for example `sRGB[255.0, 0.0, 0.0] alpha=1.0`.
+
 ## Table of contents
 
 - [Hierarchy](#hierarchy)
@@ -115,10 +117,12 @@ Class names do not follow the display names: `Oklab`, `OkHsl`, `JzAzBz`, `Cam02`
 Many spaces accept different parents through a static `of()` factory. The same model can then sit on other RGB primaries, XYZ illuminants or Lab definitions:
 
 ```java
+import colorimetry.ColorSpace;
 import colorimetry.spaces.cie.CieLch;
 import colorimetry.spaces.hue.Hsb;
 import colorimetry.spaces.perceptual.Oklab;
 import colorimetry.spaces.rgb.Bt2020;
+import colorimetry.value.ColorValue;
 
 // HSB using BT.2020 primaries instead of the default BT.709
 ColorSpace hsb2020 = Hsb.of(Bt2020.INSTANCE.gamma());
@@ -153,6 +157,8 @@ A space built on its default parent has the plain display name. On any other par
 Some ranges are not defined by the model. The opponent and chroma channels of the perceptual spaces span the extent of the 8-bit sRGB cube in that space, rounded outward to 4 decimals. An opponent channel's range is symmetric, at its largest magnitude. This covers CIE Lab a\*, b\* and C and CIE Luv u\*, v\* and C on every white (see [Choices of the library](#choices-of-the-library)), Oklab, Jzazbz, ICtCp, IPT, IgPgTg, XYB, the CAMs and their UCS forms, and MSH's magnitude.
 
 The tables mark these ranges with \*. `isRangeNominal(i)` is true for these channels, and they are never bounded. A wider-gamut color can lie outside a nominal range: the range sets `normalize`, not a limit.
+
+`normalize` and `denormalize` give a uniform scale from 0 to 1 when native units are not needed. `normalize` maps each channel's `[min, max]` onto `[0, 1]` without clamping, so a value outside the range maps outside `[0, 1]`. The hue becomes a fraction of a turn. `denormalize` is the exact inverse and wraps the hue into `[0, 360)`.
 
 ## XYZ
 
@@ -234,7 +240,7 @@ All are defined on gamma-encoded RGB and accept any `RgbLike` parent. The defaul
 
 </div>
 
-HSP keeps Finley's weights whatever its parent, since they are the model's definition. HSP was checked against the C code on Finley's page. Out-of-range values are handled differently by design: a saturation above 100 is not limited, and the converter's gamut mapping brings the result into the parent's gamut, while Finley's code uses the saturation 1 formulas; the hue is wrapped into [0, 360). HSI was checked against the equations as Mac Namee (2014) reproduces them, citing Gonzalez and Woods (2002); the book itself was not checked. The library's inverse uses the reduced form cos(H') / cos(60 - H'), with H' the hue less 0, 120 or 240 degrees, in all three sectors; the slides print the hue not reduced in two sectors, which does not agree with the first. HCY reads its parent's `lumaCoefficients()`: Shapran fixes BT.601's 0.299, 0.587 and 0.114, the luma of the default parent, and another parent uses its own. Shapran's code is HCY's only source; no paper on it was found. HCY's third channel is the luma, the Y of the model's name. HSP's third channel is Finley's perceived brightness, P.
+HSP keeps Finley's weights whatever its parent, since they are the model's definition. HSP was checked against the C code on Finley's page. Out-of-range values are handled differently by design: a saturation above 100 is not limited, and the converter's gamut mapping brings the result into the parent's gamut, while Finley's code uses the saturation 1 formulas; the hue is wrapped into [0, 360). HSI was checked against the equations as Mac Namee (2014) reproduces them, citing Gonzalez and Woods (2002); the book itself was not checked. The library's inverse uses the reduced form cos(H') / cos(60 - H'), with H' the hue less 0, 120 or 240 degrees, in all three sectors; the slides print the hue not reduced in two sectors, which does not agree with the first. HCY reads its parent's `lumaCoefficients()`: Shapran fixes BT.601's 0.299, 0.587 and 0.114, the luma of the default parent, and another parent uses its own. Shapran's code is HCY's only source; no paper on it was found. HCY's third channel, L (full name Luma), is the luma, the Y of the model's name. HSP's third channel, PB (full name Perceived Brightness), is Finley's P.
 
 HCY's chroma is max - min divided by its largest value at the hue and luma: Y / Y_peak below Y_peak, the luma of the color of largest chroma at that hue, and (1 - Y) / (1 - Y_peak) above it. Chroma 100 is the boundary of the RGB cube at every hue and luma, so HCY's box is the gamut. RGB (0.6, 0.4, 0.4) has Y = 45.98 and chroma 25.95, where max - min is 20.
 

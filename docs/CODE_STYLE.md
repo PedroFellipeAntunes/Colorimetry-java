@@ -74,7 +74,7 @@ There is no exception, and no line-length limit is set.
 
 ## Channel layouts
 
-In a `ChannelLayout.of(...)` call whose arguments are `Channel.of(...)` chains, each channel goes on its own line. The chain with its `with` methods is the full definition of a channel: name, range, role, bound and nominal range. One channel per line lets the reader compare channels from top to bottom, and a diff shows which channel changed. The rule applies in the spaces and in test fixtures that define a space.
+In a `ChannelLayout.of(...)` call whose arguments are `Channel.of(...)` chains, each channel goes on its own line. The chain with its `with` methods is the full definition of a channel: name, range, role, bound, nominal range and the zero on the achromatic axis. One channel per line lets the reader compare channels from top to bottom, and a diff shows which channel changed. The rule applies in the spaces and in test fixtures that define a space.
 
 In a `super(...)` call that carries such a layout:
 
@@ -88,8 +88,8 @@ The arguments after the layout are short variables, such as the two matrices, so
 ```java
 super("Oklab", XyzD65.INSTANCE, ChannelLayout.of(
     Channel.of("Lightness", 0.0, 1.0).withRole(ChannelRole.LIGHTNESS).withBound(),
-    Channel.of("Green-Red", -A_MAX, A_MAX).withNominalRange(),
-    Channel.of("Blue-Yellow", -B_MAX, B_MAX).withNominalRange()),
+    Channel.of("Green-Red", -A_MAX, A_MAX).withNominalRange().withZeroOnAchromaticAxis(),
+    Channel.of("Blue-Yellow", -B_MAX, B_MAX).withNominalRange().withZeroOnAchromaticAxis()),
     LMS_TO_LAB, LAB_TO_LMS);
 ```
 

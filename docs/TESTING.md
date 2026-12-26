@@ -2,8 +2,8 @@
 
 There are two kinds of tests:
 
-- Unit tests (JUnit) check values automatically and run with `mvn test`. A failure fails the build.
-- Test programs generate images, CSVs and reports that need a person to look at them. Run them one at a time with `mvn exec:java`. Every program outputs to `color_tests/` (gitignored). Their name filters ignore case and every character other than letters and digits, and select each name that contains the text.
+- Unit tests (JUnit) check values automatically and run with `./mvnw test`. A failure fails the build.
+- Test programs generate images, CSVs and reports that need a person to look at them. Compile them with `./mvnw test-compile`, then run them one at a time with `./mvnw exec:java`, which uses the test classpath. Every program outputs to `color_tests/` (gitignored). Their name filters ignore case and every character other than letters and digits, and select each name that contains the text.
 
 ## Table of contents
 
@@ -26,7 +26,7 @@ There are two kinds of tests:
 ## Unit tests
 
 ```shell
-mvn test
+./mvnw test
 ```
 
 JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate over the registries, so a newly registered color space or distance metric is tested automatically without writing any test code. Each class's Javadoc describes what it checks in detail.
@@ -35,20 +35,20 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 |-------|----------------|
 | `RoundTripTests` | Every registered space converts the sRGB cube there and back without a FAIL result. |
 | `HierarchyTests` | The tree of spaces, the RGB variants and the hue and radial channels are consistent. |
-| `MetricTests` | Every registered metric is zero on itself and never negative. A metric that declares itself symmetric gives the same distance both ways; one that does not has a pair whose two orders differ. |
-| `ColorDifferenceTests` | CIEDE2000 reproduces the 34 pairs of Sharma, Wu and Dalal (2005) to 4 decimals; CIE94, CMC, HyAB and ΔEITP reproduce colour-science's doctest values. Each color-difference metric converts both colors into its native space with the raw conversion: two ACEScg colors above white keep their true CIE Lab and Oklab values. |
+| `MetricTests` | Every registered metric is zero from a vector to itself and never negative. A metric that declares itself symmetric gives the same distance both ways; one that does not has a pair whose two orders differ. |
+| `ColorDifferenceTests` | CIEDE2000 reproduces the 34 pairs of Sharma, Wu and Dalal (2005) to 4 decimals; CIE94, CMC(2:1), CIEDE2000, HyAB and ΔEITP reproduce colour-science's doctest values; ΔEz separates chroma from hue, and ΔEOK is the Euclidean distance in Oklab. Each color-difference metric extends `AbstractDistanceMetric` and converts both colors, from different spaces, into its native space with the raw conversion: two ACEScg colors above white keep their true CIE Lab and Oklab values. The interface's default `distance` compares colors of one space and rejects two spaces. |
 | `NaNDetectionTests` | NaN from finite input throws with the failing step; non-finite input never gives a finite result. |
 | `GamutMappingTests` | Every step into a bounded space maps far-out colors to the nearest in-gamut color at the same hue, and maps an overshoot of at most 1% at the input's hue instead of clipping it (`smallOvershootKeepsTheInputHue`, and HSP (306, 10, 95) in `smallOvershootOfHspIsMappedAtItsHue`). |
 | `SaturationSingularityTests` | Black, white and grays give finite values in every cylindrical space, and radial 0 at white where the channel is declared 0 on the achromatic axis. |
 | `WhitePointTests` | RGB white maps to the parent's white with exact inverse matrices, and white is neutral in CIE Lab and Oklab. |
 | `TransferCurveTests` | Every encoded RGB curve round-trips values outside [0, 1]. |
 | `ValidationTests` | `RESOLVE` clips into the gamut and wraps the hue, and `ERROR` rejects channels out of range. |
-| `GamutValidationTests` | Validation of HCB, HCL, HSI and HSP follows their gamut, not only their box. |
-| `BoxDeclarationTests` | Every space that declares its box within its parent's gamut converts its whole box into that gamut. |
-| `BoundedPathTests` | Only the steps on a path's bounded start or bounded end apply their bound. |
+| `GamutValidationTests` | Validation of HCB, HCL, HSI and HSP follows their gamut, not only their box: on the golden samples and a 21-point grid, `ERROR` rejects every value of the box outside the gamut, `RESOLVE` brings it into the gamut at its hue, and a value in the gamut is kept. `isBoxWithinParentGamut` is derived from the parent, so a space on top of HCB is checked as HCB is. |
+| `BoxDeclarationTests` | Every space and parent variant that declares its box within its parent's gamut converts an 11-point grid over its box, corners and edges included, into that gamut. The same grid finds points outside the gamut for HCB, HCL, HSI and HSP, which do not declare it. |
+| `BoundedPathTests` | Only the steps on a path's bounded start or bounded end apply their bound, for every ordered pair of registered spaces. Round trips through XYB and ICtCp from Display P3 Gamma, BT.2020 Gamma and ACEScg are exact. |
 | `LumaTests` | `lumaCoefficients()` sums to 1 and is the published or derived weights. |
 | `ColorMathTests` | The `ColorMath` helpers give fixed values, special values included. |
-| `DisplayNameTests` | `ColorSpace.nameWithParent` and `ColorValue.toString` name spaces by their display names. |
+| `DisplayNameTests` | `ColorSpace.nameWithParent` gives the name alone on the default parent and the parent in parentheses on another, and rejects null arguments; `ColorValue.toString` names the space by its display name and ends with the alpha. |
 | `CieLightnessTests` | `CieLab.lightnessOf` and `relativeYOf` give fixed values bit for bit. |
 | `DefaultParentTests` | Every space built on an RGB space defaults to the documented gamma-encoded parent. |
 | `BridgeTests` | Hex and AWT input and output are valid, and non-finite values throw. |
@@ -74,20 +74,20 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `HctReferenceTests` (package `colorimetry.spaces.cam`) | HCT matches the tests of material-color-utilities. |
 | `TransferCurveContinuityTests` (package `colorimetry.spaces.rgb`) | The BT.709 curve's segments meet in value and slope. |
 | `GoldenConversionTests` | Every snapshot space gives the bits of the golden snapshot and its later entries, conversions, metadata and channel roles included. |
-| `CodeStyleTests` | No braced body in `src/main` or `src/test` shares the line of its declaration or condition, except an empty body. Reads the sources as text and names each file and line. |
-| `PackageCycleTests` | The packages of `src/main` have no dependency cycle, read from imports and qualified names. Names the file and line of each dependency that closes a cycle. |
-| `PublicApiTests` | The public API equals the baseline of the last release (below). Names the baseline line of each removed or changed element and the source line of each new one. |
+| `CodeStyleTests` | No braced body in `src/main` or `src/test` shares the line of its declaration or condition, except an empty body; array initializers may stay on one line. Reads the sources as text through `JavaSource` and names each file and line. |
+| `PackageCycleTests` | The packages of `src/main` have no dependency cycle, read from imports, static imports and qualified names in the code; comments and Javadoc links do not count. Names the file and line of each dependency that closes a cycle. |
+| `PublicApiTests` | The public API equals the baseline in `src/test/resources/api/public-api.txt` (below): no public type and no public or protected member is added, removed or changed. Names the baseline line of each removed or changed element and the source line of each new one. |
 
-Unit test classes end in `Tests`. Test programs end in `Test` and are not run by `mvn test`.
+Unit test classes end in `Tests`. Test programs have no JUnit tests, so `./mvnw test` does not run them; their names end in `Test`, except `ColorSpaceGamutExport`.
 
 The golden snapshot holds one SHA-256 per operation, source and target, over the bits of every result (NaN in canonical form, so 0.0 and -0.0 differ), or over the metadata text. A change that is meant to keep every result identical must leave it passing. A newly registered space, or a change that is meant to alter results, needs new entries in the newest release's file (below). The v3.0.1 snapshot was written from v3.0.1 with:
 
 ```shell
-mvn test-compile
-mvn exec:java -Dexec.mainClass=colorimetry_test.utils.GoldenConversionSnapshot -Dexec.args="write src/test/resources/golden/conversions-3.0.1.txt"
+./mvnw test-compile
+./mvnw exec:java -Dexec.mainClass=colorimetry_test.utils.GoldenConversionSnapshot -Dexec.args="write src/test/resources/golden/conversions-3.0.1.txt"
 ```
 
-The v3.0.1 snapshot, `conversions-3.0.1.txt`, is never rewritten. Each later release has its own entries file (`entries-3.1.0.txt`, `entries-3.2.0.txt`, `entries-3.3.0.txt`, `entries-3.4.0.txt`), applied in that order, each relative to the state before it (the snapshot and the earlier releases), in two sections:
+The v3.0.1 snapshot, `conversions-3.0.1.txt`, is never rewritten. Each later release that changes results has its own entries file (`entries-3.1.0.txt` to `entries-3.5.0.txt`; 3.6.0 changed none), listed in `GoldenConversionSnapshot.ENTRY_RELEASES` and applied in that order, each relative to the state before it (the snapshot and the earlier releases), in three sections:
 
 - `CHANGED`: a line whose key is in that state with another hash, with a one-line reason after the hash (in 3.1.0 only the metadata of CIE LCHuv: accepted parent type LabLike, needed by `CieLchuv.of`).
 - `ADDED`: a line whose key is not in that state, such as the variants built by the `of(LabLike)` factories in 3.1.0, with an optional reason after the hash (a key renamed with the space keeps the reason of its old key).
@@ -97,22 +97,22 @@ The test starts from the v3.0.1 hashes and applies each release's `CHANGED`, `AD
 
 `ADDED` lines are generated by the code of their release and lock its behavior against regressions; they do not prove that behavior correct by themselves.
 
-To regenerate the entries of the newest release, add the key and a reason for every intended change to its `CHANGED` (any hash) and for every key that goes away to its `REMOVED` first, then run:
+A change goes into the entries file of the release it will ship in. That is the last of `ENTRY_RELEASES` while its release is being prepared; after a release, the first change of results starts the file of the next version and adds the version to `ENTRY_RELEASES`. To regenerate a release's entries, add the key and a reason for every intended change to its `CHANGED` (any hash) and for every key that goes away to its `REMOVED` first, then run the command with that file. For the newest file, 3.5.0's:
 
 ```shell
-mvn test-compile
-mvn exec:java -Dexec.mainClass=colorimetry_test.utils.GoldenConversionSnapshot -Dexec.args="entries src/test/resources/golden/entries-3.4.0.txt"
+./mvnw test-compile
+./mvnw exec:java -Dexec.mainClass=colorimetry_test.utils.GoldenConversionSnapshot -Dexec.args="entries src/test/resources/golden/entries-3.5.0.txt"
 ```
 
 The command writes `CHANGED` with the new hashes and `ADDED` from the code, and stops if a line differs from the state before the release without a reason.
 
 When the test fails, it names every line that differs. To see the values of one line, run the same command with `-Dexec.args="dump OPERATION SOURCE TARGET"` (names with spaces in single quotes, as in `dump convert 'CIE XYZ D65' HSB`; target `-` for `samples`, `metadata`, `channelRoles`, `normalize`, `denormalize`, `denormalizeOfNormalize` and `formatRaw`) on both versions and compare the output.
 
-The public API baseline, `src/test/resources/api/public-api.txt`, has one line per public type, with its supertypes, then one line per public or protected constructor, method and field the type declares, indented by two spaces and sorted. Each line is the element's reflective generic string. A change to the API is made on purpose: the commit that makes it regenerates the baseline, as golden entries are, and each release regenerates it with its version in the header:
+The public API baseline, `src/test/resources/api/public-api.txt`, has one line per public type, with its supertypes, then one line per public or protected constructor, method and field the type declares, indented by two spaces and sorted. Each line is the element's reflective generic string. A change to the API is made on purpose: the commit that makes it regenerates the baseline, as golden entries are, and each release regenerates it with its version in the header. The version is the release the change ships in, the one `pom.xml` will carry; for the newest release, 3.6.0:
 
 ```shell
-mvn test-compile
-mvn exec:java -Dexec.mainClass=colorimetry_test.utils.PublicApi -Dexec.args="src/test/resources/api/public-api.txt 3.4.0"
+./mvnw test-compile
+./mvnw exec:java -Dexec.mainClass=colorimetry_test.utils.PublicApi -Dexec.args="src/test/resources/api/public-api.txt 3.6.0"
 ```
 
 ## ColorSpaceAtlasTest
@@ -132,10 +132,10 @@ Examples:
 
 ```shell
 # All spaces, channel 0 across grid
-mvn exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceAtlasTest
+./mvnw exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceAtlasTest
 
 # Only HSB, channel 1 across grid
-mvn exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceAtlasTest -Dexec.args="HSB 1"
+./mvnw exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceAtlasTest -Dexec.args="HSB 1"
 ```
 
 ## ColorSpaceTreeTest
@@ -147,7 +147,7 @@ It prints to the console and writes no files.
 It takes no arguments.
 
 ```shell
-mvn exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceTreeTest
+./mvnw exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceTreeTest
 ```
 
 Example output:
@@ -190,13 +190,13 @@ Examples:
 
 ```shell
 # All spaces, step 1, full volume
-mvn exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceGamutExport
+./mvnw exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceGamutExport
 
 # Only Oklab, step 4, full volume
-mvn exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceGamutExport -Dexec.args="Oklab 4 true"
+./mvnw exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceGamutExport -Dexec.args="Oklab 4 true"
 
 # Only CAM16, step 2, surface only
-mvn exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceGamutExport -Dexec.args="CAM16 2 false"
+./mvnw exec:java -Dexec.mainClass=colorimetry_test.ColorSpaceGamutExport -Dexec.args="CAM16 2 false"
 ```
 
 The exported CSVs can be visualized as 3D point clouds using the `main.py` script in the `python/` directory. It reads the CSV metadata header to determine axis labels and renders the gamut shape interactively.
@@ -220,10 +220,10 @@ Examples:
 
 ```shell
 # HCY with all valid parents, channel 0
-mvn exec:java -Dexec.mainClass=colorimetry_test.ParentAtlasTest
+./mvnw exec:java -Dexec.mainClass=colorimetry_test.ParentAtlasTest
 
 # HSB with all valid parents, channel 1
-mvn exec:java -Dexec.mainClass=colorimetry_test.ParentAtlasTest -Dexec.args="HSB 1"
+./mvnw exec:java -Dexec.mainClass=colorimetry_test.ParentAtlasTest -Dexec.args="HSB 1"
 ```
 
 ## GrayscaleGradientTest
@@ -244,10 +244,10 @@ Examples:
 
 ```shell
 # HSL gradient, channel 0, all methods
-mvn exec:java -Dexec.mainClass=colorimetry_test.GrayscaleGradientTest
+./mvnw exec:java -Dexec.mainClass=colorimetry_test.GrayscaleGradientTest
 
 # HSB gradient, channel 0, only BT.709
-mvn exec:java -Dexec.mainClass=colorimetry_test.GrayscaleGradientTest -Dexec.args="HSB 0 BT.709"
+./mvnw exec:java -Dexec.mainClass=colorimetry_test.GrayscaleGradientTest -Dexec.args="HSB 0 BT.709"
 ```
 
 ## GrayscaleAtlasTest
@@ -267,10 +267,10 @@ Examples:
 
 ```shell
 # All atlases, all methods
-mvn exec:java -Dexec.mainClass=colorimetry_test.GrayscaleAtlasTest
+./mvnw exec:java -Dexec.mainClass=colorimetry_test.GrayscaleAtlasTest
 
 # Only sRGB atlas, only BT.709 method
-mvn exec:java -Dexec.mainClass=colorimetry_test.GrayscaleAtlasTest -Dexec.args='"sRGB" "BT.709"'
+./mvnw exec:java -Dexec.mainClass=colorimetry_test.GrayscaleAtlasTest -Dexec.args='"sRGB" "BT.709"'
 ```
 
 This test can be slow and memory-intensive when processing all atlases with all methods. Filter by atlas and method name when possible.
@@ -292,7 +292,7 @@ Arguments, in order:
 
 ## RoundTripTest
 
-Samples the source space cube, converts each sample to the target space and back, then measures per-channel error in 0-255 scale. Detects gamut clipping by checking `convertRaw` + `isWithinBounds` at every space in the target's ancestor chain.
+Samples the source space cube, converts each sample to the target space and back, then measures per-channel error in 0-255 scale. A sample is counted as gamut mapped when `convertRaw` takes it outside the bounds of a space in the target's ancestor chain, by `isWithinBounds` at `ColorConverter.GAMUT_TOLERANCE`; its error is then expected.
 
 It prints to the console and writes no files.
 
@@ -301,7 +301,7 @@ Categories:
 | Tag | Meaning |
 |-----|---------|
 | PASS | Max error below 2, no exceptions |
-| CLIP | All errors explained by gamut clipping |
+| CLIP | All errors explained by gamut mapping |
 | WARN | Max error between 2 and 4, unexplained |
 | FAIL | Max error above 4 or exceptions occurred |
 
@@ -317,10 +317,10 @@ Examples:
 
 ```shell
 # sRGB to all, step 17
-mvn exec:java -Dexec.mainClass=colorimetry_test.RoundTripTest
+./mvnw exec:java -Dexec.mainClass=colorimetry_test.RoundTripTest
 
 # BT.2020 Linear to sRGB, detailed
-mvn exec:java -Dexec.mainClass=colorimetry_test.RoundTripTest -Dexec.args='"BT.2020 Linear" "sRGB"'
+./mvnw exec:java -Dexec.mainClass=colorimetry_test.RoundTripTest -Dexec.args='"BT.2020 Linear" "sRGB"'
 ```
 
 ## ConversionBenchmarkTest
@@ -333,7 +333,7 @@ Times common conversions: ns/op and B/op for each case, over the 1024 fixed samp
 | CMYK <-> ROMM RGB Gamma round trip | `convert` there and back between a fixed pair |
 | convertRaw sRGB -> Oklab | `convertRaw`, without gamut handling |
 | OkLch -> sRGB, out of gamut | gamut mapping by bisection |
-| Display P3 -> sRGB, slightly out | transfer curves and the clip (every sample within the 1% clip threshold) |
+| Display P3 -> sRGB, slightly out | transfer curves and the gamut mapping of a small overshoot: Display P3 colors on the sRGB boundary pushed 0.1% further from their gray, so most fall just outside sRGB (1020 of the 1024, at most 0.56% of the range) and are mapped at their hue |
 | BT.2020 green -> sRGB, strongly out | gamut mapping far from the boundary |
 | same pair repeated, alternating pairs | the chain cache hit on every call, and missed on every call |
 | fromHex (ColorHex.parse), toHex | the hex bridge |
@@ -358,19 +358,19 @@ Examples:
 
 ```shell
 # Every case, defaults
-mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest
+./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest
 
 # Cases with "hsluv" in the name, 500000 iterations
-mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='500000 hsluv'
+./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='500000 hsluv'
 
 # Only the case named "sRGB -> Oklab", 10 repetitions
-mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='1000000 "=sRGB -> Oklab" 10'
+./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='1000000 "=sRGB -> Oklab" 10'
 
 # Every case in its own JVM, 1000000 iterations, 5 repetitions
-mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 1000000 5'
+./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 1000000 5'
 
 # Only the cases with "CAM16" in the name and the case named "toHex", each in its own JVM
-mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 1000000 5 CAM16 =toHex'
+./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 1000000 5 CAM16 =toHex'
 ```
 
 ## ColorOperationBenchmarkTest
@@ -392,32 +392,31 @@ The values returned by the cases are summed into an accumulator printed at the e
 
 ### One JVM per case
 
-When every case runs in the same JVM, the call site that invokes the case body sees a different lambda for each case. The JIT then compiles that site for several targets, and later cases can run slower because of their position in the list, not their code. To compare versions, run each case in its own JVM with `--per-case`. The program (`BenchmarkLauncher`) starts one child JVM per case with the running JVM's `java` executable (`java.exe` on Windows) and a classpath made of the locations the program and the library were loaded from, joined with the platform's path separator, so it needs no shell and works under `mvn exec:java`. It prints the result line of each case; a case that prints none is reported as `FAILED <case> (exit N)` and the run goes on, with the number of failed cases at the end.
+When every case runs in the same JVM, the call site that invokes the case body sees a different lambda for each case. The JIT then compiles that site for several targets, and later cases can run slower because of their position in the list, not their code. To compare versions, run each case in its own JVM with `--per-case`. The program (`BenchmarkLauncher`) starts one child JVM per case with the running JVM's `java` executable (`java.exe` on Windows) and a classpath made of the locations the program and the library were loaded from, joined with the platform's path separator, so it needs no shell and works under `./mvnw exec:java`. It prints the result line of each case; a case that prints none is reported as `FAILED <case> (exit N)` and the run goes on, with the number of failed cases at the end.
 
 ```shell
-mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 1000000 5'
-mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ColorOperationBenchmarkTest -Dexec.args='--per-case 1000000 5'
+./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 1000000 5'
+./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ColorOperationBenchmarkTest -Dexec.args='--per-case 1000000 5'
 ```
 
 ### Comparing with another version
 
-The benchmarks use only API that exists in v3.0.0, so the same files run against the tag in a worktree. Copy the benchmark files into it: `ConversionBenchmarkTest.java` and `ColorOperationBenchmarkTest.java` into `src/test/java/colorimetry_test/`, and `BenchmarkRunner.java`, `BenchmarkSamples.java`, `BenchmarkLauncher.java` and `BenchmarkCaseResult.java` into `src/test/java/colorimetry_test/utils/`. Run both versions on the same machine, one after the other; numbers from different machines are not comparable.
+The benchmark files run against an earlier tag in a worktree. Copy them into it: `ConversionBenchmarkTest.java` and `ColorOperationBenchmarkTest.java` into `src/test/java/colorimetry_test/`, and `BenchmarkRunner.java`, `BenchmarkSamples.java`, `BenchmarkLauncher.java` and `BenchmarkCaseResult.java` into `src/test/java/colorimetry_test/utils/`. Run both versions on the same machine, one after the other; numbers from different machines are not comparable.
 
 ```shell
-git worktree add ../colorimetry-v3.0.0 v3.0.0
-cp src/test/java/colorimetry_test/ConversionBenchmarkTest.java src/test/java/colorimetry_test/ColorOperationBenchmarkTest.java ../colorimetry-v3.0.0/src/test/java/colorimetry_test/
-cp src/test/java/colorimetry_test/utils/BenchmarkRunner.java src/test/java/colorimetry_test/utils/BenchmarkSamples.java src/test/java/colorimetry_test/utils/BenchmarkLauncher.java src/test/java/colorimetry_test/utils/BenchmarkCaseResult.java ../colorimetry-v3.0.0/src/test/java/colorimetry_test/utils/
-cd ../colorimetry-v3.0.0
-mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 1000000 5'
-mvn -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ColorOperationBenchmarkTest -Dexec.args='--per-case 1000000 5'
+git worktree add ../colorimetry-v3.5.0 v3.5.0
+cp src/test/java/colorimetry_test/ConversionBenchmarkTest.java src/test/java/colorimetry_test/ColorOperationBenchmarkTest.java ../colorimetry-v3.5.0/src/test/java/colorimetry_test/
+cp src/test/java/colorimetry_test/utils/BenchmarkRunner.java src/test/java/colorimetry_test/utils/BenchmarkSamples.java src/test/java/colorimetry_test/utils/BenchmarkLauncher.java src/test/java/colorimetry_test/utils/BenchmarkCaseResult.java ../colorimetry-v3.5.0/src/test/java/colorimetry_test/utils/
+cd ../colorimetry-v3.5.0
+./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 1000000 5'
+./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ColorOperationBenchmarkTest -Dexec.args='--per-case 1000000 5'
 cd -
-git worktree remove --force ../colorimetry-v3.0.0
+git worktree remove --force ../colorimetry-v3.5.0
 ```
 
-Two cases depend on the version's hierarchy:
+The files compile as they are against v3.5.0 and later. Against v3.2.0 to v3.4.0 they compile once `ColorConverter.GAMUT_TOLERANCE`, added in 3.5.0, is replaced by its value, `1e-8`, in the copy of `ConversionBenchmarkTest.java`; the constant only counts the out-of-gamut samples printed before the cases. v3.2.0 has no Maven Wrapper, so copy `mvnw` and `.mvn/` into its worktree as well. Before 3.2.0 the packages had other names, and the files do not compile.
 
-- The diameter round trip measures whichever pair is farthest apart in that version, so it can compare different pairs. Between 3.0.0 and 3.0.1 the pair changed (RYB <-> ROMM RGB Gamma, 7 steps, against CMYK <-> ROMM RGB Gamma, 8 steps; ROMM RGB was named ProPhoto RGB before 3.2.0).
-- The CMYK <-> ROMM RGB Gamma round trip has the same endpoints in both versions, but the path between them changed: CMY is parented to sRGB (named BT.709 Gamma before 3.2.0) since 3.0.1, to BT.709 Linear before. It compares the same operation from the user's point of view, not the same path.
+The diameter round trip measures whichever pair is farthest apart in that version, so two versions can measure different pairs. The case name shows the pair and the number of steps.
 
 ## NaNTest
 
@@ -429,7 +428,7 @@ It takes no arguments.
 
 ## DistanceTest
 
-Prints the distance between two colors in every registered space with every registered distance metric: one row per space, one column per metric. Both colors are converted to the space before the distance is computed.
+Prints the distance between two colors in every registered space with every registered distance metric: one block per space, one line per metric. Both colors are converted to the space before the distance is computed, so a generic metric gives a different value in each space. A color-difference metric converts both colors into its native space, so it gives the same value in every space that holds both colors, and another value where the conversion into the row's space maps a color into that space's gamut: for the default red and blue, BT.601, SMPTE C, EBU Tech. 3213, HCY and RYB, and Adobe RGB (1998) Gamma by 2e-4.
 
 It prints to the console and writes no files.
 
@@ -458,7 +457,7 @@ Name matching (relevance-sorted `filterSpaces`, `filterMethods`, `filterMetrics`
 
 ### BatchRunner
 
-Parallel task execution with memory-aware batching. Computes batch size from available heap.
+Parallel task execution with memory-aware batching. Computes batch size from available heap. Each task is a `TaskAction`, which may throw checked exceptions.
 
 ### ErrorLog
 
@@ -479,6 +478,10 @@ The color spaces of the parameterized unit tests, each named by its display name
 ### BenchmarkRunner
 
 Warmup, timed repetitions, median/minimum/maximum ns/op, B/op and the case name filter, shared by the two benchmarks. See [Reading and comparing benchmark results](#reading-and-comparing-benchmark-results).
+
+### BenchmarkLauncher
+
+The command-line options shared by the two benchmarks, and the `--per-case` mode (see [One JVM per case](#one-jvm-per-case)). Each child JVM's result line and exit code come back as a `BenchmarkCaseResult`.
 
 ### BenchmarkSamples
 
@@ -503,3 +506,23 @@ Unregistered fake color space whose `toParent` and `fromParent` copy the values 
 ### RescaledRgb
 
 Unregistered RGB spaces: BT.709 Linear with its [0, 255] range mapped onto [0, 1] (unbounded) and onto [16, 235] (bounded, the 8-bit video range), standing in for user-defined RGB spaces with other ranges. Used by `ParentScaleTests`.
+
+### TestWhiteXyz
+
+Unregistered CIE XYZ spaces adapted to D55, a white the library does not register, in two instances with the same white and different adaptations: `D55` scales each tristimulus value, `D55_BRADFORD` scales in Bradford's cone space. Used by `NominalRangeTests` to check what CIE Lab and CIE Luv measure on a user-supplied white.
+
+### JavaSource
+
+The sources read as text for `CodeStyleTests` and `PackageCycleTests`. Its code view blanks comments, string literals and character literals, keeping every line and column, so a position in it is a position in the file.
+
+### GoldenConversionSnapshot
+
+Builds the golden snapshot, applies the entries files of `ENTRY_RELEASES` and writes them, with the commands `write`, `entries` and `dump` (see [Unit tests](#unit-tests)). `GoldenConversionTests` reads it.
+
+### PublicApi
+
+Writes the public API as text, one line per public type and member, for the baseline that `PublicApiTests` compares (see [Unit tests](#unit-tests)).
+
+### Test spaces of the unit tests
+
+Unregistered spaces in the test packages, each used by the tests of one class: `SampleLayoutSpace` (a minimal `AbstractColorSpace`, for `AbstractColorSpaceTests`), `SamplePolarSpace` and `SampleLabSpace` (a minimal `PolarLabSpace`, and a Lab-like parent whose opponent ranges are not nominal, for `PolarLabSpaceTests`), `ScaledHcbSpace` (HCB with chroma and brightness scaled to [0, 1], for `GamutValidationTests`), and, in package `colorimetry.spaces.cam`, `FixedWhiteXyz` and `ConditionsUcs` (a white given as tristimulus values, and a UCS under other viewing conditions, for `CamReferenceTests`).

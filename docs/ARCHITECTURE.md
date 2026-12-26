@@ -148,17 +148,43 @@ Reference values computed with the ASTM whites, such as Bruce Lindbloom's calcul
 
 ## Code organization
 
+| Package | Holds |
+|---------|-------|
+| `colorimetry` | The interfaces `ColorSpace`, `Grayscale` and `DistanceMetric`, and the enums `ChannelRole` and `ValidationMode`. |
+| `colorimetry.types` | The base `AbstractColorSpace`, `Channel` and `ChannelLayout`, `PolarLabSpace`, and the parent types `RgbLike`, `XyzLike` and `LabLike`. |
+| `colorimetry.engine` | `ColorConverter` and `GamutMapper`. |
+| `colorimetry.value` | `ColorValue`. |
+| `colorimetry.spaces.*` | The color spaces, one subpackage per family: `xyz`, `rgb`, `hue`, `cie`, `perceptual` and `cam`. |
+| `colorimetry.grayscale` | `AbstractGrayscale` and `ChannelGrayscale`, with the methods in the subpackages `channel`, `simple`, `luma` and `perceptual`. |
+| `colorimetry.metric` | `AbstractDistanceMetric` and every distance metric, generic and color-difference. |
+| `colorimetry.registry` | `Registry` and the three registries of spaces, grayscale methods and metrics. |
+| `colorimetry.bridge` | `ColorHex` and `ColorAwt`. |
+| `colorimetry.math` | `ColorMath`. |
+
+`colorimetry` depends only on `colorimetry.math`, while `engine` and `value` depend on `colorimetry`, and `PackageCycleTests` checks that no package depends on itself through others. `DistanceMetric` therefore cannot convert colors: the conversion of a color-difference metric lives in `AbstractDistanceMetric`, as the grayscale methods' conversion lives in `AbstractGrayscale`.
+
 `ColorMath` holds only arithmetic shared across families: 3x3 matrices and their inverse, xy to XYZ, clamping and wrapping, the polar conversion (`chroma`, `hueDegrees` and `toCartesian`) and the PQ curve.
 
-Helpers of one family live in its package and are package-private:
+Helpers of one package live in it and are package-private:
 
-| Helper | Package |
-|--------|---------|
-| `RgbPrimaryMatrix`, `TransferCurve` | `spaces.rgb` |
-| `BradfordAdaptation` | `spaces.xyz` |
-| `CieLightnessConstants` | `spaces.cie` |
-| `Hexcone` | `spaces.hue` |
-| `OkGamutGeometry` | `spaces.perceptual` |
-| `ViewingConditions` | `spaces.cam` |
+| Helper | Package | Role |
+|--------|---------|------|
+| `ChainCache` | `engine` | The resolved chain of a pair of spaces, kept per thread for both directions. |
+| `VerifiedAnchors` | `engine` | The gamut mapping anchor of each step, verified once and kept per thread. |
+| `ColorBytes` | `bridge` | The 8-bit quantization shared by `ColorHex` and `ColorAwt`. |
+| `LabDifference` | `metric` | The lightness, chroma and hue differences that CIE94 and CMC weight. |
+| `LumaGrayscale` | `grayscale.luma` | Base of the luma methods: weighs an RGB space's encoded channels by its `lumaCoefficients()`. |
+| `SimpleGrayscale` | `grayscale.simple` | Base of the methods computed from the three sRGB channels. |
+| `AdaptedXyzSpace`, `BradfordAdaptation` | `spaces.xyz` | Base of the adapted XYZ spaces, and the Bradford transform to and from the root. |
+| `RgbConversionSpace`, `RgbConversion`, `PrimariesConversion`, `TransferCurveConversion` | `spaces.rgb` | Base of the RGB spaces, and their conversion to the parent: through the primaries matrix (linear variant) or a transfer curve (encoded variant). |
+| `DisplayRgb`, `SceneLinearRgbSpace` | `spaces.rgb` | What the display RGB spaces share (range [0, 255], bounded, both conversions), and the base of the scene-linear spaces (ACES 2065-1, ACEScg, DaVinci Wide Gamut). |
+| `RgbPrimaryMatrix`, `TransferCurve` | `spaces.rgb` | The RGB-to-XYZ matrix from primaries and white (SMPTE RP 177), and the transfer curves. |
+| `RgbHueModel`, `HueModelLayout`, `Hexcone` | `spaces.hue` | Base and layouts of the hue models on RGB, and the hexcone geometry. |
+| `LuvChromaBoundSpace` | `spaces.hue` | Base of HSLuv and HPLuv: chroma as a percentage of a bound from the sRGB gamut. |
+| `CieLightnessConstants` | `spaces.cie` | The exact constants of the L\* function. |
+| `SrgbCubeExtent`, `CachedExtent` | `spaces.cie` | The nominal extents of CIE Lab and CIE Luv on a white the library does not register, measured on the sRGB cube, and their cache entry, which holds the parent weakly. |
+| `LmsOpponentSpace` | `spaces.perceptual` | Base of the spaces built from cone signals: LMS, a compression, an opponent matrix. |
+| `OkGamutGeometry` | `spaces.perceptual` | Ottosson's geometry of the sRGB gamut in Oklab, for Okhsl and Okhsv. |
+| `CieCamSpace`, `CamUcsSpace`, `ViewingConditions` | `spaces.cam` | The math shared by CIECAM02 and CAM16, the base of their UCS forms, and their viewing conditions. |
 
-A space outside the `spaces.rgb` package that needs an RGB matrix reads `RgbLike.linearMatrix()`, which is measured from the public conversion with `ColorMath.matrixOf`. HSLuv, Oklab's gamut geometry and Relative Luminance take BT.709's matrix this way.
+A space outside the `spaces.rgb` package that needs an RGB matrix reads `RgbLike.linearMatrix()`, which is measured from the public conversion with `ColorMath.matrixOf`. HSLuv and HPLuv, the linear sRGB matrix Oklab gives the gamut geometry of Okhsl and Okhsv, and Relative Luminance take BT.709's matrix this way.
