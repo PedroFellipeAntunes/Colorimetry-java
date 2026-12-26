@@ -128,7 +128,7 @@ List<ColorValue> triad = sea.harmony(Triadic.INSTANCE); // sea first, then the h
 - [Grayscale methods](docs/GRAYSCALE_METHODS.md): the formula and source of every method.
 - [Distance metrics](docs/DISTANCE_METRICS.md): the native space, symmetry and source of every metric.
 - [Harmonies](docs/HARMONIES.md): the members and source of every harmony.
-- [Extending](docs/EXTENDING.md): how to create a color space, a grayscale method, a distance metric or a harmony.
+- [Extending](docs/EXTENDING.md): how to create a color space, a grayscale method, a distance metric, a harmony or a mapping mode.
 - [Contributing](CONTRIBUTING.md): how to report bugs, add spaces, methods, metrics or harmonies, and submit pull requests.
 - [Code style](docs/CODE_STYLE.md): formatting rules and comment conventions.
 - [Architecture](docs/ARCHITECTURE.md): the conversion pipeline, the domain rules and gamut mapping.

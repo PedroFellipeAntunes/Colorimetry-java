@@ -1,6 +1,6 @@
 # Extending Colorimetry
 
-How to create a color space, a grayscale method, a distance metric or a harmony. [Contributing](../CONTRIBUTING.md) covers the rest of the workflow for a change to the library: where the class goes, registration, the tests to run and pull requests.
+How to create a color space, a grayscale method, a distance metric, a harmony or a mapping mode. [Contributing](../CONTRIBUTING.md) covers the rest of the workflow for a change to the library: where the class goes, registration, the tests to run and pull requests.
 
 ## Table of contents
 
@@ -13,6 +13,7 @@ How to create a color space, a grayscale method, a distance metric or a harmony.
 - [Creating a grayscale method](#creating-a-grayscale-method)
 - [Creating a distance metric](#creating-a-distance-metric)
 - [Creating a harmony](#creating-a-harmony)
+- [Creating a mapping mode](#creating-a-mapping-mode)
 
 ## Creating a color space
 
@@ -296,3 +297,63 @@ The harmony follows these rules:
 - The first member has offset 0 and mix 0: `harmony()` returns the input color itself there. The constructor rejects any other first member.
 - An offset is added to the hue and wrapped; a negative mix moves the lightness toward the channel's minimum, a positive one toward its maximum (see [Harmonies](HARMONIES.md#members)). Every other channel is kept.
 - `ColorValue.harmony(h)` brings a member outside the color's gamut into it with `HuePreserving`, and `harmony(h, mode)` with any mapping mode.
+
+## Creating a mapping mode
+
+A mapping mode implements `MappingMode` (package `colorimetry`) and is registered. `map()` receives a color in one space and returns it in another, inside that space's gamut:
+
+```java
+import colorimetry.ColorSpace;
+import colorimetry.MappingMode;
+import colorimetry.engine.ColorConverter;
+
+/**
+ * Converts without mapping, then clamps each channel into its bounds: inside
+ * the gamut of a space whose gamut is its box of channel ranges, such as an
+ * RGB space, but not of HSI or HCB, whose box holds values that are not
+ * colors.
+ */
+public final class MyMapping implements MappingMode {
+    public static final MyMapping INSTANCE = new MyMapping();
+
+    private MyMapping() {
+    }
+
+    @Override
+    public String displayName() {
+        return "My Mapping";
+    }
+
+    @Override
+    public double[] map(ColorSpace source, ColorSpace target, double[] raw) {
+        // clipToBounds returns a new array, and convertRaw leaves the input untouched
+        return target.clipToBounds(ColorConverter.convertRaw(source, target, raw));
+    }
+}
+```
+
+The mode is registered once, and then converts a color into any space:
+
+```java
+import colorimetry.registry.MappingModeRegistry;
+import colorimetry.spaces.perceptual.Oklch;
+import colorimetry.spaces.rgb.Bt709;
+import colorimetry.value.ColorValue;
+
+public final class MyMappingExample {
+    public static void main(String[] args) {
+        MappingModeRegistry.INSTANCE.register(MyMapping.INSTANCE);
+
+        ColorValue green = ColorValue.of(Oklch.INSTANCE, 0.6, 0.3, 150);
+        // Prints sRGB[0.0, 169.67489141562137, 0.0] alpha=1.0
+        System.out.println(green.to(Bt709.INSTANCE.gamma(), MyMapping.INSTANCE));
+    }
+}
+```
+
+The mode follows these rules:
+
+- A `public static final INSTANCE` singleton holds the mode.
+- `map()` must not modify its input array, which may be a color's internal storage, and returns a new array in the target's raw units.
+- A finite result lies inside the target's gamut (`isWithinGamut` with `ColorConverter.GAMUT_TOLERANCE`), and non-finite input gives NaN in every channel, as `ColorConverter.convert` does.
+- `ColorValue.to(space, mode)` and `ColorValue.harmony(h, mode)` use the mode; `to(space)` always maps stepwise.
