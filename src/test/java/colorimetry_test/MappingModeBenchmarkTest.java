@@ -1,7 +1,9 @@
 package colorimetry_test;
 
 import colorimetry.ColorSpace;
+import colorimetry.harmony.Triadic;
 import colorimetry.mapping.HuePreserving;
+import colorimetry.mapping.Stepwise;
 import colorimetry.spaces.perceptual.Oklch;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.spaces.rgb.Cmyk;
@@ -20,7 +22,8 @@ import java.util.function.IntToDoubleFunction;
  * from OkLCh colors into sRGB and CMYK. Each case cycles through
  * {@link BenchmarkSamples#COUNT} fixed colors: the sRGB samples as OkLCh
  * colors (inside both targets), and OkLCh colors of chroma beyond sRGB at
- * every hue (outside both).
+ * every hue (outside both). Also times ColorValue.harmony(Triadic) from the
+ * sRGB samples, with each mode.
  *
  * Uses the mapping modes, so it runs only against versions that have them,
  * unlike the other two benchmarks.
@@ -92,6 +95,12 @@ public final class MappingModeBenchmarkTest {
             cases.put("OkLCh -> " + name + ", out of gamut, stepwise", i -> outside[i & MASK].to(target).get(0));
             cases.put("OkLCh -> " + name + ", out of gamut, hue-preserving", i -> outside[i & MASK].to(target, HuePreserving.INSTANCE).get(0));
         }
+
+        // A triad from each sRGB sample: two members built in OkLCh and mapped back into sRGB
+        ColorValue[] srgbColors = BenchmarkSamples.colors(srgb);
+
+        cases.put("harmony Triadic from sRGB, stepwise", i -> srgbColors[i & MASK].harmony(Triadic.INSTANCE, Stepwise.INSTANCE).get(1).get(0));
+        cases.put("harmony Triadic from sRGB, hue-preserving", i -> srgbColors[i & MASK].harmony(Triadic.INSTANCE, HuePreserving.INSTANCE).get(1).get(0));
 
         return cases;
     }

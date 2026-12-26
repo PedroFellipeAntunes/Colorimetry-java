@@ -388,7 +388,7 @@ It takes the same arguments as [ConversionBenchmarkTest](#conversionbenchmarktes
 
 ## MappingModeBenchmarkTest
 
-Times `ColorValue.to(space)`, the stepwise mode, against `ColorValue.to(space, HuePreserving.INSTANCE)`, from OkLCh colors into sRGB and CMYK: the sRGB samples as OkLCh colors, inside both targets, and OkLCh colors of chroma beyond sRGB at every hue, outside both.
+Times `ColorValue.to(space)`, the stepwise mode, against `ColorValue.to(space, HuePreserving.INSTANCE)`, from OkLCh colors into sRGB and CMYK: the sRGB samples as OkLCh colors, inside both targets, and OkLCh colors of chroma beyond sRGB at every hue, outside both. It also times `ColorValue.harmony(Triadic.INSTANCE)` from the sRGB samples, with `HuePreserving` and with `Stepwise`.
 
 It prints to the console and writes no files. It takes the same arguments as [ConversionBenchmarkTest](#conversionbenchmarktest), including `--list` and `--per-case`. It uses the mapping modes, so unlike the other two benchmarks it does not run against earlier versions.
 
