@@ -1,7 +1,5 @@
 package colorimetry.metric;
 
-import colorimetry.DistanceMetric;
-
 /**
  * Squared Euclidean distance.
  *
@@ -11,14 +9,11 @@ import colorimetry.DistanceMetric;
  * relative ordering matters (which color is closer), not the absolute
  * distance value.
  */
-public final class SquaredEuclidean implements DistanceMetric {
+public final class SquaredEuclidean extends AbstractDistanceMetric {
     public static final SquaredEuclidean INSTANCE = new SquaredEuclidean();
 
-    private SquaredEuclidean() {}
-
-    @Override
-    public String displayName() {
-        return "Squared Euclidean";
+    private SquaredEuclidean() {
+        super(null, "Squared Euclidean", true);
     }
 
     @Override

@@ -1,7 +1,5 @@
 package colorimetry.metric;
 
-import colorimetry.DistanceMetric;
-
 /**
  * Bray-Curtis dissimilarity.
  *
@@ -19,14 +17,11 @@ import colorimetry.DistanceMetric;
  * leaves [0, 1] or is 0 for different vectors. Use it in non-negative spaces
  * (RGB, XYZ, CMY).
  */
-public final class BrayCurtis implements DistanceMetric {
+public final class BrayCurtis extends AbstractDistanceMetric {
     public static final BrayCurtis INSTANCE = new BrayCurtis();
 
-    private BrayCurtis() {}
-
-    @Override
-    public String displayName() {
-        return "Bray-Curtis";
+    private BrayCurtis() {
+        super(null, "Bray-Curtis", true);
     }
 
     @Override

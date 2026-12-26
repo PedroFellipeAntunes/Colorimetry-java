@@ -1,7 +1,5 @@
 package colorimetry.metric;
 
-import colorimetry.DistanceMetric;
-
 /**
  * Correlation distance.
  *
@@ -11,14 +9,11 @@ import colorimetry.DistanceMetric;
  * measuring whether the patterns of variation are similar regardless
  * of offset. Returns 0 (perfectly correlated) to 2 (anti-correlated).
  */
-public final class Correlation implements DistanceMetric {
+public final class Correlation extends AbstractDistanceMetric {
     public static final Correlation INSTANCE = new Correlation();
 
-    private Correlation() {}
-
-    @Override
-    public String displayName() {
-        return "Correlation";
+    private Correlation() {
+        super(null, "Correlation", true);
     }
 
     @Override

@@ -1,7 +1,5 @@
 package colorimetry.metric;
 
-import colorimetry.DistanceMetric;
-
 /**
  * Chebyshev distance (L-infinity norm).
  *
@@ -10,14 +8,11 @@ import colorimetry.DistanceMetric;
  * Reports only the largest difference across all channels. Useful for
  * quality control where no single channel may deviate beyond a threshold.
  */
-public final class Chebyshev implements DistanceMetric {
+public final class Chebyshev extends AbstractDistanceMetric {
     public static final Chebyshev INSTANCE = new Chebyshev();
 
-    private Chebyshev() {}
-
-    @Override
-    public String displayName() {
-        return "Chebyshev";
+    private Chebyshev() {
+        super(null, "Chebyshev", true);
     }
 
     @Override

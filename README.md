@@ -118,7 +118,8 @@ ColorValue checked = loose.withMode(ValidationMode.ERROR);
 
 - [Color spaces](docs/COLOR_SPACES.md): every space with its channels, ranges and sources.
 - [Grayscale methods](docs/GRAYSCALE_METHODS.md): the formula and source of every method.
-- [Extending](docs/EXTENDING.md): how to create a color space or a grayscale method.
+- [Distance metrics](docs/DISTANCE_METRICS.md): the native space, symmetry and source of every metric.
+- [Extending](docs/EXTENDING.md): how to create a color space, a grayscale method or a distance metric.
 - [Contributing](CONTRIBUTING.md): how to report bugs, add spaces or methods, and submit pull requests.
 - [Code style](docs/CODE_STYLE.md): formatting rules and comment conventions.
 - [Architecture](docs/ARCHITECTURE.md): the conversion pipeline, the domain rules and gamut mapping.

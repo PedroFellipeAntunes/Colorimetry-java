@@ -426,13 +426,22 @@ public final class ColorValue {
 
     /**
      * Computes the distance between this color and another using the given metric.
-     * Another space is resolved with this color's {@link ValidationMode}.
+     * A metric with a native space ({@link DistanceMetric#nativeSpace()})
+     * converts both colors into it, through
+     * {@link DistanceMetric#distance(ColorSpace, double[], ColorSpace, double[])}.
+     * A generic metric computes in this color's space: another space is
+     * resolved with this color's {@link ValidationMode}. For a metric that is
+     * not symmetric, this color is the reference.
      *
      * @param other color to compare against
      * @param metric distance metric to use
      * @return non-negative distance
      */
     public double distance(ColorValue other, DistanceMetric metric) {
+        if (metric.nativeSpace() != null) {
+            return metric.distance(space, raw, other.space, other.raw);
+        }
+
         double[] otherRaw = resolveOther(other);
 
         return metric.compute(raw, otherRaw);

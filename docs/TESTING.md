@@ -35,7 +35,8 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 |-------|----------------|
 | `RoundTripTests` | Every registered space converts the sRGB cube there and back without a FAIL result. |
 | `HierarchyTests` | The tree of spaces, the RGB variants and the hue and radial channels are consistent. |
-| `MetricTests` | Every registered metric is zero on itself, never negative and symmetric. |
+| `MetricTests` | Every registered metric is zero on itself and never negative. A metric that declares itself symmetric gives the same distance both ways; one that does not has a pair whose two orders differ. |
+| `ColorDifferenceTests` | CIEDE2000 reproduces the 34 pairs of Sharma, Wu and Dalal (2005) to 4 decimals; CIE94, CMC, HyAB and ΔEITP reproduce colour-science's doctest values. Each color-difference metric converts both colors into its native space with the raw conversion: two ACEScg colors above white keep their true CIE Lab and Oklab values. |
 | `NaNDetectionTests` | NaN from finite input throws with the failing step; non-finite input never gives a finite result. |
 | `GamutMappingTests` | Every step into a bounded space maps far-out colors to the nearest in-gamut color at the same hue, and maps an overshoot of at most 1% at the input's hue instead of clipping it (`smallOvershootKeepsTheInputHue`, and HSP (306, 10, 95) in `smallOvershootOfHspIsMappedAtItsHue`). |
 | `SaturationSingularityTests` | Black, white and grays give finite values in every cylindrical space, and radial 0 at white where the channel is declared 0 on the achromatic axis. |

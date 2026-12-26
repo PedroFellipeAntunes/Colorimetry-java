@@ -1,7 +1,5 @@
 package colorimetry.metric;
 
-import colorimetry.DistanceMetric;
-
 /**
  * Cosine distance.
  *
@@ -11,14 +9,11 @@ import colorimetry.DistanceMetric;
  * with the same channel proportions but different brightness have
  * distance zero. Returns 0 (identical direction) to 2 (opposite).
  */
-public final class Cosine implements DistanceMetric {
+public final class Cosine extends AbstractDistanceMetric {
     public static final Cosine INSTANCE = new Cosine();
 
-    private Cosine() {}
-
-    @Override
-    public String displayName() {
-        return "Cosine";
+    private Cosine() {
+        super(null, "Cosine", true);
     }
 
     @Override

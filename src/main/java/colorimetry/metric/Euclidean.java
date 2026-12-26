@@ -1,7 +1,5 @@
 package colorimetry.metric;
 
-import colorimetry.DistanceMetric;
-
 /**
  * Euclidean distance (L2 norm).
  *
@@ -10,14 +8,11 @@ import colorimetry.DistanceMetric;
  * The straight-line distance between two points. The most common
  * distance metric, sensitive to large differences in any single channel.
  */
-public final class Euclidean implements DistanceMetric {
+public final class Euclidean extends AbstractDistanceMetric {
     public static final Euclidean INSTANCE = new Euclidean();
 
-    private Euclidean() {}
-
-    @Override
-    public String displayName() {
-        return "Euclidean";
+    private Euclidean() {
+        super(null, "Euclidean", true);
     }
 
     @Override

@@ -1,6 +1,6 @@
 # Extending Colorimetry
 
-How to create a color space or a grayscale method. [Contributing](../CONTRIBUTING.md) covers the rest of the workflow for a change to the library: where the class goes, registration, the tests to run and pull requests.
+How to create a color space, a grayscale method or a distance metric. [Contributing](../CONTRIBUTING.md) covers the rest of the workflow for a change to the library: where the class goes, registration, the tests to run and pull requests.
 
 ## Table of contents
 
@@ -11,6 +11,7 @@ How to create a color space or a grayscale method. [Contributing](../CONTRIBUTIN
 - [Gamut test from the parent](#gamut-test-from-the-parent)
 - [Implementing ColorSpace directly](#implementing-colorspace-directly)
 - [Creating a grayscale method](#creating-a-grayscale-method)
+- [Creating a distance metric](#creating-a-distance-metric)
 
 ## Creating a color space
 
@@ -182,3 +183,63 @@ The method follows these rules:
 - `AbstractGrayscale.toGray` handles the conversion to and from the native space.
 
 A luma-weighted method goes in `colorimetry.grayscale.luma` and extends the package-private `LumaGrayscale`, which receives the RGB space. `LumaGrayscale` weighs the channels by the space's `lumaCoefficients()` (see [Configurable parents](COLOR_SPACES.md#configurable-parents)), so the method does not hardcode coefficients.
+
+## Creating a distance metric
+
+A distance metric extends `AbstractDistanceMetric` (package `colorimetry.metric`) and is registered. A color-difference metric gives the base its native space, and the base converts both colors into it before the formula:
+
+```java
+import colorimetry.metric.AbstractDistanceMetric;
+import colorimetry.spaces.perceptual.Oklab;
+
+/**
+ * The Euclidean distance in Oklab with the opponent channels doubled.
+ */
+public final class MyMetric extends AbstractDistanceMetric {
+    public static final MyMetric INSTANCE = new MyMetric();
+
+    private MyMetric() {
+        // The native space, the display name and the symmetry
+        super(Oklab.INSTANCE, "My Metric", true);
+    }
+
+    @Override
+    public double compute(double[] a, double[] b) {
+        // A real metric's formula goes here, on values of the native space
+        double dL = a[0] - b[0];
+        double da = 2.0 * (a[1] - b[1]);
+        double db = 2.0 * (a[2] - b[2]);
+
+        return Math.sqrt(dL * dL + da * da + db * db);
+    }
+}
+```
+
+The metric is registered once, and then measures colors in any spaces:
+
+```java
+import colorimetry.registry.MetricRegistry;
+import colorimetry.spaces.hue.Hsb;
+import colorimetry.spaces.rgb.Bt709;
+import colorimetry.value.ColorValue;
+
+public final class MyMetricExample {
+    public static void main(String[] args) {
+        MetricRegistry.INSTANCE.register(MyMetric.INSTANCE);
+
+        ColorValue sky = ColorValue.of(Hsb.INSTANCE, 210, 80, 90);
+        ColorValue sea = ColorValue.of(Bt709.INSTANCE.gamma(), 20, 110, 160);
+        // Prints 0.16131210734995666
+        System.out.println(sky.distance(sea, MyMetric.INSTANCE));
+    }
+}
+```
+
+The metric follows these rules:
+
+- A `public static final INSTANCE` singleton holds the metric.
+- The constructor receives the native space, the space where the formula is defined, such as `CieLab.INSTANCE` or `Oklab.INSTANCE`, the display name, and whether the distance from a to b equals the distance from b to a.
+- `compute()` receives two arrays of raw values in the native space and must not modify them. When the metric is not symmetric, the first array is the reference and the second the sample.
+- `AbstractDistanceMetric.distance` converts each color into the native space with `ColorConverter.convertRaw`. The converted values are never returned, so they are not mapped into a gamut or clamped: two colors above white keep their different lightness.
+
+A generic metric, which computes in the colors' own space, passes null as the native space, as `Euclidean` does: `super(null, "Euclidean", true)`. `ColorValue.distance` then brings the other color into the first color's space with the first color's `ValidationMode`. `MetricTests` checks every registered metric, and checks symmetry for the metrics that declare it.

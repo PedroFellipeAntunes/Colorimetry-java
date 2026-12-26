@@ -1,7 +1,5 @@
 package colorimetry.metric;
 
-import colorimetry.DistanceMetric;
-
 /**
  * Canberra distance.
  *
@@ -14,14 +12,11 @@ import colorimetry.DistanceMetric;
  * normalized by the magnitudes of both values. Differences near zero
  * weigh more heavily than differences at large values.
  */
-public final class Canberra implements DistanceMetric {
+public final class Canberra extends AbstractDistanceMetric {
     public static final Canberra INSTANCE = new Canberra();
 
-    private Canberra() {}
-
-    @Override
-    public String displayName() {
-        return "Canberra";
+    private Canberra() {
+        super(null, "Canberra", true);
     }
 
     @Override

@@ -1,4 +1,4 @@
-# Public API of v3.5.0: one line per public type, then its public and protected members.
+# Public API of v3.6.0: one line per public type, then its public and protected members.
 # Regenerate with colorimetry_test.utils.PublicApi only for an intended API change.
 public final enum colorimetry.ChannelRole extends java.lang.Enum<colorimetry.ChannelRole>
   public boolean colorimetry.ChannelRole.isRadial()
@@ -47,6 +47,9 @@ public abstract interface colorimetry.ColorSpace
 public abstract interface colorimetry.DistanceMetric
   public abstract double colorimetry.DistanceMetric.compute(double[],double[])
   public abstract java.lang.String colorimetry.DistanceMetric.displayName()
+  public default boolean colorimetry.DistanceMetric.isSymmetric()
+  public default colorimetry.ColorSpace colorimetry.DistanceMetric.nativeSpace()
+  public default double colorimetry.DistanceMetric.distance(colorimetry.ColorSpace,double[],colorimetry.ColorSpace,double[])
 public abstract interface colorimetry.Grayscale
   public abstract colorimetry.ColorSpace colorimetry.Grayscale.nativeSpace()
   public abstract double[] colorimetry.Grayscale.toGray(colorimetry.ColorSpace,double[])
@@ -139,37 +142,62 @@ public final class colorimetry.math.ColorMath
   public static double[][] colorimetry.math.ColorMath.matrixOf(java.util.function.UnaryOperator<double[]>)
   public static double[][] colorimetry.math.ColorMath.multiply(double[][],double[][])
   public static double[][] colorimetry.math.ColorMath.scale(double[][],double)
-public final class colorimetry.metric.BrayCurtis implements colorimetry.DistanceMetric
+public abstract class colorimetry.metric.AbstractDistanceMetric implements colorimetry.DistanceMetric
+  protected colorimetry.metric.AbstractDistanceMetric(colorimetry.ColorSpace,java.lang.String,boolean)
+  public boolean colorimetry.metric.AbstractDistanceMetric.isSymmetric()
+  public colorimetry.ColorSpace colorimetry.metric.AbstractDistanceMetric.nativeSpace()
+  public double colorimetry.metric.AbstractDistanceMetric.distance(colorimetry.ColorSpace,double[],colorimetry.ColorSpace,double[])
+  public java.lang.String colorimetry.metric.AbstractDistanceMetric.displayName()
+public final class colorimetry.metric.BrayCurtis extends colorimetry.metric.AbstractDistanceMetric
   public double colorimetry.metric.BrayCurtis.compute(double[],double[])
-  public java.lang.String colorimetry.metric.BrayCurtis.displayName()
   public static final colorimetry.metric.BrayCurtis colorimetry.metric.BrayCurtis.INSTANCE
-public final class colorimetry.metric.Canberra implements colorimetry.DistanceMetric
+public final class colorimetry.metric.Canberra extends colorimetry.metric.AbstractDistanceMetric
   public double colorimetry.metric.Canberra.compute(double[],double[])
-  public java.lang.String colorimetry.metric.Canberra.displayName()
   public static final colorimetry.metric.Canberra colorimetry.metric.Canberra.INSTANCE
-public final class colorimetry.metric.Chebyshev implements colorimetry.DistanceMetric
+public final class colorimetry.metric.Chebyshev extends colorimetry.metric.AbstractDistanceMetric
   public double colorimetry.metric.Chebyshev.compute(double[],double[])
-  public java.lang.String colorimetry.metric.Chebyshev.displayName()
   public static final colorimetry.metric.Chebyshev colorimetry.metric.Chebyshev.INSTANCE
-public final class colorimetry.metric.Correlation implements colorimetry.DistanceMetric
+public final class colorimetry.metric.Cie94GraphicArts extends colorimetry.metric.AbstractDistanceMetric
+  public double colorimetry.metric.Cie94GraphicArts.compute(double[],double[])
+  public static final colorimetry.metric.Cie94GraphicArts colorimetry.metric.Cie94GraphicArts.INSTANCE
+public final class colorimetry.metric.Cie94Textiles extends colorimetry.metric.AbstractDistanceMetric
+  public double colorimetry.metric.Cie94Textiles.compute(double[],double[])
+  public static final colorimetry.metric.Cie94Textiles colorimetry.metric.Cie94Textiles.INSTANCE
+public final class colorimetry.metric.Ciede2000 extends colorimetry.metric.AbstractDistanceMetric
+  public double colorimetry.metric.Ciede2000.compute(double[],double[])
+  public static final colorimetry.metric.Ciede2000 colorimetry.metric.Ciede2000.INSTANCE
+public final class colorimetry.metric.Cmc1To1 extends colorimetry.metric.AbstractDistanceMetric
+  public double colorimetry.metric.Cmc1To1.compute(double[],double[])
+  public static final colorimetry.metric.Cmc1To1 colorimetry.metric.Cmc1To1.INSTANCE
+public final class colorimetry.metric.Cmc2To1 extends colorimetry.metric.AbstractDistanceMetric
+  public double colorimetry.metric.Cmc2To1.compute(double[],double[])
+  public static final colorimetry.metric.Cmc2To1 colorimetry.metric.Cmc2To1.INSTANCE
+public final class colorimetry.metric.Correlation extends colorimetry.metric.AbstractDistanceMetric
   public double colorimetry.metric.Correlation.compute(double[],double[])
-  public java.lang.String colorimetry.metric.Correlation.displayName()
   public static final colorimetry.metric.Correlation colorimetry.metric.Correlation.INSTANCE
-public final class colorimetry.metric.Cosine implements colorimetry.DistanceMetric
+public final class colorimetry.metric.Cosine extends colorimetry.metric.AbstractDistanceMetric
   public double colorimetry.metric.Cosine.compute(double[],double[])
-  public java.lang.String colorimetry.metric.Cosine.displayName()
   public static final colorimetry.metric.Cosine colorimetry.metric.Cosine.INSTANCE
-public final class colorimetry.metric.Euclidean implements colorimetry.DistanceMetric
+public final class colorimetry.metric.DeltaEItp extends colorimetry.metric.AbstractDistanceMetric
+  public double colorimetry.metric.DeltaEItp.compute(double[],double[])
+  public static final colorimetry.metric.DeltaEItp colorimetry.metric.DeltaEItp.INSTANCE
+public final class colorimetry.metric.DeltaEok extends colorimetry.metric.AbstractDistanceMetric
+  public double colorimetry.metric.DeltaEok.compute(double[],double[])
+  public static final colorimetry.metric.DeltaEok colorimetry.metric.DeltaEok.INSTANCE
+public final class colorimetry.metric.DeltaEz extends colorimetry.metric.AbstractDistanceMetric
+  public double colorimetry.metric.DeltaEz.compute(double[],double[])
+  public static final colorimetry.metric.DeltaEz colorimetry.metric.DeltaEz.INSTANCE
+public final class colorimetry.metric.Euclidean extends colorimetry.metric.AbstractDistanceMetric
   public double colorimetry.metric.Euclidean.compute(double[],double[])
-  public java.lang.String colorimetry.metric.Euclidean.displayName()
   public static final colorimetry.metric.Euclidean colorimetry.metric.Euclidean.INSTANCE
-public final class colorimetry.metric.Manhattan implements colorimetry.DistanceMetric
+public final class colorimetry.metric.HyAb extends colorimetry.metric.AbstractDistanceMetric
+  public double colorimetry.metric.HyAb.compute(double[],double[])
+  public static final colorimetry.metric.HyAb colorimetry.metric.HyAb.INSTANCE
+public final class colorimetry.metric.Manhattan extends colorimetry.metric.AbstractDistanceMetric
   public double colorimetry.metric.Manhattan.compute(double[],double[])
-  public java.lang.String colorimetry.metric.Manhattan.displayName()
   public static final colorimetry.metric.Manhattan colorimetry.metric.Manhattan.INSTANCE
-public final class colorimetry.metric.SquaredEuclidean implements colorimetry.DistanceMetric
+public final class colorimetry.metric.SquaredEuclidean extends colorimetry.metric.AbstractDistanceMetric
   public double colorimetry.metric.SquaredEuclidean.compute(double[],double[])
-  public java.lang.String colorimetry.metric.SquaredEuclidean.displayName()
   public static final colorimetry.metric.SquaredEuclidean colorimetry.metric.SquaredEuclidean.INSTANCE
 public final class colorimetry.registry.ColorSpaceRegistry
   public static final colorimetry.registry.Registry<colorimetry.ColorSpace> colorimetry.registry.ColorSpaceRegistry.INSTANCE

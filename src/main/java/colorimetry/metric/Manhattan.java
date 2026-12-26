@@ -1,7 +1,5 @@
 package colorimetry.metric;
 
-import colorimetry.DistanceMetric;
-
 /**
  * Manhattan distance (L1 norm, city block distance).
  *
@@ -10,14 +8,11 @@ import colorimetry.DistanceMetric;
  * Sum of absolute differences per channel. Less sensitive to outliers
  * in a single channel compared to Euclidean.
  */
-public final class Manhattan implements DistanceMetric {
+public final class Manhattan extends AbstractDistanceMetric {
     public static final Manhattan INSTANCE = new Manhattan();
 
-    private Manhattan() {}
-
-    @Override
-    public String displayName() {
-        return "Manhattan";
+    private Manhattan() {
+        super(null, "Manhattan", true);
     }
 
     @Override

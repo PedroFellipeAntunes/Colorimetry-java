@@ -15,7 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Basic properties every distance metric must satisfy: zero distance from a
- * vector to itself, no negative distances, and symmetry.
+ * vector to itself and no negative distances; symmetry for the metrics that
+ * declare it ({@link DistanceMetric#isSymmetric()}), and a pair whose two
+ * orders differ for those that do not.
  *
  * Vectors include zeros, constant (gray) vectors, negative channels and large
  * values, covering the edge cases of normalizing metrics such as Cosine,
@@ -73,8 +75,24 @@ class MetricTests {
         }
     }
 
+    /**
+     * @param symmetric the declaration to select
+     * @return the registered metrics that declare that symmetry, named by their display names
+     */
+    static Stream<Named<DistanceMetric>> metricsDeclaring(boolean symmetric) {
+        return registeredMetrics().filter(metric -> metric.getPayload().isSymmetric() == symmetric);
+    }
+
+    static Stream<Named<DistanceMetric>> symmetricMetrics() {
+        return metricsDeclaring(true);
+    }
+
+    static Stream<Named<DistanceMetric>> asymmetricMetrics() {
+        return metricsDeclaring(false);
+    }
+
     @ParameterizedTest(name = "{0}")
-    @MethodSource("registeredMetrics")
+    @MethodSource("symmetricMetrics")
     void distanceIsSymmetric(DistanceMetric metric) {
         for (double[] a : VECTORS) {
             for (double[] b : VECTORS) {
@@ -84,6 +102,24 @@ class MetricTests {
                 assertEquals(ab, ba, EPS * Math.max(1.0, Math.abs(ab)), () -> metric.displayName() + " not symmetric for " + format(a) + ", " + format(b));
             }
         }
+    }
+
+    // An asymmetric metric weights by the first color, the reference: some pair differs with the order
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("asymmetricMetrics")
+    void asymmetricMetricDependsOnTheOrder(DistanceMetric metric) {
+        boolean differs = false;
+
+        for (double[] a : VECTORS) {
+            for (double[] b : VECTORS) {
+                double ab = metric.compute(a, b);
+                double ba = metric.compute(b, a);
+
+                differs |= Math.abs(ab - ba) > EPS * Math.max(1.0, Math.abs(ab));
+            }
+        }
+
+        assertTrue(differs, metric.displayName() + " declares itself not symmetric, yet every pair gives the same distance both ways");
     }
 
     /**
