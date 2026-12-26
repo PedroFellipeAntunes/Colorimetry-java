@@ -30,7 +30,7 @@ The first member of every harmony has offset 0 and mix 0: it is the input color 
 
 The color is converted to the native space without gamut mapping. A member can fall outside the gamut of the color's space, such as a hue rotated to where that space holds less chroma at the same lightness. Each member after the first is converted back with a mapping mode:
 
-- `color.harmony(h)` uses `HuePreserving`: a member outside the gamut keeps its OkLCh hue and lightness and gives up chroma, so the hue relations of the harmony hold in the result.
+- `color.harmony(h)` uses `HuePreserving`: a member outside the gamut keeps its OkLCh hue and lightness and gives up chroma, so the hue relations of the harmony hold in the result. Next to a corner of the gamut the chroma it keeps can change steeply with the hue: OkLCh blue, sRGB (0, 0, 255), with its hue lowered by 0.04 degrees at the same lightness maps to sRGB (0.0, 50.0, 227.9), its chroma falling from 0.3132 to 0.2629 ([Architecture](ARCHITECTURE.md#gamut-mapping) describes why).
 - `color.harmony(h, Stepwise.INSTANCE)` uses the converter's own mapping, as `to(space)` does, which can move a member's hue.
 
 [Architecture](ARCHITECTURE.md#gamut-mapping) describes both modes.
