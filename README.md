@@ -21,7 +21,7 @@ With JitPack, add the repository and the dependency to your `pom.xml`:
 <dependency>
     <groupId>com.github.PedroFellipeAntunes</groupId>
     <artifactId>Colorimetry-java</artifactId>
-    <version>v3.6.0</version>
+    <version>v3.6.1</version>
 </dependency>
 ```
 

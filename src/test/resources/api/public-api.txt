@@ -1,4 +1,4 @@
-# Public API of v3.6.0: one line per public type, then its public and protected members.
+# Public API of v3.6.1: one line per public type, then its public and protected members.
 # Regenerate with colorimetry_test.utils.PublicApi only for an intended API change.
 public final enum colorimetry.ChannelRole extends java.lang.Enum<colorimetry.ChannelRole>
   public boolean colorimetry.ChannelRole.isRadial()
