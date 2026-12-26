@@ -498,6 +498,10 @@ The command-line options shared by the benchmarks, and the `--per-case` mode (se
 
 The 1024 fixed sRGB sample colors the benchmarks cycle through, and the same colors converted to another space.
 
+### HarmonyFixture
+
+A harmony with any native space and members, built on `AbstractHarmony`. Used by `HarmonyTests` for the harmony in HSB and for the native spaces and members the constructor rejects.
+
 ### BrokenSpace
 
 Unregistered fake color space whose `fromParent()` always produces NaN. Used by `NaNTest` and `NaNDetectionTests`.

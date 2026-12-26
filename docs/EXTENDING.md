@@ -93,7 +93,7 @@ A `ChannelLayout` is one `Channel` per channel. Each channel has a range, a role
 
 | Method | Effect |
 |--------|--------|
-| `withRole(role)` | Places the channel. `HUE` (in degrees, starts at 0 and wraps) and one radial role (`RADIAL` or `SATURATION`) make the space cylindrical. `LIGHTNESS`, `VALUE`, `WHITENESS`, `BLACKNESS` and `MAGNITUDE` tell the achromatic rule and gamut mapping where the achromatic axis is. |
+| `withRole(role)` | Places the channel. `HUE` (in degrees, starts at 0 and wraps) and one radial role (`RADIAL` or `SATURATION`) make the space cylindrical. `LIGHTNESS`, `VALUE`, `WHITENESS`, `BLACKNESS` and `MAGNITUDE` tell the achromatic rule and gamut mapping where the achromatic axis is. A space with `HUE` and `LIGHTNESS` or `VALUE` can be the native space of a harmony. |
 | `withBound()` | Limits the channel to its range. A space is bounded, with a gamut that conversions map into, when every channel is. |
 | `withNominalRange()` | Marks a range measured rather than defined by the model. Such a channel is never bounded. |
 | `withRounding()` | Shows raw values rounded. Every channel of a layout must agree. |

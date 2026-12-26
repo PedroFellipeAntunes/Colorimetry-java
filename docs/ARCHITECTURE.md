@@ -165,7 +165,7 @@ Reference values computed with the ASTM whites, such as Bruce Lindbloom's calcul
 | `colorimetry.bridge` | `ColorHex` and `ColorAwt`. |
 | `colorimetry.math` | `ColorMath`. |
 
-`colorimetry` depends only on `colorimetry.math`, while `engine` and `value` depend on `colorimetry`, and `PackageCycleTests` checks that no package depends on itself through others. `DistanceMetric` therefore cannot convert colors: the conversion of a color-difference metric lives in `AbstractDistanceMetric`, as the grayscale methods' conversion lives in `AbstractGrayscale`.
+`colorimetry` depends only on `colorimetry.math`, while `engine` and `value` depend on `colorimetry`, and `PackageCycleTests` checks that no package depends on itself through others. `DistanceMetric` therefore cannot convert colors: the conversion of a color-difference metric lives in `AbstractDistanceMetric`, as the grayscale methods' conversion lives in `AbstractGrayscale` and the harmonies' in `AbstractHarmony`.
 
 `ColorMath` holds only arithmetic shared across families: 3x3 matrices and their inverse, xy to XYZ, clamping and wrapping, the polar conversion (`chroma`, `hueDegrees` and `toCartesian`) and the PQ curve.
 

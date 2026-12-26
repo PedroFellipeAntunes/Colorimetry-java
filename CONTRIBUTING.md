@@ -9,6 +9,7 @@
 - [Adding a grayscale method](#adding-a-grayscale-method)
 - [Adding a distance metric](#adding-a-distance-metric)
 - [Adding a harmony](#adding-a-harmony)
+- [Adding a mapping mode](#adding-a-mapping-mode)
 - [Pull requests](#pull-requests)
 - [Releasing](#releasing)
 - [Further reading](#further-reading)
@@ -66,6 +67,13 @@ The build requires Java 11 or later. The Maven Wrapper (`mvnw`, `mvnw.cmd`) down
 2. Give its source in the class Javadoc, or say that it is a convention, and add it to [Harmonies](docs/HARMONIES.md).
 3. Register the harmony in the static block of `HarmonyRegistry`.
 4. Run `./mvnw test`. `HarmonyTests` picks up the new harmony automatically: it checks the members against the offsets and mixes, the first member, and the hue and lightness of members mapped with `HuePreserving`. Add the name to the list in `theRegistryHoldsTheNineHarmonies`.
+
+## Adding a mapping mode
+
+1. Create a class in `colorimetry/mapping/` that implements `MappingMode`. [Extending](docs/EXTENDING.md#creating-a-mapping-mode) describes the class and the rules `map()` follows.
+2. Register the mode in the static block of `MappingModeRegistry`.
+3. Add a test class like `MappingModeTests`: from the golden samples of every registered space into every registered space, no input array is written, every finite result is inside the target's gamut, and finite input gives a finite result.
+4. Time it against `Stepwise` with `MappingModeBenchmarkTest` (see [Testing](docs/TESTING.md#mappingmodebenchmarktest)).
 
 ## Pull requests
 
