@@ -3,6 +3,7 @@ package colorimetry.value;
 import colorimetry.ColorSpace;
 import colorimetry.DistanceMetric;
 import colorimetry.Grayscale;
+import colorimetry.MappingMode;
 import colorimetry.ValidationMode;
 import colorimetry.engine.ColorConverter;
 import colorimetry.math.ColorMath;
@@ -397,7 +398,9 @@ public final class ColorValue {
     /**
      * Converts this color to a different color space.
      * Delegates to {@link ColorConverter} which uses the parent hierarchy
-     * when possible, falling back to the XYZ hub otherwise.
+     * when possible, falling back to the XYZ hub otherwise. A color outside
+     * the target's gamut is mapped stepwise
+     * ({@link colorimetry.mapping.Stepwise}).
      *
      * @param target destination color space
      * @return new ColorValue in the target space, alpha and mode preserved
@@ -408,6 +411,24 @@ public final class ColorValue {
         }
 
         return new ColorValue(ColorConverter.convert(space, target, raw), target, alpha, mode);
+    }
+
+    /**
+     * Converts this color to a different color space, mapping a color
+     * outside the target's gamut with the given mode, such as
+     * {@link colorimetry.mapping.HuePreserving}. A color already in the
+     * target space is returned as it is, as by {@link #to(ColorSpace)}.
+     *
+     * @param target destination color space
+     * @param mapping how a color outside the target's gamut is brought into it
+     * @return new ColorValue in the target space, alpha and mode preserved
+     */
+    public ColorValue to(ColorSpace target, MappingMode mapping) {
+        if (space == target) {
+            return new ColorValue(raw, space, alpha, mode);
+        }
+
+        return new ColorValue(mapping.map(space, target, raw), target, alpha, mode);
     }
 
     /**

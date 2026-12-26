@@ -224,6 +224,52 @@ public final class ColorConverter {
      *         non-finite result other than NaN in every channel
      */
     public static double[] convert(ColorSpace source, ColorSpace target, double[] raw) {
+        return walk(source, target, raw, true);
+    }
+
+    /**
+     * Converts raw values as {@link #convert(ColorSpace, ColorSpace, double[])}
+     * does, with the same steps whose bound applies and the same snap, but
+     * returns null instead of mapping: when a checked step into a fully
+     * bounded space leaves a value outside its bounds by more than the
+     * tolerance, or a checked step into a partially bounded space leaves a
+     * value outside its bounds, where convert would clamp or wrap it. A
+     * result that is not null is the result of convert, bit for bit, and is
+     * inside the bounds of every space whose bound applies, the target
+     * included. As in convert, the source's own values are not checked:
+     * from a source to itself the values are returned as they are, and on a
+     * path that only goes down from the source an input outside the
+     * source's gamut can give values inside the target's bounds but outside
+     * its parent's gamut. Non-finite input, or a step that documents NaN,
+     * gives NaN in every channel, as in convert.
+     *
+     * One walk replaces a {@link #convertRaw(ColorSpace, ColorSpace, double[])}
+     * and a gamut check followed by convert.
+     *
+     * @param source origin color space
+     * @param target destination color space
+     * @param raw values in source's native units
+     * @return values in target's native units, or null if convert would map
+     *         or clip at a step
+     * @throws ArithmeticException if a step turns finite input into a
+     *         non-finite result other than NaN in every channel
+     */
+    public static double[] convertIfInGamut(ColorSpace source, ColorSpace target, double[] raw) {
+        return walk(source, target, raw, false);
+    }
+
+    /**
+     * The walk of {@link #convert(ColorSpace, ColorSpace, double[])} and
+     * {@link #convertIfInGamut(ColorSpace, ColorSpace, double[])}.
+     *
+     * @param source origin color space
+     * @param target destination color space
+     * @param raw values in source's native units
+     * @param mapping true to map or clip a step outside its bounds, false to
+     *        return null there
+     * @return values in target's native units, or null
+     */
+    private static double[] walk(ColorSpace source, ColorSpace target, double[] raw, boolean mapping) {
         if (source == target) {
             return isFinite(raw) ? raw.clone() : allNaN(raw.length);
         }
@@ -268,9 +314,17 @@ public final class ColorConverter {
                 if (snap != null) {
                     // Fully bounded: checked and snapped in place in one pass (the step's result is a new array); outside, bisection gamut mapping
                     if (!snap.checkAndSnap(current)) {
+                        if (!mapping) {
+                            return null;
+                        }
+
                         current = snap.apply(mapUp(cs, childValues));
                     }
                 } else if (!parent.isWithinBounds(current, 0.0, GAMUT_TOLERANCE)) {
+                    if (!mapping) {
+                        return null;
+                    }
+
                     // Partially bounded: clamp/wrap
                     current = parent.clipToBounds(current);
                 }
@@ -294,9 +348,17 @@ public final class ColorConverter {
                 if (snap != null) {
                     // Fully bounded: checked and snapped in place in one pass (the step's result is a new array); outside, bisection gamut mapping
                     if (!snap.checkAndSnap(current)) {
+                        if (!mapping) {
+                            return null;
+                        }
+
                         current = snap.apply(mapDown(child, parentValues));
                     }
                 } else if (!child.isWithinBounds(current, 0.0, GAMUT_TOLERANCE)) {
+                    if (!mapping) {
+                        return null;
+                    }
+
                     // Partially bounded: clamp/wrap
                     current = child.clipToBounds(current);
                 }

@@ -55,6 +55,9 @@ public abstract interface colorimetry.Grayscale
   public abstract double[] colorimetry.Grayscale.toGray(colorimetry.ColorSpace,double[])
   public abstract double[] colorimetry.Grayscale.toGrayNative(double[])
   public abstract java.lang.String colorimetry.Grayscale.displayName()
+public abstract interface colorimetry.MappingMode
+  public abstract double[] colorimetry.MappingMode.map(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
+  public abstract java.lang.String colorimetry.MappingMode.displayName()
 public final enum colorimetry.ValidationMode extends java.lang.Enum<colorimetry.ValidationMode>
   public static colorimetry.ValidationMode colorimetry.ValidationMode.valueOf(java.lang.String)
   public static colorimetry.ValidationMode[] colorimetry.ValidationMode.values()
@@ -69,6 +72,7 @@ public final class colorimetry.bridge.ColorHex
   public static java.lang.String colorimetry.bridge.ColorHex.toHex(colorimetry.value.ColorValue)
 public final class colorimetry.engine.ColorConverter
   public static double[] colorimetry.engine.ColorConverter.convert(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
+  public static double[] colorimetry.engine.ColorConverter.convertIfInGamut(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
   public static double[] colorimetry.engine.ColorConverter.convertRaw(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
   public static double[] colorimetry.engine.ColorConverter.mapToParent(colorimetry.ColorSpace,double[])
   public static final double colorimetry.engine.ColorConverter.GAMUT_TOLERANCE
@@ -124,6 +128,14 @@ public final class colorimetry.grayscale.simple.Median extends colorimetry.grays
 public final class colorimetry.grayscale.simple.Min extends colorimetry.grayscale.simple.SimpleGrayscale
   public double[] colorimetry.grayscale.simple.Min.toGrayNative(double[])
   public static final colorimetry.grayscale.simple.Min colorimetry.grayscale.simple.Min.INSTANCE
+public final class colorimetry.mapping.HuePreserving implements colorimetry.MappingMode
+  public double[] colorimetry.mapping.HuePreserving.map(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
+  public java.lang.String colorimetry.mapping.HuePreserving.displayName()
+  public static final colorimetry.mapping.HuePreserving colorimetry.mapping.HuePreserving.INSTANCE
+public final class colorimetry.mapping.Stepwise implements colorimetry.MappingMode
+  public double[] colorimetry.mapping.Stepwise.map(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
+  public java.lang.String colorimetry.mapping.Stepwise.displayName()
+  public static final colorimetry.mapping.Stepwise colorimetry.mapping.Stepwise.INSTANCE
 public final class colorimetry.math.ColorMath
   public static double colorimetry.math.ColorMath.chroma(double,double)
   public static double colorimetry.math.ColorMath.clamp(double,double,double)
@@ -203,6 +215,8 @@ public final class colorimetry.registry.ColorSpaceRegistry
   public static final colorimetry.registry.Registry<colorimetry.ColorSpace> colorimetry.registry.ColorSpaceRegistry.INSTANCE
 public final class colorimetry.registry.GrayscaleRegistry
   public static final colorimetry.registry.Registry<colorimetry.Grayscale> colorimetry.registry.GrayscaleRegistry.INSTANCE
+public final class colorimetry.registry.MappingModeRegistry
+  public static final colorimetry.registry.Registry<colorimetry.MappingMode> colorimetry.registry.MappingModeRegistry.INSTANCE
 public final class colorimetry.registry.MetricRegistry
   public static final colorimetry.registry.Registry<colorimetry.DistanceMetric> colorimetry.registry.MetricRegistry.INSTANCE
 public final class colorimetry.registry.Registry<T>
@@ -511,6 +525,7 @@ public final class colorimetry.value.ColorValue
   public colorimetry.ValidationMode colorimetry.value.ColorValue.mode()
   public colorimetry.value.ColorValue colorimetry.value.ColorValue.lerp(colorimetry.value.ColorValue,double)
   public colorimetry.value.ColorValue colorimetry.value.ColorValue.to(colorimetry.ColorSpace)
+  public colorimetry.value.ColorValue colorimetry.value.ColorValue.to(colorimetry.ColorSpace,colorimetry.MappingMode)
   public colorimetry.value.ColorValue colorimetry.value.ColorValue.toGrayscale(colorimetry.Grayscale)
   public colorimetry.value.ColorValue colorimetry.value.ColorValue.withMode(colorimetry.ValidationMode)
   public double colorimetry.value.ColorValue.alpha()

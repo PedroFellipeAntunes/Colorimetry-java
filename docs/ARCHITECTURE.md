@@ -114,7 +114,9 @@ The anchor is chosen in this order:
 
 At each bisection step of a descent, the mapper asks the destination `isWithinBoundsFromParent(values, 0, GAMUT_TOLERANCE)`: whether the parent values convert inside its bounds. The answer is all the bisection needs, so the mapper does not convert and check. By default the method is `isWithinBounds(fromParent(values), ...)`. RYB answers from its Newton iteration, without its exact solver. `fromParent` computes the mapped point itself.
 
-The mapping keeps the hue of the space the mapping step starts from. When a source with a hue (CIE LCh, OkLCh, JzCzHz, the CAMs) reaches a bounded target through a space without one, such as CIE XYZ D65 on the way to sRGB, the source's hue can change. Hue-preserving alternatives, chroma reduction at constant lightness and hue-preserving minimum distance (CIE 156:2004), were measured and gave a larger color difference in most cases.
+The mapping keeps the hue of the space the mapping step starts from. When a source with a hue (CIE LCh, OkLCh, JzCzHz, the CAMs) reaches a bounded target through a space without one, such as CIE XYZ D65 on the way to sRGB, the source's hue can change.
+
+This stepwise mapping is one of two mapping modes, the implementations of `MappingMode` in `colorimetry.mapping`. `Stepwise` is `ColorConverter.convert` itself, and `ColorValue.to(space)` uses it. `HuePreserving`, through `ColorValue.to(space, mode)`, keeps the OkLCh hue and lightness that was asked for. Both of its tests run `ColorConverter.convertIfInGamut`, the walk of `convert` that returns null where `convert` would map or clip a step, and otherwise the result of `convert`. A color it converts converts as in `Stepwise`, bit for bit; on a path that only goes down from the source, where the source's values are not checked, the result must also be inside the target's gamut. Any other color is converted to OkLCh, and its chroma is bisected at constant lightness and hue until the interval is narrower than 1e-7, each candidate through `convertIfInGamut`. The largest chroma found is converted again with `convertRaw`, without the snap: near black a snap of 1e-8 of a channel's range moved OkLCh lightness by up to 9.7e-4 and the hue by up to 42 degrees on the test samples (ROMM RGB). Where that unsnapped result is outside the gamut, because a later transfer curve amplified what the snap removed (109 and 113 of 1,024 OkLCh colors outside sRGB, mapped into sRGB and into CMYK), a search below that chroma, with `convertRaw` and `isWithinGamut`, by steps of 1e-7 that double until inside and then a bisection of the last step, finds the largest chroma whose unsnapped result is inside. A lightness whose gray is outside the target's gamut, beyond its white or black, first moves to the nearest in-gamut gray. On OkLCh harmonies of sRGB colors mapped into sRGB, the hue-preserving mode kept every hue within 1e-4 degrees, where the stepwise mode moved 24% of them by more than 1 degree and up to 45.4 degrees; its mean CIEDE2000 to the requested color was 3.63 against 3.33, since only chroma is given up.
 
 In a partially bounded space only the bounded channels are clamped. In CAM16, for example, J and h are bounded and C is not. Full gamut mapping does not run there, because `isBounded()` returns false: a space is bounded when every channel is.
 
@@ -150,14 +152,15 @@ Reference values computed with the ASTM whites, such as Bruce Lindbloom's calcul
 
 | Package | Holds |
 |---------|-------|
-| `colorimetry` | The interfaces `ColorSpace`, `Grayscale` and `DistanceMetric`, and the enums `ChannelRole` and `ValidationMode`. |
+| `colorimetry` | The interfaces `ColorSpace`, `Grayscale`, `DistanceMetric` and `MappingMode`, and the enums `ChannelRole` and `ValidationMode`. |
 | `colorimetry.types` | The base `AbstractColorSpace`, `Channel` and `ChannelLayout`, `PolarLabSpace`, and the parent types `RgbLike`, `XyzLike` and `LabLike`. |
 | `colorimetry.engine` | `ColorConverter` and `GamutMapper`. |
 | `colorimetry.value` | `ColorValue`. |
 | `colorimetry.spaces.*` | The color spaces, one subpackage per family: `xyz`, `rgb`, `hue`, `cie`, `perceptual` and `cam`. |
 | `colorimetry.grayscale` | `AbstractGrayscale` and `ChannelGrayscale`, with the methods in the subpackages `channel`, `simple`, `luma` and `perceptual`. |
 | `colorimetry.metric` | `AbstractDistanceMetric` and every distance metric, generic and color-difference. |
-| `colorimetry.registry` | `Registry` and the three registries of spaces, grayscale methods and metrics. |
+| `colorimetry.mapping` | The gamut mapping modes `Stepwise` and `HuePreserving`. |
+| `colorimetry.registry` | `Registry` and the four registries of spaces, grayscale methods, metrics and mapping modes. |
 | `colorimetry.bridge` | `ColorHex` and `ColorAwt`. |
 | `colorimetry.math` | `ColorMath`. |
 
