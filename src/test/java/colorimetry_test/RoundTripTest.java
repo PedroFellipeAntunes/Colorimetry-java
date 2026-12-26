@@ -18,18 +18,22 @@ import java.util.List;
  * round-trip unit test.
  *
  * Results are categorized as:
- *   PASS -- no significant error
- *   CLIP -- all errors explained by gamut clipping
- *   WARN -- small unexplained errors
- *   FAIL -- large unexplained errors
+ *   PASS: no significant error
+ *   CLIP: all errors explained by gamut clipping
+ *   WARN: small unexplained errors
+ *   FAIL: large unexplained errors
  *
  * Output: console only.
  *
  * Usage:
- *   java RoundTripTest                                    sRGB to all, step=17
- *   java RoundTripTest "BT.2020 Linear"                   BT.2020 Linear to all
- *   java RoundTripTest "BT.2020 Linear" "sRGB"    BT.2020 Linear to sRGB (detailed)
- *   java RoundTripTest "BT.2020 Linear" "" 5              BT.2020 Linear to all, step=5
+ *   java RoundTripTest
+ *     sRGB to all, step=17
+ *   java RoundTripTest "BT.2020 Linear"
+ *     BT.2020 Linear to all
+ *   java RoundTripTest "BT.2020 Linear" "sRGB"
+ *     BT.2020 Linear to sRGB (detailed)
+ *   java RoundTripTest "BT.2020 Linear" "" 5
+ *     BT.2020 Linear to all, step=5
  */
 public final class RoundTripTest {
     /** Source space name. Overridden by args[0]. */

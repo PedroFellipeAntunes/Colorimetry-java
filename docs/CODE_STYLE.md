@@ -70,7 +70,7 @@ try {
 
 One space follows every comma, and nothing is aligned in columns with extra spaces. This includes matrix literals: a row is written `{0.4002, 0.7076, -0.0808}`, with no space after `{` or before `}` and no padding before a value. Aligned columns break as soon as one value changes length, and the realignment then shows every line of the block as changed in a diff.
 
-There is no exception, and no line-length limit is set.
+The rule covers code and comments: no line holds two or more spaces between two other characters, so a trailing comment follows its code after one space, and a list in a comment writes each entry as `name(): description`, not as padded columns. It has two exceptions: the leading indentation, which in a comment line includes the spaces after its leading `*` or `//` (an indented list item or a continuation line), and the content of string and character literals. No line-length limit is set. `CodeStyleTests` enforces the rule and names the file and line of each break.
 
 ## Channel layouts
 
@@ -148,4 +148,6 @@ private static double[] chromaticity(double X, double Y, double Z) {
 
 Code comments, Javadoc and the documentation use no em dashes, no en dashes and no hyphen between spaces as a connector. A dash between clauses hides how they relate; a period, comma, colon or parentheses states it.
 
-A hyphen keeps its other uses: the minus sign in a formula (`C = max - min`), a hyphenated name (CAM16-UCS, Green-Red), a command-line option and a Markdown list marker.
+A hyphen keeps its other uses: the minus sign in a formula (`C = max - min`), a hyphenated name (CAM16-UCS, Green-Red), a command-line option and a Markdown list marker. A source title quoted in a comment keeps the source's punctuation.
+
+`CodeStyleTests` checks the comments in the Java sources. A hyphen between spaces reads the same as a minus sign, so it flags the forms a connector takes: `--` between spaces, and a single term at the start of a comment line followed by ` - ` and a lowercase word (`NONE - no validation`). Text in double quotes is left out.

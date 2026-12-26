@@ -51,9 +51,9 @@ public final class Hsi extends RgbHueModel {
 
     // Sector boundaries for the trig-based HSI model (3 sectors of 120° each)
     private static final double TWO_PI = 2.0 * Math.PI;
-    private static final double TWO_PI_THIRDS = TWO_PI / 3.0;    // 120°
+    private static final double TWO_PI_THIRDS = TWO_PI / 3.0; // 120°
     private static final double FOUR_PI_THIRDS = 4.0 * Math.PI / 3.0; // 240°
-    private static final double PI_THIRDS = Math.PI / 3.0;       // 60°
+    private static final double PI_THIRDS = Math.PI / 3.0; // 60°
 
     // sin 60°, weight of G - B in the second opponent axis
     private static final double SIN_PI_THIRDS = Math.sqrt(3.0) / 2.0;

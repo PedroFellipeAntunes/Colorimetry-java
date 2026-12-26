@@ -64,11 +64,13 @@ import java.util.function.Supplier;
  * each with a one-line reason.
  *
  * Usage (test classpath):
- *   GoldenConversionSnapshot write FILE                write the snapshot
- *   GoldenConversionSnapshot entries FILE              write the entries of the newest release; every
- *                                                       changed key needs a reason in its current file
- *   GoldenConversionSnapshot dump OPERATION SOURCE TARGET  print the raw results of one line
- *                                                       (metadata, channelRoles: the text)
+ *   GoldenConversionSnapshot write FILE
+ *     write the snapshot
+ *   GoldenConversionSnapshot entries FILE
+ *     write the entries of the newest release; every changed key needs a
+ *     reason in its current file
+ *   GoldenConversionSnapshot dump OPERATION SOURCE TARGET
+ *     print the raw results of one line (metadata, channelRoles: the text)
  */
 public final class GoldenConversionSnapshot {
     /** Classpath resource the tests compare against. */

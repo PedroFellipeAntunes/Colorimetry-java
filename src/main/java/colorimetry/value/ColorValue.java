@@ -23,26 +23,26 @@ import java.util.List;
  * Conversions preserve it unchanged.
  *
  * Creation:
- *   of(space, values...)               -- from raw values
- *   of(space, values, alpha)           -- from raw values with explicit alpha
- *   ofNormalized(space, values...)     -- from normalized values
- *   ofNormalized(space, values, alpha) -- from normalized values with explicit alpha
+ *   of(space, values...): from raw values
+ *   of(space, values, alpha): from raw values with explicit alpha
+ *   ofNormalized(space, values...): from normalized values
+ *   ofNormalized(space, values, alpha): from normalized values with explicit alpha
  *
  * Reading:
- *   get(i)            -- raw value for component i
- *   get()             -- all raw values
- *   getNormalized(i)  -- normalized value for component i
- *   getNormalized()   -- all normalized values
- *   alpha()           -- alpha value
- *   space()           -- color space descriptor
+ *   get(i): value of component i, formatted by the space
+ *   get(): all values, formatted by the space
+ *   getNormalized(i): normalized value for component i
+ *   getNormalized(): all normalized values
+ *   alpha(): alpha value
+ *   space(): color space descriptor
  *
  * Conversion:
- *   to(target)          -- converts via parent hierarchy
- *   toGrayscale(method) -- achromatic equivalent, stays in same space
+ *   to(target): converts via parent hierarchy
+ *   toGrayscale(method): achromatic equivalent, stays in same space
  *
  * Comparison:
- *   distance(other, metric) -- distance using a DistanceMetric
- *   lerp(other, t)          -- linear interpolation by factor t
+ *   distance(other, metric): distance using a DistanceMetric
+ *   lerp(other, t): linear interpolation by factor t
  *
  * Hex strings and java.awt.Color go through colorimetry.bridge (ColorHex,
  * ColorAwt).

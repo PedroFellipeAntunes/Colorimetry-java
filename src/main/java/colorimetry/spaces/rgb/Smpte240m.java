@@ -18,10 +18,10 @@ import colorimetry.types.RgbLike;
  * own {@code gamma()} is SMPTE C Gamma, not this space.
  *
  * Transfer function:
- *   Encode: V = 4 * L                            for L below 0.0228
- *           V = 1.1115 * L^0.45 - 0.1115         for L at or above 0.0228
- *   Decode: L = V / 4                            for V below 0.0913
- *           L = ((V + 0.1115) / 1.1115)^(1/0.45) for V at or above 0.0913
+ *   Encode: V = 4 * L for L below 0.0228,
+ *     V = 1.1115 * L^0.45 - 0.1115 for L at or above 0.0228.
+ *   Decode: L = V / 4 for V below 0.0913,
+ *     L = ((V + 0.1115) / 1.1115)^(1/0.45) for V at or above 0.0913.
  * These are the standard's published constants (SMPTE 240M-1999, section
  * 4.3, p. 2); the standard does not derive them from continuity, and the
  * two segments do not meet at 0.0228: 4 * 0.0228 is 5.9e-5 above

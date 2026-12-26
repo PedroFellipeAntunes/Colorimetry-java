@@ -14,33 +14,33 @@ import colorimetry.math.ColorMath;
  *   Ancestor (LCA) and back down, handled by {@link colorimetry.engine.ColorConverter}.
  *
  * Normalization contract (user convenience only):
- *   normalize   -- maps each channel's range onto [0, 1], affine and without a clamp;
- *                  the hue wraps. Not used in the conversion pipeline.
- *   denormalize -- inverse of normalize; the hue wraps into [0, its maximum).
+ *   normalize: maps each channel's range onto [0, 1], affine and without a clamp;
+ *     the hue wraps. Not used in the conversion pipeline.
+ *   denormalize: inverse of normalize; the hue wraps into [0, its maximum).
  *
  * Metadata contract:
- *   displayName       -- canonical name ("sRGB", "OKLAB", etc.).
- *   componentCount    -- number of channels (3 for most, 4 for CMYK).
- *   componentName     -- full or short name of channel i.
- *   componentMin/Max  -- raw value range for channel i.
+ *   displayName: canonical name ("sRGB", "Oklab", etc.).
+ *   componentCount: number of channels (3 for most, 4 for CMYK).
+ *   componentName: full or short name of channel i.
+ *   componentMin/Max: raw value range for channel i.
  *
  * Cylindrical metadata:
- *   channelRole       -- role of channel i (hue, radial, lightness, ...); the queries below derive from it.
- *   isCylindrical     -- whether this space uses polar coordinates (hue + radius).
- *   hueChannel        -- index of the angular channel (0-360°). Throws if not cylindrical.
- *   radialChannel     -- index of the radial channel (chroma/saturation). Throws if not cylindrical.
- *   isZeroOnAchromaticAxis -- whether channel i is 0 for every color neutral to the space's white.
+ *   channelRole: role of channel i (hue, radial, lightness, ...); the queries below derive from it.
+ *   isCylindrical: whether this space uses polar coordinates (hue + radius).
+ *   hueChannel: index of the angular channel (0-360°). Throws if not cylindrical.
+ *   radialChannel: index of the radial channel (chroma/saturation). Throws if not cylindrical.
+ *   isZeroOnAchromaticAxis: whether channel i is 0 for every color neutral to the space's white.
  *
  * Bounds:
- *   isBounded         -- whether the space has a finite gamut that conversions map into.
- *   isChannelBounded  -- whether channel i is limited to its range.
- *   isRangeNominal    -- whether channel i's range is the measured sRGB extent, not defined by the model.
- *   isWithinBounds    -- whether raw values are inside the bounded channels, with a tolerance.
- *   isWithinBoundsFromParent -- whether parent values convert to values inside the bounded channels.
- *   isBoxWithinParentGamut -- whether every value inside the bounds converts into the parent's gamut.
- *   isWithinParentGamut -- whether raw values convert into the parent's gamut, where the bounds do not imply it.
- *   isWithinGamut     -- isWithinBounds and isWithinParentGamut: whether raw values are a color of this space.
- *   clipToBounds      -- raw values clamped to the bounded channels, hue wrapped.
+ *   isBounded: whether the space has a finite gamut that conversions map into.
+ *   isChannelBounded: whether channel i is limited to its range.
+ *   isRangeNominal: whether channel i's range is the measured sRGB extent, not defined by the model.
+ *   isWithinBounds: whether raw values are inside the bounded channels, with a tolerance.
+ *   isWithinBoundsFromParent: whether parent values convert to values inside the bounded channels.
+ *   isBoxWithinParentGamut: whether every value inside the bounds converts into the parent's gamut.
+ *   isWithinParentGamut: whether raw values convert into the parent's gamut, where the bounds do not imply it.
+ *   isWithinGamut: isWithinBounds and isWithinParentGamut: whether raw values are a color of this space.
+ *   clipToBounds: raw values clamped to the bounded channels, hue wrapped.
  */
 public interface ColorSpace {
     // ===== NORMALIZATION (user convenience) =====

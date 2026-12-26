@@ -31,10 +31,14 @@ import java.util.function.IntToDoubleFunction;
  * Output: console only.
  *
  * Usage:
- *   java MappingModeBenchmarkTest                              2000000 iterations, 5 repetitions, every case
- *   java MappingModeBenchmarkTest 500000 CMYK                  only cases whose name contains "CMYK"
- *   java MappingModeBenchmarkTest --list                       case names, one per line
- *   java MappingModeBenchmarkTest --per-case 2000000 5         every case in its own JVM
+ *   java MappingModeBenchmarkTest
+ *     2000000 iterations, 5 repetitions, every case
+ *   java MappingModeBenchmarkTest 500000 CMYK
+ *     only cases whose name contains "CMYK"
+ *   java MappingModeBenchmarkTest --list
+ *     case names, one per line
+ *   java MappingModeBenchmarkTest --per-case 2000000 5
+ *     every case in its own JVM
  */
 public final class MappingModeBenchmarkTest {
     /** Timed iterations per repetition. Overridden by args[0]. */

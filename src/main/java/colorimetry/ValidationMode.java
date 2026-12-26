@@ -5,14 +5,14 @@ package colorimetry;
  *
  * Chosen per value at creation: ColorValue.of(mode, space, values).
  *
- * NONE    - no validation, values pass through unchanged (default).
- * RESOLVE - silently resolves issues: clamps out-of-range bounded channels
- *           to [min, max], wraps the hue, brings values within the ranges
- *           but outside the space's gamut into it at the same hue,
- *           converts mismatched color spaces, etc.
- * ERROR   - throws IllegalArgumentException on invalid input: a value that
- *           is not finite, a bounded channel out of range, or values within
- *           the ranges that are not in the space's gamut.
+ * NONE: no validation, values pass through unchanged (default).
+ * RESOLVE: silently resolves issues: clamps out-of-range bounded channels
+ *   to [min, max], wraps the hue, brings values within the ranges but
+ *   outside the space's gamut into it at the same hue, converts mismatched
+ *   color spaces, etc.
+ * ERROR: throws IllegalArgumentException on invalid input: a value that
+ *   is not finite, a bounded channel out of range, or values within the
+ *   ranges that are not in the space's gamut.
  *
  * The gamut is {@link ColorSpace#isWithinGamut(double[], double, double)}:
  * the box of channel bounds, and the parent's gamut where the box is

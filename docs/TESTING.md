@@ -81,7 +81,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `HctReferenceTests` (package `colorimetry.spaces.cam`) | HCT matches the tests of material-color-utilities. |
 | `TransferCurveContinuityTests` (package `colorimetry.spaces.rgb`) | The BT.709 curve's segments meet in value and slope. |
 | `GoldenConversionTests` | Every snapshot space gives the bits of the golden snapshot and its later entries, conversions, metadata and channel roles included. |
-| `CodeStyleTests` | No braced body in `src/main` or `src/test` shares the line of its declaration or condition, except an empty body; array initializers may stay on one line. Reads the sources as text through `JavaSource` and names each file and line. |
+| `CodeStyleTests` | In `src/main` and `src/test`: no braced body shares the line of its declaration or condition, except an empty body (array initializers may stay on one line); no line aligns columns with two or more spaces, outside the leading indentation and literals; no comment uses `--` between spaces or a `TERM - description` entry as a connector, text in double quotes left out. Each rule is also run on planted cases. Reads the sources as text through `JavaSource` and names each file and line. |
 | `PackageCycleTests` | The packages of `src/main` have no dependency cycle, read from imports, static imports and qualified names in the code; comments and Javadoc links do not count. Names the file and line of each dependency that closes a cycle. |
 | `PublicApiTests` | The public API equals the baseline in `src/test/resources/api/public-api.txt` (below): no public type and no public or protected member is added, removed or changed. Names the baseline line of each removed or changed element and the source line of each new one. |
 
@@ -530,7 +530,7 @@ Unregistered CIE XYZ spaces adapted to D55, a white the library does not registe
 
 ### JavaSource
 
-The sources read as text for `CodeStyleTests` and `PackageCycleTests`. Its code view blanks comments, string literals and character literals, keeping every line and column, so a position in it is a position in the file.
+The sources read as text for `CodeStyleTests` and `PackageCycleTests`. Its code view blanks comments, string literals and character literals, keeping every line and column, so a position in it is a position in the file. It also gives the offsets of every comment and a view with literals masked, which the comment and spacing rules of `CodeStyleTests` read.
 
 ### GoldenConversionSnapshot
 

@@ -14,7 +14,7 @@ import colorimetry.types.RgbLike;
  *
  * Usage:
  *   ColorValue.of(Bt709.INSTANCE, linearValues);
- *   ColorValue.of(Bt709.INSTANCE.gamma(), gammaValues);  // equivalent to sRGB
+ *   ColorValue.of(Bt709.INSTANCE.gamma(), gammaValues); // equivalent to sRGB
  */
 public final class Bt709 extends RgbConversionSpace implements RgbLike {
     /** Linear-light variant. Lives in the conversion tree (parent is XYZ D65). */

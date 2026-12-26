@@ -14,7 +14,7 @@ import colorimetry.types.RgbLike;
  *
  * Usage:
  *   ColorValue.of(Bt2020.INSTANCE, linearValues);
- *   ColorValue.of(Bt2020.INSTANCE.gamma(), gammaValues);  // equivalent to Rec. 2020
+ *   ColorValue.of(Bt2020.INSTANCE.gamma(), gammaValues); // equivalent to Rec. 2020
  */
 public final class Bt2020 extends RgbConversionSpace implements RgbLike {
     /** Linear-light variant. Lives in the conversion tree (parent is XYZ D65). */
