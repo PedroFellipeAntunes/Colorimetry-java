@@ -43,8 +43,12 @@ public final class ColorHex {
 
     /**
      * Parses a hex string into a ColorValue in sRGB.
-     * Accepts "#RRGGBB", "RRGGBB", "#RRGGBBAA", or "RRGGBBAA" (hex digits in
-     * either case, surrounding whitespace ignored). Anything else returns null.
+     * Accepts 6 or 8 hex digits, "#RRGGBB" or "#RRGGBBAA", and the
+     * shorthands of 3 or 4 digits, "#RGB" or "#RGBA", in which each digit
+     * stands for itself doubled ("#123" is "#112233"), as CSS Color Module
+     * Level 4, section 5.2 (The RGB Hexadecimal Notations), defines them.
+     * The '#' is optional, hex digits are read in either case, and
+     * surrounding whitespace is ignored. Anything else returns null.
      *
      * @param hex hex string, may be null
      * @return new ColorValue in sRGB with alpha, or null if parsing fails
@@ -72,20 +76,22 @@ public final class ColorHex {
 
         int length = end - begin;
 
-        if (length != 6 && length != 8) {
+        if (length != 3 && length != 4 && length != 6 && length != 8) {
             return null;
         }
 
-        int r = hexByte(hex, begin);
-        int g = hexByte(hex, begin + 2);
-        int b = hexByte(hex, begin + 4);
+        // Digits per channel: 1 in the shorthands, each standing for itself doubled, 2 otherwise
+        int width = length <= 4 ? 1 : 2;
+        int r = channel(hex, begin, width);
+        int g = channel(hex, begin + width, width);
+        int b = channel(hex, begin + 2 * width, width);
 
         if (r < 0 || g < 0 || b < 0) {
             return null;
         }
 
-        if (length == 8) {
-            int alpha = hexByte(hex, begin + 6);
+        if (length == 4 || length == 8) {
+            int alpha = channel(hex, begin + 3 * width, width);
 
             if (alpha < 0) {
                 return null;
@@ -97,6 +103,24 @@ public final class ColorHex {
         }
 
         return ColorValue.of(Bt709.INSTANCE.gamma(), r, g, b);
+    }
+
+    /**
+     * Reads one channel's byte: two hex digits, or one digit doubled.
+     *
+     * @param text text holding the digits
+     * @param index position of the first digit
+     * @param width 1 for a digit doubled ("c" is 0xCC), 2 for two digits
+     * @return byte value 0-255, or -1 if a character is not a hex digit
+     */
+    private static int channel(String text, int index, int width) {
+        if (width == 2) {
+            return hexByte(text, index);
+        }
+
+        int digit = hexDigit(text.charAt(index));
+
+        return digit < 0 ? -1 : digit * 17;
     }
 
     /**

@@ -56,7 +56,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `DisplayNameTests` | `ColorSpace.nameWithParent` gives the name alone on the default parent and the parent in parentheses on another, and rejects null arguments; `ColorValue.toString` names the space by its display name and ends with the alpha. |
 | `CieLightnessTests` | `CieLab.lightnessOf` and `relativeYOf` give fixed values bit for bit. |
 | `DefaultParentTests` | Every space built on an RGB space defaults to the documented gamma-encoded parent. |
-| `BridgeTests` | Hex and AWT input and output are valid, and non-finite values throw. |
+| `BridgeTests` | Hex and AWT input and output are valid, and non-finite values throw. `ColorHex.parse` accepts 3, 4, 6 and 8 hex digits, in either case, with or without `#`, with surrounding whitespace; the 3- and 4-digit shorthands double each digit, the alpha digit included; anything else returns null. |
 | `ColorValueEqualityTests` | `ColorValue.equals` and `hashCode`: equal for the same space instance, stored values and alpha, unequal when the space, any value or the alpha differs; the validation mode does not take part; the stored values are compared, not the rounded ones `get()` returns; NaN equals NaN and 0.0 differs from -0.0; a color works as a `HashSet` element and a `HashMap` key. |
 | `ParentConversionContractTests` | `toParent` and `fromParent` never change their input and return new arrays. |
 | `ParentScaleTests` | The RGB-derived models read their parent by each parent channel's own range. |

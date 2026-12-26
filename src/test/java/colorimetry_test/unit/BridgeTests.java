@@ -28,9 +28,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Hex and AWT bridges: parse accepts only the documented formats, #RRGGBB
- * and #RRGGBBAA with or without the #, and the output is always a valid hex
- * string or AWT color, whatever the alpha.
+ * Hex and AWT bridges: parse accepts only the documented formats, #RRGGBB,
+ * #RRGGBBAA and the CSS Color 4 shorthands #RGB and #RGBA (each digit
+ * doubled), with or without the #, digits in either case, surrounding
+ * whitespace ignored; and the output is always a valid hex string or AWT
+ * color, whatever the alpha.
  *
  * toHex gives the same text as String.format with the v3.0.1 formats, for
  * every byte value in each position and a fixed-seed random set, under the
@@ -101,8 +103,29 @@ class BridgeTests {
         assertArrayEquals(new double[] {255, 102, 0}, color.get(), 0.0);
     }
 
+    // 3 digits: each doubled, #F60 is #FF6600
     @ParameterizedTest(name = "\"{0}\"")
-    @ValueSource(strings = {"", "#", "#F60", "#FF660", "#FF6600A", "#FF660080FF", "#-1-1-1", "+F+F+F", "FF#66#00", "#GG6600", "##FF6600"})
+    @ValueSource(strings = {"#F60", "F60", "#f60", "f60", " #F60 ", "\t#f60\n", "#F608", "f608", " #f608 "})
+    void parseAcceptsShorthands(String hex) {
+        ColorValue color = ColorHex.parse(hex);
+
+        assertNotNull(color, () -> "Rejected valid hex \"" + hex + "\"");
+        assertArrayEquals(new double[] {255, 102, 0}, color.get(), 0.0);
+    }
+
+    // The 4-digit shorthand doubles the alpha digit too: 8 is 0x88; 3 digits and 6 digits are opaque
+    @Test
+    void parseReadsShorthandAlpha() {
+        assertEquals(0x88 / 255.0, ColorHex.parse("#F608").alpha(), 1e-12);
+        assertEquals(0x88 / 255.0, ColorHex.parse("#ff660088").alpha(), 1e-12);
+        assertEquals(1.0, ColorHex.parse("#F60").alpha());
+        assertEquals(1.0, ColorHex.parse("#FF6600").alpha());
+        assertArrayEquals(new double[] {0x11, 0x22, 0x33}, ColorHex.parse("#123").get(), 0.0);
+        assertEquals(ColorHex.parse("#AbCd"), ColorHex.parse("aabbccdd"));
+    }
+
+    @ParameterizedTest(name = "\"{0}\"")
+    @ValueSource(strings = {"", "#", "F", "#F", "#F6", "#FF660", "#FF6600A", "#FF660080F", "#FF660080FF", "#-1-1-1", "+F+F+F", "FF#66#00", "#GG6600", "##FF6600", "##F60", "#G60", "#F6G", "#F 60", "# F60", "#F60 8", "0xF60"})
     void parseRejectsEverythingElse(String hex) {
         assertNull(ColorHex.parse(hex), () -> "Accepted invalid hex \"" + hex + "\"");
     }
