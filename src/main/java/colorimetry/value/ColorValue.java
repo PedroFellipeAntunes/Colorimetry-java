@@ -517,11 +517,22 @@ public final class ColorValue {
      * Another space is resolved with this color's {@link ValidationMode},
      * which the result keeps.
      *
+     * The factor t is handled with this color's mode, as other out-of-range
+     * input is: NONE uses it as given, so a t outside [0, 1] extrapolates
+     * past either color (values and alpha alike), and a non-finite t gives
+     * NaN in every value and in the alpha; RESOLVE clamps t to [0, 1]; ERROR
+     * throws for a t outside [0, 1]. RESOLVE and ERROR throw for a
+     * non-finite t.
+     *
      * @param other target color
-     * @param t interpolation factor in [0.0, 1.0]
+     * @param t interpolation factor, [0.0, 1.0] between the two colors
      * @return new ColorValue in this space, alpha interpolated
+     * @throws IllegalArgumentException in RESOLVE or ERROR mode if t is not
+     *         finite, or in ERROR mode if t is outside [0, 1]
      */
     public ColorValue lerp(ColorValue other, double t) {
+        t = lerpFactor(t);
+
         double[] otherRaw = resolveOther(other);
         double[] result = new double[raw.length];
 
@@ -539,6 +550,32 @@ public final class ColorValue {
         double lerpAlpha = alpha + (other.alpha - alpha) * t;
 
         return new ColorValue(result, space, lerpAlpha, mode);
+    }
+
+    /**
+     * The interpolation factor as this color's mode handles it.
+     *
+     * @param t interpolation factor as given
+     * @return t (NaN for a non-finite t in NONE mode), or t clamped to
+     *         [0, 1] in RESOLVE mode
+     * @throws IllegalArgumentException in RESOLVE or ERROR mode if t is not
+     *         finite, or in ERROR mode if t is outside [0, 1]
+     */
+    private double lerpFactor(double t) {
+        if (mode == ValidationMode.NONE) {
+            // An infinite t would give infinity in some channels and NaN where the colors agree: NaN in all
+            return Double.isFinite(t) ? t : Double.NaN;
+        }
+
+        if (!Double.isFinite(t)) {
+            throw notFinite("t", t);
+        }
+
+        if (mode == ValidationMode.ERROR && (t < 0.0 || t > 1.0)) {
+            throw outOfRange("t", t, 0.0, 1.0);
+        }
+
+        return ColorMath.clamp(t, 0.0, 1.0);
     }
 
     /**

@@ -76,7 +76,7 @@ ColorValue gray = sky.toGrayscale(Bt709Luma.INSTANCE);
 
 ## Validation
 
-`ValidationMode` sets how a color handles invalid or incompatible input, such as an out-of-range value on a bounded channel or an operation between colors in different spaces. Each color carries its own mode, chosen when it is created. The default lets such input through unchanged. The mode never affects an unbounded channel, such as CIE Lab a\* or b\*. `ERROR` and `RESOLVE` also handle values inside every channel's range that are not colors, as in HCB (see [Gamut of a space](docs/ARCHITECTURE.md#gamut-of-a-space)).
+`ValidationMode` sets how a color handles invalid or incompatible input, such as an out-of-range value on a bounded channel or an operation between colors in different spaces. Each color carries its own mode, chosen when it is created. The default lets such input through unchanged. The mode never affects an unbounded channel, such as CIE Lab a\* or b\*. `ERROR` and `RESOLVE` also handle values inside every channel's range that are not colors, as in HCB (see [Gamut of a space](docs/ARCHITECTURE.md#gamut-of-a-space)). The factor t of `lerp` follows the mode too: `NONE` uses it as given, so a t outside [0, 1] extrapolates past either color, `RESOLVE` clamps it to [0, 1] and `ERROR` throws; a t that is not finite gives NaN under `NONE` and throws under the other two.
 
 ```java
 // Resolve issues silently (clamps values, converts spaces, etc.)
