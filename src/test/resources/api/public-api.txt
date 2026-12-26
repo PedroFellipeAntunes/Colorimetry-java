@@ -555,7 +555,8 @@ public abstract interface colorimetry.types.XyzLike extends colorimetry.ColorSpa
   public abstract double[] colorimetry.types.XyzLike.referenceWhite()
   public default double[] colorimetry.types.XyzLike.whiteChromaticity()
 public final class colorimetry.value.ColorValue
-  public colorimetry.ColorSpace colorimetry.value.ColorValue.getSpace()
+  public boolean colorimetry.value.ColorValue.equals(java.lang.Object)
+  public colorimetry.ColorSpace colorimetry.value.ColorValue.space()
   public colorimetry.ValidationMode colorimetry.value.ColorValue.mode()
   public colorimetry.value.ColorValue colorimetry.value.ColorValue.lerp(colorimetry.value.ColorValue,double)
   public colorimetry.value.ColorValue colorimetry.value.ColorValue.to(colorimetry.ColorSpace)
@@ -568,6 +569,7 @@ public final class colorimetry.value.ColorValue
   public double colorimetry.value.ColorValue.getNormalized(int)
   public double[] colorimetry.value.ColorValue.get()
   public double[] colorimetry.value.ColorValue.getNormalized()
+  public int colorimetry.value.ColorValue.hashCode()
   public java.lang.String colorimetry.value.ColorValue.toString()
   public java.util.List<colorimetry.value.ColorValue> colorimetry.value.ColorValue.harmony(colorimetry.Harmony)
   public java.util.List<colorimetry.value.ColorValue> colorimetry.value.ColorValue.harmony(colorimetry.Harmony,colorimetry.MappingMode)

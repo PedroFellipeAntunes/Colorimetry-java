@@ -47,7 +47,7 @@ final class ColorBytes {
     private static int toByte(double value, String label, ColorValue color) {
         if (!Double.isFinite(value)) {
             throw new IllegalArgumentException(label + " is " + value + ", not representable in 8 bits ("
-                + color.getSpace().displayName() + " " + Arrays.toString(color.get())
+                + color.space().displayName() + " " + Arrays.toString(color.get())
                 + ", alpha " + color.alpha() + ")");
         }
 

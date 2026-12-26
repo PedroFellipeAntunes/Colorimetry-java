@@ -108,7 +108,7 @@ class HarmonyTests {
         assertArrayEquals(color.get(), members.get(0).get());
 
         for (ColorValue member : members) {
-            assertSame(SRGB, member.getSpace());
+            assertSame(SRGB, member.space());
             assertEquals(0.4, member.alpha());
             assertEquals(ValidationMode.RESOLVE, member.mode());
         }

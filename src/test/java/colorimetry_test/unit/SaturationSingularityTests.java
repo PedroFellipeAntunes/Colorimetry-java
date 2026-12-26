@@ -93,8 +93,8 @@ class SaturationSingularityTests {
         for (int v = 0; v <= 255; v++) {
             for (ColorValue source : sources(v)) {
                 double[] viaTo = source.to(space).get();
-                double[] viaRaw = ColorConverter.convertRaw(source.getSpace(), space, source.get());
-                String from = source.getSpace().displayName() + " gray " + v;
+                double[] viaRaw = ColorConverter.convertRaw(source.space(), space, source.get());
+                String from = source.space().displayName() + " gray " + v;
 
                 assertTrue(Arrays.stream(viaTo).allMatch(Double::isFinite), () -> "to() from " + from + ": " + Arrays.toString(viaTo));
                 assertTrue(Arrays.stream(viaRaw).allMatch(Double::isFinite), () -> "convertRaw from " + from + ": " + Arrays.toString(viaRaw));
@@ -116,10 +116,10 @@ class SaturationSingularityTests {
         Map<String, Double> values = new LinkedHashMap<>();
 
         for (ColorValue source : sources(v)) {
-            String from = source.getSpace().displayName() + " gray " + v;
+            String from = source.space().displayName() + " gray " + v;
 
             values.put("to() from " + from, source.to(space).get(radial) / range);
-            values.put("convertRaw from " + from, ColorConverter.convertRaw(source.getSpace(), space, source.get())[radial] / range);
+            values.put("convertRaw from " + from, ColorConverter.convertRaw(source.space(), space, source.get())[radial] / range);
         }
 
         return values;

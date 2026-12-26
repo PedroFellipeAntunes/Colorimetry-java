@@ -34,7 +34,7 @@ import java.util.List;
  *   getNormalized(i)  -- normalized value for component i
  *   getNormalized()   -- all normalized values
  *   alpha()           -- alpha value
- *   getSpace()        -- color space descriptor
+ *   space()           -- color space descriptor
  *
  * Conversion:
  *   to(target)          -- converts via parent hierarchy
@@ -674,12 +674,53 @@ public final class ColorValue {
      *
      * @return color space descriptor
      */
-    public ColorSpace getSpace() {
+    public ColorSpace space() {
         return space;
     }
 
     /**
-     * Debug representation: "SpaceName[v0, v1, v2] alpha=A".
+     * Two colors are equal when they are in the same space (the same
+     * instance), hold the same stored values ({@link Arrays#equals(double[], double[])},
+     * so NaN equals NaN and 0.0 differs from -0.0) and have the same alpha
+     * ({@link Double#compare(double, double)}). The {@link ValidationMode}
+     * does not take part. The stored values are compared, not the values
+     * {@link #get()} formats.
+     *
+     * @param o another object
+     * @return true if o is an equal color
+     */
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+
+        if (!(o instanceof ColorValue)) {
+            return false;
+        }
+
+        ColorValue other = (ColorValue) o;
+
+        return space == other.space && Double.compare(alpha, other.alpha) == 0 && Arrays.equals(raw, other.raw);
+    }
+
+    /**
+     * Consistent with {@link #equals(Object)}: built from the space's
+     * identity, the stored values and the alpha.
+     *
+     * @return hash code
+     */
+    @Override
+    public int hashCode() {
+        int hash = System.identityHashCode(space);
+        hash = 31 * hash + Arrays.hashCode(raw);
+
+        return 31 * hash + Double.hashCode(alpha);
+    }
+
+    /**
+     * Debug representation: "SpaceName[v0, v1, v2] alpha=A", with the stored
+     * values, not the values {@link #get()} formats.
      *
      * @return string representation
      */
