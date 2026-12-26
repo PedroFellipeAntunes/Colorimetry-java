@@ -348,7 +348,7 @@ Arguments, in order:
 
 | # | Name | Default | Description |
 |---|------|---------|-------------|
-| 0 | iterations | `1000000` | Timed iterations per repetition |
+| 0 | iterations | `2000000` | Timed iterations per repetition |
 | 1 | filter | `""` (all) | Runs the cases whose name contains this text (case ignored). `=` followed by a full name runs only that case. |
 | 2 | repetitions | `5` | Timed repetitions per case, after the warmup |
 
@@ -364,13 +364,13 @@ Examples:
 ./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='500000 hsluv'
 
 # Only the case named "sRGB -> Oklab", 10 repetitions
-./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='1000000 "=sRGB -> Oklab" 10'
+./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='2000000 "=sRGB -> Oklab" 10'
 
-# Every case in its own JVM, 1000000 iterations, 5 repetitions
-./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 1000000 5'
+# Every case in its own JVM, 2000000 iterations, 5 repetitions
+./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 2000000 5'
 
 # Only the cases with "CAM16" in the name and the case named "toHex", each in its own JVM
-./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 1000000 5 CAM16 =toHex'
+./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 2000000 5 CAM16 =toHex'
 ```
 
 ## ColorOperationBenchmarkTest
@@ -383,7 +383,7 @@ It takes the same arguments as [ConversionBenchmarkTest](#conversionbenchmarktes
 
 ## Reading and comparing benchmark results
 
-Each case runs a warmup (a tenth of the iterations, at least 20000), then the timed loop as many times as the repetitions. Each line shows:
+Each case runs a warmup (a tenth of the iterations, at least 2000000), then the timed loop as many times as the repetitions. The JIT's optimizing compiler compiles `ColorConverter.convert` after about 0.7 s of calls; with a shorter warmup the timed loop runs the profiling tier, and a change in the size of `convert` or of a method it calls moved results by up to 60%. Each line shows:
 
 - `ns/op`: the median over the repetitions, with the minimum and maximum. A wide spread between them means the run was noisy; repeat it before drawing conclusions.
 - `B/op`: bytes the thread allocated per operation in the median repetition, read from `com.sun.management.ThreadMXBean`. It can be lower than the arrays the code creates, down to 0, when the JIT proves an array never leaves the compiled code and removes the allocation (escape analysis). On a JVM without that counter the line says "not measured".
@@ -395,21 +395,21 @@ The values returned by the cases are summed into an accumulator printed at the e
 When every case runs in the same JVM, the call site that invokes the case body sees a different lambda for each case. The JIT then compiles that site for several targets, and later cases can run slower because of their position in the list, not their code. To compare versions, run each case in its own JVM with `--per-case`. The program (`BenchmarkLauncher`) starts one child JVM per case with the running JVM's `java` executable (`java.exe` on Windows) and a classpath made of the locations the program and the library were loaded from, joined with the platform's path separator, so it needs no shell and works under `./mvnw exec:java`. It prints the result line of each case; a case that prints none is reported as `FAILED <case> (exit N)` and the run goes on, with the number of failed cases at the end.
 
 ```shell
-./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 1000000 5'
-./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ColorOperationBenchmarkTest -Dexec.args='--per-case 1000000 5'
+./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 2000000 5'
+./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ColorOperationBenchmarkTest -Dexec.args='--per-case 2000000 5'
 ```
 
 ### Comparing with another version
 
-The benchmark files run against an earlier tag in a worktree. Copy them into it: `ConversionBenchmarkTest.java` and `ColorOperationBenchmarkTest.java` into `src/test/java/colorimetry_test/`, and `BenchmarkRunner.java`, `BenchmarkSamples.java`, `BenchmarkLauncher.java` and `BenchmarkCaseResult.java` into `src/test/java/colorimetry_test/utils/`. Run both versions on the same machine, one after the other; numbers from different machines are not comparable.
+The benchmark files run against an earlier tag in a worktree. Copy them into it: `ConversionBenchmarkTest.java` and `ColorOperationBenchmarkTest.java` into `src/test/java/colorimetry_test/`, and `BenchmarkRunner.java`, `BenchmarkSamples.java`, `BenchmarkLauncher.java` and `BenchmarkCaseResult.java` into `src/test/java/colorimetry_test/utils/`. Run both versions on the same machine, one after the other; numbers from different machines are not comparable. Alternate the versions for three runs each, and count a case as slower only when it is slower in all three: the same build varies by up to 8% from one JVM to the next.
 
 ```shell
 git worktree add ../colorimetry-v3.5.0 v3.5.0
 cp src/test/java/colorimetry_test/ConversionBenchmarkTest.java src/test/java/colorimetry_test/ColorOperationBenchmarkTest.java ../colorimetry-v3.5.0/src/test/java/colorimetry_test/
 cp src/test/java/colorimetry_test/utils/BenchmarkRunner.java src/test/java/colorimetry_test/utils/BenchmarkSamples.java src/test/java/colorimetry_test/utils/BenchmarkLauncher.java src/test/java/colorimetry_test/utils/BenchmarkCaseResult.java ../colorimetry-v3.5.0/src/test/java/colorimetry_test/utils/
 cd ../colorimetry-v3.5.0
-./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 1000000 5'
-./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ColorOperationBenchmarkTest -Dexec.args='--per-case 1000000 5'
+./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ConversionBenchmarkTest -Dexec.args='--per-case 2000000 5'
+./mvnw -q test-compile exec:java -Dexec.mainClass=colorimetry_test.ColorOperationBenchmarkTest -Dexec.args='--per-case 2000000 5'
 cd -
 git worktree remove --force ../colorimetry-v3.5.0
 ```

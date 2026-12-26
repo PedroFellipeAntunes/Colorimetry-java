@@ -27,8 +27,13 @@ import java.util.function.IntToDoubleFunction;
  * running one case per JVM.
  */
 public final class BenchmarkRunner {
-    /** Minimum warmup iterations, so short runs still reach compiled code. */
-    private static final int MIN_WARMUP = 20000;
+    /**
+     * Minimum warmup iterations. The JIT's optimizing compiler (C2) compiles
+     * ColorConverter.convert after about 0.7 s of calls; a shorter warmup
+     * times the profiling tier in its place, where a change in the size of
+     * convert or of the methods it calls moved results by up to 60%.
+     */
+    private static final int MIN_WARMUP = 2000000;
 
     private final int iterations;
     private final int repetitions;

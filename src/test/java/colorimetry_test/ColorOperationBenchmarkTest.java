@@ -28,16 +28,16 @@ import java.util.function.IntToDoubleFunction;
  * Output: console only.
  *
  * Usage:
- *   java ColorOperationBenchmarkTest                              1000000 iterations, 5 repetitions, every case
+ *   java ColorOperationBenchmarkTest                              2000000 iterations, 5 repetitions, every case
  *   java ColorOperationBenchmarkTest 500000                       custom iteration count
  *   java ColorOperationBenchmarkTest 500000 lerp                  only cases whose name contains "lerp"
  *   java ColorOperationBenchmarkTest 500000 "=lerp Oklab" 10      only the case named "lerp Oklab", 10 repetitions
  *   java ColorOperationBenchmarkTest --list                       case names, one per line
- *   java ColorOperationBenchmarkTest --per-case 1000000 5         every case in its own JVM
+ *   java ColorOperationBenchmarkTest --per-case 2000000 5         every case in its own JVM
  */
 public final class ColorOperationBenchmarkTest {
     /** Timed iterations per repetition. Overridden by args[0]. */
-    private static final int DEFAULT_ITERATIONS = 1000000;
+    private static final int DEFAULT_ITERATIONS = 2000000;
 
     /** Timed repetitions per case. Overridden by args[2]. */
     private static final int DEFAULT_REPETITIONS = 5;

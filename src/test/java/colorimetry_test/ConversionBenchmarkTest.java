@@ -40,16 +40,16 @@ import java.util.function.IntToDoubleFunction;
  * Output: console only.
  *
  * Usage:
- *   java ConversionBenchmarkTest                          1000000 iterations, 5 repetitions, every case
+ *   java ConversionBenchmarkTest                          2000000 iterations, 5 repetitions, every case
  *   java ConversionBenchmarkTest 500000                   custom iteration count
  *   java ConversionBenchmarkTest 500000 hsluv             only cases whose name contains "hsluv"
  *   java ConversionBenchmarkTest 500000 "=toHex" 10       only the case named "toHex", 10 repetitions
  *   java ConversionBenchmarkTest --list                   case names, one per line
- *   java ConversionBenchmarkTest --per-case 1000000 5     every case in its own JVM
+ *   java ConversionBenchmarkTest --per-case 2000000 5     every case in its own JVM
  */
 public final class ConversionBenchmarkTest {
     /** Timed iterations per repetition. Overridden by args[0]. */
-    private static final int DEFAULT_ITERATIONS = 1000000;
+    private static final int DEFAULT_ITERATIONS = 2000000;
 
     /** Timed repetitions per case. Overridden by args[2]. */
     private static final int DEFAULT_REPETITIONS = 5;
