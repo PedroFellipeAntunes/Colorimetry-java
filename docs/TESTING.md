@@ -18,6 +18,7 @@ There are two kinds of tests:
 - [RoundTripTest](#roundtriptest)
 - [ConversionBenchmarkTest](#conversionbenchmarktest)
 - [ColorOperationBenchmarkTest](#coloroperationbenchmarktest)
+- [MappingModeBenchmarkTest](#mappingmodebenchmarktest)
 - [Reading and comparing benchmark results](#reading-and-comparing-benchmark-results)
 - [NaNTest](#nantest)
 - [DistanceTest](#distancetest)
@@ -384,6 +385,12 @@ It prints to the console and writes no files.
 
 It takes the same arguments as [ConversionBenchmarkTest](#conversionbenchmarktest), including `--list` and `--per-case`.
 
+## MappingModeBenchmarkTest
+
+Times `ColorValue.to(space)`, the stepwise mode, against `ColorValue.to(space, HuePreserving.INSTANCE)`, from OkLCh colors into sRGB and CMYK: the sRGB samples as OkLCh colors, inside both targets, and OkLCh colors of chroma beyond sRGB at every hue, outside both.
+
+It prints to the console and writes no files. It takes the same arguments as [ConversionBenchmarkTest](#conversionbenchmarktest), including `--list` and `--per-case`. It uses the mapping modes, so unlike the other two benchmarks it does not run against earlier versions.
+
 ## Reading and comparing benchmark results
 
 Each case runs a warmup (a tenth of the iterations, at least 2000000), then the timed loop as many times as the repetitions. The JIT's optimizing compiler compiles `ColorConverter.convert` after about 0.7 s of calls; with a shorter warmup the timed loop runs the profiling tier, and a change in the size of `convert` or of a method it calls moved results by up to 60%. Each line shows:
@@ -480,11 +487,11 @@ The color spaces of the parameterized unit tests, each named by its display name
 
 ### BenchmarkRunner
 
-Warmup, timed repetitions, median/minimum/maximum ns/op, B/op and the case name filter, shared by the two benchmarks. See [Reading and comparing benchmark results](#reading-and-comparing-benchmark-results).
+Warmup, timed repetitions, median/minimum/maximum ns/op, B/op and the case name filter, shared by the benchmarks. See [Reading and comparing benchmark results](#reading-and-comparing-benchmark-results).
 
 ### BenchmarkLauncher
 
-The command-line options shared by the two benchmarks, and the `--per-case` mode (see [One JVM per case](#one-jvm-per-case)). Each child JVM's result line and exit code come back as a `BenchmarkCaseResult`.
+The command-line options shared by the benchmarks, and the `--per-case` mode (see [One JVM per case](#one-jvm-per-case)). Each child JVM's result line and exit code come back as a `BenchmarkCaseResult`.
 
 ### BenchmarkSamples
 
