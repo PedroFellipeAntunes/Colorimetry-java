@@ -66,6 +66,22 @@ public final class ColorSpaceGamutExport {
     }
 
     /**
+     * The channel plotted as the radius of a cylindrical space: its radial
+     * channel, or, for a space without one (HWB), the first channel after
+     * the hue.
+     *
+     * @param space cylindrical color space
+     * @return channel index plotted as the radius
+     */
+    private static int plotRadialChannel(ColorSpace space) {
+        if (space.hasRadialChannel()) {
+            return space.radialChannel();
+        }
+
+        return (space.hueChannel() + 1) % 3;
+    }
+
+    /**
      * Exports a single color space gamut to CSV.
      *
      * Converts the entire RGB cube (or surface) in parallel using IntStream,
@@ -92,7 +108,7 @@ public final class ColorSpaceGamutExport {
             + ";" + space.componentName(2, false));
 
         if (space.isCylindrical()) {
-            meta.append(";cylindrical;").append(space.hueChannel()).append(";").append(space.radialChannel());
+            meta.append(";cylindrical;").append(space.hueChannel()).append(";").append(plotRadialChannel(space));
         }
 
         int maxVal = sampler.maxVal();
