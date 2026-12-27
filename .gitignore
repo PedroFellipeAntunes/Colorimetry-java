@@ -14,3 +14,4 @@ python/**/
 !python/**/*.py
 nb-configuration.xml
 CHANGELOG.md
+images/test/
