@@ -93,6 +93,8 @@ ColorValue checked = loose.withMode(ValidationMode.ERROR);
 
 `to(targetSpace)` converts a color, as in the example above. All color spaces form a tree rooted at `XyzE` (CIE XYZ E, with Illuminant E). Each space declares its parent and converts between its own raw values and the parent's with `toParent()` and `fromParent()`. A conversion walks the tree from the source to the target. On the way, a color that falls outside the gamut of a bounded space is mapped into it; `to(targetSpace, HuePreserving.INSTANCE)` instead keeps its OkLCh hue and lightness and reduces its chroma. The [hierarchy tree](docs/COLOR_SPACES.md#hierarchy) shows every space and its parent. [Architecture](docs/ARCHITECTURE.md) describes the conversion pipeline and gamut mapping.
 
+<p align="center"><img src="images/mapping-disc.jpg" alt="An OkLCh disc mapped into sRGB by Stepwise and HuePreserving, with the hue shift of Stepwise" /></p>
+
 `toGrayscale(method)` gives the gray of a color with a grayscale method, in the color's own space. [Grayscale methods](docs/GRAYSCALE_METHODS.md) lists every method with its native space and formula.
 
 ## Distance, interpolation and harmonies
@@ -119,6 +121,10 @@ ColorValue middle = sky.to(Oklch.INSTANCE).lerp(sea.to(Oklch.INSTANCE), 0.5);
 // A harmony rotates the hue in OkLCh; a member outside sRGB keeps its hue and lightness, giving up chroma
 List<ColorValue> triad = sea.harmony(Triadic.INSTANCE); // sea first, then the hues 120 and 240 degrees away
 ```
+
+The same two colors interpolated with `lerp` in seven spaces:
+
+<p align="center"><img src="images/interpolation.png" alt="Blue to yellow interpolated in sRGB, BT.709 Linear, HSB, CIE Lab, CIE LCh, Oklab and OkLCh" /></p>
 
 [Distance metrics](docs/DISTANCE_METRICS.md) lists every metric with its native space, symmetry and source, and [Harmonies](docs/HARMONIES.md) every harmony with its members, source and mapping.
 

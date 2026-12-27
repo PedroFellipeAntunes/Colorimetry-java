@@ -19,6 +19,10 @@ A metric declares whether the distance from a to b equals the distance from b to
 
 Each converts both colors into its native space before the formula, with `ColorConverter.convertRaw`. The converted values are never returned, so they are the true values: no gamut mapping, and no clamp of a bounded channel such as CIE Lab's L\* or ICtCp's I. Two colors above white, such as ACEScg (2, 2, 2) and (3, 3, 3), keep their different L\* (130.15 and 151.30) and their distance.
 
+The colors at an equal distance from seven centers in the CIE Lab a\*-b\* plane at L\* 65, for eight metrics. Each metric's distance is set so that its contours average a CIE76 radius of 12, so their shapes and sizes can be compared.
+
+<p align="center"><img src="../images/distance.png" alt="Contours of equal distance around seven colors for eight metrics" /></p>
+
 <div align="center">
 
 | Name | Native space | Symmetric | Formula | Source |

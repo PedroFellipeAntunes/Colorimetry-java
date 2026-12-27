@@ -8,6 +8,10 @@ ColorValue ──toGray(space, raw)──▷ Gray ColorValue (same space)
 
 Each method uses the color space that natively represents its concept. [Extending](EXTENDING.md#creating-a-grayscale-method) shows how to add one.
 
+Every method on the same photo ([credits](../images/CREDITS.md)):
+
+<p align="center"><img src="../images/grayscale.jpg" alt="A photo of a hot air balloon under every grayscale method" /></p>
+
 ## Table of contents
 
 - [Channel-based](#channel-based)
