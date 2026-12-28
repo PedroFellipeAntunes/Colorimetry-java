@@ -4,7 +4,11 @@
 
 <p align="center"><a href="https://jitpack.io/#PedroFellipeAntunes/Colorimetry-java"><img src="https://jitpack.io/v/PedroFellipeAntunes/Colorimetry-java.svg" alt="JitPack" /></a></p>
 
-Colorimetry is a Java library for color space conversion and grayscale transformation. It converts a color from any of its spaces to any other, through a hierarchy of spaces rooted at CIE XYZ E. It also turns any color gray with one of several grayscale methods, builds color harmonies, and measures the difference between two colors with color-difference formulas such as CIEDE2000 and with generic distance metrics.
+Colorimetry is a Java library that converts a color from any of its color spaces to any other, through a tree of spaces rooted at CIE XYZ E. It also turns colors gray with several grayscale methods, builds color harmonies, and measures how far apart two colors are, with color-difference formulas such as CIEDE2000 or with generic distance metrics.
+
+The sRGB gamut drawn in every space of the library ([Color spaces](docs/COLOR_SPACES.md) explains how each is drawn):
+
+<p align="center"><img src="images/gamut.jpg" alt="The sRGB gamut in each of the 62 color spaces" /></p>
 
 ## Installation
 
@@ -74,21 +78,6 @@ ColorValue back = ColorAwt.fromAWT(awt);
 ColorValue gray = sky.toGrayscale(Bt709Luma.INSTANCE);
 ```
 
-## Validation
-
-`ValidationMode` sets how a color handles invalid or incompatible input, such as an out-of-range value on a bounded channel or an operation between colors in different spaces. Each color carries its own mode, chosen when it is created. The default lets such input through unchanged. The mode never affects an unbounded channel, such as CIE Lab a\* or b\*. `ERROR` and `RESOLVE` also handle values inside every channel's range that are not colors, as in HCB (see [Gamut of a space](docs/ARCHITECTURE.md#gamut-of-a-space)). The factor t of `lerp` follows the mode too: `NONE` uses it as given, so a t outside [0, 1] extrapolates past either color, `RESOLVE` clamps it to [0, 1] and `ERROR` throws; a t that is not finite gives NaN under `NONE` and throws under the other two.
-
-```java
-// Resolve issues silently (clamps values, converts spaces, etc.)
-ColorValue resolved = ColorValue.of(ValidationMode.RESOLVE, Hsb.INSTANCE, 210, 120, 90); // saturation 100
-// Or throw an exception on invalid input
-ColorValue strict = ColorValue.of(ValidationMode.ERROR, Hsb.INSTANCE, 210, 80, 90);
-// Disable (default, same as ColorValue.of(space, values))
-ColorValue loose = ColorValue.of(ValidationMode.NONE, Hsb.INSTANCE, 210, 80, 90);
-// Conversions, lerp, grayscale and harmonies keep the mode; withMode revalidates with another one
-ColorValue checked = loose.withMode(ValidationMode.ERROR);
-```
-
 ## Color conversion and grayscale
 
 `to(targetSpace)` converts a color, as in the example above. All color spaces form a tree rooted at `XyzE` (CIE XYZ E, with Illuminant E). Each space declares its parent and converts between its own raw values and the parent's with `toParent()` and `fromParent()`. A conversion walks the tree from the source to the target. On the way, a color that falls outside the gamut of a bounded space is mapped into it; `to(targetSpace, HuePreserving.INSTANCE)` instead keeps its OkLCh hue and lightness and reduces its chroma. The [hierarchy tree](docs/COLOR_SPACES.md#hierarchy) shows every space and its parent. [Architecture](docs/ARCHITECTURE.md) describes the conversion pipeline and gamut mapping.
@@ -126,7 +115,26 @@ The same two colors interpolated with `lerp` in seven spaces:
 
 <p align="center"><img src="images/interpolation.png" alt="Blue to yellow interpolated in sRGB, BT.709 Linear, HSB, CIE Lab, CIE LCh, Oklab and OkLCh" /></p>
 
+Every harmony of sRGB (230, 96, 40), with its members on the OkLCh hue circle:
+
+<p align="center"><img src="images/harmonies.png" alt="The nine harmonies of one orange color" /></p>
+
 [Distance metrics](docs/DISTANCE_METRICS.md) lists every metric with its native space, symmetry and source, and [Harmonies](docs/HARMONIES.md) every harmony with its members, source and mapping.
+
+## Validation
+
+`ValidationMode` sets how a color handles invalid or incompatible input, such as an out-of-range value on a bounded channel or an operation between colors in different spaces. Each color carries its own mode, chosen when it is created. The default lets such input through unchanged. The mode never affects an unbounded channel, such as CIE Lab a\* or b\*. `ERROR` and `RESOLVE` also handle values inside every channel's range that are not colors, as in HCB (see [Gamut of a space](docs/ARCHITECTURE.md#gamut-of-a-space)). The factor t of `lerp` follows the mode too: `NONE` uses it as given, so a t outside [0, 1] extrapolates past either color, `RESOLVE` clamps it to [0, 1] and `ERROR` throws; a t that is not finite gives NaN under `NONE` and throws under the other two.
+
+```java
+// Resolve issues silently (clamps values, converts spaces, etc.)
+ColorValue resolved = ColorValue.of(ValidationMode.RESOLVE, Hsb.INSTANCE, 210, 120, 90); // saturation 100
+// Or throw an exception on invalid input
+ColorValue strict = ColorValue.of(ValidationMode.ERROR, Hsb.INSTANCE, 210, 80, 90);
+// Disable (default, same as ColorValue.of(space, values))
+ColorValue loose = ColorValue.of(ValidationMode.NONE, Hsb.INSTANCE, 210, 80, 90);
+// Conversions, lerp, grayscale and harmonies keep the mode; withMode revalidates with another one
+ColorValue checked = loose.withMode(ValidationMode.ERROR);
+```
 
 ## Documentation
 

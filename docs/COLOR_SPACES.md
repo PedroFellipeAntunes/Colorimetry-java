@@ -1,6 +1,6 @@
 # Color Spaces
 
-Full catalog of the color spaces in Colorimetry. The first sections cover the hierarchy tree, display names, configurable parents, nominal ranges and the sRGB gamut in each space; the rest list the spaces by family.
+Full catalog of the color spaces in Colorimetry. The first sections cover the hierarchy tree, display names, configurable parents and nominal ranges; the rest list the spaces by family.
 
 In the tables:
 
@@ -11,13 +11,16 @@ In the tables:
 
 A `ColorValue` stores a color in the native units of its space. HSB stores the hue in degrees (0 to 360) and saturation and brightness in percent (0 to 100). sRGB stores channels in 0 to 255. CIE Lab stores L\* in 0 to 100 and a\* and b\* without bounds. `get()` and `get(i)` return each value formatted by the space: the RGB spaces on 0 to 255 (sRGB and the other display RGB spaces, linear and encoded, and RYB) round it to an integer, and every other space returns it as stored. `toString` prints the space's display name, the stored values and the alpha, for example `sRGB[255.0, 0.0, 0.0] alpha=1.0`, and `equals` compares the stored values.
 
+Every 8-bit sRGB color, 16,777,216 of them, converted to each space without gamut mapping and drawn on its normalized channels, with a hue space in polar form. Each space is seen along the axis that shows its shape best. HPLuv's saturation exceeds 100 for most sRGB colors, so it is scaled by its 99.9th percentile over sRGB instead. CMYK has four channels, so K is drawn along the gray diagonal of C, M and Y.
+
+<p align="center"><img src="../images/gamut.jpg" alt="The sRGB gamut in each of the 62 color spaces" /></p>
+
 ## Table of contents
 
 - [Hierarchy](#hierarchy)
 - [Display names](#display-names)
 - [Configurable parents](#configurable-parents)
 - [Nominal ranges](#nominal-ranges)
-- [The sRGB gamut in each space](#the-srgb-gamut-in-each-space)
 - [XYZ](#xyz)
 - [RGB](#rgb)
 - [Subtractive and artistic](#subtractive-and-artistic)
@@ -164,12 +167,6 @@ Some ranges are not defined by the model. The opponent and chroma channels of th
 The tables mark these ranges with \*. `isRangeNominal(i)` is true for these channels, and they are never bounded. A wider-gamut color can lie outside a nominal range: the range sets `normalize`, not a limit.
 
 `normalize` and `denormalize` give a uniform scale from 0 to 1 when native units are not needed. `normalize` maps each channel's `[min, max]` onto `[0, 1]` without clamping, so a value outside the range maps outside `[0, 1]`. The hue becomes a fraction of a turn. `denormalize` is the exact inverse and wraps the hue into `[0, 360)`.
-
-## The sRGB gamut in each space
-
-Every 8-bit sRGB color, 16,777,216 of them, converted to each space without gamut mapping and drawn on its normalized channels, with a hue space in polar form. Each space is seen along the axis that shows its shape best. HPLuv's saturation exceeds 100 for most sRGB colors, so it is scaled by its 99.9th percentile over sRGB instead. CMYK has four channels, so K is drawn along the gray diagonal of C, M and Y.
-
-<p align="center"><img src="../images/gamut.jpg" alt="The sRGB gamut in each of the 62 color spaces" /></p>
 
 ## XYZ
 
