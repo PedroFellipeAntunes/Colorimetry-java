@@ -78,7 +78,7 @@ The build requires Java 11 or later. The Maven Wrapper (`mvnw`, `mvnw.cmd`) down
 
 - One feature per PR.
 - Branch from `main`.
-- Follow the [code style](docs/CODE_STYLE.md).
+- Follow the [code style](docs/CODE_STYLE.md). A file holds at most 400 lines of code, comments and blank lines left out; split a file that would grow past it.
 - Run `./mvnw test`. It must pass.
 - Write a test for a general property once, over the registry. Select spaces by type (`instanceof RgbLike`, `XyzLike`, `LabLike`) and by metadata (`isCylindrical()`, `channelRole()`, `hueChannel()`, `radialChannel()`, `isChannelBounded()`, `isRangeNominal()`, `parentSpace()`, `acceptedParentType()`), never by display name, channel name or package.
 - Keep specific tests for published reference values and documented facts.

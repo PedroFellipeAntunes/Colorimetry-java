@@ -105,6 +105,8 @@ return bounded
 
 A file holds one top-level class, and a class declares no inner, nested or anonymous classes. Lambdas are allowed. A reader finds a class by its file name, and every class can be read and tested on its own. A helper that one class needs is a package-private class in its own file, or a private method.
 
+A file holds at most 400 lines of code. Comment lines and blank lines do not count, and a line of code with a trailing comment does. A longer file is split by what its parts do, as `RybCube` and `RybPolynomial` hold the math of `Ryb`, so each file can be read on its own. CodeStyleTests fails on a file over the limit and names its count.
+
 File and class names say what they hold and which space or package they belong to, for example `CieLightnessConstants` in `spaces.cie` or `RgbPrimaryMatrix` in `spaces.rgb`. A name such as `Utils` or `Helper` says neither, so it does not tell a reader where the code belongs or what it may contain.
 
 One-off or temporary code stays out of the repository: probes, measurement scripts, generated dumps and benchmark results. The repository holds the library, its tests and the test programs that stay useful. Code that answered one question is kept in the pull request description or outside the repository, so it does not have to be maintained.

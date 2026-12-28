@@ -33,6 +33,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * "NONE - no validation". Exceptions: a minus sign in a formula, which
  * neither form matches, and text in double quotes in a comment, such as a
  * cited source title, which keeps the source's punctuation.
+ *
+ * No file holds more than 400 lines of code (CODE_STYLE, Files and
+ * classes). A line counts when anything but whitespace is left on it once
+ * its comments are blanked: comment lines and blank lines do not count, and
+ * a line of code with a trailing comment does.
  */
 class CodeStyleTests {
     private static final Path MAIN = Paths.get("src", "main", "java");
@@ -49,6 +54,9 @@ class CodeStyleTests {
 
     // A single term at the start of a comment line, " - " and a lowercase word: "NONE - no validation"
     private static final Pattern TERM_HYPHEN = Pattern.compile("^\\s*(/\\*\\*?|\\*|//)?\\s*[A-Za-z][\\w.()\\[\\]']*\\s+-\\s+[a-z]{2,}\\b");
+
+    // Most lines of code a file may hold, comments and blank lines left out
+    private static final int MAX_CODE_LINES = 400;
 
     @Test
     void noBracedBodyOnOneLine() {
@@ -91,6 +99,23 @@ class CodeStyleTests {
 
     // Each rule flags its planted cases and passes the allowed forms beside them
     @Test
+    void noFileOverTheCodeLineLimit() {
+        List<String> violations = new ArrayList<>();
+
+        for (Path root : List.of(MAIN, TEST)) {
+            for (Path file : JavaSource.files(root)) {
+                int lines = codeLines(JavaSource.read(file));
+
+                if (lines > MAX_CODE_LINES) {
+                    violations.add(file + ": " + lines + " lines of code");
+                }
+            }
+        }
+
+        assertTrue(violations.isEmpty(), "file over " + MAX_CODE_LINES + " lines of code, comments and blank lines left out:\n" + String.join("\n", violations));
+    }
+
+    @Test
     void rulesFlagPlantedCases() {
         String aligned = String.join("\n",
                 "class A {",
@@ -124,6 +149,19 @@ class CodeStyleTests {
                 "}");
 
         assertEquals(List.of("B:2: * NONE    - no validation.", "B:3: * ERROR - throws on invalid input.", "B:4: *   get(i) -- raw value", "B:12: // Hue - the angle"), dashConnectors("B", dashes));
+
+        String counted = String.join("\n",
+                "/** Javadoc */",
+                "class C {",
+                "",
+                "    // a comment line",
+                "    int a = 1; // code with a trailing comment",
+                "    /* a block",
+                "       comment */ int b = 2;",
+                "    String s = \"// not a comment\";",
+                "}");
+
+        assertEquals(5, codeLines(counted));
     }
 
     /**
@@ -226,5 +264,32 @@ class CodeStyleTests {
         String text = after.trim();
 
         return text.isEmpty() || text.startsWith("}");
+    }
+
+    /**
+     * @param text source text
+     * @return the lines with anything but whitespace once the comments are
+     *         blanked
+     */
+    static int codeLines(String text) {
+        StringBuilder code = new StringBuilder(text);
+
+        for (int[] span : JavaSource.comments(text)) {
+            for (int i = span[0]; i < span[1]; i++) {
+                if (code.charAt(i) != '\n') {
+                    code.setCharAt(i, ' ');
+                }
+            }
+        }
+
+        int lines = 0;
+
+        for (String line : code.toString().split("\n", -1)) {
+            if (!line.isBlank()) {
+                lines++;
+            }
+        }
+
+        return lines;
     }
 }
