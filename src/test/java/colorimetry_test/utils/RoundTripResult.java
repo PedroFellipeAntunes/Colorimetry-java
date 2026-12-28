@@ -1,5 +1,7 @@
 package colorimetry_test.utils;
 
+import java.util.List;
+
 /**
  * Measured round-trip statistics for one source-target pair.
  */
@@ -11,8 +13,10 @@ public final class RoundTripResult {
     public final int exceptions;
     public final long elapsed;
     public final ErrorLog log;
+    /** The first samples, in sample order, whose error clipping does not explain: source, result and error. */
+    public final List<String> unexplainedSamples;
 
-    RoundTripResult(double maxError, double meanError, int totalErrors, int clips, int exceptions, long elapsed, ErrorLog log) {
+    RoundTripResult(double maxError, double meanError, int totalErrors, int clips, int exceptions, long elapsed, ErrorLog log, List<String> unexplainedSamples) {
         this.maxError = maxError;
         this.meanError = meanError;
         this.totalErrors = totalErrors;
@@ -20,6 +24,7 @@ public final class RoundTripResult {
         this.exceptions = exceptions;
         this.elapsed = elapsed;
         this.log = log;
+        this.unexplainedSamples = unexplainedSamples;
     }
 
     /**

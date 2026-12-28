@@ -7,40 +7,17 @@ import colorimetry.spaces.xyz.XyzE;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 
 /**
- * Utilities for working with the color space tree: building parent-children
- * maps, undirected adjacency, BFS traversal, and diameter computation.
+ * Utilities for working with the color space tree: undirected adjacency,
+ * BFS traversal, and diameter computation.
  */
 public final class TreeUtil {
     private TreeUtil() {}
-
-    /**
-     * Builds a directed parent to children map from the registry.
-     * The root (XyzE) is always included as a key.
-     *
-     * @return ordered map of parent to list of children
-     */
-    public static Map<ColorSpace, List<ColorSpace>> buildTree() {
-        Map<ColorSpace, List<ColorSpace>> tree = new LinkedHashMap<>();
-        tree.put(XyzE.INSTANCE, new ArrayList<>());
-
-        for (ColorSpace space : ColorSpaceRegistry.INSTANCE.getEntries()) {
-            tree.putIfAbsent(space, new ArrayList<>());
-            ColorSpace parent = space.parentSpace();
-
-            if (parent != null) {
-                tree.computeIfAbsent(parent, k -> new ArrayList<>()).add(space);
-            }
-        }
-
-        return tree;
-    }
 
     /**
      * Builds an undirected adjacency list from the registry.

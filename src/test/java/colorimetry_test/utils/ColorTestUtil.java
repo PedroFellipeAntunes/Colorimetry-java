@@ -3,7 +3,6 @@ package colorimetry_test.utils;
 import colorimetry.*;
 import colorimetry.registry.ColorSpaceRegistry;
 import colorimetry.registry.GrayscaleRegistry;
-import colorimetry.registry.MetricRegistry;
 import colorimetry.spaces.rgb.Bt709;
 
 import colorimetry.value.ColorValue;
@@ -113,25 +112,6 @@ public final class ColorTestUtil {
     }
 
     /**
-     * Resolves a space name to the best matching registered space.
-     * Prints an error and returns null if no match is found.
-     *
-     * @param name space name to resolve
-     * @return the best matching ColorSpace, or null
-     */
-    public static ColorSpace resolveSpace(String name) {
-        List<ColorSpace> matches = filterSpaces(name);
-
-        if (matches.isEmpty()) {
-            System.err.println("No color space found matching: " + name);
-
-            return null;
-        }
-
-        return matches.get(0);
-    }
-
-    /**
      * Filters registered grayscale methods whose normalized display name
      * contains the normalized input, sorted by relevance.
      *
@@ -149,29 +129,6 @@ public final class ColorTestUtil {
         Comparator<String> relevance = matchRelevance(key);
 
         return methods.stream()
-            .filter(m -> normalizeName(m.displayName()).contains(key))
-            .sorted((a, b) -> relevance.compare(normalizeName(a.displayName()), normalizeName(b.displayName())))
-            .collect(Collectors.toList());
-    }
-
-    /**
-     * Filters registered distance metrics whose normalized display name
-     * contains the normalized input, sorted by relevance.
-     *
-     * @param input user filter string
-     * @return matching metrics sorted by relevance, or all if input is empty
-     */
-    public static List<DistanceMetric> filterMetrics(String input) {
-        List<DistanceMetric> metrics = MetricRegistry.INSTANCE.getEntries();
-
-        if (input == null || input.isEmpty()) {
-            return metrics;
-        }
-
-        String key = normalizeName(input);
-        Comparator<String> relevance = matchRelevance(key);
-
-        return metrics.stream()
             .filter(m -> normalizeName(m.displayName()).contains(key))
             .sorted((a, b) -> relevance.compare(normalizeName(a.displayName()), normalizeName(b.displayName())))
             .collect(Collectors.toList());
@@ -218,20 +175,6 @@ public final class ColorTestUtil {
 
             return ERROR_PIXEL;
         }
-    }
-
-    /**
-     * Converts an ARGB packed int to a ColorValue in sRGB.
-     *
-     * @param argb ARGB packed int
-     * @return ColorValue in sRGB
-     */
-    public static ColorValue pixelToColor(int argb) {
-        int red = (argb >> 16) & 0xFF;
-        int green = (argb >> 8) & 0xFF;
-        int blue = argb & 0xFF;
-
-        return ColorValue.of(Bt709.INSTANCE.gamma(), red, green, blue);
     }
 
     // ===== REPORTING =====

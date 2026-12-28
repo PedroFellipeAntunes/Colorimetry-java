@@ -44,14 +44,14 @@ The build requires Java 11 or later. The Maven Wrapper (`mvnw`, `mvnw.cmd`) down
 3. Run `./mvnw test`. The unit tests pick up the new space automatically. They check its round-trip accuracy, parent chain, name, channel roles, non-finite input, validation and hex output. Its nominal ranges are checked by the [slow tests](docs/TESTING.md#slow-tests): run `./mvnw test -DexcludedTestGroups=` as well. For a cylindrical space they also check the hue and radial channels, hue wrapping and the radial channel at black and white.
    - A radial channel that the model's source defines as 0 for every neutral color is declared with `Channel.withZeroOnAchromaticAxis()` (see [Extending](docs/EXTENDING.md#channel-layout)), and the tests then check it is 0 at white.
    - The golden snapshot fails on the new space's keys until they are added to the newest release's entries file (see [Testing](docs/TESTING.md#unit-tests)).
-4. Run `ColorSpaceAtlasTest`, `ColorSpaceTreeTest`, `ColorSpaceGamutExport` and `RoundTripTest`, and check the output visually. [Testing](docs/TESTING.md) describes each program and its arguments.
+4. Run `ColorSpaceAtlasTest` and `ColorSpaceGamutExport`, and check the output visually. [Testing](docs/TESTING.md) describes each program and its arguments.
 
 ## Adding a grayscale method
 
 1. Create a class in the subpackage of its kind under `colorimetry/grayscale/`: `grayscale/luma/`, `grayscale/perceptual/`, `grayscale/simple/` or `grayscale/channel/`. [Extending](docs/EXTENDING.md#creating-a-grayscale-method) describes the class.
 2. Register the method in the static block of `GrayscaleRegistry`.
 3. Run `./mvnw test` to check that nothing else broke.
-4. Run `GrayscaleGradientTest` and `GrayscaleAtlasTest`, and check the result visually. [Testing](docs/TESTING.md) describes both programs.
+4. Run `GrayscaleGradientTest` and check the result visually. [Testing](docs/TESTING.md#grayscalegradienttest) describes the program.
 
 ## Adding a distance metric
 
@@ -59,7 +59,6 @@ The build requires Java 11 or later. The Maven Wrapper (`mvnw`, `mvnw.cmd`) down
 2. Register the metric in the static block of `MetricRegistry`.
 3. Run `./mvnw test`. `MetricTests` picks up the new metric automatically: it checks that the distance from a color to itself is 0, that no distance is negative, and the symmetry the metric declares.
 4. Add a test of the formula against values its source publishes, as `ColorDifferenceTests` does for CIEDE2000 with the test data of Sharma, Wu and Dalal.
-5. Run `DistanceTest` and check the output. [Testing](docs/TESTING.md#distancetest) describes the program.
 
 ## Adding a harmony
 

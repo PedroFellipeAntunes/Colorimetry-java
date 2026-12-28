@@ -8,7 +8,7 @@ import colorimetry.spaces.xyz.XyzD65;
  * XYZ inputs, simulating a math bug. Unbounded so the gamut check cannot
  * clamp the NaN away before it reaches the result.
  *
- * Not registered. Used by NaNTest and the NaN detection unit test.
+ * Not registered. Used by the NaN detection unit test.
  */
 public final class BrokenSpace implements ColorSpace {
     public static final BrokenSpace INSTANCE = new BrokenSpace();

@@ -39,6 +39,30 @@ public final class ErrorLog {
     }
 
     /**
+     * Returns the stored error messages, one per line, with the overflow
+     * count if errors exceed MAX_LOGGED_ERRORS.
+     *
+     * @return the messages as text
+     */
+    public String describe() {
+        StringBuilder text = new StringBuilder();
+
+        synchronized (entries) {
+            for (String entry : entries) {
+                text.append('\n').append(entry);
+            }
+        }
+
+        int total = count.get();
+
+        if (total > MAX_LOGGED_ERRORS) {
+            text.append("\n  ... and ").append(total - MAX_LOGGED_ERRORS).append(" more");
+        }
+
+        return text.toString();
+    }
+
+    /**
      * Prints stored error messages to stdout.
      * Shows overflow count if errors exceed MAX_LOGGED_ERRORS.
      */

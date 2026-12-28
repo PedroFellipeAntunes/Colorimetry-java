@@ -4,14 +4,18 @@ import colorimetry.ColorSpace;
 import colorimetry.engine.ColorConverter;
 import colorimetry.value.ColorValue;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.ConcurrentSkipListMap;
+
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.DoubleAdder;
 import java.util.stream.IntStream;
 
 /**
- * Round-trip accuracy measurement shared by RoundTripTest (console report)
- * and the round-trip unit test.
+ * Round-trip accuracy measurement of the round-trip unit test.
  *
  * Samples the source space cube in normalized [0,1] steps via
  * {@link CubeSampler}, converts each sample to the target space and back,
@@ -28,21 +32,25 @@ public final class RoundTrip {
     /** Per-sample error (0-255) above which the sample counts as an error. */
     private static final double SAMPLE_ERROR = 0.5;
 
+    /** Errors not explained by clipping kept for the report, the first in sample order. */
+    private static final int MAX_REPORTED_SAMPLES = 10;
+
     private RoundTrip() {}
 
     /**
      * Measures round-trip accuracy for one source-target pair across the
      * source cube. Each sample is converted source -> target -> source and
      * the per-channel error is measured. Samples with error above 0.5 are
-     * checked for gamut clipping via {@link #isClippedInChain}.
+     * checked for gamut clipping via {@link #isClippedInChain}; the first
+     * samples in sample order whose error clipping does not explain are kept
+     * with their result and error.
      *
      * @param sourceSpace source color space
      * @param target target color space
      * @param sampler cube sampler defining the sample grid
-     * @param detailed if true, prints individual samples with error
      * @return measured statistics
      */
-    public static RoundTripResult run(ColorSpace sourceSpace, ColorSpace target, CubeSampler sampler, boolean detailed) {
+    public static RoundTripResult run(ColorSpace sourceSpace, ColorSpace target, CubeSampler sampler) {
         long start = System.currentTimeMillis();
         ErrorLog log = new ErrorLog();
 
@@ -52,6 +60,7 @@ public final class RoundTrip {
         AtomicInteger errorCount = new AtomicInteger(0);
         AtomicInteger clipCounter = new AtomicInteger(0);
         AtomicInteger exceptionCounter = new AtomicInteger(0);
+        ConcurrentSkipListMap<Integer, String> unexplained = new ConcurrentSkipListMap<>();
 
         IntStream.range(0, sampler.total()).parallel().forEach(idx -> {
             int[] rgb = sampler.indexToRgb(idx);
@@ -83,16 +92,17 @@ public final class RoundTrip {
 
                     if (clipped) {
                         clipCounter.incrementAndGet();
-                    }
-
-                    if (detailed) {
+                    } else {
                         int r0 = (int) Math.round(result[0] * 255.0);
                         int r1 = (int) Math.round(result[1] * 255.0);
                         int r2 = (int) Math.round(result[2] * 255.0);
-                        String clipTag = clipped ? " [CLIP]" : "";
 
-                        System.out.printf("  [%3d,%3d,%3d] -> [%3d,%3d,%3d]  err=%.1f%s%n",
-                            rgb[0], rgb[1], rgb[2], r0, r1, r2, error, clipTag);
+                        unexplained.put(idx, String.format(Locale.ROOT, "[%d, %d, %d] -> [%d, %d, %d], error %.2f",
+                            rgb[0], rgb[1], rgb[2], r0, r1, r2, error));
+
+                        if (unexplained.size() > MAX_REPORTED_SAMPLES) {
+                            unexplained.pollLastEntry();
+                        }
                     }
                 }
             } catch (Exception e) {
@@ -106,7 +116,9 @@ public final class RoundTrip {
         double maxError = Double.longBitsToDouble(atomicMaxError.get());
         double meanError = sampleCount.get() > 0 ? totalError.sum() / sampleCount.get() : 0.0;
 
-        return new RoundTripResult(maxError, meanError, errorCount.get(), clipCounter.get(), exceptionCounter.get(), elapsed, log);
+        List<String> samples = new ArrayList<>(unexplained.values());
+
+        return new RoundTripResult(maxError, meanError, errorCount.get(), clipCounter.get(), exceptionCounter.get(), elapsed, log, samples);
     }
 
     /**
