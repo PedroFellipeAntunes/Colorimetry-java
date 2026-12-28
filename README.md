@@ -4,7 +4,7 @@
 
 <p align="center"><a href="https://jitpack.io/#PedroFellipeAntunes/Colorimetry-java"><img src="https://jitpack.io/v/PedroFellipeAntunes/Colorimetry-java.svg" alt="JitPack" /></a></p>
 
-Colorimetry is a Java library that converts a color from any of its color spaces to any other, through a tree of spaces rooted at CIE XYZ E. It also turns colors gray with several grayscale methods, builds color harmonies, and measures how far apart two colors are, with color-difference formulas such as CIEDE2000 or with generic distance metrics.
+Colorimetry is a Java library that converts a color from any of its color spaces to any other, through a tree of spaces rooted at CIE XYZ E. It also turns colors gray with several grayscale methods, interpolates between colors along a chosen hue path, builds color harmonies, measures how far apart two colors are, with color-difference formulas such as CIEDE2000 or with generic distance metrics, and measures the contrast between two colors, such as the WCAG 2.1 contrast ratio.
 
 The sRGB gamut drawn in every space of the library ([Color spaces](docs/COLOR_SPACES.md) explains how each is drawn):
 
@@ -118,6 +118,10 @@ ColorValue around = sky.to(Oklch.INSTANCE).lerp(sea.to(Oklch.INSTANCE), 0.5, Lon
 // A harmony rotates the hue in OkLCh; a member outside sRGB keeps its hue and lightness, giving up chroma
 List<ColorValue> triad = sea.harmony(Triadic.INSTANCE); // sea first, then the hues 120 and 240 degrees away
 ```
+
+The contrast of seven color pairs by every method; red on a green of the same luminance gives a WCAG 2.1 ratio of 1.003:
+
+<p align="center"><img src="images/contrast.png" alt="Seven color pairs as text on a background, with their WCAG 2.1, L* Difference, Weber and Michelson contrast" /></p>
 
 The same two colors interpolated with `lerp` in seven spaces:
 
