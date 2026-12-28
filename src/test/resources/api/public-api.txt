@@ -208,12 +208,16 @@ public final class colorimetry.math.ColorMath
   public static double[][] colorimetry.math.ColorMath.matrixOf(java.util.function.UnaryOperator<double[]>)
   public static double[][] colorimetry.math.ColorMath.multiply(double[][],double[][])
   public static double[][] colorimetry.math.ColorMath.scale(double[][],double)
-public abstract class colorimetry.metric.AbstractDistanceMetric implements colorimetry.DistanceMetric
+public abstract class colorimetry.measure.AbstractColorPairMeasure
+  protected colorimetry.measure.AbstractColorPairMeasure(colorimetry.ColorSpace,java.lang.String,boolean)
+  protected final double colorimetry.measure.AbstractColorPairMeasure.computeInNativeSpace(colorimetry.ColorSpace,double[],colorimetry.ColorSpace,double[])
+  public abstract double colorimetry.measure.AbstractColorPairMeasure.compute(double[],double[])
+  public boolean colorimetry.measure.AbstractColorPairMeasure.isSymmetric()
+  public colorimetry.ColorSpace colorimetry.measure.AbstractColorPairMeasure.nativeSpace()
+  public java.lang.String colorimetry.measure.AbstractColorPairMeasure.displayName()
+public abstract class colorimetry.metric.AbstractDistanceMetric extends colorimetry.measure.AbstractColorPairMeasure implements colorimetry.DistanceMetric
   protected colorimetry.metric.AbstractDistanceMetric(colorimetry.ColorSpace,java.lang.String,boolean)
-  public boolean colorimetry.metric.AbstractDistanceMetric.isSymmetric()
-  public colorimetry.ColorSpace colorimetry.metric.AbstractDistanceMetric.nativeSpace()
   public double colorimetry.metric.AbstractDistanceMetric.distance(colorimetry.ColorSpace,double[],colorimetry.ColorSpace,double[])
-  public java.lang.String colorimetry.metric.AbstractDistanceMetric.displayName()
 public final class colorimetry.metric.BrayCurtis extends colorimetry.metric.AbstractDistanceMetric
   public double colorimetry.metric.BrayCurtis.compute(double[],double[])
   public static final colorimetry.metric.BrayCurtis colorimetry.metric.BrayCurtis.INSTANCE
