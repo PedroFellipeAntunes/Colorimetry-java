@@ -8,8 +8,10 @@
 - [Adding a color space](#adding-a-color-space)
 - [Adding a grayscale method](#adding-a-grayscale-method)
 - [Adding a distance metric](#adding-a-distance-metric)
+- [Adding a contrast method](#adding-a-contrast-method)
 - [Adding a harmony](#adding-a-harmony)
 - [Adding a mapping mode](#adding-a-mapping-mode)
+- [Adding a hue interpolation mode](#adding-a-hue-interpolation-mode)
 - [Pull requests](#pull-requests)
 - [Releasing](#releasing)
 - [Further reading](#further-reading)
@@ -60,6 +62,13 @@ The build requires Java 11 or later. The Maven Wrapper (`mvnw`, `mvnw.cmd`) down
 3. Run `./mvnw test`. `MetricTests` picks up the new metric automatically: it checks that the distance from a color to itself is 0, that no distance is negative, and the symmetry the metric declares.
 4. Add a test of the formula against values its source publishes, as `ColorDifferenceTests` does for CIEDE2000 with the test data of Sharma, Wu and Dalal.
 
+## Adding a contrast method
+
+1. Create a class in `colorimetry/contrast/` that extends `AbstractContrastMethod`, with its display name and symmetry, and write `fromLuminance`. A method that does not read only the luminance implements `ContrastMethod` directly. [Extending](docs/EXTENDING.md#creating-a-contrast-method) describes the class.
+2. Give its source in the class Javadoc, and add it to [Contrast](docs/CONTRAST.md) with its formula and range.
+3. Register the method in the static block of `ContrastRegistry`.
+4. Run `./mvnw test`. `ContrastTests` picks up the new method automatically: it checks symmetry and finite results on sRGB colors, the contrast of a color with itself, the clamp of a negative Y and NaN. A method whose contrast of a color with itself is not 0 needs its value added to `aColorAgainstItselfHasNoContrast`.
+
 ## Adding a harmony
 
 1. Create a class in `colorimetry/harmony/` that extends `AbstractHarmony`, with its native space, its display name and its members, the first with hue offset 0 and lightness mix 0. [Extending](docs/EXTENDING.md#creating-a-harmony) describes the class.
@@ -73,6 +82,12 @@ The build requires Java 11 or later. The Maven Wrapper (`mvnw`, `mvnw.cmd`) down
 2. Register the mode in the static block of `MappingModeRegistry`.
 3. Add a test class like `MappingModeTests`: from the golden samples of every registered space into every registered space, no input array is written, every finite result is inside the target's gamut, and finite input gives a finite result.
 4. Time it against `Stepwise` with `MappingModeBenchmarkTest` (see [Testing](docs/TESTING.md#mappingmodebenchmarktest)).
+
+## Adding a hue interpolation mode
+
+1. Create a class in `colorimetry/interpolation/` that implements `HueInterpolation`, with a singleton instance, and write `arc()`. [Extending](docs/EXTENDING.md#creating-a-hue-interpolation-mode) describes the class and its rules.
+2. Register the mode in the static block of `HueInterpolationRegistry`.
+3. Add it to `MODES` in `HueInterpolationTests`, which must list the registry, with a row of `ARCS` for the differences of 0, 90, 179, 180, 181, -90, -180 and 270 degrees, and its range in `arcsStayInTheRangeOfTheirRule`. The test of an achromatic color, which keeps the other color's hue, covers every mode in `MODES`.
 
 ## Pull requests
 

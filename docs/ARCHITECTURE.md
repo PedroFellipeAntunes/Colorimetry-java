@@ -170,15 +170,17 @@ Reference values computed with the ASTM whites, such as Bruce Lindbloom's calcul
 | `colorimetry.value` | `ColorValue`. |
 | `colorimetry.spaces.*` | The color spaces, one subpackage per family: `xyz`, `rgb`, `hue`, `cie`, `perceptual` and `cam`. |
 | `colorimetry.grayscale` | `AbstractGrayscale` and `ChannelGrayscale`, with the methods in the subpackages `channel`, `simple`, `luma` and `perceptual`. |
+| `colorimetry.measure` | `AbstractColorPairMeasure`, the base of the distance metrics and the contrast methods: the native space, the display name, the symmetry and the conversion of both colors into the native space. |
 | `colorimetry.metric` | `AbstractDistanceMetric` and every distance metric, generic and color-difference. |
+| `colorimetry.contrast` | `ContrastMethod`, `AbstractContrastMethod` and every contrast method: `Wcag21`, `Lstar`, `Weber` and `Michelson`. |
 | `colorimetry.mapping` | The gamut mapping modes `Stepwise` and `HuePreserving`. |
 | `colorimetry.harmony` | `AbstractHarmony` and every color harmony. |
 | `colorimetry.interpolation` | The hue interpolation modes `Shorter`, `Longer`, `Increasing` and `Decreasing`. |
-| `colorimetry.registry` | `Registry` and the six registries of spaces, grayscale methods, metrics, mapping modes, harmonies and hue interpolation modes. |
+| `colorimetry.registry` | `Registry` and the seven registries of spaces, grayscale methods, metrics, contrast methods, mapping modes, harmonies and hue interpolation modes. |
 | `colorimetry.bridge` | `ColorHex` and `ColorAwt`. |
 | `colorimetry.math` | `ColorMath`. |
 
-`colorimetry` depends only on `colorimetry.math`, while `engine` and `value` depend on `colorimetry`, and `PackageCycleTests` checks that no package depends on itself through others. `DistanceMetric` therefore cannot convert colors: the conversion of a color-difference metric lives in `AbstractDistanceMetric`, as the grayscale methods' conversion lives in `AbstractGrayscale` and the harmonies' in `AbstractHarmony`.
+`colorimetry` depends only on `colorimetry.math`, while `engine` and `value` depend on `colorimetry`, and `PackageCycleTests` checks that no package depends on itself through others. `DistanceMetric` therefore cannot convert colors: the conversion of a color-difference metric lives in `AbstractColorPairMeasure`, which `AbstractDistanceMetric` and `AbstractContrastMethod` extend, so the code that converts two colors into a native space exists once, as the grayscale methods' conversion lives in `AbstractGrayscale` and the harmonies' in `AbstractHarmony`.
 
 `ColorMath` holds only arithmetic shared across families: 3x3 matrices and their inverse, xy to XYZ, clamping and wrapping, the polar conversion (`chroma`, `hueDegrees` and `toCartesian`) and the PQ curve.
 

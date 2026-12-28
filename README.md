@@ -86,9 +86,10 @@ ColorValue gray = sky.toGrayscale(Bt709Luma.INSTANCE);
 
 `toGrayscale(method)` gives the gray of a color with a grayscale method, in the color's own space. [Grayscale methods](docs/GRAYSCALE_METHODS.md) lists every method with its native space and formula.
 
-## Distance, interpolation and harmonies
+## Distance, contrast, interpolation and harmonies
 
 ```java
+import colorimetry.contrast.Wcag21;
 import colorimetry.harmony.Triadic;
 import colorimetry.interpolation.Longer;
 import colorimetry.metric.Ciede2000;
@@ -104,6 +105,9 @@ double deltaE = sky.distance(sea, Ciede2000.INSTANCE);
 
 // A generic metric computes in the first color's space, so give both colors the same space
 double euclidean = sky.to(Oklab.INSTANCE).distance(sea.to(Oklab.INSTANCE), Euclidean.INSTANCE);
+
+// A contrast method compares the luminances of two colors in any spaces: the WCAG 2.1 ratio runs from 1 to 21
+double ratio = sea.contrast(ColorValue.of(Bt709.INSTANCE.gamma(), 255, 255, 255), Wcag21.INSTANCE);
 
 // lerp interpolates in the first color's space; a hue takes the shorter arc, and a gray takes the other color's hue
 ColorValue middle = sky.to(Oklch.INSTANCE).lerp(sea.to(Oklch.INSTANCE), 0.5);
@@ -123,7 +127,7 @@ Every harmony of sRGB (230, 96, 40), with its members on the OkLCh hue circle:
 
 <p align="center"><img src="images/harmonies.png" alt="The nine harmonies of one orange color" /></p>
 
-[Distance metrics](docs/DISTANCE_METRICS.md) lists every metric with its native space, symmetry and source, and [Harmonies](docs/HARMONIES.md) every harmony with its members, source and mapping.
+[Distance metrics](docs/DISTANCE_METRICS.md) lists every metric with its native space, symmetry and source, [Contrast](docs/CONTRAST.md) every contrast method with its formula, range and source, and [Harmonies](docs/HARMONIES.md) every harmony with its members, source and mapping.
 
 ## Validation
 
@@ -145,9 +149,10 @@ ColorValue checked = loose.withMode(ValidationMode.ERROR);
 - [Color spaces](docs/COLOR_SPACES.md): every space with its channels, ranges and sources.
 - [Grayscale methods](docs/GRAYSCALE_METHODS.md): the formula and source of every method.
 - [Distance metrics](docs/DISTANCE_METRICS.md): the native space, symmetry and source of every metric.
+- [Contrast](docs/CONTRAST.md): the formula, range, symmetry and source of every contrast method.
 - [Harmonies](docs/HARMONIES.md): the members and source of every harmony.
-- [Extending](docs/EXTENDING.md): how to create a color space, a grayscale method, a distance metric, a harmony or a mapping mode.
-- [Contributing](CONTRIBUTING.md): how to report bugs, add spaces, methods, metrics or harmonies, and submit pull requests.
+- [Extending](docs/EXTENDING.md): how to create a color space, a grayscale method, a distance metric, a contrast method, a harmony, a mapping mode or a hue interpolation mode.
+- [Contributing](CONTRIBUTING.md): how to report bugs, add spaces, methods, metrics, contrast methods or harmonies, and submit pull requests.
 - [Code style](docs/CODE_STYLE.md): formatting rules and comment conventions.
 - [Architecture](docs/ARCHITECTURE.md): the conversion pipeline, the domain rules and gamut mapping.
 - [Testing](docs/TESTING.md): the unit tests (`./mvnw test`) and the test programs, with their arguments and examples.

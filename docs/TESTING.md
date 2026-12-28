@@ -62,6 +62,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `ChannelLayoutTests` | `Channel` and `ChannelLayout` behave as immutable values with checked roles. |
 | `PolarLabSpaceTests` | `PolarLabSpace` and the `of(LabLike)` factories accept any Lab-like parent. |
 | `OfNullParentTests` | Every parent factory rejects a null parent. |
+| `ContrastTests` | The four built-in contrast methods are symmetric; every method of `ContrastRegistry` is finite on sRGB colors other than black, and symmetric where it says so, and a color against itself gives 1 for WCAG 2.1 and 0 for the others; black and white give 21, 100, positive infinity and 1, and #777777 and #767676 on white give 4.478 and 4.542; a negative Y counts as 0 and a NaN Y gives NaN. |
 | `HueInterpolationTests` | Each hue mode of `lerp` takes the arc of its CSS Color 4 rule for differences of 0, 90, 179, 180, 181, -90, -180 and 270 degrees, and stays in its range; the CSS examples give their midpoints; t 0 and t 1 give the two colors; an achromatic color takes the hue of the other in every cylindrical space and mode, and two give hue 0. |
 | `AchromaticRuleTests` | Achromatic colors get the radial channel's achromatic end and hue 0, and a model without the zero declaration keeps its chroma at white. |
 | `ChannelRoleTests` | Channel roles follow their rules, variants keep them, and the hue and radial queries derive from them; the golden snapshot locks each model's roles. |

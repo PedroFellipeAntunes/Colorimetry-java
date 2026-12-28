@@ -1,6 +1,6 @@
 # Extending Colorimetry
 
-How to create a color space, a grayscale method, a distance metric, a harmony or a mapping mode. [Contributing](../CONTRIBUTING.md) covers the rest of the workflow for a change to the library: where the class goes, registration, the tests to run and pull requests.
+How to create a color space, a grayscale method, a distance metric, a contrast method, a harmony, a mapping mode or a hue interpolation mode. [Contributing](../CONTRIBUTING.md) covers the rest of the workflow for a change to the library: where the class goes, registration, the tests to run and pull requests.
 
 ## Table of contents
 
@@ -12,6 +12,7 @@ How to create a color space, a grayscale method, a distance metric, a harmony or
 - [Implementing ColorSpace directly](#implementing-colorspace-directly)
 - [Creating a grayscale method](#creating-a-grayscale-method)
 - [Creating a distance metric](#creating-a-distance-metric)
+- [Creating a contrast method](#creating-a-contrast-method)
 - [Creating a harmony](#creating-a-harmony)
 - [Creating a mapping mode](#creating-a-mapping-mode)
 - [Creating a hue interpolation mode](#creating-a-hue-interpolation-mode)
@@ -247,6 +248,60 @@ The metric follows these rules:
 - `isSymmetric()` returns the symmetry given to the constructor, and `MetricTests` checks it.
 
 A generic metric, which computes in the colors' own space, passes null as the native space, as `Euclidean` does: `super(null, "Euclidean", true)`. For two colors in different spaces, `ColorValue.distance` then follows the first color's `ValidationMode`: `RESOLVE` converts the other color into the first color's space, `ERROR` throws and `NONE` uses the other color's values as they are. `MetricTests` checks every registered metric, and checks symmetry for the metrics that declare it.
+
+## Creating a contrast method
+
+A contrast method extends `AbstractContrastMethod` (package `colorimetry.contrast`) and is registered. The base converts both colors into CIE XYZ D65 with `ColorConverter.convertRaw`, as a distance metric's base converts into its native space, reads the relative luminance Y of each, and passes the two to `fromLuminance()`:
+
+```java
+import colorimetry.contrast.AbstractContrastMethod;
+
+/**
+ * The difference of relative luminance, |Ya - Yb|, from 0 to 1.
+ */
+public final class MyContrast extends AbstractContrastMethod {
+    public static final MyContrast INSTANCE = new MyContrast();
+
+    private MyContrast() {
+        // The display name and the symmetry; the native space is CIE XYZ D65
+        super("My Contrast", true);
+    }
+
+    @Override
+    protected double fromLuminance(double ya, double yb) {
+        // A real method's formula goes here, on two luminances of 0 or more, 1 at the white
+        return Math.abs(ya - yb);
+    }
+}
+```
+
+The method is registered once, and then compares colors in any spaces:
+
+```java
+import colorimetry.registry.ContrastRegistry;
+import colorimetry.spaces.hue.Hsb;
+import colorimetry.spaces.rgb.Bt709;
+import colorimetry.value.ColorValue;
+
+public final class MyContrastExample {
+    public static void main(String[] args) {
+        ContrastRegistry.INSTANCE.register(MyContrast.INSTANCE);
+
+        ColorValue sky = ColorValue.of(Hsb.INSTANCE, 210, 80, 90);
+        ColorValue sea = ColorValue.of(Bt709.INSTANCE.gamma(), 20, 110, 160);
+        // Prints 0.1051542017916045
+        System.out.println(sky.contrast(sea, MyContrast.INSTANCE));
+    }
+}
+```
+
+The method follows these rules:
+
+- A `public static final INSTANCE` singleton holds the method.
+- The constructor receives the display name and whether the contrast of a and b equals the contrast of b and a. The native space is CIE XYZ D65, whose white has Y = 1.
+- `fromLuminance()` receives the two luminances in the order of the colors, the first being the color `contrast` is called on. The base has already clamped a negative Y to 0 and returned NaN for a NaN Y, so the formula never sees either.
+- A method that needs more than the luminance, or another native space, implements `ContrastMethod` directly, or extends `AbstractColorPairMeasure` (package `colorimetry.measure`) with its own native space and calls `computeInNativeSpace` from `contrast()`.
+- `ContrastTests` checks every registered method: symmetry when `isSymmetric()` is true, finite results on sRGB colors other than black, the contrast of a color with itself, the clamp and NaN.
 
 ## Creating a harmony
 
