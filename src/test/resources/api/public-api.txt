@@ -81,6 +81,28 @@ public final class colorimetry.bridge.ColorAwt
 public final class colorimetry.bridge.ColorHex
   public static colorimetry.value.ColorValue colorimetry.bridge.ColorHex.parse(java.lang.String)
   public static java.lang.String colorimetry.bridge.ColorHex.toHex(colorimetry.value.ColorValue)
+public abstract class colorimetry.contrast.AbstractContrastMethod extends colorimetry.measure.AbstractColorPairMeasure implements colorimetry.contrast.ContrastMethod
+  protected abstract double colorimetry.contrast.AbstractContrastMethod.fromLuminance(double,double)
+  protected colorimetry.contrast.AbstractContrastMethod(java.lang.String,boolean)
+  public final double colorimetry.contrast.AbstractContrastMethod.compute(double[],double[])
+  public final double colorimetry.contrast.AbstractContrastMethod.contrast(colorimetry.ColorSpace,double[],colorimetry.ColorSpace,double[])
+public abstract interface colorimetry.contrast.ContrastMethod
+  public abstract boolean colorimetry.contrast.ContrastMethod.isSymmetric()
+  public abstract colorimetry.ColorSpace colorimetry.contrast.ContrastMethod.nativeSpace()
+  public abstract double colorimetry.contrast.ContrastMethod.contrast(colorimetry.ColorSpace,double[],colorimetry.ColorSpace,double[])
+  public abstract java.lang.String colorimetry.contrast.ContrastMethod.displayName()
+public final class colorimetry.contrast.Lstar extends colorimetry.contrast.AbstractContrastMethod
+  protected double colorimetry.contrast.Lstar.fromLuminance(double,double)
+  public static final colorimetry.contrast.Lstar colorimetry.contrast.Lstar.INSTANCE
+public final class colorimetry.contrast.Michelson extends colorimetry.contrast.AbstractContrastMethod
+  protected double colorimetry.contrast.Michelson.fromLuminance(double,double)
+  public static final colorimetry.contrast.Michelson colorimetry.contrast.Michelson.INSTANCE
+public final class colorimetry.contrast.Wcag21 extends colorimetry.contrast.AbstractContrastMethod
+  protected double colorimetry.contrast.Wcag21.fromLuminance(double,double)
+  public static final colorimetry.contrast.Wcag21 colorimetry.contrast.Wcag21.INSTANCE
+public final class colorimetry.contrast.Weber extends colorimetry.contrast.AbstractContrastMethod
+  protected double colorimetry.contrast.Weber.fromLuminance(double,double)
+  public static final colorimetry.contrast.Weber colorimetry.contrast.Weber.INSTANCE
 public final class colorimetry.engine.ColorConverter
   public static double[] colorimetry.engine.ColorConverter.convert(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
   public static double[] colorimetry.engine.ColorConverter.convertIfInGamut(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
@@ -271,6 +293,8 @@ public final class colorimetry.metric.SquaredEuclidean extends colorimetry.metri
   public static final colorimetry.metric.SquaredEuclidean colorimetry.metric.SquaredEuclidean.INSTANCE
 public final class colorimetry.registry.ColorSpaceRegistry
   public static final colorimetry.registry.Registry<colorimetry.ColorSpace> colorimetry.registry.ColorSpaceRegistry.INSTANCE
+public final class colorimetry.registry.ContrastRegistry
+  public static final colorimetry.registry.Registry<colorimetry.contrast.ContrastMethod> colorimetry.registry.ContrastRegistry.INSTANCE
 public final class colorimetry.registry.GrayscaleRegistry
   public static final colorimetry.registry.Registry<colorimetry.Grayscale> colorimetry.registry.GrayscaleRegistry.INSTANCE
 public final class colorimetry.registry.HarmonyRegistry
@@ -594,6 +618,7 @@ public final class colorimetry.value.ColorValue
   public colorimetry.value.ColorValue colorimetry.value.ColorValue.toGrayscale(colorimetry.Grayscale)
   public colorimetry.value.ColorValue colorimetry.value.ColorValue.withMode(colorimetry.ValidationMode)
   public double colorimetry.value.ColorValue.alpha()
+  public double colorimetry.value.ColorValue.contrast(colorimetry.value.ColorValue,colorimetry.contrast.ContrastMethod)
   public double colorimetry.value.ColorValue.distance(colorimetry.value.ColorValue,colorimetry.DistanceMetric)
   public double colorimetry.value.ColorValue.get(int)
   public double colorimetry.value.ColorValue.getNormalized(int)

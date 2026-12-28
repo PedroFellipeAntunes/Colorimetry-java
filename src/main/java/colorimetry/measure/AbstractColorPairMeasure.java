@@ -4,8 +4,9 @@ import colorimetry.ColorSpace;
 import colorimetry.engine.ColorConverter;
 
 /**
- * Base of a measure of a pair of colors computed in a native space, such as
- * the distance metrics (AbstractDistanceMetric).
+ * Base of a measure of a pair of colors computed in a native space: the
+ * distance metrics (AbstractDistanceMetric) and the contrast methods
+ * (AbstractContrastMethod).
  * It holds the native space, the display name and the symmetry, so a
  * subclass writes only {@link #compute}. Both colors are converted into the
  * native space before the formula with

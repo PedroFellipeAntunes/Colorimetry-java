@@ -7,6 +7,7 @@ import colorimetry.Harmony;
 import colorimetry.HueInterpolation;
 import colorimetry.MappingMode;
 import colorimetry.ValidationMode;
+import colorimetry.contrast.ContrastMethod;
 import colorimetry.engine.ColorConverter;
 import colorimetry.interpolation.Shorter;
 import colorimetry.mapping.HuePreserving;
@@ -522,6 +523,22 @@ public final class ColorValue {
         double[] otherRaw = resolveOther(other);
 
         return metric.compute(raw, otherRaw);
+    }
+
+    /**
+     * Computes the contrast between this color and another with the given
+     * method. Both colors are converted into the method's native space
+     * ({@link ContrastMethod#nativeSpace()}), each from its own space, as a
+     * distance metric with a native space does, so colors of different
+     * spaces and validation modes compare without resolving one into the
+     * other. For a method that is not symmetric, this color is the first.
+     *
+     * @param other color to compare against
+     * @param method contrast method to use
+     * @return the contrast; NaN if either color has a NaN channel
+     */
+    public double contrast(ColorValue other, ContrastMethod method) {
+        return method.contrast(space, raw, other.space, other.raw);
     }
 
     /**
