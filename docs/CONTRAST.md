@@ -10,6 +10,10 @@ A contrast method has a native space, as a color-difference metric does. It conv
 
 A method declares whether the contrast of a and b equals the contrast of b and a (`isSymmetric()`). Every method below is symmetric.
 
+Seven pairs of sRGB colors, each shown as text on a background, with the value of every method. Black on white gives 21 in WCAG 2.1, while sRGB red on green (0, 148, 0), whose luminances are 0.2126 and 0.2118, gives 1.003: the methods compare luminance only, not hue.
+
+<p align="center"><img src="../images/contrast.png" alt="Seven color pairs as text on a background, with their WCAG 2.1, L* Difference, Weber and Michelson contrast" /></p>
+
 ## Table of contents
 
 - [Methods](#methods)
