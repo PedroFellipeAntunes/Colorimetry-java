@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * has no jump in the region around its epsilon threshold.
  */
 class ReferenceTests {
-    // CIE 15:2004 exact constant of L*: kappa (29/3)^3
+    // CIE 015:2018 exact constant of L*: kappa (29/3)^3
     private static final double CIE_KAPPA = 24389.0 / 27.0;
 
     private static final ColorValue RED = ColorValue.of(Bt709.INSTANCE.gamma(), 255, 0, 0);

@@ -1,6 +1,6 @@
 # Colorimetry
 
-<p align="center"><img src="/images/logo.jpg" alt="Colorimetry Logo" /></p>
+<p align="center"><img src="images/logo.jpg" alt="Colorimetry Logo" /></p>
 
 <p align="center"><a href="https://jitpack.io/#PedroFellipeAntunes/Colorimetry-java"><img src="https://jitpack.io/v/PedroFellipeAntunes/Colorimetry-java.svg" alt="JitPack" /></a></p>
 
@@ -8,7 +8,7 @@ Colorimetry is a Java library that converts a color from any of its color spaces
 
 The sRGB gamut drawn in every space of the library ([Color spaces](docs/COLOR_SPACES.md) explains how each is drawn):
 
-<p align="center"><img src="images/gamut.jpg" alt="The sRGB gamut in each of the 62 color spaces" /></p>
+<p align="center"><img src="images/gamut.jpg" alt="The sRGB gamut in each of the 62 registered color spaces" /></p>
 
 ## Installation
 
@@ -67,7 +67,7 @@ double alpha = semi.alpha(); // 0.5
 
 // Hex output works from any space; parsing always gives sRGB
 String hex = ColorHex.toHex(sky); // "#2E8AE6"
-ColorValue fromHex = ColorHex.parse("#FF6600"); // always sRGB
+ColorValue fromHex = ColorHex.parse("#FF6600"); // always sRGB; null for text it cannot read
 
 // java.awt.Color bridge
 java.awt.Color awt = ColorAwt.toAWT(sky);
@@ -145,9 +145,9 @@ ColorValue middle = sky.to(Oklch.INSTANCE).lerp(sea.to(Oklch.INSTANCE), 0.5);
 ColorValue around = sky.to(Oklch.INSTANCE).lerp(sea.to(Oklch.INSTANCE), 0.5, Longer.INSTANCE);
 ```
 
-The same two colors interpolated with `lerp` in seven spaces:
+Blue, sRGB (0, 60, 255), to yellow, sRGB (255, 220, 0), interpolated with `lerp` in seven spaces. In CIE LCh and OkLCh most intermediate colors lie outside sRGB (879 and 812 of 1,001 samples), so they are mapped into sRGB to be drawn: the break in CIE LCh and the bend in OkLCh are those mapped colors.
 
-<p align="center"><img src="images/interpolation.png" alt="Blue to yellow interpolated in sRGB, BT.709 Linear, HSB, CIE Lab, CIE LCh, Oklab and OkLCh" /></p>
+<p align="center"><img src="images/interpolation.png" alt="Blue, sRGB (0, 60, 255), to yellow, sRGB (255, 220, 0), interpolated in sRGB, BT.709 Linear, HSB, CIE Lab, CIE LCh, Oklab and OkLCh" /></p>
 
 ### Harmonies
 
@@ -178,6 +178,8 @@ ColorValue strict = ColorValue.of(ValidationMode.ERROR, Hsb.INSTANCE, 210, 80, 9
 ColorValue loose = ColorValue.of(ValidationMode.NONE, Hsb.INSTANCE, 210, 80, 90);
 // Conversions, lerp, grayscale and harmonies keep the mode; withMode revalidates with another one
 ColorValue checked = loose.withMode(ValidationMode.ERROR);
+// Hex parsing with a mode: NONE returns null for text it cannot read, RESOLVE and ERROR throw
+ColorValue parsed = ColorHex.parse(ValidationMode.ERROR, "#FF6600");
 ```
 
 ## Documentation

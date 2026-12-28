@@ -111,7 +111,7 @@ The build requires Java 11 or later. The Maven Wrapper (`mvnw`, `mvnw.cmd`) down
 
 ## Further reading
 
-- [Extending](docs/EXTENDING.md): how to create a color space, a grayscale method or a distance metric.
+- [Extending](docs/EXTENDING.md): how to create a color space, a grayscale method, a distance metric, a contrast method, a harmony, a mapping mode or a hue interpolation mode, one section each.
 - [Code style](docs/CODE_STYLE.md): formatting rules, section headers and comment conventions.
 - [Architecture](docs/ARCHITECTURE.md): the conversion pipeline, gamut mapping and the internal design.
 - [Testing](docs/TESTING.md): every test program, what it does and how to run it.

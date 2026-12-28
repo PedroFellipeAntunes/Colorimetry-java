@@ -13,7 +13,9 @@ A `ColorValue` stores a color in the native units of its space. HSB stores the h
 
 Every 8-bit sRGB color, 16,777,216 of them, converted to each space without gamut mapping and drawn on its normalized channels, with a hue space in polar form. Each space is seen along the axis that shows its shape best. HPLuv's saturation exceeds 100 for most sRGB colors, so it is scaled by its 99.9th percentile over sRGB instead. CMYK has four channels, so K is drawn along the gray diagonal of C, M and Y.
 
-<p align="center"><img src="../images/gamut.jpg" alt="The sRGB gamut in each of the 62 color spaces" /></p>
+The image shows the 62 registered spaces, those in `ColorSpaceRegistry`. The root, CIE XYZ E, is not registered, so it is neither counted nor drawn.
+
+<p align="center"><img src="../images/gamut.jpg" alt="The sRGB gamut in each of the 62 registered color spaces" /></p>
 
 Usage:
 
@@ -130,7 +132,8 @@ A space's display name is the form its defining source prints. Lookups by name a
 | Display name follows | Spaces |
 |----------------------|--------|
 | the form the source prints | Oklab, OkLCh, Okhsl, Okhsv, Jzazbz, CIECAM02, CAM16-UCS, Adobe RGB (1998), ROMM RGB, EBU Tech. 3213, HWB |
-| the library, because no checked source names the space | CIE Lab, CIE Luv, CIE LCh and CIE LCHuv (CIE 015), MSH (Moreland 2009), HSB (Smith 1978 calls it HSV), HSL (Joblove and Greenberg 1978), CAM02-UCS (Luo et al. 2006), Display P3 (Apple) |
+| the name the source gives, in the library's spelling | CIE Lab and CIE Luv (CIE 015:2018 names them the CIELAB and CIELUV colour spaces) |
+| the library, because no checked source names the space | CIE LCh and CIE LCHuv (CIE 015:2018), MSH (Moreland 2009), HSB (Smith 1978 calls it HSV), HSL (Joblove and Greenberg 1978), CAM02-UCS (Luo et al. 2006), Display P3 (Apple) |
 | the library, because the source gives no name | JzCzHz (Safdar 2017 gives no name to the polar form), DCI-P3 (RP 431-2 does not use the name) |
 | the library, which defines the model | the [library-defined models](#library-defined-models) |
 
@@ -140,7 +143,7 @@ Class names do not follow the display names: `Oklab`, `OkHsl`, `JzAzBz`, `Cam02`
 
 ## Configurable parents
 
-Many spaces accept different parents through a static `of()` factory. The same model can then sit on other RGB primaries, XYZ illuminants or Lab definitions:
+Many spaces accept different parents through a static `of()` factory. The same model can then sit on other RGB primaries, XYZ illuminants or Lab definitions. This section covers using them; [Configurable parents](EXTENDING.md#configurable-parents) in Extending covers creating one:
 
 ```java
 import colorimetry.ColorSpace;
@@ -231,7 +234,7 @@ Each RGB space provides a linear-light variant (`INSTANCE`) and a gamma-encoded 
 
 </div>
 
-BT.601 Linear and Gamma give the same results as SMPTE C Linear and Gamma, with the same primaries, white, curve and luma. "sRGB" is the BT.709 primaries with the sRGB curve, and it is the space of `ColorHex` and `ColorAwt`. The BT.709 OETF is the curve of BT.601, BT.2020 and SMPTE C Gamma.
+BT.601 Linear and Gamma give the same results as SMPTE C Linear and Gamma, with the same primaries, white, curve and luma. "sRGB" is the BT.709 primaries with the sRGB curve, and it is the space of `ColorHex` and `ColorAwt`. `ColorHex.parse` reads #RGB, #RGBA, #RRGGBB and #RRGGBBAA into it; `ColorHex.parse(mode, hex)` gives the color that mode, and for text it cannot read returns null in NONE and throws in RESOLVE and ERROR. The BT.709 OETF is the curve of BT.601, BT.2020 and SMPTE C Gamma.
 
 ## Subtractive and artistic
 
@@ -240,7 +243,7 @@ BT.601 Linear and Gamma give the same results as SMPTE C Linear and Gamma, with 
 | Name | Channels | Bounded | Source |
 |------|----------|---------|--------|
 | CMY | C, M, Y [0, 100] | Yes | Library-defined: C = 100 (1 - R), M = 100 (1 - G), Y = 100 (1 - B) on unit RGB |
-| CMYK | C, M, Y, K [0, 100] | Yes | Library-defined: K = min(C, M, Y), each of C, M, Y becomes (X - K) / (1 - K) |
+| CMYK | C, M, Y, K [0, 100] | Yes | Library-defined, with C, M, Y and K normalized to [0, 1]: K = min(C, M, Y), each of C, M, Y becomes (X - K) / (1 - K) |
 | RYB | R, Y, B [0, 255] | Yes | Gossett and Chen, Paint Inspired Color Mixing and Compositing for Visualization, IEEE InfoVis 2004, p. 2 |
 
 </div>
@@ -285,7 +288,7 @@ The box of HCB, HCL, HSI and HSP is larger than their parent's gamut: a value in
 | HCL | 49.89% |
 | HSP | 22.36% |
 
-`ERROR` rejects such a value and `RESOLVE` brings it into the gamut at the same hue: HCB (127.25, 7.47, 6.08), which is sRGB (-3.54, 15.50, -1.24), resolves to (127.25, 6.08, 6.08). HSB, HSL, HCY and HWB declare their box within the parent's box, so their validation is the box check. See [Gamut of a space](ARCHITECTURE.md#gamut-of-a-space).
+`ERROR` rejects such a value and `RESOLVE` brings it into the gamut at the same hue; [Gamut of a space](ARCHITECTURE.md#gamut-of-a-space) works through an HCB example. HSB, HSL, HCY and HWB declare their box within the parent's box, so their validation is the box check.
 
 ## CIE perceptual
 

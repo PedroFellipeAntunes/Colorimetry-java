@@ -108,7 +108,7 @@ A `ChannelLayout` is one `Channel` per channel. Each channel has a range, a role
 
 ## Configurable parents
 
-A space with a configurable parent uses the constructor that also takes the default parent and the accepted parent type: `RgbLike.class`, `XyzLike.class` or `LabLike.class` (see [Configurable parents](COLOR_SPACES.md#configurable-parents)). That constructor names the space with `ColorSpace.nameWithParent` and rejects a null parent, or one of the wrong type, with `IllegalArgumentException`. The space adds a static `of(parent)` factory, which the constructor reduces to one line.
+A space with a configurable parent uses the constructor that also takes the default parent and the accepted parent type: `RgbLike.class`, `XyzLike.class` or `LabLike.class`. That constructor names the space with `ColorSpace.nameWithParent` and rejects a null parent, or one of the wrong type, with `IllegalArgumentException`. The space adds a static `of(parent)` factory, which the constructor reduces to one line.
 
 `parentToUnit(parentRaw)` maps the parent's values to `[0, 1]` by each parent channel's range, and `unitToParent(unit)` maps them back. They serve models defined on unit values.
 
@@ -118,9 +118,9 @@ An RGB space that implements `RgbLike` follows these rules:
 - The class goes in `colorimetry.spaces.rgb`.
 - A display RGB space extends the package-private `RgbConversionSpace` with the layout `DisplayRgb.LAYOUT`. The linear variant passes `DisplayRgb.linear(primaries, parent)`, which derives the RGB-to-XYZ matrix from the primaries and the parent's white with `RgbPrimaryMatrix` and its inverse with `ColorMath.invert`. Matrix literals are never pasted. The encoded variant passes `DisplayRgb.encoded(curve)`, with a `TransferCurve` for the gamma curve. `Bt709` shows both.
 - A scene-linear space, unbounded with no transfer curve, extends `SceneLinearRgbSpace` with its name, parent and primaries, as `AcesCg` does.
-- `lumaCoefficients()` reads the Y row of the matrix through the linear variant's conversion. A space whose standard publishes luma weights overrides it with those weights.
+- A space whose standard publishes luma weights overrides `lumaCoefficients()` with those weights.
 
-Models defined on display values (hue spaces, CMY) take the gamma variant as their default parent. A `LabLike` space declares `chromaExtent()` and `magnitudeExtent()`.
+Models defined on display values (hue spaces, CMY) take the gamma variant as their default parent. A `LabLike` space declares `chromaExtent()` and `magnitudeExtent()`. What each method of the parent types returns, and how a space on another parent is named, is in [Configurable parents](COLOR_SPACES.md#configurable-parents).
 
 ## Polar forms of a Lab-like space
 
@@ -244,7 +244,7 @@ The metric follows these rules:
 - A `public static final INSTANCE` singleton holds the metric.
 - The constructor receives the native space, the space where the formula is defined, such as `CieLab.INSTANCE` or `Oklab.INSTANCE`, the display name, and whether the distance from a to b equals the distance from b to a.
 - `compute()` receives two arrays of raw values in the native space and must not modify them. When the metric is not symmetric, the first array is the reference and the second the sample.
-- `AbstractDistanceMetric.distance` converts each color into the native space with `ColorConverter.convertRaw`. The converted values are never returned, so they are not mapped into a gamut or clamped: two colors above white keep their different lightness.
+- `AbstractDistanceMetric.distance` converts each color into the native space with `ColorConverter.convertRaw`. The converted values are used only inside the metric, so they are not mapped into a gamut and no bounded channel is clamped: two colors above white keep their different lightness.
 - `isSymmetric()` returns the symmetry given to the constructor, and `MetricTests` checks it.
 
 A generic metric, which computes in the colors' own space, passes null as the native space, as `Euclidean` does: `super(null, "Euclidean", true)`. For two colors in different spaces, `ColorValue.distance` then follows the first color's `ValidationMode`: `RESOLVE` converts the other color into the first color's space, `ERROR` throws and `NONE` uses the other color's values as they are. `MetricTests` checks every registered metric, and checks symmetry for the metrics that declare it.

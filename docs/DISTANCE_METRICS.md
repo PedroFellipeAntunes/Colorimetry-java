@@ -10,7 +10,7 @@ A color-difference formula has a native space, the space it is defined in. It co
 
 A metric declares whether the distance from a to b equals the distance from b to a (`isSymmetric()`). A metric that is not symmetric weights the difference by the first color, the reference, against which the second, the sample, is compared: `reference.distance(sample, metric)`.
 
-The colors at an equal distance from seven centers in the CIE Lab a\*-b\* plane at L\* 65, for eight metrics. Each metric's distance is set so that its contours average a CIE76 radius of 12, so their shapes and sizes can be compared.
+The colors at an equal distance from seven centers in the CIE Lab a\*-b\* plane at L\* 65, for eight metrics. Each metric's distance is set so that its contours average a CIE76 radius of 12, so their shapes and sizes can be compared. Euclidean computes on the CIE Lab values here, which makes it CIE76. On a plane of constant L\*, ΔL\* is 0, so HyAB, \|ΔL\*\| + √(Δa\*² + Δb\*²), equals CIE76: that is why the Euclidean and HyAB panels match.
 
 <p align="center"><img src="../images/distance.png" alt="Contours of equal distance around seven colors for eight metrics" /></p>
 
@@ -41,18 +41,18 @@ double euclidean = orange.to(Oklab.INSTANCE).distance(sky.to(Oklab.INSTANCE), Eu
 
 ## Color differences
 
-Each converts both colors into its native space before the formula, with `ColorConverter.convertRaw`. The converted values are never returned, so they are the true values: no gamut mapping, and no clamp of a bounded channel such as CIE Lab's L\* or ICtCp's I. Two colors above white, such as ACEScg (2, 2, 2) and (3, 3, 3), keep their different L\* (130.15 and 151.30) and their distance.
+Each converts both colors into its native space before the formula, with `ColorConverter.convertRaw`. The converted values are used only inside the metric, so they are not mapped into a gamut and no bounded channel, such as CIE Lab's L\* or ICtCp's I, is clamped. Two colors above white, such as ACEScg (2, 2, 2) and (3, 3, 3), keep their different L\* (130.15 and 151.30) and their distance.
 
 <div align="center">
 
 | Name | Native space | Symmetric | Formula | Source |
 |------|--------------|-----------|---------|--------|
-| CIEDE2000 | CIE Lab (D50) | Yes | ΔL', ΔC' and ΔH' weighted by SL, SC, SH and the rotation term RT, kL = kC = kH = 1 | Sharma, Wu and Dalal, Color Research and Application 30(1), 2005 |
-| CIE94 (graphic arts) | CIE Lab (D50) | No | √((ΔL / kL)² + (ΔC / SC)² + (ΔH / SH)²), SC = 1 + K1 C1, SH = 1 + K2 C1, kL = 1, K1 = 0.045, K2 = 0.015 | CIE 116-1995, as given by Lindbloom |
-| CIE94 (textiles) | CIE Lab (D50) | No | As CIE94 (graphic arts), with kL = 2, K1 = 0.048, K2 = 0.014 | CIE 116-1995, as given by Lindbloom |
-| CMC(2:1) | CIE Lab (D50) | No | √((ΔL / (l SL))² + (ΔC / (c SC))² + (ΔH / SH)²), l = 2, c = 1 | Clarke, McDonald and Rigg, 1984, as given by Lindbloom |
-| CMC(1:1) | CIE Lab (D50) | No | As CMC(2:1), with l = 1 | Clarke, McDonald and Rigg, 1984, as given by Lindbloom |
-| HyAB | CIE Lab (D50) | Yes | \|ΔL\*\| + √(Δa\*² + Δb\*²) | Abasi, Amani Tehran and Fairchild, Color Research and Application 45(2), 2020, as transcribed by colour-science |
+| CIEDE2000 | CIE Lab | Yes | ΔL', ΔC' and ΔH' weighted by SL, SC, SH and the rotation term RT, kL = kC = kH = 1 | Sharma, Wu and Dalal, Color Research and Application 30(1), 2005 |
+| CIE94 (graphic arts) | CIE Lab | No | √((ΔL / kL)² + (ΔC / SC)² + (ΔH / SH)²), SC = 1 + K1 C1, SH = 1 + K2 C1, kL = 1, K1 = 0.045, K2 = 0.015 | CIE 116-1995, as given by Lindbloom |
+| CIE94 (textiles) | CIE Lab | No | As CIE94 (graphic arts), with kL = 2, K1 = 0.048, K2 = 0.014 | CIE 116-1995, as given by Lindbloom |
+| CMC(2:1) | CIE Lab | No | √((ΔL / (l SL))² + (ΔC / (c SC))² + (ΔH / SH)²), l = 2, c = 1 | Clarke, McDonald and Rigg, 1984, as given by Lindbloom |
+| CMC(1:1) | CIE Lab | No | As CMC(2:1), with l = 1 | Clarke, McDonald and Rigg, 1984, as given by Lindbloom |
+| HyAB | CIE Lab | Yes | \|ΔL\*\| + √(Δa\*² + Δb\*²) | Abasi, Amani Tehran and Fairchild, Color Research and Application 45(2), 2020, as transcribed by colour-science |
 | ΔEOK | Oklab | Yes | √(ΔL² + Δa² + Δb²), L from 0 to 1 | CSS Color Module Level 4, section 20.3 |
 | ΔEz | Jzazbz | Yes | √(ΔJz² + ΔCz² + ΔHz²), ΔHz = 2 √(Cz1 Cz2) sin(Δhz / 2) | Safdar, Cui, Kim and Luo, Optics Express 25(13), 2017, equation (15) |
 | ΔEITP | ICtCp | Yes | 720 √(ΔI² + ΔT² + ΔP²), T = 0.5 CT, P = CP | ITU-R BT.2124-0 (2019), Annex 1, section 2 |

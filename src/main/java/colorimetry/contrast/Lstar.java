@@ -7,7 +7,7 @@ import colorimetry.spaces.cie.CieLab;
  * and white. Material Design's HCT tone is L*, and its contrast rules
  * use this difference.
  *
- * Source: CIE 15:2004, "Colorimetry", 3rd edition: L* of the relative
+ * Source: CIE 015:2018, "Colorimetry, 4th Edition": L* of the relative
  *         luminance, with the white at Y = 1
  *         ({@link CieLab#lightnessOf(double)}, as CIE Lab's L*).
  *
