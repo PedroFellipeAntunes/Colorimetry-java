@@ -197,6 +197,7 @@ Helpers of one package live in it and are package-private:
 | `RgbConversionSpace`, `RgbConversion`, `PrimariesConversion`, `TransferCurveConversion` | `spaces.rgb` | Base of the RGB spaces, and their conversion to the parent: through the primaries matrix (linear variant) or a transfer curve (encoded variant). |
 | `DisplayRgb`, `SceneLinearRgbSpace` | `spaces.rgb` | What the display RGB spaces share (range [0, 255], bounded, both conversions), and the base of the scene-linear spaces (ACES 2065-1, ACEScg, DaVinci Wide Gamut). |
 | `RgbPrimaryMatrix`, `TransferCurve` | `spaces.rgb` | The RGB-to-XYZ matrix from primaries and white (SMPTE RP 177), and the transfer curves. |
+| `RybCube`, `RybPolynomial` | `spaces.rgb` | The RYB cube of Gossett and Chen on the unit scale, its trilinear map to RGB and the inverse `Ryb` uses; and the polynomials in one variable of that inverse, with their real roots. |
 | `RgbHueModel`, `HueModelLayout`, `Hexcone` | `spaces.hue` | Base and layouts of the hue models on RGB, and the hexcone geometry. |
 | `LuvChromaBoundSpace` | `spaces.hue` | Base of HSLuv and HPLuv: chroma as a percentage of a bound from the sRGB gamut. |
 | `CieLightnessConstants` | `spaces.cie` | The exact constants of the L\* function. |
