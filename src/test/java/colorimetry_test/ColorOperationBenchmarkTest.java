@@ -104,6 +104,15 @@ public final class ColorOperationBenchmarkTest {
         cases.put("lerp Oklab", i -> oklab[i & MASK].lerp(oklab[(i + 1) & MASK], 0.5).get(0));
         cases.put("lerp OkLch (shortest hue arc)", i -> oklch[i & MASK].lerp(oklch[(i + 1) & MASK], 0.5).get(0));
 
+        // Grays with the lightness of the samples, each interpolated to a chromatic sample
+        ColorValue[] grays = new ColorValue[oklch.length];
+
+        for (int k = 0; k < grays.length; k++) {
+            grays[k] = ColorValue.of(Oklch.INSTANCE, oklch[k].get(0), 0.0, 0.0);
+        }
+
+        cases.put("lerp OkLch (gray to chromatic)", i -> grays[i & MASK].lerp(oklch[(i + 1) & MASK], 0.5).get(0));
+
         return cases;
     }
 }
