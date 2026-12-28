@@ -247,24 +247,6 @@ public final class GoldenConversionSnapshot {
     }
 
     /**
-     * Registered spaces that declare an accepted parent type but have no
-     * public static factory taking it.
-     *
-     * @return spaces skipped by {@link #variants()}
-     */
-    public static List<ColorSpace> spacesWithoutParentFactory() {
-        List<ColorSpace> spaces = new ArrayList<>();
-
-        for (ColorSpace space : ColorSpaceRegistry.INSTANCE.getEntries()) {
-            if (space.acceptedParentType() != null && parentFactory(space) == null) {
-                spaces.add(space);
-            }
-        }
-
-        return spaces;
-    }
-
-    /**
      * Public metadata of a space as text, one entry per line. Doubles are
      * written as their bits; readable adds the decimal value.
      *

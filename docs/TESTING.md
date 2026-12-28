@@ -355,7 +355,7 @@ Graph algorithms over the tree of spaces for `ConversionBenchmarkTest`. Provides
 
 ### ColorTestUtil
 
-Name matching (relevance-sorted `filterSpaces`, `filterMethods`), safe pixel conversion (`toPixel`, `toGrayscalePixel`), value checks (`allFinite`), and reporting (`printResult`).
+Name matching (relevance-sorted `filterSpaces`, `filterMethods`), safe pixel conversion (`toGrayscalePixel`), value checks (`allFinite`), and reporting (`printResult`).
 
 ### BatchRunner
 

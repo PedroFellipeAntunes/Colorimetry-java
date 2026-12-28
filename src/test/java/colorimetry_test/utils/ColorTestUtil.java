@@ -137,25 +137,6 @@ public final class ColorTestUtil {
     // ===== SAFE PIXEL CONVERSION =====
 
     /**
-     * Converts a ColorValue to an ARGB pixel via ColorAwt.toAWT.
-     * Returns magenta on error and logs the failure.
-     *
-     * @param color source color
-     * @param log error log
-     * @param context description of the pixel
-     * @return ARGB packed int
-     */
-    public static int toPixel(ColorValue color, ErrorLog log, String context) {
-        try {
-            return ColorAwt.toAWT(color).getRGB();
-        } catch (Exception e) {
-            log.log(context, e);
-
-            return ERROR_PIXEL;
-        }
-    }
-
-    /**
      * Applies a grayscale method to a ColorValue and returns the ARGB pixel.
      * Returns magenta on error and logs the failure.
      *

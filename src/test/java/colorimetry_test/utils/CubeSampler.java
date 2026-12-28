@@ -52,24 +52,6 @@ public final class CubeSampler {
     }
 
     /**
-     * Samples per channel.
-     *
-     * @return number of distinct values per channel
-     */
-    public int perChannel() {
-        return nPerCh;
-    }
-
-    /**
-     * Step size.
-     *
-     * @return interval between samples
-     */
-    public int step() {
-        return step;
-    }
-
-    /**
      * Converts a flat index to integer RGB values [0, maxVal].
      *
      * @param idx flat index in [0, total)
