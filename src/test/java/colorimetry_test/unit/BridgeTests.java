@@ -34,6 +34,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * whitespace ignored; and the output is always a valid hex string or AWT
  * color, whatever the alpha.
  *
+ * parse with a validation mode reads the same text and gives a color that
+ * carries the mode; for unreadable text and null, NONE returns null while
+ * RESOLVE and ERROR throw.
+ *
  * toHex gives the same text as String.format with the v3.0.1 formats, for
  * every byte value in each position and a fixed-seed random set, under the
  * original default locale and under tr-TR, ar-SA, th-TH (Thai digits) and
@@ -138,6 +142,42 @@ class BridgeTests {
     @Test
     void parseReadsAlpha() {
         assertEquals(128.0 / 255.0, ColorHex.parse("#FF660080").alpha(), 1e-12);
+    }
+
+    @Test
+    void parseNoneReturnsNullForUnreadableText() {
+        ColorValue color = ColorHex.parse(ValidationMode.NONE, " #f60 ");
+
+        assertEquals(ValidationMode.NONE, color.mode());
+        assertArrayEquals(new double[] {255, 102, 0}, color.get(), 0.0);
+        assertNull(ColorHex.parse(ValidationMode.NONE, "#GG6600"));
+        assertNull(ColorHex.parse(ValidationMode.NONE, null));
+    }
+
+    @Test
+    void parseResolveThrowsForUnreadableText() {
+        ColorValue color = ColorHex.parse(ValidationMode.RESOLVE, " #f60 ");
+
+        assertEquals(ValidationMode.RESOLVE, color.mode());
+        assertArrayEquals(new double[] {255, 102, 0}, color.get(), 0.0);
+        assertThrows(IllegalArgumentException.class, () -> ColorHex.parse(ValidationMode.RESOLVE, "#GG6600"));
+        assertThrows(IllegalArgumentException.class, () -> ColorHex.parse(ValidationMode.RESOLVE, null));
+    }
+
+    @Test
+    void parseErrorThrowsForUnreadableText() {
+        ColorValue color = ColorHex.parse(ValidationMode.ERROR, "FF660080");
+
+        assertEquals(ValidationMode.ERROR, color.mode());
+        assertArrayEquals(new double[] {255, 102, 0}, color.get(), 0.0);
+        assertEquals(128.0 / 255.0, color.alpha(), 1e-12);
+        assertThrows(IllegalArgumentException.class, () -> ColorHex.parse(ValidationMode.ERROR, "#GG6600"));
+        assertThrows(IllegalArgumentException.class, () -> ColorHex.parse(ValidationMode.ERROR, null));
+    }
+
+    @Test
+    void parseRequiresAMode() {
+        assertThrows(IllegalArgumentException.class, () -> ColorHex.parse(null, "#FF6600"));
     }
 
     @ParameterizedTest(name = "alpha = {0}")

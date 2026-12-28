@@ -48,12 +48,56 @@ public final class ColorHex {
      * stands for itself doubled ("#123" is "#112233"), as CSS Color Module
      * Level 4, section 5.2 (The RGB Hexadecimal Notations), defines them.
      * The '#' is optional, hex digits are read in either case, and
-     * surrounding whitespace is ignored. Anything else returns null.
+     * surrounding whitespace is ignored. Anything else, and null, returns
+     * null. The result has mode NONE.
      *
      * @param hex hex string, may be null
      * @return new ColorValue in sRGB with alpha, or null if parsing fails
      */
     public static ColorValue parse(String hex) {
+        return read(ValidationMode.NONE, hex);
+    }
+
+    /**
+     * Parses a hex string into a ColorValue in sRGB that carries the given
+     * mode, as {@link ColorValue#of(ValidationMode, ColorSpace, double...)}
+     * does. The text accepted is the same as {@link #parse(String)}'s, in
+     * every mode. Text that cannot be read, and null, is handled with the
+     * mode:
+     * <ul>
+     * <li>NONE returns null.</li>
+     * <li>RESOLVE throws, since there is nothing to correct.</li>
+     * <li>ERROR throws.</li>
+     * </ul>
+     *
+     * @param mode validation mode of the result
+     * @param hex hex string, may be null
+     * @return new ColorValue in sRGB with alpha and the given mode; null in
+     *         NONE mode if parsing fails
+     * @throws IllegalArgumentException if mode is null, or in RESOLVE or
+     *         ERROR mode if hex is null or cannot be read
+     */
+    public static ColorValue parse(ValidationMode mode, String hex) {
+        if (mode == null) {
+            throw new IllegalArgumentException("A validation mode is required");
+        }
+
+        ColorValue color = read(mode, hex);
+
+        if (color == null && mode != ValidationMode.NONE) {
+            throw new IllegalArgumentException(hex == null ? "A hex string is required" : "Not a hex color: \"" + hex + "\"");
+        }
+
+        return color;
+    }
+
+    /**
+     * @param mode validation mode of the result
+     * @param hex hex string, may be null
+     * @return new ColorValue in sRGB with the given mode, or null if hex is
+     *         null or cannot be read
+     */
+    private static ColorValue read(ValidationMode mode, String hex) {
         if (hex == null) {
             return null;
         }
@@ -99,10 +143,10 @@ public final class ColorHex {
 
             double a = alpha / 255.0 * ColorValue.ALPHA_MAX;
 
-            return ColorValue.of(Bt709.INSTANCE.gamma(), new double[] {r, g, b}, a);
+            return ColorValue.of(mode, Bt709.INSTANCE.gamma(), new double[] {r, g, b}, a);
         }
 
-        return ColorValue.of(Bt709.INSTANCE.gamma(), r, g, b);
+        return ColorValue.of(mode, Bt709.INSTANCE.gamma(), r, g, b);
     }
 
     /**

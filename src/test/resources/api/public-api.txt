@@ -79,6 +79,7 @@ public final class colorimetry.bridge.ColorAwt
   public static colorimetry.value.ColorValue colorimetry.bridge.ColorAwt.fromAWT(java.awt.Color)
   public static java.awt.Color colorimetry.bridge.ColorAwt.toAWT(colorimetry.value.ColorValue)
 public final class colorimetry.bridge.ColorHex
+  public static colorimetry.value.ColorValue colorimetry.bridge.ColorHex.parse(colorimetry.ValidationMode,java.lang.String)
   public static colorimetry.value.ColorValue colorimetry.bridge.ColorHex.parse(java.lang.String)
   public static java.lang.String colorimetry.bridge.ColorHex.toHex(colorimetry.value.ColorValue)
 public abstract class colorimetry.contrast.AbstractContrastMethod extends colorimetry.measure.AbstractColorPairMeasure implements colorimetry.contrast.ContrastMethod
