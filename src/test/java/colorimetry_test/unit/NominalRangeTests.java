@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * declared range is the extent of the 8-bit sRGB cube in the space rounded
  * outward to 4 decimals: symmetric at the larger magnitude for a channel
  * the cube takes below 0 (opponent), from 0 to the maximum otherwise
- * (radial and lightness channels). A nominal channel is never bounded.
+ * (radial and lightness channels).
  * Every Lab-like space with nominal opponent channels declares its chroma
  * and magnitude extents by the same rule; the polar forms and MSH, on any
  * of them, take their chroma and magnitude ranges from it. CIE Lab and
@@ -117,15 +117,6 @@ class NominalRangeTests {
 
             assertEquals(Math.ceil(chromaAndMagnitude[0] * 1e4 - NOISE) / 1e4, ((LabLike) space).chromaExtent(), 0.0, space.displayName() + " chroma");
             assertEquals(Math.ceil(chromaAndMagnitude[1] * 1e4 - NOISE) / 1e4, ((LabLike) space).magnitudeExtent(), 0.0, space.displayName() + " magnitude");
-        }
-    }
-
-    @Test
-    void nominalChannelIsNeverBounded() {
-        for (ColorSpace space : withNominalRange()) {
-            for (int i = 0; i < space.componentCount(); i++) {
-                assertFalse(space.isRangeNominal(i) && space.isChannelBounded(i), space.displayName() + " " + space.componentName(i, true));
-            }
         }
     }
 

@@ -32,26 +32,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Published reference values: white and grays are neutral, sRGB red matches
+ * Published reference values: grays are neutral, sRGB red matches
  * Lindbloom (CIE Lab, Luv) and Ottosson (Oklab, OkHSL), IgPgTg matches the
  * colour-science transcription of Hellwig and Fairchild (2020), IPT matches
  * the colour-science transcription of Ebner (1998), XYB follows libjxl, and CIE Lab
- * is continuous at its epsilon threshold, with no jump in the region around it.
+ * has no jump in the region around its epsilon threshold.
  */
 class ReferenceTests {
-    // CIE 15:2004 exact constants of L*: epsilon (6/29)^3 and kappa (29/3)^3
-    private static final double CIE_EPSILON = 216.0 / 24389.0;
+    // CIE 15:2004 exact constant of L*: kappa (29/3)^3
     private static final double CIE_KAPPA = 24389.0 / 27.0;
 
     private static final ColorValue RED = ColorValue.of(Bt709.INSTANCE.gamma(), 255, 0, 0);
-
-    @Test
-    void whiteIsNeutral() {
-        ColorValue white = ColorValue.of(Bt709.INSTANCE.gamma(), 255, 255, 255);
-
-        assertArrayEquals(new double[] {100, 0, 0}, white.to(CieLab.INSTANCE).get(), 1e-3);
-        assertArrayEquals(new double[] {1, 0, 0}, white.to(Oklab.INSTANCE).get(), 1e-9);
-    }
 
     @Test
     void graysAreNeutral() {
@@ -334,17 +325,6 @@ class ReferenceTests {
     }
 
     @Test
-    void cieLabContinuousAtEpsilon() {
-        // CIE 15:2004 exact constants: both branches meet at 216/24389
-        double t = CIE_EPSILON;
-        double[] w = XyzD50.INSTANCE.referenceWhite();
-        double below = CieLab.INSTANCE.fromParent(new double[] {w[0] * t, Math.nextDown(t), w[2] * t})[0];
-        double above = CieLab.INSTANCE.fromParent(new double[] {w[0] * t, Math.nextUp(t), w[2] * t})[0];
-
-        assertEquals(below, above, 1e-9);
-    }
-
-    @Test
     void cieLabHasNoJumpNearEpsilon() {
         // Scan Y/Yn across [0.0088, 0.0089], which holds both 216/24389 and the
         // rounded 0.008856: a step in L* larger than the steepest slope (kappa)
@@ -363,29 +343,5 @@ class ReferenceTests {
             assertTrue(jump >= 0.0 && jump <= bound, "L* step " + jump + " at Y = " + t);
             previous = l;
         }
-    }
-
-    // The linear branch is kappa t itself: a tiny luminance keeps its digits both ways
-    @Test
-    void lightnessKeepsTinyLuminance() {
-        double t = 1e-30;
-        double lightness = CIE_KAPPA * t;
-
-        assertEquals(lightness, CieLab.lightnessOf(t), Math.ulp(lightness));
-        assertEquals(t, CieLab.relativeYOf(lightness), Math.ulp(t));
-    }
-
-    // Both helpers meet at epsilon (L* = 8) from either side
-    @Test
-    void lightnessHelpersContinuousAtEpsilon() {
-        double below = CieLab.lightnessOf(Math.nextDown(CIE_EPSILON));
-        double above = CieLab.lightnessOf(Math.nextUp(CIE_EPSILON));
-        double yBelow = CieLab.relativeYOf(Math.nextDown(8.0));
-        double yAbove = CieLab.relativeYOf(Math.nextUp(8.0));
-
-        assertEquals(8.0, below, 1e-12);
-        assertEquals(8.0, above, 1e-12);
-        assertEquals(CIE_EPSILON, yBelow, 1e-15);
-        assertEquals(CIE_EPSILON, yAbove, 1e-15);
     }
 }

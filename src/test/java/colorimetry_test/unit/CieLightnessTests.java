@@ -13,12 +13,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * sides of the boundary between the linear segment and the cube root
  * (216/24389 and the next double; L* = 8, the next double, and 2 ulps above
  * 8), the white, a luminance above the white, NaN and both infinities.
- * Values are compared bit for bit. The L* channel of CIE Lab is
+ * Values are compared bit for bit, and a tiny luminance of 1e-30 keeps its
+ * digits through the linear segment both ways. The L* channel of CIE Lab is
  * lightnessOf(Y / Yn), and its Y is relativeYOf(L*) times Yn.
  */
 class CieLightnessTests {
     // 216/24389, the relative luminance where the linear segment ends
     private static final double Y_BOUNDARY = 216.0 / 24389.0;
+
+    // kappa (29/3)^3, the slope of the linear segment
+    private static final double KAPPA = 24389.0 / 27.0;
 
     // Last L* whose (L + 16) / 116 is not above 6/29, and the first that is
     private static final double L_LAST_LINEAR = 8.000000000000002;
@@ -63,6 +67,16 @@ class CieLightnessTests {
         assertBits(Double.NaN, CieLab.relativeYOf(Double.NaN));
         assertBits(Double.POSITIVE_INFINITY, CieLab.relativeYOf(Double.POSITIVE_INFINITY));
         assertBits(Double.NEGATIVE_INFINITY, CieLab.relativeYOf(Double.NEGATIVE_INFINITY));
+    }
+
+    // The linear branch is kappa t itself: a tiny luminance keeps its digits both ways
+    @Test
+    void lightnessKeepsTinyLuminance() {
+        double t = 1e-30;
+        double lightness = KAPPA * t;
+
+        assertEquals(lightness, CieLab.lightnessOf(t), Math.ulp(lightness));
+        assertEquals(t, CieLab.relativeYOf(lightness), Math.ulp(t));
     }
 
     @Test
