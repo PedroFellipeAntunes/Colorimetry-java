@@ -208,6 +208,15 @@ public abstract class AbstractColorSpace implements ColorSpace {
         return layout.role(i);
     }
 
+    /**
+     * {@inheritDoc}
+     * The index comes from the layout ({@link ChannelLayout#channelWithRole(ChannelRole)}).
+     */
+    @Override
+    public final int channelWithRole(ChannelRole role) {
+        return layout.channelWithRole(role);
+    }
+
     @Override
     public final boolean isCylindrical() {
         return layout.isCylindrical();

@@ -445,6 +445,32 @@ public interface ColorSpace {
     }
 
     /**
+     * Index of the channel with a role ({@link #channelRole(int)}), or -1
+     * when no channel has it. A space that implements this interface
+     * directly finds it by asking each channel's role;
+     * {@link colorimetry.types.AbstractColorSpace} reads it from its layout.
+     *
+     * @param role a role other than {@link ChannelRole#NONE}
+     * @return index of the channel with the role, or -1 if none has it
+     * @throws IllegalArgumentException if the role is null or NONE
+     */
+    default int channelWithRole(ChannelRole role) {
+        if (role == null || role == ChannelRole.NONE) {
+            throw new IllegalArgumentException("Role must be one a single channel holds");
+        }
+
+        int count = componentCount();
+
+        for (int i = 0; i < count; i++) {
+            if (channelRole(i) == role) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /**
      * Index of the radial channel (chroma or saturation). Only meaningful when
      * {@link #hasRadialChannel()} returns true.
      *
@@ -563,22 +589,6 @@ public interface ColorSpace {
      */
     private double achromaticTolerance(int i) {
         return 1e-9 * (componentMax(i) - componentMin(i));
-    }
-
-    /**
-     * @param role a channel role
-     * @return index of the channel with the role, or -1 if none has it
-     */
-    private int channelWithRole(ChannelRole role) {
-        int count = componentCount();
-
-        for (int i = 0; i < count; i++) {
-            if (channelRole(i) == role) {
-                return i;
-            }
-        }
-
-        return -1;
     }
 
     /**
