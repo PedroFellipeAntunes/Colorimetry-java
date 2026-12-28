@@ -26,14 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * items and continuation lines), and the content of string and character
  * literals.
  *
- * No dash joins clauses in a comment (CODE_STYLE, Dashes). A hyphen between
- * spaces reads the same as a minus sign, so the test flags the forms a
- * connector takes: "--" between spaces anywhere in a comment, and " - "
- * after a single leading term followed by a lowercase word, as in
- * "NONE - no validation". Exceptions: a minus sign in a formula, which
- * neither form matches, and text in double quotes in a comment, such as a
- * cited source title, which keeps the source's punctuation.
- *
  * No file holds more than 400 lines of code (CODE_STYLE, Files and
  * classes). A line counts when anything but whitespace is left on it once
  * its comments are blanked: comment lines and blank lines do not count, and
@@ -48,12 +40,6 @@ class CodeStyleTests {
 
     // A comment line's leading indentation, its '*', '/*', '/**' or '//' marker and the spaces after it
     private static final Pattern COMMENT_INDENT = Pattern.compile("^\\s*(/\\*\\*?|\\*(?!/)|//)?\\s*");
-
-    // "--" between spaces or at a line's edge
-    private static final Pattern DOUBLE_HYPHEN = Pattern.compile("(^|\\s)--(\\s|$)");
-
-    // A single term at the start of a comment line, " - " and a lowercase word: "NONE - no validation"
-    private static final Pattern TERM_HYPHEN = Pattern.compile("^\\s*(/\\*\\*?|\\*|//)?\\s*[A-Za-z][\\w.()\\[\\]']*\\s+-\\s+[a-z]{2,}\\b");
 
     // Most lines of code a file may hold, comments and blank lines left out
     private static final int MAX_CODE_LINES = 400;
@@ -82,19 +68,6 @@ class CodeStyleTests {
         }
 
         assertTrue(violations.isEmpty(), "spaces aligning columns:\n" + String.join("\n", violations));
-    }
-
-    @Test
-    void noDashConnectorInComments() {
-        List<String> violations = new ArrayList<>();
-
-        for (Path root : List.of(MAIN, TEST)) {
-            for (Path file : JavaSource.files(root)) {
-                violations.addAll(dashConnectors(file.toString(), JavaSource.read(file)));
-            }
-        }
-
-        assertTrue(violations.isEmpty(), "dash used as a connector in a comment:\n" + String.join("\n", violations));
     }
 
     // Each rule flags its planted cases and passes the allowed forms beside them
@@ -133,23 +106,6 @@ class CodeStyleTests {
 
         assertEquals(List.of("A:2: int a = 1;  // two spaces before a comment", "A:3: int bb  = 2;", "A:10: * name()        description"), alignedLines("A", aligned));
 
-        String dashes = String.join("\n",
-                "/**",
-                " * NONE    - no validation.",
-                " * ERROR - throws on invalid input.",
-                " *   get(i) -- raw value",
-                " * C = max - min, and 1 - Pearson correlation coefficient.",
-                " * Source: \"Okhsv and Okhsl - Two new color spaces\" and \"Signal",
-                " *         -- NTSC for Studio\" (a cited title).",
-                " */",
-                "class B {",
-                "    int x = 1 - 2; // x = 1 - 2, as written",
-                "    String s = \"a -- b\";",
-                "    // Hue - the angle",
-                "}");
-
-        assertEquals(List.of("B:2: * NONE    - no validation.", "B:3: * ERROR - throws on invalid input.", "B:4: *   get(i) -- raw value", "B:12: // Hue - the angle"), dashConnectors("B", dashes));
-
         String counted = String.join("\n",
                 "/** Javadoc */",
                 "class C {",
@@ -181,42 +137,6 @@ class CodeStyleTests {
             String body = COMMENT_INDENT.matcher(masked[i]).replaceFirst("");
 
             if (PADDING.matcher(body).find()) {
-                violations.add(file + ":" + (i + 1) + ": " + lines[i].trim());
-            }
-        }
-
-        return violations;
-    }
-
-    /**
-     * @param file the file name, for the messages
-     * @param text its text
-     * @return one "file:line: text" message per comment line with "--"
-     *         between spaces or a "term - description" entry, text in
-     *         double quotes left out
-     */
-    static List<String> dashConnectors(String file, String text) {
-        List<String> violations = new ArrayList<>();
-        StringBuilder comments = new StringBuilder(text.replaceAll("[^\n]", " "));
-
-        for (int[] span : JavaSource.comments(text)) {
-            boolean quoted = false;
-
-            for (int i = span[0]; i < span[1]; i++) {
-                char c = text.charAt(i);
-                quoted = c == '"' ? !quoted : quoted;
-
-                if (c != '\n') {
-                    comments.setCharAt(i, quoted || c == '"' ? 'x' : c);
-                }
-            }
-        }
-
-        String[] view = comments.toString().split("\n", -1);
-        String[] lines = text.split("\n", -1);
-
-        for (int i = 0; i < view.length; i++) {
-            if (DOUBLE_HYPHEN.matcher(view[i]).find() || TERM_HYPHEN.matcher(view[i]).find()) {
                 violations.add(file + ":" + (i + 1) + ": " + lines[i].trim());
             }
         }

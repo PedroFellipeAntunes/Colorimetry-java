@@ -11,7 +11,6 @@ Formatting rules and conventions for the Colorimetry codebase. Each rule says wh
 - [Files and classes](#files-and-classes)
 - [Section headers](#section-headers)
 - [Comments](#comments)
-- [Dashes](#dashes)
 
 ## Braces and bodies
 
@@ -145,11 +144,3 @@ private static double[] chromaticity(double X, double Y, double Z) {
     ...
 }
 ```
-
-## Dashes
-
-Code comments, Javadoc and the documentation use no em dashes, no en dashes and no hyphen between spaces as a connector. A dash between clauses hides how they relate; a period, comma, colon or parentheses states it.
-
-A hyphen keeps its other uses: the minus sign in a formula (`C = max - min`), a hyphenated name (CAM16-UCS, Green-Red), a command-line option and a Markdown list marker. A source title quoted in a comment keeps the source's punctuation.
-
-`CodeStyleTests` checks the comments in the Java sources. A hyphen between spaces reads the same as a minus sign, so it flags the forms a connector takes: `--` between spaces, and a single term at the start of a comment line followed by ` - ` and a lowercase word (`NONE - no validation`). Text in double quotes is left out.
