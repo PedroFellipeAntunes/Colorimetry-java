@@ -9,6 +9,7 @@ import colorimetry.contrast.Wcag21;
 import colorimetry.contrast.Weber;
 import colorimetry.registry.ContrastRegistry;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry.spaces.xyz.XyzD65;
 import colorimetry.value.ColorValue;
 
 import java.util.Random;
@@ -16,11 +17,13 @@ import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The contrast methods of ContrastRegistry: the four built-in ones are
- * symmetric, each declared symmetric method is, every method is finite on
+ * The contrast methods of ContrastRegistry: WCAG 2.1, L* Difference and
+ * Michelson are symmetric and Weber is not, each declared symmetric method
+ * is, every method is finite on
  * sRGB colors other than black, a color against itself gives no contrast,
  * the reference values of WCAG 2.1 hold, and a negative Y is clamped to 0
  * while a NaN Y gives NaN.
@@ -38,9 +41,11 @@ class ContrastTests {
             colors[k] = ColorValue.of(Bt709.INSTANCE.gamma(), 1 + random.nextInt(255), random.nextInt(256), random.nextInt(256));
         }
 
-        for (ContrastMethod method : new ContrastMethod[] {Wcag21.INSTANCE, Lstar.INSTANCE, Weber.INSTANCE, Michelson.INSTANCE}) {
+        for (ContrastMethod method : new ContrastMethod[] {Wcag21.INSTANCE, Lstar.INSTANCE, Michelson.INSTANCE}) {
             assertTrue(method.isSymmetric(), method.displayName());
         }
+
+        assertFalse(Weber.INSTANCE.isSymmetric());
 
         for (ContrastMethod method : ContrastRegistry.INSTANCE.getEntries()) {
             for (ColorValue a : colors) {
@@ -74,7 +79,12 @@ class ContrastTests {
     void referenceValuesHold() {
         assertEquals(21.0, BLACK.contrast(WHITE, Wcag21.INSTANCE), 1e-12);
         assertEquals(100.0, BLACK.contrast(WHITE, Lstar.INSTANCE), 1e-12);
-        assertEquals(Double.POSITIVE_INFINITY, BLACK.contrast(WHITE, Weber.INSTANCE));
+        // Weber: the first color is the target, the second the background
+        assertEquals(-1.0, BLACK.contrast(WHITE, Weber.INSTANCE), 1e-12);
+        assertEquals(Double.POSITIVE_INFINITY, WHITE.contrast(BLACK, Weber.INSTANCE));
+        ColorValue gray = ColorHex.parse("#777777");
+        double y = gray.to(XyzD65.INSTANCE).get(1);
+        assertEquals((y - 1.0) / 1.0, gray.contrast(WHITE, Weber.INSTANCE), 1e-12);
         assertEquals(1.0, BLACK.contrast(WHITE, Michelson.INSTANCE), 1e-12);
         // The WCAG gray limits for text on white: #777777 below 4.5, #767676 above it
         assertEquals(4.478, ColorHex.parse("#777777").contrast(WHITE, Wcag21.INSTANCE), 5e-4);
