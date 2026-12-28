@@ -14,6 +14,7 @@ How to create a color space, a grayscale method, a distance metric, a harmony or
 - [Creating a distance metric](#creating-a-distance-metric)
 - [Creating a harmony](#creating-a-harmony)
 - [Creating a mapping mode](#creating-a-mapping-mode)
+- [Creating a hue interpolation mode](#creating-a-hue-interpolation-mode)
 
 ## Creating a color space
 
@@ -130,7 +131,7 @@ A space whose inverse is costly outside its gamut can override `isWithinBoundsFr
 
 ## Implementing ColorSpace directly
 
-A space can also implement `ColorSpace` directly. Its metadata methods are then written by hand, and the interface's defaults cover the rest: bounds inherited from the parent, channel roles from `isCylindrical`, `hueChannel` and `radialChannel`, `isWithinBounds`, `clipToBounds`, `isWithinGamut` and the midpoint. `isBoxWithinParentGamut()` answers false unless overridden, so the gamut check goes on to the parent. The domain rules are then the implementation's own.
+A space can also implement `ColorSpace` directly. Its metadata methods are then written by hand, and the interface's defaults cover the rest: bounds inherited from the parent, channel roles from `isCylindrical`, `hueChannel` and `radialChannel`, `isWithinBounds`, `clipToBounds`, `isWithinGamut`, the midpoint, and `isAchromatic`, which then tests only the radial channel. `isBoxWithinParentGamut()` answers false unless overridden, so the gamut check goes on to the parent. The domain rules are then the implementation's own.
 
 ## Creating a grayscale method
 
@@ -357,3 +358,69 @@ The mode follows these rules:
 - `map()` must not modify its input array, which may be a color's internal storage, and returns a new array in the target's raw units.
 - A finite result lies inside the target's gamut (`isWithinGamut` with `ColorConverter.GAMUT_TOLERANCE`), and non-finite input gives NaN in every channel, as `ColorConverter.convert` does.
 - `ColorValue.to(space, mode)` and `ColorValue.harmony(h, mode)` use the mode; `to(space)` always maps stepwise.
+
+## Creating a hue interpolation mode
+
+A hue interpolation mode implements `HueInterpolation` (package `colorimetry`) and is registered. `arc()` receives two hues in [0, period) and returns the signed arc from the first to the second; the hue at factor t is h1 + arc * t, wrapped into [0, period):
+
+```java
+import colorimetry.HueInterpolation;
+
+/**
+ * The shorter arc, with hues half a circle apart always increasing:
+ * Shorter keeps the direction of h2 - h1 there.
+ */
+public final class MyHueInterpolation implements HueInterpolation {
+    public static final MyHueInterpolation INSTANCE = new MyHueInterpolation();
+
+    private MyHueInterpolation() {
+    }
+
+    @Override
+    public String displayName() {
+        return "My Hue Interpolation";
+    }
+
+    @Override
+    public double arc(double h1, double h2, double period) {
+        double d = h2 - h1;
+
+        if (d > period / 2.0) {
+            return d - period;
+        }
+
+        if (d <= -period / 2.0) {
+            return d + period;
+        }
+
+        return d;
+    }
+}
+```
+
+The mode is registered once, and then interpolates colors in any cylindrical space:
+
+```java
+import colorimetry.registry.HueInterpolationRegistry;
+import colorimetry.spaces.perceptual.Oklch;
+import colorimetry.value.ColorValue;
+
+public final class MyHueInterpolationExample {
+    public static void main(String[] args) {
+        HueInterpolationRegistry.INSTANCE.register(MyHueInterpolation.INSTANCE);
+
+        ColorValue cyan = ColorValue.of(Oklch.INSTANCE, 0.7, 0.1, 180);
+        ColorValue pink = ColorValue.of(Oklch.INSTANCE, 0.7, 0.1, 0);
+        // Prints OkLCh[0.7, 0.1, 90.0] alpha=1.0: Shorter keeps the direction of 0 - 180
+        System.out.println(cyan.lerp(pink, 0.5));
+        // Prints OkLCh[0.7, 0.1, 270.0] alpha=1.0
+        System.out.println(cyan.lerp(pink, 0.5, MyHueInterpolation.INSTANCE));
+    }
+}
+```
+
+The mode follows these rules:
+
+- A `public static final INSTANCE` singleton holds the mode.
+- `arc()` returns h2 - h1 with the period added or taken away; the default `interpolate()` wraps the hues and the result.
+- `ColorValue.lerp(other, t, mode)` uses the mode for two chromatic colors. When one color is achromatic, the result keeps the other's hue and the mode is not called; `lerp(other, t)` uses `Shorter`.

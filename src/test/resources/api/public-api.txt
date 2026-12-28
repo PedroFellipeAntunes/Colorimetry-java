@@ -61,6 +61,10 @@ public abstract interface colorimetry.Harmony
   public abstract double[][] colorimetry.Harmony.harmony(colorimetry.ColorSpace,double[],colorimetry.MappingMode)
   public abstract double[][] colorimetry.Harmony.harmonyNative(double[])
   public abstract java.lang.String colorimetry.Harmony.displayName()
+public abstract interface colorimetry.HueInterpolation
+  public abstract double colorimetry.HueInterpolation.arc(double,double,double)
+  public abstract java.lang.String colorimetry.HueInterpolation.displayName()
+  public default double colorimetry.HueInterpolation.interpolate(double,double,double,double)
 public abstract interface colorimetry.MappingMode
   public abstract double[] colorimetry.MappingMode.map(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
   public abstract java.lang.String colorimetry.MappingMode.displayName()
@@ -161,6 +165,22 @@ public final class colorimetry.harmony.Tetradic extends colorimetry.harmony.Abst
   public static final colorimetry.harmony.Tetradic colorimetry.harmony.Tetradic.INSTANCE
 public final class colorimetry.harmony.Triadic extends colorimetry.harmony.AbstractHarmony
   public static final colorimetry.harmony.Triadic colorimetry.harmony.Triadic.INSTANCE
+public final class colorimetry.interpolation.Decreasing implements colorimetry.HueInterpolation
+  public double colorimetry.interpolation.Decreasing.arc(double,double,double)
+  public java.lang.String colorimetry.interpolation.Decreasing.displayName()
+  public static final colorimetry.interpolation.Decreasing colorimetry.interpolation.Decreasing.INSTANCE
+public final class colorimetry.interpolation.Increasing implements colorimetry.HueInterpolation
+  public double colorimetry.interpolation.Increasing.arc(double,double,double)
+  public java.lang.String colorimetry.interpolation.Increasing.displayName()
+  public static final colorimetry.interpolation.Increasing colorimetry.interpolation.Increasing.INSTANCE
+public final class colorimetry.interpolation.Longer implements colorimetry.HueInterpolation
+  public double colorimetry.interpolation.Longer.arc(double,double,double)
+  public java.lang.String colorimetry.interpolation.Longer.displayName()
+  public static final colorimetry.interpolation.Longer colorimetry.interpolation.Longer.INSTANCE
+public final class colorimetry.interpolation.Shorter implements colorimetry.HueInterpolation
+  public double colorimetry.interpolation.Shorter.arc(double,double,double)
+  public java.lang.String colorimetry.interpolation.Shorter.displayName()
+  public static final colorimetry.interpolation.Shorter colorimetry.interpolation.Shorter.INSTANCE
 public final class colorimetry.mapping.HuePreserving implements colorimetry.MappingMode
   public double[] colorimetry.mapping.HuePreserving.map(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
   public java.lang.String colorimetry.mapping.HuePreserving.displayName()
@@ -250,6 +270,8 @@ public final class colorimetry.registry.GrayscaleRegistry
   public static final colorimetry.registry.Registry<colorimetry.Grayscale> colorimetry.registry.GrayscaleRegistry.INSTANCE
 public final class colorimetry.registry.HarmonyRegistry
   public static final colorimetry.registry.Registry<colorimetry.Harmony> colorimetry.registry.HarmonyRegistry.INSTANCE
+public final class colorimetry.registry.HueInterpolationRegistry
+  public static final colorimetry.registry.Registry<colorimetry.HueInterpolation> colorimetry.registry.HueInterpolationRegistry.INSTANCE
 public final class colorimetry.registry.MappingModeRegistry
   public static final colorimetry.registry.Registry<colorimetry.MappingMode> colorimetry.registry.MappingModeRegistry.INSTANCE
 public final class colorimetry.registry.MetricRegistry
@@ -560,6 +582,7 @@ public final class colorimetry.value.ColorValue
   public colorimetry.ColorSpace colorimetry.value.ColorValue.space()
   public colorimetry.ValidationMode colorimetry.value.ColorValue.mode()
   public colorimetry.value.ColorValue colorimetry.value.ColorValue.lerp(colorimetry.value.ColorValue,double)
+  public colorimetry.value.ColorValue colorimetry.value.ColorValue.lerp(colorimetry.value.ColorValue,double,colorimetry.HueInterpolation)
   public colorimetry.value.ColorValue colorimetry.value.ColorValue.to(colorimetry.ColorSpace)
   public colorimetry.value.ColorValue colorimetry.value.ColorValue.to(colorimetry.ColorSpace,colorimetry.MappingMode)
   public colorimetry.value.ColorValue colorimetry.value.ColorValue.toGrayscale(colorimetry.Grayscale)

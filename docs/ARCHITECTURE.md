@@ -77,6 +77,8 @@ These colors never produce non-finite values, and gray inputs give hue 0 in ever
 
 The rule applies at every intermediate step of a chain. A radial value below the tolerance in an intermediate cylindrical space therefore becomes 0, even when the destination would have kept it.
 
+`ColorValue.lerp` uses the same test. When one of the two colors is achromatic, the result keeps the hue of the other at every t in every hue mode, so white to blue stays blue in hue; when both are, the hue is 0. Between two chromatic colors the hue travels the arc of a `HueInterpolation` mode from `colorimetry.interpolation`, after the CSS Color 4 methods: `Shorter` (the default), `Longer`, `Increasing` and `Decreasing`.
+
 ## Gamut mapping
 
 Gamut mapping is checked at every step whose bound applies, on the way up and on the way down. At each such step the target space tests the result against its own channel bounds, with `isWithinBounds()` at a tolerance of `ColorConverter.GAMUT_TOLERANCE`, 1e-8 of each channel's range, so the same overshoot counts the same in every space whatever its units. Validation in `ColorValue` uses the same tolerance. In a fully bounded space, every bounded channel other than the hue that the check leaves within the tolerance of a bound, on either side, is then set to the bound, and so is a mapped result. Float noise around a bound would otherwise pass the check and be amplified by a later step: sRGB red is -3.4e-15 off the green bound of Adobe RGB (1998) Linear, on 0 to 255, and the power curve of the gamma variant turned that into 0.47, which was then gamut mapped, so the color came back as (254.9999, 0.0031, 0.0031). Set onto the bound, it comes back as (255, 0, 0). The snap moves a value by at most the tolerance. Partially bounded spaces are not snapped: their bounded channels are lightness-like, and a lightness just above 0 is a real color, which a snap would turn black. There are three outcomes:
@@ -162,7 +164,7 @@ Reference values computed with the ASTM whites, such as Bruce Lindbloom's calcul
 
 | Package | Holds |
 |---------|-------|
-| `colorimetry` | The interfaces `ColorSpace`, `Grayscale`, `DistanceMetric`, `MappingMode` and `Harmony`, and the enums `ChannelRole` and `ValidationMode`. |
+| `colorimetry` | The interfaces `ColorSpace`, `Grayscale`, `DistanceMetric`, `MappingMode`, `HueInterpolation` and `Harmony`, and the enums `ChannelRole` and `ValidationMode`. |
 | `colorimetry.types` | The base `AbstractColorSpace`, `Channel` and `ChannelLayout`, `PolarLabSpace`, and the parent types `RgbLike`, `XyzLike` and `LabLike`. |
 | `colorimetry.engine` | `ColorConverter` and `GamutMapper`. |
 | `colorimetry.value` | `ColorValue`. |
@@ -171,7 +173,8 @@ Reference values computed with the ASTM whites, such as Bruce Lindbloom's calcul
 | `colorimetry.metric` | `AbstractDistanceMetric` and every distance metric, generic and color-difference. |
 | `colorimetry.mapping` | The gamut mapping modes `Stepwise` and `HuePreserving`. |
 | `colorimetry.harmony` | `AbstractHarmony` and every color harmony. |
-| `colorimetry.registry` | `Registry` and the five registries of spaces, grayscale methods, metrics, mapping modes and harmonies. |
+| `colorimetry.interpolation` | The hue interpolation modes `Shorter`, `Longer`, `Increasing` and `Decreasing`. |
+| `colorimetry.registry` | `Registry` and the six registries of spaces, grayscale methods, metrics, mapping modes, harmonies and hue interpolation modes. |
 | `colorimetry.bridge` | `ColorHex` and `ColorAwt`. |
 | `colorimetry.math` | `ColorMath`. |
 

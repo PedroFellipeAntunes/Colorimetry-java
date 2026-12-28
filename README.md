@@ -90,6 +90,7 @@ ColorValue gray = sky.toGrayscale(Bt709Luma.INSTANCE);
 
 ```java
 import colorimetry.harmony.Triadic;
+import colorimetry.interpolation.Longer;
 import colorimetry.metric.Ciede2000;
 import colorimetry.metric.Euclidean;
 import colorimetry.spaces.perceptual.Oklch;
@@ -104,8 +105,11 @@ double deltaE = sky.distance(sea, Ciede2000.INSTANCE);
 // A generic metric computes in the first color's space, so give both colors the same space
 double euclidean = sky.to(Oklab.INSTANCE).distance(sea.to(Oklab.INSTANCE), Euclidean.INSTANCE);
 
-// lerp interpolates in the first color's space; a hue takes the shorter arc
+// lerp interpolates in the first color's space; a hue takes the shorter arc, and a gray takes the other color's hue
 ColorValue middle = sky.to(Oklch.INSTANCE).lerp(sea.to(Oklch.INSTANCE), 0.5);
+
+// A hue mode picks another arc: Longer, Increasing or Decreasing, as in CSS Color 4
+ColorValue around = sky.to(Oklch.INSTANCE).lerp(sea.to(Oklch.INSTANCE), 0.5, Longer.INSTANCE);
 
 // A harmony rotates the hue in OkLCh; a member outside sRGB keeps its hue and lightness, giving up chroma
 List<ColorValue> triad = sea.harmony(Triadic.INSTANCE); // sea first, then the hues 120 and 240 degrees away

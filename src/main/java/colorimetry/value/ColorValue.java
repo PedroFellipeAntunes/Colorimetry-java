@@ -4,9 +4,11 @@ import colorimetry.ColorSpace;
 import colorimetry.DistanceMetric;
 import colorimetry.Grayscale;
 import colorimetry.Harmony;
+import colorimetry.HueInterpolation;
 import colorimetry.MappingMode;
 import colorimetry.ValidationMode;
 import colorimetry.engine.ColorConverter;
+import colorimetry.interpolation.Shorter;
 import colorimetry.mapping.HuePreserving;
 import colorimetry.math.ColorMath;
 
@@ -523,11 +525,28 @@ public final class ColorValue {
     }
 
     /**
+     * Linearly interpolates between this color and another by factor t,
+     * with the hue on the shorter arc: {@link #lerp(ColorValue, double, HueInterpolation)}
+     * with {@link Shorter}.
+     *
+     * @param other target color
+     * @param t interpolation factor, [0.0, 1.0] between the two colors
+     * @return new ColorValue in this space, alpha interpolated
+     * @throws IllegalArgumentException in RESOLVE or ERROR mode if t is not
+     *         finite, or in ERROR mode if t is outside [0, 1]
+     */
+    public ColorValue lerp(ColorValue other, double t) {
+        return lerp(other, t, Shorter.INSTANCE);
+    }
+
+    /**
      * Linearly interpolates between this color and another by factor t.
      * t=0.0 returns this color, t=1.0 returns the other, t=0.5 returns the midpoint.
-     * For cylindrical spaces, the hue channel is interpolated along the shortest
-     * arc using the space's {@link ColorSpace#isCylindrical()} and
-     * {@link ColorSpace#hueChannel()} metadata.
+     * In a cylindrical space ({@link ColorSpace#isCylindrical()}) the hue
+     * channel travels the arc the hue mode chooses. The hue of an achromatic
+     * color ({@link ColorSpace#isAchromatic(double[])}) has no meaning: when
+     * one of the two colors is achromatic, the result keeps the hue of the
+     * other in every mode, and when both are, the hue is 0.
      * Another space is resolved with this color's {@link ValidationMode},
      * which the result keeps.
      *
@@ -540,31 +559,63 @@ public final class ColorValue {
      *
      * @param other target color
      * @param t interpolation factor, [0.0, 1.0] between the two colors
+     * @param hueMode which way around the hue circle the hue travels
      * @return new ColorValue in this space, alpha interpolated
-     * @throws IllegalArgumentException in RESOLVE or ERROR mode if t is not
-     *         finite, or in ERROR mode if t is outside [0, 1]
+     * @throws IllegalArgumentException if hueMode is null, in RESOLVE or
+     *         ERROR mode if t is not finite, or in ERROR mode if t is
+     *         outside [0, 1]
      */
-    public ColorValue lerp(ColorValue other, double t) {
+    public ColorValue lerp(ColorValue other, double t, HueInterpolation hueMode) {
+        if (hueMode == null) {
+            throw new IllegalArgumentException("A hue interpolation mode is required");
+        }
+
         t = lerpFactor(t);
 
         double[] otherRaw = resolveOther(other);
         double[] result = new double[raw.length];
 
-        int hueIdx = space.isCylindrical() ? space.hueChannel() : -1;
-
         for (int i = 0; i < raw.length; i++) {
-            if (i == hueIdx) {
-                double max = space.componentMax(i);
-                result[i] = lerpHue(raw[i], otherRaw[i], t, max);
-            } else {
-                result[i] = raw[i] + (otherRaw[i] - raw[i]) * t;
-            }
+            result[i] = raw[i] + (otherRaw[i] - raw[i]) * t;
+        }
+
+        if (space.isCylindrical()) {
+            result[space.hueChannel()] = hueAt(otherRaw, t, hueMode);
         }
 
         double lerpAlpha = alpha + (other.alpha - alpha) * t;
 
         // result is a new array that only this method holds
         return new ColorValue(result, space, lerpAlpha, mode, false);
+    }
+
+    /**
+     * The hue of {@link #lerp(ColorValue, double, HueInterpolation)}.
+     *
+     * @param otherRaw raw values of the other color in this space
+     * @param t interpolation factor
+     * @param hueMode which way around the hue circle the hue travels
+     * @return the hue at factor t, in [0, max); NaN if t is NaN
+     */
+    private double hueAt(double[] otherRaw, double t, HueInterpolation hueMode) {
+        int hue = space.hueChannel();
+        double period = space.componentMax(hue);
+        boolean grayStart = space.isAchromatic(raw);
+        boolean grayEnd = space.isAchromatic(otherRaw);
+
+        if (grayStart && grayEnd) {
+            // 0, or NaN for a NaN t, as in every other channel
+            return 0.0 * t;
+        }
+
+        if (grayStart || grayEnd) {
+            double kept = grayStart ? otherRaw[hue] : raw[hue];
+
+            // The shorter arc from a hue to itself is 0: the hue stays, wrapped, in every mode
+            return Shorter.INSTANCE.interpolate(kept, kept, t, period);
+        }
+
+        return hueMode.interpolate(raw[hue], otherRaw[hue], t, period);
     }
 
     /**
@@ -591,28 +642,6 @@ public final class ColorValue {
         }
 
         return ColorMath.clamp(t, 0.0, 1.0);
-    }
-
-    /**
-     * Interpolates two hue values along the shortest arc of a circular channel.
-     *
-     * @param h1 start hue
-     * @param h2 end hue
-     * @param t interpolation factor
-     * @param max hue period (e.g. 360.0)
-     * @return interpolated hue in [0, max)
-     */
-    private static double lerpHue(double h1, double h2, double t, double max) {
-        double half = max / 2.0;
-        double diff = h2 - h1;
-
-        if (diff > half) {
-            diff -= max;
-        } else if (diff < -half) {
-            diff += max;
-        }
-
-        return ColorMath.wrap(h1 + diff * t, max);
     }
 
     /**
