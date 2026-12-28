@@ -43,7 +43,7 @@ The build requires Java 11 or later. The Maven Wrapper (`mvnw`, `mvnw.cmd`) down
 2. Register the space in the static block of `ColorSpaceRegistry`.
 3. Run `./mvnw test`. The unit tests pick up the new space automatically. They check its round-trip accuracy, parent chain, name, channel roles, non-finite input, validation and hex output. Its nominal ranges are checked by the [slow tests](docs/TESTING.md#slow-tests): run `./mvnw test -DexcludedTestGroups=` as well. For a cylindrical space they also check the hue and radial channels, hue wrapping and the radial channel at black and white.
    - A radial channel that the model's source defines as 0 for every neutral color is declared with `Channel.withZeroOnAchromaticAxis()` (see [Extending](docs/EXTENDING.md#channel-layout)), and the tests then check it is 0 at white.
-   - The golden snapshot fails on the new space's keys until they are added to the newest release's entries file (see [Testing](docs/TESTING.md#unit-tests)).
+   - The golden snapshot fails on the new space's keys until it is rewritten in the same commit (see [Testing](docs/TESTING.md#unit-tests)).
 4. Run `ColorSpaceAtlasTest` and `ColorSpaceGamutExport`, and check the output visually. [Testing](docs/TESTING.md) describes each program and its arguments.
 
 ## Adding a grayscale method
@@ -89,11 +89,10 @@ The build requires Java 11 or later. The Maven Wrapper (`mvnw`, `mvnw.cmd`) down
 ## Releasing
 
 1. Set the version in `pom.xml`.
-2. If the release changes results, check that its golden entries file, `src/test/resources/golden/entries-X.Y.Z.txt`, holds every changed, added and removed line with its reason, and that the release is the last of `GoldenConversionSnapshot.ENTRY_RELEASES` (the golden snapshot is described under [Unit tests](docs/TESTING.md#unit-tests)). A release that changes no result has no entries file, as 3.6.0 has none.
-3. Regenerate the public API baseline with the release's version: `./mvnw test-compile exec:java -Dexec.mainClass=colorimetry_test.utils.PublicApi -Dexec.args="src/test/resources/api/public-api.txt X.Y.Z"`. Between releases `PublicApiTests` fails on any change to a public type or to a public or protected member, so a commit that changes the API on purpose updates the baseline itself, as it adds golden entries (described under [Unit tests](docs/TESTING.md#unit-tests)).
-4. Commit the changes as "release: X.Y.Z". Run `./mvnw clean install -DexcludedTestGroups=` on JDK 11 in a clean clone of that commit, so that no ignored or untracked file takes part. It runs every test, the [slow tests](docs/TESTING.md#slow-tests) included, and builds the Javadoc; it must pass before the tag. JitPack builds with `-DskipTests` (see `jitpack.yml`), so this is the only run of the tests before the release is published.
-5. Tag the commit with an annotated tag and push both: `git tag -a vX.Y.Z -m "release: X.Y.Z"`, then `git push origin main` and `git push origin vX.Y.Z`.
-6. Check the JitPack build log at `https://jitpack.io/com/github/PedroFellipeAntunes/Colorimetry-java/vX.Y.Z/build.log`: Maven 3.9.16, Java 11, BUILD SUCCESS, and the jar, sources jar, javadoc jar and pom among the build artifacts.
+2. Regenerate the public API baseline with the release's version: `./mvnw test-compile exec:java -Dexec.mainClass=colorimetry_test.utils.PublicApi -Dexec.args="src/test/resources/api/public-api.txt X.Y.Z"`. Between releases `PublicApiTests` fails on any change to a public type or to a public or protected member, so a commit that changes the API on purpose updates the baseline itself, as one that alters results rewrites the golden snapshot (described under [Unit tests](docs/TESTING.md#unit-tests)).
+3. Commit the changes as "release: X.Y.Z". Run `./mvnw clean install -DexcludedTestGroups=` on JDK 11 in a clean clone of that commit, so that no ignored or untracked file takes part. It runs every test, the [slow tests](docs/TESTING.md#slow-tests) included, and builds the Javadoc; it must pass before the tag. JitPack builds with `-DskipTests` (see `jitpack.yml`), so this is the only run of the tests before the release is published.
+4. Tag the commit with an annotated tag and push both: `git tag -a vX.Y.Z -m "release: X.Y.Z"`, then `git push origin main` and `git push origin vX.Y.Z`.
+5. Check the JitPack build log at `https://jitpack.io/com/github/PedroFellipeAntunes/Colorimetry-java/vX.Y.Z/build.log`: Maven 3.9.16, Java 11, BUILD SUCCESS, and the jar, sources jar, javadoc jar and pom among the build artifacts.
 
 ## Further reading
 

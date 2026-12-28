@@ -75,7 +75,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `CamReferenceTests` (package `colorimetry.spaces.cam`) | CIECAM02, CAM16 and ZCAM match published worked examples. |
 | `HctReferenceTests` (package `colorimetry.spaces.cam`) | HCT matches the tests of material-color-utilities. |
 | `TransferCurveContinuityTests` (package `colorimetry.spaces.rgb`) | The BT.709 curve's segments meet in value and slope. |
-| `GoldenConversionTests` | Every snapshot space gives the bits of the golden snapshot and its later entries, conversions, metadata and channel roles included. |
+| `GoldenConversionTests` | Every snapshot space gives the bits of the golden snapshot, conversions, metadata and channel roles included, and the snapshot holds no line the code no longer produces. |
 | `CodeStyleTests` | In `src/main` and `src/test`: no braced body shares the line of its declaration or condition, except an empty body (array initializers may stay on one line); no line aligns columns with two or more spaces, outside the leading indentation and literals; no comment uses `--` between spaces or a `TERM - description` entry as a connector, text in double quotes left out. Each rule is also run on planted cases. Reads the sources as text through `JavaSource` and names each file and line. |
 | `PackageCycleTests` | The packages of `src/main` have no dependency cycle, read from imports, static imports and qualified names in the code; comments and Javadoc links do not count. Names the file and line of each dependency that closes a cycle. |
 | `PublicApiTests` | The public API equals the baseline in `src/test/resources/api/public-api.txt` (below): no public type and no public or protected member is added, removed or changed. Names the baseline line of each removed or changed element and the source line of each new one. |
@@ -99,35 +99,20 @@ Run every test, the slow ones included, by setting the excluded tags to nothing:
 
 Run them after adding a color space or changing a range, and before every release tag.
 
-The golden snapshot holds one SHA-256 per operation, source and target, over the bits of every result (NaN in canonical form, so 0.0 and -0.0 differ), or over the metadata text. A change that is meant to keep every result identical must leave it passing. A newly registered space, or a change that is meant to alter results, needs new entries in the newest release's file (below). The v3.0.1 snapshot was written from v3.0.1 with:
+The golden snapshot, `src/test/resources/golden/conversions.txt`, holds one SHA-256 per operation, source and target, over the bits of every result (NaN in canonical form, so 0.0 and -0.0 differ), or over the metadata text. `GoldenConversionTests` compares every line the code produces with it, and fails on a line whose hash differs, a line the file does not have, and a line of the file the code no longer produces. A change that is meant to keep every result identical must leave it passing.
+
+A change that is meant to alter results, including a newly registered or renamed space, rewrites the snapshot in the same commit as the code change, and the commit message gives the reason the results change. Rewrite it with:
 
 ```shell
 ./mvnw test-compile
-./mvnw exec:java -Dexec.mainClass=colorimetry_test.utils.GoldenConversionSnapshot -Dexec.args="write src/test/resources/golden/conversions-3.0.1.txt"
+./mvnw exec:java -Dexec.mainClass=colorimetry_test.utils.GoldenConversionSnapshot -Dexec.args="write src/test/resources/golden/conversions.txt"
 ```
 
-The v3.0.1 snapshot, `conversions-3.0.1.txt`, is never rewritten. Each later release that changes results has its own entries file (`entries-3.1.0.txt` to `entries-3.6.1.txt`; 3.6.0 changed none), listed in `GoldenConversionSnapshot.ENTRY_RELEASES` and applied in that order, each relative to the state before it (the snapshot and the earlier releases), in three sections:
+Then check with `git diff` that only the lines the change is meant to alter differ. The snapshot locks the behavior of the code that wrote it against regressions; a line does not prove that behavior correct by itself.
 
-- `CHANGED`: a line whose key is in that state with another hash, with a one-line reason after the hash (in 3.1.0 only the metadata of CIE LCHuv: accepted parent type LabLike, needed by `CieLchuv.of`).
-- `ADDED`: a line whose key is not in that state, such as the variants built by the `of(LabLike)` factories in 3.1.0, with an optional reason after the hash (a key renamed with the space keeps the reason of its old key).
-- `REMOVED`: a key of that state the code no longer produces, with a one-line reason, such as `fromParent` and `toParent` of a space whose parent changes, or every key of a space whose display name changes.
+When the test fails, it names every line that differs. To see the values of one line, run the same command with `-Dexec.args="dump OPERATION SOURCE TARGET"` (names with spaces in single quotes, as in `dump convert 'CIE XYZ D65' HSB`; target `-` for `samples`, `metadata`, `channelRoles`, `normalize`, `denormalize`, `denormalizeOfNormalize` and `formatRaw`) on the commit before the change and on the change, and compare the output.
 
-The test starts from the v3.0.1 hashes and applies each release's `CHANGED`, `ADDED` and `REMOVED` lines in order; a generated key missing from the result fails. Per release, no `ADDED` key may be in the state before it, every `CHANGED` key must be in that state with a different hash, and every `REMOVED` key must be in that state.
-
-`ADDED` lines are generated by the code of their release and lock its behavior against regressions; they do not prove that behavior correct by themselves.
-
-A change goes into the entries file of the release it will ship in. That is the last of `ENTRY_RELEASES` while its release is being prepared; after a release, the first change of results starts the file of the next version and adds the version to `ENTRY_RELEASES`. To regenerate a release's entries, add the key and a reason for every intended change to its `CHANGED` (any hash) and for every key that goes away to its `REMOVED` first, then run the command with that file. For the newest file, 3.6.1's:
-
-```shell
-./mvnw test-compile
-./mvnw exec:java -Dexec.mainClass=colorimetry_test.utils.GoldenConversionSnapshot -Dexec.args="entries src/test/resources/golden/entries-3.6.1.txt"
-```
-
-The command writes `CHANGED` with the new hashes and `ADDED` from the code, and stops if a line differs from the state before the release without a reason.
-
-When the test fails, it names every line that differs. To see the values of one line, run the same command with `-Dexec.args="dump OPERATION SOURCE TARGET"` (names with spaces in single quotes, as in `dump convert 'CIE XYZ D65' HSB`; target `-` for `samples`, `metadata`, `channelRoles`, `normalize`, `denormalize`, `denormalizeOfNormalize` and `formatRaw`) on both versions and compare the output.
-
-The public API baseline, `src/test/resources/api/public-api.txt`, has one line per public type, with its supertypes, then one line per public or protected constructor, method and field the type declares, indented by two spaces and sorted. Each line is the element's reflective generic string. A change to the API is made on purpose: the commit that makes it regenerates the baseline, as golden entries are, and each release regenerates it with its version in the header. The version is the release the change ships in, the one `pom.xml` will carry; for the newest release, 3.6.0:
+The public API baseline, `src/test/resources/api/public-api.txt`, has one line per public type, with its supertypes, then one line per public or protected constructor, method and field the type declares, indented by two spaces and sorted. Each line is the element's reflective generic string. A change to the API is made on purpose: the commit that makes it regenerates the baseline, as one that alters results rewrites the golden snapshot, and each release regenerates it with its version in the header. The version is the release the change ships in, the one `pom.xml` will carry; for the newest release, 3.6.0:
 
 ```shell
 ./mvnw test-compile
@@ -438,7 +423,7 @@ The sources read as text for `CodeStyleTests` and `PackageCycleTests`. Its code 
 
 ### GoldenConversionSnapshot
 
-Builds the golden snapshot, applies the entries files of `ENTRY_RELEASES` and writes them, with the commands `write`, `entries` and `dump` (see [Unit tests](#unit-tests)). `GoldenConversionTests` reads it.
+Builds the golden snapshot and writes it, with the commands `write` and `dump` (see [Unit tests](#unit-tests)). `GoldenConversionTests` reads it.
 
 ### PublicApi
 

@@ -21,7 +21,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,34 +53,19 @@ import java.util.function.Supplier;
  * so 0.0 and -0.0 stay different, and every exception as its class and
  * message. Lines are "operation TAB source TAB target TAB hash".
  *
- * The v3.0.1 snapshot stays untouched. Each later release has its own
- * entries file ({@link #ENTRY_RELEASES}, applied in order), relative to the
- * state before it (the snapshot and the earlier releases): section CHANGED
- * holds lines whose key is in that state with another hash, each with a
- * one-line reason; section ADDED holds lines whose key is not in it,
- * with an optional reason (the one a renamed key carries from its old key);
- * section REMOVED holds keys of that state the code no longer produces,
- * each with a one-line reason.
+ * The snapshot is one file, written from the code. A change meant to keep
+ * every result leaves it passing; a change meant to alter results rewrites
+ * it with the write command in the same commit as the code change.
  *
  * Usage (test classpath):
  *   GoldenConversionSnapshot write FILE
  *     write the snapshot
- *   GoldenConversionSnapshot entries FILE
- *     write the entries of the newest release; every changed key needs a
- *     reason in its current file
  *   GoldenConversionSnapshot dump OPERATION SOURCE TARGET
  *     print the raw results of one line (metadata, channelRoles: the text)
  */
 public final class GoldenConversionSnapshot {
     /** Classpath resource the tests compare against. */
-    public static final String RESOURCE = "/golden/conversions-3.0.1.txt";
-
-    /** Releases with an entries file (changed and added lines), in the order they apply. */
-    public static final List<String> ENTRY_RELEASES = Collections.unmodifiableList(Arrays.asList("3.1.0", "3.2.0", "3.3.0", "3.4.0", "3.5.0", "3.6.1"));
-
-    private static final String CHANGED_SECTION = "[CHANGED]";
-    private static final String ADDED_SECTION = "[ADDED]";
-    private static final String REMOVED_SECTION = "[REMOVED]";
+    public static final String RESOURCE = "/golden/conversions.txt";
 
     private static final String NONE = "-";
     private static final String SAMPLES = "samples";
@@ -381,101 +365,6 @@ public final class GoldenConversionSnapshot {
     }
 
     /**
-     * Classpath resource of the entries of one release.
-     *
-     * @param release release in {@link #ENTRY_RELEASES}
-     * @return resource path
-     */
-    public static String entriesResource(String release) {
-        return "/golden/entries-" + release + ".txt";
-    }
-
-    /**
-     * Reads section CHANGED of the entries of one release.
-     *
-     * @param release release in {@link #ENTRY_RELEASES}
-     * @return hash per key, in file order
-     * @throws IOException if the resource is missing, unreadable, or an
-     *         entry has no reason
-     */
-    public static Map<String, String> readChanged(String release) throws IOException {
-        Map<String, String> hashes = new LinkedHashMap<>();
-
-        for (Map.Entry<String, String[]> entry : changedEntries(release).entrySet()) {
-            hashes.put(entry.getKey(), entry.getValue()[0]);
-        }
-
-        return hashes;
-    }
-
-    /**
-     * Reads section ADDED of the entries of one release.
-     *
-     * @param release release in {@link #ENTRY_RELEASES}
-     * @return hash per key, in file order
-     * @throws IOException if the resource is missing, unreadable, or an
-     *         entry has neither 4 nor 5 fields
-     */
-    public static Map<String, String> readAdded(String release) throws IOException {
-        Map<String, String> hashes = new LinkedHashMap<>();
-
-        for (Map.Entry<String, String[]> entry : addedEntries(release).entrySet()) {
-            hashes.put(entry.getKey(), entry.getValue()[0]);
-        }
-
-        return hashes;
-    }
-
-    /**
-     * Reads section REMOVED of the entries of one release.
-     *
-     * @param release release in {@link #ENTRY_RELEASES}
-     * @return reason per removed key, in file order
-     * @throws IOException if the resource is missing, unreadable, or an
-     *         entry has no reason
-     */
-    public static Map<String, String> readRemoved(String release) throws IOException {
-        Map<String, String> reasons = new LinkedHashMap<>();
-
-        for (String line : section(release, REMOVED_SECTION)) {
-            String[] parts = line.split("\t", -1);
-
-            if (parts.length != 4 || parts[3].trim().isEmpty()) {
-                throw new IOException("Removed entry needs operation, source, target and reason: " + line);
-            }
-
-            reasons.put(parts[0] + "\t" + parts[1] + "\t" + parts[2], parts[3]);
-        }
-
-        return reasons;
-    }
-
-    /**
-     * Expected hash per key before a release: the v3.0.1 snapshot with the
-     * entries of every earlier release applied in order.
-     *
-     * @param release release in {@link #ENTRY_RELEASES}, or null for after
-     *        the last one
-     * @return hash per key
-     * @throws IOException if a resource is missing or unreadable
-     */
-    public static Map<String, String> expectedBefore(String release) throws IOException {
-        Map<String, String> expected = readResource();
-
-        for (String applied : ENTRY_RELEASES) {
-            if (applied.equals(release)) {
-                break;
-            }
-
-            expected.putAll(readChanged(applied));
-            expected.putAll(readAdded(applied));
-            expected.keySet().removeAll(readRemoved(applied).keySet());
-        }
-
-        return expected;
-    }
-
-    /**
      * Key of one snapshot line.
      *
      * @param operation operation name
@@ -493,17 +382,12 @@ public final class GoldenConversionSnapshot {
             return;
         }
 
-        if (args.length == 2 && args[0].equals("entries")) {
-            writeEntries(Paths.get(args[1]));
-            return;
-        }
-
         if (args.length == 4 && args[0].equals("dump")) {
             dump(args[1], args[2], args[3], System.out);
             return;
         }
 
-        System.err.println("usage: write FILE | entries FILE | dump OPERATION SOURCE TARGET");
+        System.err.println("usage: write FILE | dump OPERATION SOURCE TARGET");
         System.exit(2);
     }
 
@@ -518,127 +402,6 @@ public final class GoldenConversionSnapshot {
 
         Files.createDirectories(file.toAbsolutePath().getParent());
         Files.write(file, out.toString().getBytes(StandardCharsets.UTF_8));
-    }
-
-    private static void writeEntries(Path file) throws IOException {
-        String release = ENTRY_RELEASES.get(ENTRY_RELEASES.size() - 1);
-        Map<String, String> before = expectedBefore(release);
-        Map<String, String[]> current = changedEntries(release);
-        Map<String, String> currentRemoved = readRemoved(release);
-        Map<String, String[]> currentAdded = addedEntries(release);
-        Map<String, String> lines = allLines();
-        StringBuilder changed = new StringBuilder();
-        StringBuilder added = new StringBuilder();
-        StringBuilder removed = new StringBuilder();
-        List<String> unexplained = new ArrayList<>();
-
-        for (String key : before.keySet()) {
-            if (lines.containsKey(key)) {
-                continue;
-            }
-
-            if (currentRemoved.containsKey(key)) {
-                removed.append(key).append('\t').append(currentRemoved.get(key)).append('\n');
-            } else {
-                unexplained.add(key.replace('\t', ' ') + " (removed)");
-            }
-        }
-
-        for (Map.Entry<String, String> line : lines.entrySet()) {
-            String key = line.getKey();
-            String hash = line.getValue();
-
-            if (!before.containsKey(key)) {
-                added.append(key).append('\t').append(hash);
-
-                if (currentAdded.containsKey(key) && currentAdded.get(key)[1] != null) {
-                    added.append('\t').append(currentAdded.get(key)[1]);
-                }
-
-                added.append('\n');
-            } else if (!before.get(key).equals(hash)) {
-                if (current.containsKey(key)) {
-                    changed.append(key).append('\t').append(hash).append('\t').append(current.get(key)[1]).append('\n');
-                } else {
-                    unexplained.add(key.replace('\t', ' '));
-                }
-            }
-        }
-
-        if (!unexplained.isEmpty()) {
-            throw new IllegalStateException("Changed lines without a reason in " + entriesResource(release) + ": " + unexplained);
-        }
-
-        StringBuilder out = new StringBuilder();
-        out.append("# Golden entries of ").append(release).append(", generated by GoldenConversionSnapshot entries; relative to ")
-            .append(RESOURCE).append(" and the entries of the earlier releases\n");
-        out.append("# CHANGED: key in that state, new hash: operation\tsource\ttarget\thash\treason\n");
-        out.append("# ADDED: key not in that state: operation\tsource\ttarget\thash[\treason]\n");
-        out.append("# REMOVED: key of that state no longer produced: operation\tsource\ttarget\treason\n");
-        out.append(CHANGED_SECTION).append('\n').append(changed);
-        out.append(ADDED_SECTION).append('\n').append(added);
-        out.append(REMOVED_SECTION).append('\n').append(removed);
-
-        Files.createDirectories(file.toAbsolutePath().getParent());
-        Files.write(file, out.toString().getBytes(StandardCharsets.UTF_8));
-    }
-
-    // Hash and reason per key of section CHANGED
-    private static Map<String, String[]> changedEntries(String release) throws IOException {
-        Map<String, String[]> entries = new LinkedHashMap<>();
-
-        for (String line : section(release, CHANGED_SECTION)) {
-            int reasonStart = line.lastIndexOf('\t');
-            String reason = line.substring(reasonStart + 1);
-            String rest = line.substring(0, reasonStart);
-            int hashStart = rest.lastIndexOf('\t');
-
-            if (reason.trim().isEmpty() || rest.split("\t").length != 4) {
-                throw new IOException("Changed entry needs operation, source, target, hash and reason: " + line);
-            }
-
-            entries.put(rest.substring(0, hashStart), new String[] {rest.substring(hashStart + 1), reason});
-        }
-
-        return entries;
-    }
-
-    // Hash and reason (null when there is none) per key of section ADDED
-    private static Map<String, String[]> addedEntries(String release) throws IOException {
-        Map<String, String[]> entries = new LinkedHashMap<>();
-
-        for (String line : section(release, ADDED_SECTION)) {
-            String[] parts = line.split("\t", -1);
-
-            if (parts.length == 4) {
-                entries.put(parts[0] + "\t" + parts[1] + "\t" + parts[2], new String[] {parts[3], null});
-            } else if (parts.length == 5 && !parts[4].trim().isEmpty()) {
-                entries.put(parts[0] + "\t" + parts[1] + "\t" + parts[2], new String[] {parts[3], parts[4]});
-            } else {
-                throw new IOException("Added entry needs operation, source, target, hash and an optional reason: " + line);
-            }
-        }
-
-        return entries;
-    }
-
-    // Lines of one section of the entries of a release, comments and blank lines left out
-    private static List<String> section(String release, String name) throws IOException {
-        List<String> lines = new ArrayList<>();
-        String current = null;
-        String resource = entriesResource(release);
-
-        for (String line : contentLines(resource)) {
-            if (line.equals(CHANGED_SECTION) || line.equals(ADDED_SECTION) || line.equals(REMOVED_SECTION)) {
-                current = line;
-            } else if (name.equals(current)) {
-                lines.add(line);
-            } else if (current == null) {
-                throw new IOException("Entry before any section in " + resource + ": " + line);
-            }
-        }
-
-        return lines;
     }
 
     // Lines of a classpath resource, comments and blank lines left out

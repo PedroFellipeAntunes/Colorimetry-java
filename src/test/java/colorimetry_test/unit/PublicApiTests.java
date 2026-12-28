@@ -22,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The public API equals the baseline of the last release in
  * src/test/resources/api/public-api.txt: no public type or public or
  * protected member is added, removed or changed. An intended change
- * regenerates the baseline with PublicApi, as golden entries are added on
- * purpose.
+ * regenerates the baseline with PublicApi, as a change of results rewrites
+ * the golden snapshot on purpose.
  */
 class PublicApiTests {
     @Test
