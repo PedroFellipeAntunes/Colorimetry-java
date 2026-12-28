@@ -342,7 +342,8 @@ Times common conversions: ns/op and B/op for each case, over the 1024 fixed samp
 | OkLch -> sRGB, out of gamut | gamut mapping by bisection |
 | Display P3 -> sRGB, slightly out | transfer curves and the gamut mapping of a small overshoot: Display P3 colors on the sRGB boundary pushed 0.1% further from their gray, so most fall just outside sRGB (1020 of the 1024, at most 0.56% of the range) and are mapped at their hue |
 | BT.2020 green -> sRGB, strongly out | gamut mapping far from the boundary |
-| same pair repeated, alternating pairs | the chain cache hit on every call, and missed on every call |
+| same pair repeated, alternating pairs | the chain cache with one pair on every call, and with two pairs called in turn |
+| cycling 4 pairs, cycling 17 pairs | the chain cache with 4 pairs called in turn (sRGB to Oklab, CIE Lab, Display P3 Gamma and HSB), and with 17 (sRGB to the first 17 registered spaces), one more than the cache holds, so every call misses |
 | fromHex (ColorHex.parse), toHex | the hex bridge |
 | sRGB -> X, X -> sRGB | `to()` both ways for every registered space other than sRGB, in registry order, so a newly registered space gets its two cases without writing any benchmark code |
 | ColorValue.of HSB, HSLuv, OkLCh, RESOLVE, hue below 0 | `RESOLVE` validation that wraps the hue; the mode is set and restored around each call |

@@ -142,9 +142,13 @@ public final class ConversionBenchmarkTest {
         cases.put("Display P3 -> sRGB, slightly out", i -> p3Slightly[i & MASK].to(srgb).get(0));
         cases.put("BT.2020 green -> sRGB, strongly out", i -> bt2020Green[i & MASK].to(srgb).get(1));
 
-        // Chain cache: one pair repeated (hit) against two pairs alternating (miss every call)
+        // Chain cache: one pair repeated, two pairs alternating, then 4 and 17 pairs called in turn
         cases.put("same pair repeated (sRGB -> Oklab)", i -> ColorConverter.convert(srgb, Oklab.INSTANCE, srgbRaw[i & MASK])[0]);
         cases.put("alternating pairs (sRGB -> Oklab, CIE Lab)", i -> ColorConverter.convert(srgb, (i & 1) == 0 ? Oklab.INSTANCE : CieLab.INSTANCE, srgbRaw[i & MASK])[0]);
+        ColorSpace[] four = {Oklab.INSTANCE, CieLab.INSTANCE, p3, Hsb.INSTANCE};
+        cases.put("cycling 4 pairs (sRGB -> Oklab, CIE Lab, Display P3 Gamma, HSB)", i -> ColorConverter.convert(srgb, four[i & 3], srgbRaw[i & MASK])[0]);
+        ColorSpace[] seventeen = ColorSpaceRegistry.INSTANCE.getEntries().stream().filter(s -> s != srgb).limit(17).toArray(ColorSpace[]::new);
+        cases.put("cycling 17 pairs (sRGB -> the first 17 registered spaces)", i -> ColorConverter.convert(srgb, seventeen[i % 17], srgbRaw[i & MASK])[0]);
 
         // Hex bridge
         String[] hex = new String[BenchmarkSamples.COUNT];
