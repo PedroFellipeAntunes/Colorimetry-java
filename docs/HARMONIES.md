@@ -8,7 +8,7 @@ ColorValue ──harmony(h)──▷ List<ColorValue> (same space, the color fir
 
 Every built-in harmony uses OkLCh as its native space, so a hue offset is an angle on a perceptual hue circle and a lightness mix moves OkLCh lightness. [Extending](EXTENDING.md#creating-a-harmony) shows how to add one.
 
-Every harmony of sRGB (230, 96, 40), with its members on the OkLCh hue circle:
+Every harmony of sRGB (230, 96, 40). The hue harmonies are joined by their shape on the OkLCh hue circle, and the lightness harmonies sit on a lightness line at the color's hue; the color is the square:
 
 <p align="center"><img src="../images/harmonies.png" alt="The nine harmonies of one orange color" /></p>
 

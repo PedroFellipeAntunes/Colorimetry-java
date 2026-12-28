@@ -161,7 +161,7 @@ import java.util.List;
 List<ColorValue> triad = sea.harmony(Triadic.INSTANCE);
 ```
 
-Every harmony of sRGB (230, 96, 40), with its members on the OkLCh hue circle:
+Every harmony of sRGB (230, 96, 40). The hue harmonies are joined by their shape on the OkLCh hue circle, and the lightness harmonies sit on a lightness line at the color's hue; the color is the square:
 
 <p align="center"><img src="images/harmonies.png" alt="The nine harmonies of one orange color" /></p>
 
