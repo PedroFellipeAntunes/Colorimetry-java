@@ -14,6 +14,26 @@ The colors at an equal distance from seven centers in the CIE Lab a\*-b\* plane 
 
 <p align="center"><img src="../images/distance.png" alt="Contours of equal distance around seven colors for eight metrics" /></p>
 
+Usage:
+
+```java
+import colorimetry.metric.Ciede2000;
+import colorimetry.metric.Euclidean;
+import colorimetry.spaces.hue.Hsb;
+import colorimetry.spaces.perceptual.Oklab;
+import colorimetry.spaces.rgb.Bt709;
+import colorimetry.value.ColorValue;
+
+ColorValue orange = ColorValue.of(Bt709.INSTANCE.gamma(), 230, 96, 40);
+ColorValue sky = ColorValue.of(Hsb.INSTANCE, 210, 80, 90);
+
+// A color difference converts both colors into its native space, CIE Lab: 51.53557775940145
+double deltaE = orange.distance(sky, Ciede2000.INSTANCE);
+
+// A generic metric computes in the first color's space, so both are in Oklab: 0.3299179742235391
+double euclidean = orange.to(Oklab.INSTANCE).distance(sky.to(Oklab.INSTANCE), Euclidean.INSTANCE);
+```
+
 ## Table of contents
 
 - [Color differences](#color-differences)

@@ -14,6 +14,28 @@ Seven pairs of sRGB colors, each shown as text on a background, with the value o
 
 <p align="center"><img src="../images/contrast.png" alt="Seven color pairs as text on a background, with their WCAG 2.1, L* Difference, Weber and Michelson contrast" /></p>
 
+Usage:
+
+```java
+import colorimetry.bridge.ColorHex;
+import colorimetry.contrast.ContrastMethod;
+import colorimetry.contrast.Wcag21;
+import colorimetry.registry.ContrastRegistry;
+import colorimetry.spaces.rgb.Bt709;
+import colorimetry.value.ColorValue;
+
+ColorValue orange = ColorValue.of(Bt709.INSTANCE.gamma(), 230, 96, 40);
+ColorValue white = ColorHex.parse("#FFFFFF");
+
+// The WCAG 2.1 contrast ratio: 3.4602484947636403
+double ratio = orange.contrast(white, Wcag21.INSTANCE);
+
+// Every registered method: L* Difference 42.59031284496099, Weber 2.945607203991014, Michelson 0.5956007184747635
+for (ContrastMethod method : ContrastRegistry.INSTANCE.getEntries()) {
+    System.out.println(method.displayName() + ": " + orange.contrast(white, method));
+}
+```
+
 ## Table of contents
 
 - [Methods](#methods)

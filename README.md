@@ -85,7 +85,7 @@ An OkLCh disc mapped into sRGB by each mapping mode:
 
 ### Grayscale
 
-`toGrayscale(method)` gives the gray of a color with a grayscale method, in the color's own space. [Grayscale methods](docs/GRAYSCALE_METHODS.md) lists every method with its native space and formula.
+`toGrayscale(method)` gives the gray of a color with a grayscale method, in the color's own space. [Grayscale](docs/GRAYSCALE.md) lists every method with its native space and formula.
 
 ```java
 import colorimetry.grayscale.luma.Bt709Luma;
@@ -185,7 +185,7 @@ ColorValue checked = loose.withMode(ValidationMode.ERROR);
 Reference:
 
 - [Color spaces](docs/COLOR_SPACES.md): every space with its channels, ranges and sources.
-- [Grayscale methods](docs/GRAYSCALE_METHODS.md): the formula and source of every method.
+- [Grayscale](docs/GRAYSCALE.md): the formula and source of every method.
 - [Distance metrics](docs/DISTANCE_METRICS.md): the native space, symmetry and source of every metric.
 - [Contrast](docs/CONTRAST.md): the formula, range, symmetry and source of every contrast method.
 - [Harmonies](docs/HARMONIES.md): the members and source of every harmony.

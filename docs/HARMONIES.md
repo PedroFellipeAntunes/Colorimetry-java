@@ -12,6 +12,27 @@ Every harmony of sRGB (230, 96, 40), with its members on the OkLCh hue circle:
 
 <p align="center"><img src="../images/harmonies.png" alt="The nine harmonies of one orange color" /></p>
 
+Usage:
+
+```java
+import colorimetry.bridge.ColorHex;
+import colorimetry.harmony.Complementary;
+import colorimetry.harmony.Triadic;
+import colorimetry.mapping.Stepwise;
+import colorimetry.spaces.rgb.Bt709;
+import colorimetry.value.ColorValue;
+import java.util.List;
+
+ColorValue orange = ColorValue.of(Bt709.INSTANCE.gamma(), 230, 96, 40);
+
+// The color first, then the members, all in the color's space: #E66028, #00AA71, #7F7DF9
+List<ColorValue> triad = orange.harmony(Triadic.INSTANCE);
+
+// Another mapping mode for members outside the color's gamut: #E66028, #00A9D5
+List<ColorValue> pair = orange.harmony(Complementary.INSTANCE, Stepwise.INSTANCE);
+String hex = ColorHex.toHex(pair.get(1));
+```
+
 ## Table of contents
 
 - [Members](#members)

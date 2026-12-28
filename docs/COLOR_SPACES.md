@@ -15,6 +15,28 @@ Every 8-bit sRGB color, 16,777,216 of them, converted to each space without gamu
 
 <p align="center"><img src="../images/gamut.jpg" alt="The sRGB gamut in each of the 62 color spaces" /></p>
 
+Usage:
+
+```java
+import colorimetry.ColorSpace;
+import colorimetry.registry.ColorSpaceRegistry;
+import colorimetry.spaces.perceptual.Oklch;
+import colorimetry.spaces.rgb.Bt709;
+import colorimetry.value.ColorValue;
+
+// A color in any space, from its native values
+ColorValue orange = ColorValue.of(Bt709.INSTANCE.gamma(), 230, 96, 40);
+
+// Converted to any other space: OkLCh[0.6514435116762761, 0.17949678951699086, 40.74401831572686]
+ColorValue lch = orange.to(Oklch.INSTANCE);
+
+// A space found in the registry by its display name, among the 62 registered spaces
+ColorSpace lab = ColorSpaceRegistry.INSTANCE.getEntries().stream()
+    .filter(space -> space.displayName().equals("CIE Lab"))
+    .findFirst()
+    .get();
+```
+
 ## Table of contents
 
 - [Hierarchy](#hierarchy)

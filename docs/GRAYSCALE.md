@@ -1,9 +1,9 @@
-# Grayscale Methods
+# Grayscale
 
 All grayscale methods in Colorimetry. Each method declares a native color space and a core operation that zeroes the chromatic channels. The method converts to and from the native space itself, so the result stays in the original color space:
 
 ```
-ColorValue ──toGray(space, raw)──▷ Gray ColorValue (same space)
+ColorValue ──toGrayscale(method)──▷ ColorValue (gray, same space)
 ```
 
 Each method uses the color space that natively represents its concept. [Extending](EXTENDING.md#creating-a-grayscale-method) shows how to add one.
@@ -11,6 +11,24 @@ Each method uses the color space that natively represents its concept. [Extendin
 Every method on the same photo ([credits](../images/CREDITS.md)):
 
 <p align="center"><img src="../images/grayscale.jpg" alt="A photo of a hot air balloon under every grayscale method" /></p>
+
+Usage:
+
+```java
+import colorimetry.grayscale.luma.Bt709Luma;
+import colorimetry.grayscale.perceptual.OklabLightness;
+import colorimetry.spaces.perceptual.Oklch;
+import colorimetry.spaces.rgb.Bt709;
+import colorimetry.value.ColorValue;
+
+ColorValue orange = ColorValue.of(Bt709.INSTANCE.gamma(), 230, 96, 40);
+
+// The gray stays in the color's space: sRGB[120.4452, 120.4452, 120.4452]
+ColorValue luma = orange.toGrayscale(Bt709Luma.INSTANCE);
+
+// In OkLCh the method keeps the lightness and zeroes the chroma: OkLCh[0.6514435116762761, 0.0, 0.0]
+ColorValue lightness = orange.to(Oklch.INSTANCE).toGrayscale(OklabLightness.INSTANCE);
+```
 
 ## Table of contents
 
