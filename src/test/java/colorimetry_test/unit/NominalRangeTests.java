@@ -10,6 +10,7 @@ import colorimetry_test.utils.TestSpaces;
 import colorimetry_test.utils.TestWhiteXyz;
 
 import org.junit.jupiter.api.Named;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -35,11 +36,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CIE Luv on every white are nominal: the snapshot's variants cover the
  * registered whites, and a test-only white covers a white CIE Lab and
  * CIE Luv measure when they are built.
+ *
+ * The two tests over every registered space and variant convert the whole
+ * 8-bit sRGB cube into each, so they are tagged slow and left out of the
+ * default run; the golden snapshot locks the ranges of every registered
+ * space. The test of a user-supplied white runs by default.
  */
 class NominalRangeTests {
     // Rounding noise ignored by the outward rounding, in units of the 4th decimal
     private static final double NOISE = 1e-8;
 
+    @Tag("slow")
     @Test
     void nominalRangesAreTheRoundedSrgbExtent() {
         List<ColorSpace> spaces = withNominalRange();
@@ -65,6 +72,7 @@ class NominalRangeTests {
         }
     }
 
+    @Tag("slow")
     @Test
     void labLikeExtentsAreTheRoundedSrgbExtent() {
         List<LabLike> labs = TestSpaces.snapshot(space -> space instanceof LabLike && space.isRangeNominal(1) && space.isRangeNominal(2))

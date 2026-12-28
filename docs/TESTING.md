@@ -71,7 +71,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `ChannelRoleTests` | Channel roles follow their rules, variants keep them, and the hue and radial queries derive from them; the golden snapshot locks each model's roles. |
 | `DomainRuleTests` | Inputs outside a space's domain give a color or NaN and never throw. |
 | `CamDomainTests` | CIECAM02, CAM16 and HCT give defined values, not NaN, outside the model's domain. |
-| `NominalRangeTests` | Every nominal range is the rounded extent of the 8-bit sRGB cube, including CIE Lab and CIE Luv on a white the library does not register. |
+| `NominalRangeTests` | Every nominal range is the rounded extent of the 8-bit sRGB cube, including CIE Lab and CIE Luv on a white the library does not register. The two tests over the registered spaces are [slow](#slow-tests). |
 | `DerivedInverseTests` | ICtCp and ZCAM return to their parent through their derived inverse matrices. |
 | `HsiHueTests` | HSI hue follows Gonzalez and Woods and round-trips near the primary axes. |
 | `RybTests` | RYB matches the paper's corners and example and inverts on the 8-bit grid. |
@@ -86,6 +86,23 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `PublicApiTests` | The public API equals the baseline in `src/test/resources/api/public-api.txt` (below): no public type and no public or protected member is added, removed or changed. Names the baseline line of each removed or changed element and the source line of each new one. |
 
 Unit test classes end in `Tests`. Test programs have no JUnit tests, so `./mvnw test` does not run them; their names end in `Test`, except `ColorSpaceGamutExport`.
+
+### Slow tests
+
+Tests tagged `slow` are left out of `./mvnw test`. There are two, both in `NominalRangeTests`:
+
+- `nominalRangesAreTheRoundedSrgbExtent` converts all 16,777,216 colors of the 8-bit sRGB cube into every registered space and factory variant with a nominal range, about 60 s.
+- `labLikeExtentsAreTheRoundedSrgbExtent` does the same for the chroma and magnitude extents of the 10 Lab-like spaces with nominal opponent channels, about 12 s.
+
+They are excluded by default because the golden snapshot already locks the ranges of every registered space bit for bit, so between changes to ranges or spaces they repeat what `GoldenConversionTests` checks; they are what shows that a new or changed range is the rounded extent of the cube. `userSuppliedWhiteIsMeasuredWhenBuilt`, the range measured for a white the library does not register, is not tagged and runs by default.
+
+Run every test, the slow ones included, by setting the excluded tags to nothing:
+
+```shell
+./mvnw test -DexcludedTestGroups=
+```
+
+Run them after adding a color space or changing a range, and before every release tag.
 
 The golden snapshot holds one SHA-256 per operation, source and target, over the bits of every result (NaN in canonical form, so 0.0 and -0.0 differ), or over the metadata text. A change that is meant to keep every result identical must leave it passing. A newly registered space, or a change that is meant to alter results, needs new entries in the newest release's file (below). The v3.0.1 snapshot was written from v3.0.1 with:
 
