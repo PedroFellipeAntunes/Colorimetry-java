@@ -44,8 +44,11 @@ import java.util.Set;
  * bounded channels are clamped or wrapped). The rule reads only
  * isBounded() along the path and is computed once per cached chain.
  *
- * Chain resolution is cached per thread. Repeated conversions between the
- * same pair of spaces skip chain building entirely.
+ * Chain resolution is cached per thread, for up to 16 pairs of spaces in
+ * either direction. A conversion checks the pair of the last conversion
+ * first, then the thread's other cached pairs; a pair found in either
+ * skips chain building entirely. A new pair is built and cached, and past
+ * 16 pairs the least recently used one is evicted.
  *
  * Non-finite values (NaN, infinity) skip gamut handling: non-finite input
  * gives NaN in every channel. A step given finite input outside its
@@ -72,8 +75,9 @@ public final class ColorConverter {
      */
     public static final double GAMUT_TOLERANCE = 1e-8;
 
-    // CHAIN CACHE
-    private static final ThreadLocal<ChainCache> cache = new ThreadLocal<>();
+    // CHAIN CACHE: the pair of the last conversion, checked first, then the other cached pairs
+    private static final ThreadLocal<ChainCache> lastUsed = new ThreadLocal<>();
+    private static final ThreadLocal<ChainCacheState> cache = ThreadLocal.withInitial(ChainCacheState::new);
 
     // Verified gamut mapping anchor of each step, kept apart from the chain so a new pair keeps them
     private static final ThreadLocal<VerifiedAnchors> anchors = ThreadLocal.withInitial(VerifiedAnchors::new);
@@ -81,22 +85,57 @@ public final class ColorConverter {
     private ColorConverter() {}
 
     /**
+     * @return the number of pairs in this thread's chain cache map, for tests
+     */
+    static int cachedPairCount() {
+        return cache.get().pairs.size();
+    }
+
+    /**
      * Resolves and caches the conversion chains for a pair of color spaces.
      * The cache is direction-agnostic: A-to-B and B-to-A reuse the same entry.
      * Callers pick the right chain for source/target via the space references.
+     * The last used pair is checked first, then the thread's map of up to
+     * {@link ChainCacheMap#MAX_PAIRS} pairs; a new pair evicts the least
+     * recently used one.
      *
      * @param source origin color space
      * @param target destination color space
      * @return cached chain data
      */
     private static ChainCache resolveChains(ColorSpace source, ColorSpace target) {
-        ChainCache c = cache.get();
+        ChainCache c = lastUsed.get();
+
+        // The last used pair first, matched in either direction
+        if (c != null && ((c.spaceA == source && c.spaceB == target) || (c.spaceA == target && c.spaceB == source))) {
+            return c;
+        }
+
+        return lookUpOrBuild(source, target);
+    }
+
+    /**
+     * Finds a pair in this thread's chain cache map, or builds and caches
+     * it, evicting the least recently used pair past
+     * {@link ChainCacheMap#MAX_PAIRS}. Either way the pair becomes the last
+     * used. Kept apart from {@link #resolveChains} so the check of the last
+     * used pair stays small.
+     *
+     * @param source origin color space
+     * @param target destination color space
+     * @return cached chain data
+     */
+    private static ChainCache lookUpOrBuild(ColorSpace source, ColorSpace target) {
+        // The other cached pairs; a hit becomes the most recently used
+        ChainCacheState state = cache.get();
+        state.probe.set(source, target);
+        ChainCache c = state.pairs.get(state.probe);
+        state.probe.set(null, null);
 
         if (c != null) {
-            // Cache hit if the pair matches in either direction
-            if ((c.spaceA == source && c.spaceB == target) || (c.spaceA == target && c.spaceB == source)) {
-                return c;
-            }
+            lastUsed.set(c);
+
+            return c;
         }
 
         // Cache miss: build ancestor chains from each space up to their root
@@ -125,7 +164,8 @@ public final class ColorConverter {
         c.checkedBToA = checkedSteps(pathBToA);
         c.snapAToB = snapSteps(pathAToB, c.checkedAToB);
         c.snapBToA = snapSteps(pathBToA, c.checkedBToA);
-        cache.set(c);
+        state.pairs.put(new ChainCacheKey(source, target), c);
+        lastUsed.set(c);
 
         return c;
     }

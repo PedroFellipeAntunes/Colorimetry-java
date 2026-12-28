@@ -27,7 +27,7 @@ HSB → Oklab (cross-family, LCA = CIE XYZ D65)
   HSB ──toParent──▷ sRGB ──toParent──▷ BT.709 Linear ──toParent──▷ CIE XYZ D65 ──fromParent──▷ Oklab
 ```
 
-Chain resolution (building the ancestor lists and finding the LCA) is cached per thread in a `ThreadLocal<ChainCache>`. Repeated conversions between the same pair of spaces skip chain building entirely, and so the work of finding which steps are checked and what each snaps to. The cache does not depend on the direction: converting A to B and then B to A reuses the same cached chains. The converter also provides `convertRaw()`, the math without gamut checks, which the gamut mapper uses.
+Chain resolution (building the ancestor lists and finding the LCA) is cached per thread, for up to 16 pairs of spaces. A conversion first checks the pair of the thread's last conversion, then the thread's map of cached pairs, kept in access order; a pair found in either skips chain building entirely, and so the work of finding which steps are checked and what each snaps to, and becomes the most recently used. A new pair is built and added to the map, and past 16 pairs the least recently used one is evicted. The pairs are not fixed, since spaces are created at runtime (`Hsb.of(parent)`, user whites), so an unbounded map would grow without end and keep every space it holds alive. Each cached pair holds 917 bytes, its key and map entry included, so a full cache holds about 14.7 KB per thread. Against the earlier cache of a single pair, a single pair repeated costs 7.15 ns more per conversion (2.7%, the median of 10 alternating rounds), and a caller cycling through more than 16 pairs, which misses on every call, is 5% to 8% slower and allocates 64 B more per conversion. The cache does not depend on the direction: converting A to B and then B to A reuses the same cached chains. The converter also provides `convertRaw()`, the math without gamut checks, which the gamut mapper uses.
 
 Non-finite values (NaN and infinity) are never turned into a color. A step that produces one skips gamut handling. The result of the conversion then depends on where the value came from.
 
@@ -184,6 +184,9 @@ Helpers of one package live in it and are package-private:
 | Helper | Package | Role |
 |--------|---------|------|
 | `ChainCache` | `engine` | The resolved chain of a pair of spaces, kept per thread for both directions, with the steps whose bound applies and the snap limits of each. |
+| `ChainCacheKey` | `engine` | The key of a `ChainCache`: a pair of spaces compared by reference in either direction, with a symmetric hash. |
+| `ChainCacheMap` | `engine` | The cached pairs of one thread in access order, at most 16, evicting the least recently used. |
+| `ChainCacheState` | `engine` | The map of one thread and the key it reuses for each lookup; the last used pair is kept apart in its own thread-local. |
 | `SnapLimits` | `engine` | The bounds of a fully bounded space, widened and narrowed by `GAMUT_TOLERANCE`, read once into one array, so one pass over the channels both checks a step's values and sets those near a bound onto it, in place: a step's result is a new array, never the caller's. |
 | `VerifiedAnchors` | `engine` | The gamut mapping anchor of each step, verified once and kept per thread. |
 | `ColorBytes` | `bridge` | The 8-bit quantization shared by `ColorHex` and `ColorAwt`. |
