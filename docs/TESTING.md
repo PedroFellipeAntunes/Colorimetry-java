@@ -425,6 +425,10 @@ The sources read as text for `CodeStyleTests` and `PackageCycleTests`. Its code 
 
 Builds the golden snapshot and writes it, with the commands `write` and `dump` (see [Unit tests](#unit-tests)). `GoldenConversionTests` reads it.
 
+### GoldenSnapshotEncoding
+
+How `GoldenConversionSnapshot` encodes a line: the SHA-256 of the results of one operation, every value as its bits and every exception as its class and message, and the metadata of a space as text.
+
 ### PublicApi
 
 Writes the public API as text, one line per public type and member, for the baseline that `PublicApiTests` compares (see [Unit tests](#unit-tests)).

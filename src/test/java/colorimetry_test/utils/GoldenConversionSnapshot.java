@@ -17,15 +17,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import java.util.function.Supplier;
 
 /**
  * Golden snapshot of every conversion, metadata and scaling method of every
@@ -175,12 +172,12 @@ public final class GoldenConversionSnapshot {
         ColorSpace parent = source.parentSpace();
         boolean registered = spaces.contains(source);
 
-        put(lines, key(SAMPLES, source, null), hash(samples, sample -> sample));
-        put(lines, key(METADATA, source, null), hashText(metadata(source, false)));
-        put(lines, key(CHANNEL_ROLES, source, null), hashText(channelRoles(source)));
+        put(lines, key(SAMPLES, source, null), GoldenSnapshotEncoding.hash(samples, sample -> sample));
+        put(lines, key(METADATA, source, null), GoldenSnapshotEncoding.hashText(metadata(source, false)));
+        put(lines, key(CHANNEL_ROLES, source, null), GoldenSnapshotEncoding.hashText(channelRoles(source)));
 
         for (String operation : new String[] {NORMALIZE, DENORMALIZE, DENORMALIZE_OF_NORMALIZE, FORMAT_RAW}) {
-            put(lines, key(operation, source, null), hash(inputs(operation, source, null), step(operation, source, null)));
+            put(lines, key(operation, source, null), GoldenSnapshotEncoding.hash(inputs(operation, source, null), step(operation, source, null)));
         }
 
         for (ColorSpace target : spaces) {
@@ -188,20 +185,20 @@ public final class GoldenConversionSnapshot {
                 continue;
             }
 
-            put(lines, key(CONVERT, source, target), hash(samples, step(CONVERT, source, target)));
-            put(lines, key(CONVERT_RAW, source, target), hash(samples, step(CONVERT_RAW, source, target)));
+            put(lines, key(CONVERT, source, target), GoldenSnapshotEncoding.hash(samples, step(CONVERT, source, target)));
+            put(lines, key(CONVERT_RAW, source, target), GoldenSnapshotEncoding.hash(samples, step(CONVERT_RAW, source, target)));
 
             if (!registered) {
                 List<double[]> targetSamples = samples(target);
-                put(lines, key(CONVERT, target, source), hash(targetSamples, step(CONVERT, target, source)));
-                put(lines, key(CONVERT_RAW, target, source), hash(targetSamples, step(CONVERT_RAW, target, source)));
+                put(lines, key(CONVERT, target, source), GoldenSnapshotEncoding.hash(targetSamples, step(CONVERT, target, source)));
+                put(lines, key(CONVERT_RAW, target, source), GoldenSnapshotEncoding.hash(targetSamples, step(CONVERT_RAW, target, source)));
             }
         }
 
-        put(lines, key(TO_PARENT, source, parent), hash(samples, source::toParent));
+        put(lines, key(TO_PARENT, source, parent), GoldenSnapshotEncoding.hash(samples, source::toParent));
 
         if (parent != null) {
-            put(lines, key(FROM_PARENT, source, parent), hash(samples(parent), source::fromParent));
+            put(lines, key(FROM_PARENT, source, parent), GoldenSnapshotEncoding.hash(samples(parent), source::fromParent));
         }
 
         return lines;
@@ -258,37 +255,37 @@ public final class GoldenConversionSnapshot {
         StringBuilder text = new StringBuilder();
         int count = space.componentCount();
 
-        entry(text, "displayName", space::displayName, readable);
-        entry(text, "componentCount", space::componentCount, readable);
+        GoldenSnapshotEncoding.entry(text, "displayName", space::displayName, readable);
+        GoldenSnapshotEncoding.entry(text, "componentCount", space::componentCount, readable);
 
         for (int i = 0; i < count; i++) {
             int channel = i;
-            entry(text, "componentName(" + i + ", true)", () -> space.componentName(channel, true), readable);
-            entry(text, "componentName(" + i + ", false)", () -> space.componentName(channel, false), readable);
-            entry(text, "componentMin(" + i + ")", () -> space.componentMin(channel), readable);
-            entry(text, "componentMax(" + i + ")", () -> space.componentMax(channel), readable);
-            entry(text, "isChannelBounded(" + i + ")", () -> space.isChannelBounded(channel), readable);
+            GoldenSnapshotEncoding.entry(text, "componentName(" + i + ", true)", () -> space.componentName(channel, true), readable);
+            GoldenSnapshotEncoding.entry(text, "componentName(" + i + ", false)", () -> space.componentName(channel, false), readable);
+            GoldenSnapshotEncoding.entry(text, "componentMin(" + i + ")", () -> space.componentMin(channel), readable);
+            GoldenSnapshotEncoding.entry(text, "componentMax(" + i + ")", () -> space.componentMax(channel), readable);
+            GoldenSnapshotEncoding.entry(text, "isChannelBounded(" + i + ")", () -> space.isChannelBounded(channel), readable);
         }
 
-        entry(text, "componentNames(true)", () -> String.join(",", space.componentNames(true)), readable);
-        entry(text, "componentNames(false)", () -> String.join(",", space.componentNames(false)), readable);
-        entry(text, "isBounded", space::isBounded, readable);
-        entry(text, "getMidPoint", space::getMidPoint, readable);
-        entry(text, "isCylindrical", space::isCylindrical, readable);
-        entry(text, "hueChannel", space::hueChannel, readable);
-        entry(text, "radialChannel", space::radialChannel, readable);
-        entry(text, "acceptedParentType", space::acceptedParentType, readable);
-        entry(text, "parentSpace", space::parentSpace, readable);
+        GoldenSnapshotEncoding.entry(text, "componentNames(true)", () -> String.join(",", space.componentNames(true)), readable);
+        GoldenSnapshotEncoding.entry(text, "componentNames(false)", () -> String.join(",", space.componentNames(false)), readable);
+        GoldenSnapshotEncoding.entry(text, "isBounded", space::isBounded, readable);
+        GoldenSnapshotEncoding.entry(text, "getMidPoint", space::getMidPoint, readable);
+        GoldenSnapshotEncoding.entry(text, "isCylindrical", space::isCylindrical, readable);
+        GoldenSnapshotEncoding.entry(text, "hueChannel", space::hueChannel, readable);
+        GoldenSnapshotEncoding.entry(text, "radialChannel", space::radialChannel, readable);
+        GoldenSnapshotEncoding.entry(text, "acceptedParentType", space::acceptedParentType, readable);
+        GoldenSnapshotEncoding.entry(text, "parentSpace", space::parentSpace, readable);
 
         if (space instanceof RgbLike) {
             RgbLike rgb = (RgbLike) space;
-            entry(text, "lumaCoefficients", rgb::lumaCoefficients, readable);
-            entry(text, "linear", rgb::linear, readable);
-            entry(text, "gamma", rgb::gamma, readable);
+            GoldenSnapshotEncoding.entry(text, "lumaCoefficients", rgb::lumaCoefficients, readable);
+            GoldenSnapshotEncoding.entry(text, "linear", rgb::linear, readable);
+            GoldenSnapshotEncoding.entry(text, "gamma", rgb::gamma, readable);
         }
 
         if (space instanceof XyzLike) {
-            entry(text, "referenceWhite", ((XyzLike) space)::referenceWhite, readable);
+            GoldenSnapshotEncoding.entry(text, "referenceWhite", ((XyzLike) space)::referenceWhite, readable);
         }
 
         return text.toString();
@@ -305,7 +302,7 @@ public final class GoldenConversionSnapshot {
 
         for (int i = 0; i < space.componentCount(); i++) {
             int channel = i;
-            entry(text, "channelRole(" + i + ")", () -> space.channelRole(channel), false);
+            GoldenSnapshotEncoding.entry(text, "channelRole(" + i + ")", () -> space.channelRole(channel), false);
         }
 
         return text.toString();
@@ -483,54 +480,6 @@ public final class GoldenConversionSnapshot {
         }
     }
 
-    private static void entry(StringBuilder text, String label, Supplier<Object> value, boolean readable) {
-        text.append(label).append('=');
-
-        try {
-            text.append(format(value.get(), readable));
-        } catch (RuntimeException e) {
-            text.append("! ").append(e.getClass().getName()).append(": ").append(e.getMessage());
-        }
-
-        text.append('\n');
-    }
-
-    private static String format(Object value, boolean readable) {
-        if (value == null) {
-            return "null";
-        }
-
-        if (value instanceof Double) {
-            double number = (Double) value;
-            String bits = Long.toHexString(Double.doubleToLongBits(number));
-            return readable ? bits + " (" + number + ")" : bits;
-        }
-
-        if (value instanceof double[]) {
-            StringBuilder text = new StringBuilder("[");
-
-            for (double number : (double[]) value) {
-                text.append(format(number, readable)).append(' ');
-            }
-
-            return text.toString().trim() + "]";
-        }
-
-        if (value instanceof int[]) {
-            return Arrays.toString((int[]) value);
-        }
-
-        if (value instanceof Class) {
-            return ((Class<?>) value).getName();
-        }
-
-        if (value instanceof ColorSpace) {
-            return ((ColorSpace) value).displayName();
-        }
-
-        return value.toString();
-    }
-
     private static Function<double[], double[]> step(String operation, ColorSpace source, ColorSpace target) {
         switch (operation) {
             case SAMPLES:
@@ -571,38 +520,6 @@ public final class GoldenConversionSnapshot {
         }
     }
 
-    private static String hash(List<double[]> inputs, Function<double[], double[]> step) {
-        MessageDigest digest = sha256();
-
-        for (double[] input : inputs) {
-            try {
-                double[] result = step.apply(input.clone());
-                digest.update((byte) 'v');
-
-                for (double value : result) {
-                    digest.update(longBytes(Double.doubleToLongBits(value)));
-                }
-            } catch (RuntimeException e) {
-                digest.update((byte) 'e');
-                digest.update((e.getClass().getName() + ": " + e.getMessage()).getBytes(StandardCharsets.UTF_8));
-            }
-
-            digest.update((byte) ';');
-        }
-
-        return hex(digest.digest());
-    }
-
-    private static String hex(byte[] bytes) {
-        StringBuilder hex = new StringBuilder();
-
-        for (byte b : bytes) {
-            hex.append(String.format("%02x", b));
-        }
-
-        return hex.toString();
-    }
-
     private static double[] formatEach(ColorSpace space, double[] values) {
         double[] formatted = new double[values.length];
 
@@ -613,32 +530,10 @@ public final class GoldenConversionSnapshot {
         return formatted;
     }
 
-    private static String hashText(String text) {
-        return hex(sha256().digest(text.getBytes(StandardCharsets.UTF_8)));
-    }
-
     private static double at(ColorSpace space, int channel, double fraction) {
         double min = space.componentMin(channel);
         double max = space.componentMax(channel);
 
         return min + fraction * (max - min);
-    }
-
-    private static byte[] longBytes(long bits) {
-        byte[] bytes = new byte[8];
-
-        for (int i = 0; i < 8; i++) {
-            bytes[i] = (byte) (bits >>> (56 - 8 * i));
-        }
-
-        return bytes;
-    }
-
-    private static MessageDigest sha256() {
-        try {
-            return MessageDigest.getInstance("SHA-256");
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
     }
 }
