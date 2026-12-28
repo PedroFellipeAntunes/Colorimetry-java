@@ -39,7 +39,7 @@ cd Colorimetry-java
 
 Colorimetry requires Java 11 or later.
 
-## Usage
+## Quick start
 
 ```java
 import colorimetry.ValidationMode;
@@ -49,7 +49,6 @@ import colorimetry.value.ColorValue;
 import colorimetry.spaces.hue.Hsb;
 import colorimetry.spaces.cie.CieLab;
 import colorimetry.spaces.perceptual.Oklab;
-import colorimetry.grayscale.luma.Bt709Luma;
 
 // Create a color in any space from its native values
 ColorValue sky = ColorValue.of(Hsb.INSTANCE, 210, 80, 90);
@@ -74,64 +73,97 @@ ColorValue fromHex = ColorHex.parse("#FF6600"); // always sRGB
 java.awt.Color awt = ColorAwt.toAWT(sky);
 ColorValue back = ColorAwt.fromAWT(awt);
 
-// Grayscale: the result stays in the same space
-ColorValue gray = sky.toGrayscale(Bt709Luma.INSTANCE);
 ```
 
-## Color conversion and grayscale
+## Converting colors
 
 `to(targetSpace)` converts a color, as in the example above. All color spaces form a tree rooted at `XyzE` (CIE XYZ E, with Illuminant E). Each space declares its parent and converts between its own raw values and the parent's with `toParent()` and `fromParent()`. A conversion walks the tree from the source to the target. On the way, a color that falls outside the gamut of a bounded space is mapped into it; `to(targetSpace, HuePreserving.INSTANCE)` instead keeps its OkLCh hue and lightness and reduces its chroma. The [hierarchy tree](docs/COLOR_SPACES.md#hierarchy) shows every space and its parent. [Architecture](docs/ARCHITECTURE.md) describes the conversion pipeline and gamut mapping.
 
+An OkLCh disc mapped into sRGB by each mapping mode:
+
 <p align="center"><img src="images/mapping-disc.jpg" alt="An OkLCh disc mapped into sRGB by Stepwise and HuePreserving, with the hue shift of Stepwise" /></p>
+
+### Grayscale
 
 `toGrayscale(method)` gives the gray of a color with a grayscale method, in the color's own space. [Grayscale methods](docs/GRAYSCALE_METHODS.md) lists every method with its native space and formula.
 
-## Distance, contrast, interpolation and harmonies
+```java
+import colorimetry.grayscale.luma.Bt709Luma;
+
+// The gray stays in the color's own space
+ColorValue gray = sky.toGrayscale(Bt709Luma.INSTANCE);
+```
+
+## Comparing colors
+
+### Distance
+
+A color-difference formula converts both colors into its native space, whatever their spaces; a generic metric computes in the first color's space. [Distance metrics](docs/DISTANCE_METRICS.md) lists every metric with its native space, symmetry and source.
 
 ```java
-import colorimetry.contrast.Wcag21;
-import colorimetry.harmony.Triadic;
-import colorimetry.interpolation.Longer;
 import colorimetry.metric.Ciede2000;
 import colorimetry.metric.Euclidean;
-import colorimetry.spaces.perceptual.Oklch;
 import colorimetry.spaces.rgb.Bt709;
-import java.util.List;
 
 ColorValue sea = ColorValue.of(Bt709.INSTANCE.gamma(), 20, 110, 160);
 
-// A color-difference metric converts both colors into its native space (CIE Lab here), whatever their spaces
+// CIEDE2000 converts both colors into CIE Lab
 double deltaE = sky.distance(sea, Ciede2000.INSTANCE);
 
-// A generic metric computes in the first color's space, so give both colors the same space
+// A generic metric needs both colors in one space
 double euclidean = sky.to(Oklab.INSTANCE).distance(sea.to(Oklab.INSTANCE), Euclidean.INSTANCE);
+```
 
-// A contrast method compares the luminances of two colors in any spaces: the WCAG 2.1 ratio runs from 1 to 21
-double ratio = sea.contrast(ColorValue.of(Bt709.INSTANCE.gamma(), 255, 255, 255), Wcag21.INSTANCE);
+### Contrast
 
-// lerp interpolates in the first color's space; a hue takes the shorter arc, and a gray takes the other color's hue
-ColorValue middle = sky.to(Oklch.INSTANCE).lerp(sea.to(Oklch.INSTANCE), 0.5);
+A contrast method compares the luminances of two colors in any spaces. [Contrast](docs/CONTRAST.md) lists every method with its formula, range and source.
 
-// A hue mode picks another arc: Longer, Increasing or Decreasing, as in CSS Color 4
-ColorValue around = sky.to(Oklch.INSTANCE).lerp(sea.to(Oklch.INSTANCE), 0.5, Longer.INSTANCE);
+```java
+import colorimetry.contrast.Wcag21;
 
-// A harmony rotates the hue in OkLCh; a member outside sRGB keeps its hue and lightness, giving up chroma
-List<ColorValue> triad = sea.harmony(Triadic.INSTANCE); // sea first, then the hues 120 and 240 degrees away
+// The WCAG 2.1 contrast ratio runs from 1 to 21
+double ratio = sea.contrast(ColorHex.parse("#FFFFFF"), Wcag21.INSTANCE);
 ```
 
 The contrast of seven color pairs by every method; red on a green of the same luminance gives a WCAG 2.1 ratio of 1.003:
 
 <p align="center"><img src="images/contrast.png" alt="Seven color pairs as text on a background, with their WCAG 2.1, L* Difference, Weber and Michelson contrast" /></p>
 
+## Building palettes
+
+### Interpolation
+
+`lerp` interpolates in the first color's space. A hue takes the shorter arc unless a hue mode picks another, and a gray takes the other color's hue.
+
+```java
+import colorimetry.interpolation.Longer;
+import colorimetry.spaces.perceptual.Oklch;
+
+ColorValue middle = sky.to(Oklch.INSTANCE).lerp(sea.to(Oklch.INSTANCE), 0.5);
+
+// Longer, Increasing or Decreasing, as in CSS Color 4
+ColorValue around = sky.to(Oklch.INSTANCE).lerp(sea.to(Oklch.INSTANCE), 0.5, Longer.INSTANCE);
+```
+
 The same two colors interpolated with `lerp` in seven spaces:
 
 <p align="center"><img src="images/interpolation.png" alt="Blue to yellow interpolated in sRGB, BT.709 Linear, HSB, CIE Lab, CIE LCh, Oklab and OkLCh" /></p>
 
+### Harmonies
+
+A harmony rotates the hue in OkLCh; a member outside sRGB keeps its hue and lightness and gives up chroma. [Harmonies](docs/HARMONIES.md) lists every harmony with its members, source and mapping.
+
+```java
+import colorimetry.harmony.Triadic;
+import java.util.List;
+
+// sea first, then the hues 120 and 240 degrees away
+List<ColorValue> triad = sea.harmony(Triadic.INSTANCE);
+```
+
 Every harmony of sRGB (230, 96, 40), with its members on the OkLCh hue circle:
 
 <p align="center"><img src="images/harmonies.png" alt="The nine harmonies of one orange color" /></p>
-
-[Distance metrics](docs/DISTANCE_METRICS.md) lists every metric with its native space, symmetry and source, [Contrast](docs/CONTRAST.md) every contrast method with its formula, range and source, and [Harmonies](docs/HARMONIES.md) every harmony with its members, source and mapping.
 
 ## Validation
 
@@ -150,11 +182,16 @@ ColorValue checked = loose.withMode(ValidationMode.ERROR);
 
 ## Documentation
 
+Reference:
+
 - [Color spaces](docs/COLOR_SPACES.md): every space with its channels, ranges and sources.
 - [Grayscale methods](docs/GRAYSCALE_METHODS.md): the formula and source of every method.
 - [Distance metrics](docs/DISTANCE_METRICS.md): the native space, symmetry and source of every metric.
 - [Contrast](docs/CONTRAST.md): the formula, range, symmetry and source of every contrast method.
 - [Harmonies](docs/HARMONIES.md): the members and source of every harmony.
+
+Developing:
+
 - [Extending](docs/EXTENDING.md): how to create a color space, a grayscale method, a distance metric, a contrast method, a harmony, a mapping mode or a hue interpolation mode.
 - [Contributing](CONTRIBUTING.md): how to report bugs, add spaces, methods, metrics, contrast methods or harmonies, and submit pull requests.
 - [Code style](docs/CODE_STYLE.md): formatting rules and comment conventions.
