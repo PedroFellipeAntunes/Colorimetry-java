@@ -62,7 +62,7 @@ Every space answers the same way where its formulas stop holding:
 
 ## Achromatic rule
 
-Saturation-type channels are 0/0 at black and white. `AbstractColorSpace.fromParent` applies one achromatic rule, derived from the channel roles of the layout (`ChannelRole`). A cylindrical color within 1e-9 of the channel's range of the achromatic axis is achromatic: its radial channel goes to 0 and its hue to 0.
+Saturation-type channels are 0/0 at black and white. `AbstractColorSpace.fromParent` applies one achromatic rule, derived from the channel roles of the layout (`ChannelRole`). A cylindrical color within 1e-9 of the channel's range of the achromatic axis is achromatic: its radial channel goes to 0 and its hue to 0. The test is `ColorSpace.isAchromatic`, a default method that `fromParent` calls and that returns false for a space without a hue.
 
 The roles decide which channels count:
 

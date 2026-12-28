@@ -75,7 +75,21 @@ public final class ColorValue {
      * @param mode validation mode of the value
      */
     private ColorValue(double[] raw, ColorSpace space, double alpha, ValidationMode mode) {
-        this.raw = raw.clone();
+        this(raw, space, alpha, mode, true);
+    }
+
+    /**
+     * Internal constructor. Alpha is validated with the given mode.
+     *
+     * @param raw channel values in native units
+     * @param space color space descriptor
+     * @param alpha opacity in [0.0, 1.0]
+     * @param mode validation mode of the value
+     * @param copy false only for an array this class made and no one else
+     *        holds, which the value then keeps without a copy
+     */
+    private ColorValue(double[] raw, ColorSpace space, double alpha, ValidationMode mode, boolean copy) {
+        this.raw = copy ? raw.clone() : raw;
         this.space = space;
         this.mode = mode;
         this.alpha = validateBounded(mode, alpha, ALPHA_MIN, ALPHA_MAX, ALPHA_LABEL);
@@ -549,7 +563,8 @@ public final class ColorValue {
 
         double lerpAlpha = alpha + (other.alpha - alpha) * t;
 
-        return new ColorValue(result, space, lerpAlpha, mode);
+        // result is a new array that only this method holds
+        return new ColorValue(result, space, lerpAlpha, mode, false);
     }
 
     /**

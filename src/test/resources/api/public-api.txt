@@ -22,6 +22,7 @@ public abstract interface colorimetry.ColorSpace
   public abstract java.lang.String colorimetry.ColorSpace.componentName(int,boolean)
   public abstract java.lang.String colorimetry.ColorSpace.displayName()
   public default boolean colorimetry.ColorSpace.hasRadialChannel()
+  public default boolean colorimetry.ColorSpace.isAchromatic(double[])
   public default boolean colorimetry.ColorSpace.isBounded()
   public default boolean colorimetry.ColorSpace.isBoxWithinParentGamut()
   public default boolean colorimetry.ColorSpace.isChannelBounded(int)

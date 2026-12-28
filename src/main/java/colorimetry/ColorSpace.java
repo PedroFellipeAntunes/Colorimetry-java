@@ -471,6 +471,117 @@ public interface ColorSpace {
     }
 
     /**
+     * Whether raw values of this space lie on its achromatic axis, where the
+     * hue is undefined. The test reads the channel roles
+     * ({@link #channelRole(int)}); a color is achromatic when any of these
+     * holds:
+     * <ul>
+     * <li>its {@link ChannelRole#RADIAL} or {@link ChannelRole#SATURATION}
+     * value is within the tolerance of 0;</li>
+     * <li>it has a saturation and its {@link ChannelRole#LIGHTNESS} is at
+     * or beyond either end, or its {@link ChannelRole#VALUE} at or below its
+     * minimum, where the saturation is 0/0;</li>
+     * <li>its {@link ChannelRole#MAGNITUDE} is at or below its minimum;</li>
+     * <li>its {@link ChannelRole#WHITENESS} plus
+     * {@link ChannelRole#BLACKNESS} reach the whiteness maximum.</li>
+     * </ul>
+     * The tolerance of a channel is 1e-9 of its range: 3,500 times the
+     * largest rounding residual of a gray in any space (2.8e-13, Okhsl) and
+     * 34,000 times below the smallest radial value a model gives a gray of
+     * the 8-bit sRGB cube (3.4e-5, JzCzHz at gray 1).
+     * {@link #fromParent(double[])} of
+     * {@link colorimetry.types.AbstractColorSpace} sets the hue and radial of
+     * such a color to 0.
+     *
+     * @param values raw values in this space's native units
+     * @return true if this space is cylindrical and the color is
+     *         achromatic; false for a space that is not cylindrical
+     */
+    default boolean isAchromatic(double[] values) {
+        if (!isCylindrical()) {
+            return false;
+        }
+
+        // Each role's channel is read right before its test; the radial channel holds RADIAL or SATURATION
+        if (hasRadialChannel()) {
+            int radial = radialChannel();
+
+            if (Math.abs(values[radial]) <= achromaticTolerance(radial)) {
+                return true;
+            }
+
+            if (channelRole(radial) == ChannelRole.SATURATION && atLightnessEnd(values)) {
+                return true;
+            }
+        }
+
+        int magnitude = channelWithRole(ChannelRole.MAGNITUDE);
+
+        if (magnitude >= 0 && atOrBelowMin(values, magnitude)) {
+            return true;
+        }
+
+        int whiteness = channelWithRole(ChannelRole.WHITENESS);
+
+        if (whiteness < 0) {
+            return false;
+        }
+
+        double sum = values[whiteness] + values[channelWithRole(ChannelRole.BLACKNESS)];
+
+        return Double.isFinite(sum) && sum >= componentMax(whiteness) - achromaticTolerance(whiteness);
+    }
+
+    /**
+     * @param values raw values in this space's native units
+     * @return true if the lightness is at or beyond either end, or the value
+     *         at or below its minimum, where a saturation is 0/0
+     */
+    private boolean atLightnessEnd(double[] values) {
+        int lightness = channelWithRole(ChannelRole.LIGHTNESS);
+
+        if (lightness >= 0) {
+            return atOrBelowMin(values, lightness) || Double.isFinite(values[lightness]) && values[lightness] >= componentMax(lightness) - achromaticTolerance(lightness);
+        }
+
+        return atOrBelowMin(values, channelWithRole(ChannelRole.VALUE));
+    }
+
+    /**
+     * @param values raw values in this space's native units
+     * @param i channel index
+     * @return true if channel i is finite and within the tolerance of its
+     *         minimum, or below it
+     */
+    private boolean atOrBelowMin(double[] values, int i) {
+        return Double.isFinite(values[i]) && values[i] <= componentMin(i) + achromaticTolerance(i);
+    }
+
+    /**
+     * @param i channel index
+     * @return the achromatic tolerance of channel i: 1e-9 of its range
+     */
+    private double achromaticTolerance(int i) {
+        return 1e-9 * (componentMax(i) - componentMin(i));
+    }
+
+    /**
+     * @param role a channel role
+     * @return index of the channel with the role, or -1 if none has it
+     */
+    private int channelWithRole(ChannelRole role) {
+        int count = componentCount();
+
+        for (int i = 0; i < count; i++) {
+            if (channelRole(i) == role) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /**
      * Returns the interface type accepted by this space's {@code of()} factory,
      * or {@code null} if this space has a fixed parent.
      *

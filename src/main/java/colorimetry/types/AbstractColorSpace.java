@@ -63,15 +63,6 @@ public abstract class AbstractColorSpace implements ColorSpace {
     // Derived once from the layout's declaration and the parent
     private final boolean boxWithinParentGamut;
 
-    /**
-     * Radial value below which a color counts as achromatic, as a fraction of
-     * the radial channel's range: 3,500 times the largest rounding residual
-     * of a gray in any space (2.8e-13, Okhsl) and 34,000 times below the
-     * smallest radial value a model gives a gray of the 8-bit sRGB cube
-     * (3.4e-5, JzCzHz at gray 1).
-     */
-    static final double ACHROMATIC_TOLERANCE = 1e-9;
-
     // The parent's hue and radial channel, or -1, and its hue maximum: the negative-radial rule on fromParent's input
     private final int parentHueChannel;
     private final int parentRadialChannel;
@@ -405,78 +396,6 @@ public abstract class AbstractColorSpace implements ColorSpace {
             // Wrapping a tiny negative hue can round to the maximum itself
             raw[hue] = wrapped < maxs[hue] ? wrapped : 0.0;
         }
-    }
-
-    /**
-     * The achromatic conditions of {@link #fromParent(double[])}, read from
-     * the roles of the layout.
-     *
-     * @param raw values in this space's native units
-     * @return true if the color is achromatic
-     */
-    private boolean isAchromatic(double[] raw) {
-        if (layout.hasRadialChannel()) {
-            int radial = layout.radialChannel();
-            ChannelRole role = layout.role(radial);
-            double value = raw[radial];
-
-            if (Math.abs(value) <= tolerance(radial)) {
-                return true;
-            }
-
-            if (role == ChannelRole.SATURATION && atLightnessEnd(raw)) {
-                return true;
-            }
-        }
-
-        int magnitude = layout.channelWithRole(ChannelRole.MAGNITUDE);
-
-        if (magnitude >= 0 && atOrBelowMin(raw, magnitude)) {
-            return true;
-        }
-
-        int whiteness = layout.channelWithRole(ChannelRole.WHITENESS);
-
-        if (whiteness < 0) {
-            return false;
-        }
-
-        double sum = raw[whiteness] + raw[layout.channelWithRole(ChannelRole.BLACKNESS)];
-
-        return Double.isFinite(sum) && sum >= maxs[whiteness] - tolerance(whiteness);
-    }
-
-    /**
-     * @param raw values in this space's native units
-     * @return true if the lightness is at or beyond either end, or the value
-     *         at or below its minimum, where a saturation is 0/0
-     */
-    private boolean atLightnessEnd(double[] raw) {
-        int lightness = layout.channelWithRole(ChannelRole.LIGHTNESS);
-
-        if (lightness >= 0) {
-            return atOrBelowMin(raw, lightness) || Double.isFinite(raw[lightness]) && raw[lightness] >= maxs[lightness] - tolerance(lightness);
-        }
-
-        return atOrBelowMin(raw, layout.channelWithRole(ChannelRole.VALUE));
-    }
-
-    /**
-     * @param raw values in this space's native units
-     * @param i channel index
-     * @return true if channel i is finite and within the tolerance of its
-     *         minimum, or below it
-     */
-    private boolean atOrBelowMin(double[] raw, int i) {
-        return Double.isFinite(raw[i]) && raw[i] <= mins[i] + tolerance(i);
-    }
-
-    /**
-     * @param i channel index
-     * @return the achromatic tolerance of channel i: 1e-9 of its range
-     */
-    private double tolerance(int i) {
-        return ACHROMATIC_TOLERANCE * ranges[i];
     }
 
     /**
