@@ -208,7 +208,7 @@ public final class MyMetric extends AbstractDistanceMetric {
     }
 
     @Override
-    public double compute(double[] a, double[] b) {
+    public double computeUnchecked(double[] a, double[] b) {
         // A real metric's formula goes here, on values of the native space
         double dL = a[0] - b[0];
         double da = 2.0 * (a[1] - b[1]);
@@ -243,8 +243,8 @@ The metric follows these rules:
 
 - A `public static final INSTANCE` singleton holds the metric.
 - The constructor receives the native space, the space where the formula is defined, such as `CieLab.INSTANCE` or `Oklab.INSTANCE`, the display name, and whether the distance from a to b equals the distance from b to a.
-- `compute()` receives two arrays of raw values in the native space and must not modify them. When the metric is not symmetric, the first array is the reference and the second the sample.
-- `AbstractDistanceMetric.distance` converts each color into the native space with `ColorConverter.convertRaw`. The converted values are used only inside the metric, so they are not mapped into a gamut and no bounded channel is clamped: two colors above white keep their different lightness.
+- `computeUnchecked()` holds the formula. It receives two arrays of raw values in the native space, already checked, and must not modify them. When the metric is not symmetric, the first array is the reference and the second the sample. The public `compute()` is final in the base: it checks the arrays, one value per channel of the native space (equal lengths for a generic metric), then calls `computeUnchecked()`. The library calls `computeUnchecked()` once it has checked the colors itself.
+- `AbstractDistanceMetric.distance` converts each color into the native space with `ColorConverter.convertRawUnchecked`, after checking both colors. The converted values are used only inside the metric, so they are not mapped into a gamut and no bounded channel is clamped: two colors above white keep their different lightness.
 - `isSymmetric()` returns the symmetry given to the constructor, and `MetricTests` checks it.
 
 A generic metric, which computes in the colors' own space, passes null as the native space, as `Euclidean` does: `super(null, "Euclidean", true)`. For two colors in different spaces, `ColorValue.distance` then follows the first color's `ValidationMode`: `RESOLVE` converts the other color into the first color's space, `ERROR` throws and `NONE` uses the other color's values as they are. `MetricTests` checks every registered metric, and checks symmetry for the metrics that declare it.
@@ -300,7 +300,7 @@ The method follows these rules:
 - A `public static final INSTANCE` singleton holds the method.
 - The constructor receives the display name and whether the contrast of a and b equals the contrast of b and a. The native space is CIE XYZ D65, whose white has Y = 1.
 - `fromLuminance()` receives the two luminances in the order of the colors, the first being the color `contrast` is called on. The base has already clamped a negative Y to 0 and returned NaN for a NaN Y, so the formula never sees either.
-- A method that needs more than the luminance, or another native space, implements `ContrastMethod` directly, or extends `AbstractColorPairMeasure` (package `colorimetry.measure`) with its own native space and calls `computeInNativeSpace` from `contrast()`.
+- A method that needs more than the luminance, or another native space, implements `ContrastMethod` directly, or extends `AbstractColorPairMeasure` (package `colorimetry.measure`) with its own native space, writes its formula in `computeUnchecked()` and calls `computeInNativeSpace` from `contrast()`.
 - `ContrastTests` checks every registered method: symmetry when `isSymmetric()` is true, finite results on sRGB colors other than black, the contrast of a color with itself, the clamp and NaN.
 
 ## Creating a harmony

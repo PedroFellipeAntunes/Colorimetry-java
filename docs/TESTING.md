@@ -34,7 +34,9 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `HierarchyTests` | The tree of spaces, the RGB variants and the hue and radial channels are consistent. |
 | `MetricTests` | Every registered metric is zero from a vector to itself and never negative. A metric that declares itself symmetric gives the same distance both ways; one that does not has a pair whose two orders differ. |
 | `ColorDifferenceTests` | CIEDE2000 reproduces the 34 pairs of Sharma, Wu and Dalal (2005) to 4 decimals; CIE94, CMC(2:1), CIEDE2000, HyAB and ΔEITP reproduce colour-science's doctest values; ΔEz separates chroma from hue, and ΔEOK is the Euclidean distance in Oklab. Each color-difference metric extends `AbstractDistanceMetric` and converts both colors, from different spaces, into its native space with the raw conversion: two ACEScg colors above white keep their true CIE Lab and Oklab values. The interface's default `distance` compares colors of one space and rejects two spaces. |
-| `NaNDetectionTests` | NaN from finite input throws with the failing step; non-finite input never gives a finite result. |
+| `NaNDetectionTests` | NaN from finite input throws with the failing step; non-finite input never gives a finite result; `ERROR` rejects non-finite values and alpha when a color is created. |
+| `ResolveCorrectionTests` | In every registered space, `RESOLVE` drops extra values, fills a missing channel from the space's midpoint, moves infinity in a bounded channel to its bound, replaces NaN and infinity in an unbounded channel with the midpoint's channel, reads a NaN or infinite alpha as 1 or 0, and makes the same corrections in `ofNormalized`. |
+| `PreconditionTests` | A number of values other than the channel count is kept by `NONE` and rejected by `ERROR`; a null argument throws `IllegalArgumentException` naming the parameter in every mode; a channel index out of range throws `IndexOutOfBoundsException` naming the index and the count in every registered space; an array of the wrong length throws in the raw-array methods of every registered space, metric and contrast method. |
 | `GamutMappingTests` | Every step into a bounded space maps far-out colors to the nearest in-gamut color at the same hue, and maps an overshoot of at most 1% at the input's hue instead of clipping it (`smallOvershootKeepsTheInputHue`, and HSP (306, 10, 95) in `smallOvershootOfHspIsMappedAtItsHue`). |
 | `SaturationSingularityTests` | Black, white and grays give finite values in every cylindrical space, and radial 0 at white where the channel is declared 0 on the achromatic axis. |
 | `WhitePointTests` | RGB white maps to the parent's white with exact inverse matrices, and white is neutral in CIE Lab and Oklab. |
@@ -54,13 +56,13 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `DefaultParentTests` | Every space built on an RGB space defaults to the documented gamma-encoded parent. |
 | `BridgeTests` | Hex and AWT input and output are valid, and non-finite values throw. `ColorHex.parse` accepts 3, 4, 6 and 8 hex digits, in either case, with or without `#`, with surrounding whitespace; the 3- and 4-digit shorthands double each digit, the alpha digit included; anything else returns null. `ColorHex.parse(mode, hex)` gives a color with the mode; for unreadable text and null, NONE returns null and RESOLVE and ERROR throw. |
 | `ColorValueEqualityTests` | `ColorValue.equals` and `hashCode`: equal for the same space instance, stored values and alpha, unequal when the space, any value or the alpha differs; the validation mode does not take part; the stored values are compared, not the rounded ones `get()` returns; NaN equals NaN and 0.0 differs from -0.0; a color works as a `HashSet` element and a `HashMap` key. |
-| `LerpFactorTests` | The factor t of `lerp` follows the first color's mode: inside [0, 1] every mode gives the same values and alpha; `NONE` extrapolates outside it, alpha included, and gives NaN for a t that is not finite; `RESOLVE` clamps t and rejects a t that is not finite; `ERROR` throws for both, naming t. |
+| `LerpFactorTests` | The factor t of `lerp` follows the first color's mode: inside [0, 1] every mode gives the same values and alpha; `NONE` extrapolates outside it, alpha included, and gives NaN for a t that is not finite; `RESOLVE` clamps t and reads a t that is not finite as 1, 0 or 0.5; `ERROR` throws for both, naming t. |
 | `ParentConversionContractTests` | `toParent` and `fromParent` never change their input and return new arrays. |
 | `ParentScaleTests` | The RGB-derived models read their parent by each parent channel's own range. |
 | `ReflectiveAccessTests` | Every public method of every space can be invoked by reflection. |
 | `ReferenceTests` | Published reference values match. |
 | `AbstractColorSpaceTests` | `AbstractColorSpace` built from data alone gets its behavior from the layout. |
-| `ChannelLayoutTests` | `Channel` and `ChannelLayout` behave as immutable values with checked roles. |
+| `ChannelLayoutTests` | `Channel` and `ChannelLayout` behave as immutable values with checked roles; a channel whose maximum is not above its minimum is rejected. |
 | `PolarLabSpaceTests` | `PolarLabSpace` and the `of(LabLike)` factories accept any Lab-like parent. |
 | `OfNullParentTests` | Every parent factory rejects a null parent. |
 | `ContrastTests` | The four built-in contrast methods are symmetric; every method of `ContrastRegistry` is finite on sRGB colors other than black, and symmetric where it says so, and a color against itself gives 1 for WCAG 2.1 and 0 for the others; black and white give 21, 100, positive infinity and 1, and #777777 and #767676 on white give 4.478 and 4.542; a negative Y counts as 0 and a NaN Y gives NaN. |
@@ -78,6 +80,7 @@ JUnit 5 tests in `src/test/java/colorimetry_test/unit/`. Most of them iterate ov
 | `CamReferenceTests` (package `colorimetry.spaces.cam`) | CIECAM02, CAM16 and ZCAM match published worked examples. |
 | `HctReferenceTests` (package `colorimetry.spaces.cam`) | HCT matches the tests of material-color-utilities. |
 | `TransferCurveContinuityTests` (package `colorimetry.spaces.rgb`) | The BT.709 curve's segments meet in value and slope. |
+| `SingularPrimariesTests` (package `colorimetry.spaces.rgb`) | An RGB conversion built from primaries on one line throws `IllegalArgumentException`. |
 | `GoldenConversionTests` | Every snapshot space gives the bits of the golden snapshot, conversions, metadata and channel roles included, and the snapshot holds no line the code no longer produces. |
 | `CodeStyleTests` | In `src/main` and `src/test`: no braced body shares the line of its declaration or condition, except an empty body (array initializers may stay on one line); no line aligns columns with two or more spaces, outside the leading indentation and literals; no file holds more than 400 lines of code, comments and blank lines left out. Each rule is also run on planted cases. Reads the sources as text through `JavaSource` and names each file and line. |
 | `PackageCycleTests` | The packages of `src/main` have no dependency cycle, read from imports, static imports and qualified names in the code; comments and Javadoc links do not count. Names the file and line of each dependency that closes a cycle. |
@@ -260,6 +263,8 @@ Times common conversions: ns/op and B/op for each case, over the 1024 fixed samp
 | cycling 4 pairs, cycling 17 pairs | the chain cache with 4 pairs called in turn (sRGB to Oklab, CIE Lab, Display P3 Gamma and HSB), and with 17 (sRGB to the first 17 registered spaces), one more than the cache holds, so every call misses |
 | fromHex (ColorHex.parse), toHex | the hex bridge |
 | sRGB -> X, X -> sRGB | `to()` both ways for every registered space other than sRGB, in registry order, so a newly registered space gets its two cases without writing any benchmark code |
+| ColorValue.of sRGB, valid | `ColorValue.of` of an 8-bit sRGB color in the default mode |
+| ColorValue.of sRGB, RESOLVE, red to clamp | `RESOLVE` validation that clamps a red 300 above its maximum |
 | ColorValue.of HSB, HSLuv, OkLCh, RESOLVE, hue below 0 | `RESOLVE` validation that wraps the hue; the mode is set and restored around each call |
 
 Before the cases it prints, for the three gamut mapping cases, how many samples fall outside sRGB and the largest overshoot.

@@ -9,6 +9,7 @@ Internal design of the Colorimetry conversion engine.
 - [Achromatic rule](#achromatic-rule)
 - [Gamut mapping](#gamut-mapping)
 - [Gamut of a space](#gamut-of-a-space)
+- [Input checks](#input-checks)
 - [White points](#white-points)
 - [Code organization](#code-organization)
 
@@ -31,7 +32,7 @@ Chain resolution (building the ancestor lists and finding the LCA) is cached per
 
 Non-finite values (NaN and infinity) are never turned into a color. A step that produces one skips gamut handling. The result of the conversion then depends on where the value came from.
 
-Non-finite input, such as `ColorValue.of(srgb, Double.NaN, 0, 0)`, gives NaN in every channel of the result in `NONE` and `RESOLVE` mode, since there is no correct value to resolve it to. This holds even when the target space would ignore that channel: `convert()` and `convertRaw()` never return a finite result for non-finite input. Alpha is not converted and keeps its value. `ERROR` mode rejects non-finite values in any channel when the `ColorValue` is created.
+Non-finite input, such as `ColorValue.of(srgb, Double.NaN, 0, 0)`, gives NaN in every channel of the result in `NONE` mode. This holds even when the target space would ignore that channel: `convert()` and `convertRaw()` never return a finite result for non-finite input. Alpha is not converted and keeps its value. When the `ColorValue` is created, `ERROR` rejects a non-finite value in any channel or in the alpha, and `RESOLVE` replaces it from the space's bounds and midpoint (see [Input checks](#input-checks)).
 
 Finite input that a step documents as having no color (see [Domain of a conversion](#domain-of-a-conversion)) makes the step return NaN in every channel, and the conversion returns the same.
 
@@ -152,6 +153,30 @@ The gamut of a bounded space is not always its box of channel bounds. HCB's chro
 
 `mapToParent` is the step to the parent as a conversion maps it, with the same verified anchor and achromatic check, bisecting in the space so that its hue is kept. A value whose clipped form is in the gamut resolves to that clipped form, as before. Conversions do not read the definition: each step checks its own bounds, and the step to a bounded parent already maps.
 
+## Input checks
+
+`ValidationMode` governs input: the values and alpha given to `ColorValue.of` and `ofNormalized`, the factor t of `lerp`, and the other color of an operation between two spaces. `NONE` keeps what it is given, including a number of values other than the space's channel count. `ERROR` throws `IllegalArgumentException` for a wrong number of values, NaN, infinity, and any value out of range or outside the gamut. `RESOLVE` corrects with the space's own data: its channel bounds and its midpoint, `getMidPoint()`, which gamut mapping already uses as its anchor. One shared correction handles each value:
+
+- Extra values are dropped, and a missing channel takes the midpoint's channel.
+- Infinity in a bounded channel becomes the bound it points to, as any value out of range is clamped.
+- NaN, and infinity in an unbounded channel such as CIE Lab a\*, which has no bound to move to, become the midpoint's channel.
+- An alpha that is NaN or positive infinity becomes 1, and negative infinity 0.
+- The factor t of `lerp` is clamped to [0, 1]; positive infinity becomes 1, negative infinity 0 and NaN 0.5.
+
+`ofNormalized` makes the same corrections in [0, 1] units before it denormalizes. `RESOLVE` throws only when the input carries nothing to read, as unreadable text given to `ColorHex.parse` does. `ofNormalized` needs one value per channel to denormalize, so a wrong number throws there under `NONE` too.
+
+Results are mapped, not validated. `to`, `to(target, mode)`, `harmony` and `toGrayscale` map their result into the target's gamut with their mapping mode under every validation mode. A conversion has no result without gamut mapping, and applying the validation mode there would force every caller into `RESOLVE`.
+
+Programming errors throw in every mode, through the checks of `Preconditions`, so each kind of error has one message:
+
+- A null argument throws `IllegalArgumentException` naming the parameter.
+- A channel index out of range throws `IndexOutOfBoundsException` naming the index and the count.
+- In a method on raw arrays, which has no mode, an array whose length does not match its space or the other array throws `IllegalArgumentException`. The shared bases check it: the entry points of `ColorConverter` and `GamutMapper`, `isWithinGamut`, `isAchromatic`, `normalize` and `denormalize`, the distance metric and contrast method bases, and the grayscale, harmony and hue-preserving mapping bases. NaN in still gives NaN out.
+- Each check runs once per call. A public method that the library also calls inside its own loops has an unchecked twin beside it: `isAchromaticUnchecked`, `isWithinGamutUnchecked`, `ColorConverter.convertRawUnchecked` and a measure's `computeUnchecked`. The public method checks its input and calls the twin. Library code that has already checked its input calls the twin directly: `fromParent`, `lerp`, `distance`, `contrast`, the harmonies and the gamut mapping's bisection.
+- An accessor that reads an array by channel index, such as `componentMin` or `get`, relies on the array's own `IndexOutOfBoundsException`, which names the index and the length. Only methods that read no array, such as the defaults of `ColorSpace`, call `Preconditions.checkIndex`.
+
+An invalid space definition throws `IllegalArgumentException` when the space is built, in every mode, since a space has no mode: a channel whose maximum is not above its minimum, and RGB primaries that give a singular matrix. The arithmetic that reads these definitions, `ColorMath` and `HueInterpolation.arc`, then runs without checks on every call; its Javadoc states the preconditions for a direct caller.
+
 ## White points
 
 The white points of the adapted XYZ spaces (D65, D50, D60, DCI) are derived from the chromaticity coordinates (x, y) their standards give, with Y = 1. The library does not use the tabulated ASTM E308 tristimulus values (for example D65 = 0.95047, 1.0, 1.08883). They are rounded from the spectral data and disagree with the xy definition in the fifth decimal.
@@ -164,7 +189,7 @@ Reference values computed with the ASTM whites, such as Bruce Lindbloom's calcul
 
 | Package | Holds |
 |---------|-------|
-| `colorimetry` | The interfaces `ColorSpace`, `Grayscale`, `DistanceMetric`, `MappingMode`, `HueInterpolation` and `Harmony`, and the enums `ChannelRole` and `ValidationMode`. |
+| `colorimetry` | The interfaces `ColorSpace`, `Grayscale`, `DistanceMetric`, `MappingMode`, `HueInterpolation` and `Harmony`, the enums `ChannelRole` and `ValidationMode`, and `Preconditions`, the argument checks shared by the library. |
 | `colorimetry.types` | The base `AbstractColorSpace`, `Channel` and `ChannelLayout`, `PolarLabSpace`, and the parent types `RgbLike`, `XyzLike` and `LabLike`. |
 | `colorimetry.engine` | `ColorConverter` and `GamutMapper`. |
 | `colorimetry.value` | `ColorValue`. |
