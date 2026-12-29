@@ -1,7 +1,5 @@
 package colorimetry.metric;
 
-import colorimetry.Preconditions;
-
 /**
  * Chebyshev distance (L-infinity norm).
  *
@@ -18,9 +16,7 @@ public final class Chebyshev extends AbstractDistanceMetric {
     }
 
     @Override
-    public double compute(double[] a, double[] b) {
-        Preconditions.requireSameLength(a, "a", b, "b");
-
+    public double computeUnchecked(double[] a, double[] b) {
         double max = 0.0;
 
         for (int i = 0; i < a.length; i++) {

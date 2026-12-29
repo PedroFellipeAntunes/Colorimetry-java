@@ -568,7 +568,7 @@ public final class ColorValue {
         double[] otherRaw = resolveOther(other);
         Preconditions.requireSameLength(raw, "values", otherRaw, "other values");
 
-        return metric.compute(raw, otherRaw);
+        return metric.computeUnchecked(raw, otherRaw);
     }
 
     /**
@@ -671,8 +671,8 @@ public final class ColorValue {
     private double hueAt(double[] otherRaw, double t, HueInterpolation hueMode) {
         int hue = space.hueChannel();
         double period = space.componentMax(hue);
-        boolean grayStart = space.isAchromatic(raw);
-        boolean grayEnd = space.isAchromatic(otherRaw);
+        boolean grayStart = space.isAchromaticUnchecked(raw);
+        boolean grayEnd = space.isAchromaticUnchecked(otherRaw);
 
         if (grayStart && grayEnd) {
             // 0, or NaN for a NaN t, as in every other channel

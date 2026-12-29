@@ -155,7 +155,7 @@ public abstract class AbstractHarmony implements Harmony {
         Preconditions.requireLength(raw, space.componentCount(), "raw");
         Preconditions.requireNonNull(mapping, "mapping");
 
-        double[] converted = ColorConverter.convertRaw(space, nativeSpace, raw);
+        double[] converted = ColorConverter.convertRawUnchecked(space, nativeSpace, raw);
         double[][] members = harmonyNative(converted);
         members[0] = raw.clone();
 

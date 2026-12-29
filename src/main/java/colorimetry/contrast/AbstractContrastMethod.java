@@ -42,7 +42,7 @@ public abstract class AbstractContrastMethod extends AbstractColorPairMeasure im
      * @return the contrast; NaN if either Y is NaN
      */
     @Override
-    public final double compute(double[] a, double[] b) {
+    public final double computeUnchecked(double[] a, double[] b) {
         double ya = a[Y];
         double yb = b[Y];
 

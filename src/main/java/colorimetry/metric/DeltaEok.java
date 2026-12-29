@@ -22,7 +22,7 @@ public final class DeltaEok extends AbstractDistanceMetric {
     }
 
     @Override
-    public double compute(double[] a, double[] b) {
-        return Euclidean.INSTANCE.compute(a, b);
+    public double computeUnchecked(double[] a, double[] b) {
+        return Euclidean.INSTANCE.computeUnchecked(a, b);
     }
 }

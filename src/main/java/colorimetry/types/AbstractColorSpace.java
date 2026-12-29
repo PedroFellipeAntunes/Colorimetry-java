@@ -289,7 +289,11 @@ public abstract class AbstractColorSpace implements ColorSpace {
     public final boolean isWithinGamut(double[] raw, double absoluteTolerance, double rangeTolerance) {
         Preconditions.requireLength(raw, maxs.length, "raw");
 
+        return isWithinGamutUnchecked(raw, absoluteTolerance, rangeTolerance);
+    }
 
+    @Override
+    public final boolean isWithinGamutUnchecked(double[] raw, double absoluteTolerance, double rangeTolerance) {
         return isWithinBounds(raw, absoluteTolerance, rangeTolerance) && isWithinParentGamut(raw, absoluteTolerance, rangeTolerance);
     }
 
@@ -394,7 +398,7 @@ public abstract class AbstractColorSpace implements ColorSpace {
             return;
         }
 
-        if (isAchromatic(raw)) {
+        if (isAchromaticUnchecked(raw)) {
             if (layout.hasRadialChannel()) {
                 raw[layout.radialChannel()] = 0.0;
             }

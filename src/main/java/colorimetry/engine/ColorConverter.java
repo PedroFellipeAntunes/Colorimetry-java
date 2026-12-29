@@ -647,6 +647,23 @@ public final class ColorConverter {
     public static double[] convertRaw(ColorSpace source, ColorSpace target, double[] raw) {
         requireArguments(source, target, raw);
 
+        return convertRawUnchecked(source, target, raw);
+    }
+
+    /**
+     * {@link #convertRaw(ColorSpace, ColorSpace, double[])} without the
+     * checks of its arguments, for code that has already checked them: the
+     * library's measures, harmonies and gamut mapping call it after their
+     * own checks, the mapping in its bisection loop. source and target must
+     * not be null, and raw must hold one value per channel of source; other
+     * input gives an undefined result or an unchecked exception.
+     *
+     * @param source origin color space
+     * @param target destination color space
+     * @param raw values in source's native units, one per channel
+     * @return values in target's native units (may be out of gamut)
+     */
+    public static double[] convertRawUnchecked(ColorSpace source, ColorSpace target, double[] raw) {
         if (source == target) {
             return isFinite(raw) ? raw.clone() : allNaN(raw.length);
         }

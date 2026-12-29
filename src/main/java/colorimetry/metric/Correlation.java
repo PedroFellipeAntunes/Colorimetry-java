@@ -1,7 +1,5 @@
 package colorimetry.metric;
 
-import colorimetry.Preconditions;
-
 /**
  * Correlation distance.
  *
@@ -19,9 +17,7 @@ public final class Correlation extends AbstractDistanceMetric {
     }
 
     @Override
-    public double compute(double[] a, double[] b) {
-        Preconditions.requireSameLength(a, "a", b, "b");
-
+    public double computeUnchecked(double[] a, double[] b) {
         double meanA = 0.0;
         double meanB = 0.0;
 
@@ -42,6 +38,6 @@ public final class Correlation extends AbstractDistanceMetric {
         }
 
         // Pearson correlation distance is the cosine distance of the centered vectors
-        return Cosine.INSTANCE.compute(centeredA, centeredB);
+        return Cosine.INSTANCE.computeUnchecked(centeredA, centeredB);
     }
 }

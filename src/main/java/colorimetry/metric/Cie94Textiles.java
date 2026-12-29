@@ -26,7 +26,7 @@ public final class Cie94Textiles extends AbstractDistanceMetric {
     }
 
     @Override
-    public double compute(double[] a, double[] b) {
+    public double computeUnchecked(double[] a, double[] b) {
         return LabDifference.cie94(a, b, 2.0, 0.048, 0.014);
     }
 }

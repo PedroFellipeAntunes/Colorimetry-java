@@ -27,7 +27,7 @@ public final class Cmc2To1 extends AbstractDistanceMetric {
     }
 
     @Override
-    public double compute(double[] a, double[] b) {
+    public double computeUnchecked(double[] a, double[] b) {
         return LabDifference.cmc(a, b, 2.0, 1.0);
     }
 }

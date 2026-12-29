@@ -10,12 +10,13 @@ package colorimetry;
  * quality of the result depends on that space. A color-difference formula
  * (CIEDE2000, Delta E OK and the like) has a native space, the space its
  * formula is defined in: {@link #distance(ColorSpace, double[], ColorSpace, double[])}
- * converts both colors into it before {@link #compute}, whatever space
+ * converts both colors into it before the formula, whatever space
  * they are in. The library's metrics extend
  * {@link colorimetry.metric.AbstractDistanceMetric}, which holds the
  * native space (null for a generic metric) and converts.
  *
- * The arrays passed to {@link #compute} are the colors' internal storage,
+ * The arrays passed to {@link #compute} and {@link #computeUnchecked} are
+ * the colors' internal storage,
  * not copies (copying would allocate on every call of a per-pixel loop).
  * Implementations must only read them, never modify them.
  */
@@ -36,10 +37,29 @@ public interface DistanceMetric {
      * @param a first color's raw values
      * @param b second color's raw values
      * @return non-negative distance
-     * @throws IllegalArgumentException for a generic metric, if a or b is
-     *         null or their lengths differ
+     * @throws IllegalArgumentException in the library's metrics, if a or b
+     *         is null, or does not hold one value per channel of the native
+     *         space, or, for a generic metric, their lengths differ
      */
     double compute(double[] a, double[] b);
+
+    /**
+     * {@link #compute} without the checks of its arrays, for code that has
+     * already checked them: the library calls it from
+     * {@link #distance(ColorSpace, double[], ColorSpace, double[])} and
+     * {@link colorimetry.value.ColorValue#distance(colorimetry.value.ColorValue, DistanceMetric)}.
+     * The library's metrics hold their formula here
+     * ({@link colorimetry.measure.AbstractColorPairMeasure#computeUnchecked}).
+     * This default calls compute, for an implementation that writes only
+     * compute.
+     *
+     * @param a first color's raw values, checked
+     * @param b second color's raw values, checked
+     * @return non-negative distance
+     */
+    default double computeUnchecked(double[] a, double[] b) {
+        return compute(a, b);
+    }
 
     /**
      * The color space the metric's formula is defined in.
@@ -94,6 +114,6 @@ public interface DistanceMetric {
             throw new IllegalArgumentException(displayName() + " compares colors of one space, not " + spaceA.displayName() + " and " + spaceB.displayName());
         }
 
-        return compute(a, b);
+        return computeUnchecked(a, b);
     }
 }

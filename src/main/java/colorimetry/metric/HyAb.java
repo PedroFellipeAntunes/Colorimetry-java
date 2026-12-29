@@ -45,7 +45,7 @@ public final class HyAb extends AbstractDistanceMetric {
     }
 
     @Override
-    public double compute(double[] a, double[] b) {
+    public double computeUnchecked(double[] a, double[] b) {
         return Math.abs(a[lightness] - b[lightness]) + Math.hypot(a[first] - b[first], a[second] - b[second]);
     }
 }

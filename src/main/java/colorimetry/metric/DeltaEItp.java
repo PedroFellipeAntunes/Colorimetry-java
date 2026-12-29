@@ -25,7 +25,7 @@ public final class DeltaEItp extends AbstractDistanceMetric {
     }
 
     @Override
-    public double compute(double[] a, double[] b) {
+    public double computeUnchecked(double[] a, double[] b) {
         double deltaI = a[0] - b[0];
         double deltaT = 0.5 * (a[1] - b[1]);
         double deltaP = a[2] - b[2];

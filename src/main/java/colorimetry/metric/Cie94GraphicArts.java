@@ -26,7 +26,7 @@ public final class Cie94GraphicArts extends AbstractDistanceMetric {
     }
 
     @Override
-    public double compute(double[] a, double[] b) {
+    public double computeUnchecked(double[] a, double[] b) {
         return LabDifference.cie94(a, b, 1.0, 0.045, 0.015);
     }
 }

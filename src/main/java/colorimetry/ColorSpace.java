@@ -232,7 +232,7 @@ public interface ColorSpace {
             return true;
         }
 
-        return parent.isWithinGamut(toParent(raw), absoluteTolerance, rangeTolerance);
+        return parent.isWithinGamutUnchecked(toParent(raw), absoluteTolerance, rangeTolerance);
     }
 
     /**
@@ -259,6 +259,24 @@ public interface ColorSpace {
     default boolean isWithinGamut(double[] raw, double absoluteTolerance, double rangeTolerance) {
         Preconditions.requireLength(raw, componentCount(), "raw");
 
+        return isWithinGamutUnchecked(raw, absoluteTolerance, rangeTolerance);
+    }
+
+    /**
+     * {@link #isWithinGamut(double[], double, double)} without the check of
+     * raw, for code that has already checked it: the library's gamut
+     * mapping and validation call it in their loops. raw must not be null
+     * and must hold one value per channel; other input gives an undefined
+     * result or an unchecked exception.
+     *
+     * @param raw values in this space's native units, one per channel
+     * @param absoluteTolerance margin added to every bound, in raw units
+     * @param rangeTolerance margin added to every bound, as a fraction of
+     *        the channel's range
+     * @return true if the values are within the bounds of this space and of
+     *         every bounded ancestor the check reaches
+     */
+    default boolean isWithinGamutUnchecked(double[] raw, double absoluteTolerance, double rangeTolerance) {
         return isWithinBounds(raw, absoluteTolerance, rangeTolerance) && isWithinParentGamut(raw, absoluteTolerance, rangeTolerance);
     }
 
@@ -551,6 +569,23 @@ public interface ColorSpace {
     default boolean isAchromatic(double[] values) {
         Preconditions.requireLength(values, componentCount(), "values");
 
+        return isAchromaticUnchecked(values);
+    }
+
+    /**
+     * {@link #isAchromatic(double[])} without the check of values, for code
+     * that has already checked them: the library calls it in
+     * {@link colorimetry.types.AbstractColorSpace#fromParent(double[])} and
+     * in {@link colorimetry.value.ColorValue#lerp(colorimetry.value.ColorValue, double)}.
+     * This method holds the test; a space that changes it overrides this
+     * method. values must not be null and must hold one value per channel;
+     * other input gives an undefined result or an unchecked exception.
+     *
+     * @param values raw values in this space's native units, one per channel
+     * @return true if this space is cylindrical and the color is
+     *         achromatic; false for a space that is not cylindrical
+     */
+    default boolean isAchromaticUnchecked(double[] values) {
         if (!isCylindrical()) {
             return false;
         }

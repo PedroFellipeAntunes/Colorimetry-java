@@ -16,7 +16,7 @@ public final class Euclidean extends AbstractDistanceMetric {
     }
 
     @Override
-    public double compute(double[] a, double[] b) {
-        return Math.sqrt(SquaredEuclidean.INSTANCE.compute(a, b));
+    public double computeUnchecked(double[] a, double[] b) {
+        return Math.sqrt(SquaredEuclidean.INSTANCE.computeUnchecked(a, b));
     }
 }

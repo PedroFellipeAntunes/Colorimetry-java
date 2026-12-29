@@ -1,7 +1,5 @@
 package colorimetry.metric;
 
-import colorimetry.Preconditions;
-
 /**
  * Canberra distance.
  *
@@ -22,9 +20,7 @@ public final class Canberra extends AbstractDistanceMetric {
     }
 
     @Override
-    public double compute(double[] a, double[] b) {
-        Preconditions.requireSameLength(a, "a", b, "b");
-
+    public double computeUnchecked(double[] a, double[] b) {
         double sum = 0.0;
 
         for (int i = 0; i < a.length; i++) {

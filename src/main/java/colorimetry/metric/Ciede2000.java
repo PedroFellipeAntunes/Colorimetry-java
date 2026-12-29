@@ -28,7 +28,7 @@ public final class Ciede2000 extends AbstractDistanceMetric {
     }
 
     @Override
-    public double compute(double[] a, double[] b) {
+    public double computeUnchecked(double[] a, double[] b) {
         // Step 1: a' compensates the chroma, then C' and h'
         double meanChroma = (Math.hypot(a[1], a[2]) + Math.hypot(b[1], b[2])) / 2.0;
         double meanChroma7 = Math.pow(meanChroma, 7.0);

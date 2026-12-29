@@ -9,8 +9,9 @@ import colorimetry.engine.ColorConverter;
  * distance metrics (AbstractDistanceMetric) and the contrast methods
  * (AbstractContrastMethod).
  * It holds the native space, the display name and the symmetry, so a
- * subclass writes only {@link #compute}. Both colors are converted into the
- * native space before the formula with
+ * subclass writes only the formula, {@link #computeUnchecked}, which
+ * {@link #compute} calls after checking its arrays. Both colors are
+ * converted into the native space before the formula with
  * {@link ColorConverter#convertRaw(ColorSpace, ColorSpace, double[])}: the
  * converted values are never returned, so they are the true values,
  * without gamut mapping or the clamp of a bounded channel (two colors
@@ -63,17 +64,43 @@ public abstract class AbstractColorPairMeasure {
     }
 
     /**
-     * The formula, on two colors in the native space.
+     * The formula, on two colors in the native space, once their arrays are
+     * checked: with a native space, each must hold one value per channel of
+     * it; without one, the two must have the same length.
+     *
+     * @param a first color's raw values in the native space (not modified)
+     * @param b second color's raw values in the native space (not modified)
+     * @return the measure
+     * @throws IllegalArgumentException if a or b is null, or does not hold
+     *         one value per channel of the native space, or, without a
+     *         native space, their lengths differ
+     */
+    public final double compute(double[] a, double[] b) {
+        if (nativeSpace == null) {
+            Preconditions.requireSameLength(a, "a", b, "b");
+        } else {
+            Preconditions.requireLength(a, nativeSpace.componentCount(), "a");
+            Preconditions.requireLength(b, nativeSpace.componentCount(), "b");
+        }
+
+        return computeUnchecked(a, b);
+    }
+
+    /**
+     * The formula, for arrays already checked as {@link #compute} checks
+     * them. The library calls it after its own checks, so a color pair is
+     * checked once; a subclass writes its formula here.
      *
      * @param a first color's raw values in the native space (not modified)
      * @param b second color's raw values in the native space (not modified)
      * @return the measure
      */
-    public abstract double compute(double[] a, double[] b);
+    public abstract double computeUnchecked(double[] a, double[] b);
 
     /**
      * Converts each color that is not already in the native space into it,
-     * then applies {@link #compute}. The measure must have a native space.
+     * then applies {@link #computeUnchecked}. The measure must have a
+     * native space.
      *
      * @param spaceA space of the first color
      * @param a first color's raw values (not modified)
@@ -89,9 +116,9 @@ public abstract class AbstractColorPairMeasure {
         Preconditions.requireNonNull(spaceB, "spaceB");
         Preconditions.requireLength(b, spaceB.componentCount(), "b");
 
-        double[] nativeA = spaceA == nativeSpace ? a : ColorConverter.convertRaw(spaceA, nativeSpace, a);
-        double[] nativeB = spaceB == nativeSpace ? b : ColorConverter.convertRaw(spaceB, nativeSpace, b);
+        double[] nativeA = spaceA == nativeSpace ? a : ColorConverter.convertRawUnchecked(spaceA, nativeSpace, a);
+        double[] nativeB = spaceB == nativeSpace ? b : ColorConverter.convertRawUnchecked(spaceB, nativeSpace, b);
 
-        return compute(nativeA, nativeB);
+        return computeUnchecked(nativeA, nativeB);
     }
 }

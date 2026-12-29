@@ -23,6 +23,7 @@ public abstract interface colorimetry.ColorSpace
   public abstract java.lang.String colorimetry.ColorSpace.displayName()
   public default boolean colorimetry.ColorSpace.hasRadialChannel()
   public default boolean colorimetry.ColorSpace.isAchromatic(double[])
+  public default boolean colorimetry.ColorSpace.isAchromaticUnchecked(double[])
   public default boolean colorimetry.ColorSpace.isBounded()
   public default boolean colorimetry.ColorSpace.isBoxWithinParentGamut()
   public default boolean colorimetry.ColorSpace.isChannelBounded(int)
@@ -31,6 +32,7 @@ public abstract interface colorimetry.ColorSpace
   public default boolean colorimetry.ColorSpace.isWithinBounds(double[],double,double)
   public default boolean colorimetry.ColorSpace.isWithinBoundsFromParent(double[],double,double)
   public default boolean colorimetry.ColorSpace.isWithinGamut(double[],double,double)
+  public default boolean colorimetry.ColorSpace.isWithinGamutUnchecked(double[],double,double)
   public default boolean colorimetry.ColorSpace.isWithinParentGamut(double[],double,double)
   public default boolean colorimetry.ColorSpace.isZeroOnAchromaticAxis(int)
   public default colorimetry.ChannelRole colorimetry.ColorSpace.channelRole(int)
@@ -51,6 +53,7 @@ public abstract interface colorimetry.DistanceMetric
   public abstract java.lang.String colorimetry.DistanceMetric.displayName()
   public default boolean colorimetry.DistanceMetric.isSymmetric()
   public default colorimetry.ColorSpace colorimetry.DistanceMetric.nativeSpace()
+  public default double colorimetry.DistanceMetric.computeUnchecked(double[],double[])
   public default double colorimetry.DistanceMetric.distance(colorimetry.ColorSpace,double[],colorimetry.ColorSpace,double[])
 public abstract interface colorimetry.Grayscale
   public abstract colorimetry.ColorSpace colorimetry.Grayscale.nativeSpace()
@@ -90,7 +93,7 @@ public final class colorimetry.bridge.ColorHex
 public abstract class colorimetry.contrast.AbstractContrastMethod extends colorimetry.measure.AbstractColorPairMeasure implements colorimetry.contrast.ContrastMethod
   protected abstract double colorimetry.contrast.AbstractContrastMethod.fromLuminance(double,double)
   protected colorimetry.contrast.AbstractContrastMethod(java.lang.String,boolean)
-  public final double colorimetry.contrast.AbstractContrastMethod.compute(double[],double[])
+  public final double colorimetry.contrast.AbstractContrastMethod.computeUnchecked(double[],double[])
   public final double colorimetry.contrast.AbstractContrastMethod.contrast(colorimetry.ColorSpace,double[],colorimetry.ColorSpace,double[])
 public abstract interface colorimetry.contrast.ContrastMethod
   public abstract boolean colorimetry.contrast.ContrastMethod.isSymmetric()
@@ -113,6 +116,7 @@ public final class colorimetry.engine.ColorConverter
   public static double[] colorimetry.engine.ColorConverter.convert(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
   public static double[] colorimetry.engine.ColorConverter.convertIfInGamut(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
   public static double[] colorimetry.engine.ColorConverter.convertRaw(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
+  public static double[] colorimetry.engine.ColorConverter.convertRawUnchecked(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
   public static double[] colorimetry.engine.ColorConverter.mapToParent(colorimetry.ColorSpace,double[])
   public static final double colorimetry.engine.ColorConverter.GAMUT_TOLERANCE
 public final class colorimetry.engine.GamutMapper
@@ -239,63 +243,64 @@ public final class colorimetry.math.ColorMath
 public abstract class colorimetry.measure.AbstractColorPairMeasure
   protected colorimetry.measure.AbstractColorPairMeasure(colorimetry.ColorSpace,java.lang.String,boolean)
   protected final double colorimetry.measure.AbstractColorPairMeasure.computeInNativeSpace(colorimetry.ColorSpace,double[],colorimetry.ColorSpace,double[])
-  public abstract double colorimetry.measure.AbstractColorPairMeasure.compute(double[],double[])
+  public abstract double colorimetry.measure.AbstractColorPairMeasure.computeUnchecked(double[],double[])
   public boolean colorimetry.measure.AbstractColorPairMeasure.isSymmetric()
   public colorimetry.ColorSpace colorimetry.measure.AbstractColorPairMeasure.nativeSpace()
+  public final double colorimetry.measure.AbstractColorPairMeasure.compute(double[],double[])
   public java.lang.String colorimetry.measure.AbstractColorPairMeasure.displayName()
 public abstract class colorimetry.metric.AbstractDistanceMetric extends colorimetry.measure.AbstractColorPairMeasure implements colorimetry.DistanceMetric
   protected colorimetry.metric.AbstractDistanceMetric(colorimetry.ColorSpace,java.lang.String,boolean)
   public double colorimetry.metric.AbstractDistanceMetric.distance(colorimetry.ColorSpace,double[],colorimetry.ColorSpace,double[])
 public final class colorimetry.metric.BrayCurtis extends colorimetry.metric.AbstractDistanceMetric
-  public double colorimetry.metric.BrayCurtis.compute(double[],double[])
+  public double colorimetry.metric.BrayCurtis.computeUnchecked(double[],double[])
   public static final colorimetry.metric.BrayCurtis colorimetry.metric.BrayCurtis.INSTANCE
 public final class colorimetry.metric.Canberra extends colorimetry.metric.AbstractDistanceMetric
-  public double colorimetry.metric.Canberra.compute(double[],double[])
+  public double colorimetry.metric.Canberra.computeUnchecked(double[],double[])
   public static final colorimetry.metric.Canberra colorimetry.metric.Canberra.INSTANCE
 public final class colorimetry.metric.Chebyshev extends colorimetry.metric.AbstractDistanceMetric
-  public double colorimetry.metric.Chebyshev.compute(double[],double[])
+  public double colorimetry.metric.Chebyshev.computeUnchecked(double[],double[])
   public static final colorimetry.metric.Chebyshev colorimetry.metric.Chebyshev.INSTANCE
 public final class colorimetry.metric.Cie94GraphicArts extends colorimetry.metric.AbstractDistanceMetric
-  public double colorimetry.metric.Cie94GraphicArts.compute(double[],double[])
+  public double colorimetry.metric.Cie94GraphicArts.computeUnchecked(double[],double[])
   public static final colorimetry.metric.Cie94GraphicArts colorimetry.metric.Cie94GraphicArts.INSTANCE
 public final class colorimetry.metric.Cie94Textiles extends colorimetry.metric.AbstractDistanceMetric
-  public double colorimetry.metric.Cie94Textiles.compute(double[],double[])
+  public double colorimetry.metric.Cie94Textiles.computeUnchecked(double[],double[])
   public static final colorimetry.metric.Cie94Textiles colorimetry.metric.Cie94Textiles.INSTANCE
 public final class colorimetry.metric.Ciede2000 extends colorimetry.metric.AbstractDistanceMetric
-  public double colorimetry.metric.Ciede2000.compute(double[],double[])
+  public double colorimetry.metric.Ciede2000.computeUnchecked(double[],double[])
   public static final colorimetry.metric.Ciede2000 colorimetry.metric.Ciede2000.INSTANCE
 public final class colorimetry.metric.Cmc1To1 extends colorimetry.metric.AbstractDistanceMetric
-  public double colorimetry.metric.Cmc1To1.compute(double[],double[])
+  public double colorimetry.metric.Cmc1To1.computeUnchecked(double[],double[])
   public static final colorimetry.metric.Cmc1To1 colorimetry.metric.Cmc1To1.INSTANCE
 public final class colorimetry.metric.Cmc2To1 extends colorimetry.metric.AbstractDistanceMetric
-  public double colorimetry.metric.Cmc2To1.compute(double[],double[])
+  public double colorimetry.metric.Cmc2To1.computeUnchecked(double[],double[])
   public static final colorimetry.metric.Cmc2To1 colorimetry.metric.Cmc2To1.INSTANCE
 public final class colorimetry.metric.Correlation extends colorimetry.metric.AbstractDistanceMetric
-  public double colorimetry.metric.Correlation.compute(double[],double[])
+  public double colorimetry.metric.Correlation.computeUnchecked(double[],double[])
   public static final colorimetry.metric.Correlation colorimetry.metric.Correlation.INSTANCE
 public final class colorimetry.metric.Cosine extends colorimetry.metric.AbstractDistanceMetric
-  public double colorimetry.metric.Cosine.compute(double[],double[])
+  public double colorimetry.metric.Cosine.computeUnchecked(double[],double[])
   public static final colorimetry.metric.Cosine colorimetry.metric.Cosine.INSTANCE
 public final class colorimetry.metric.DeltaEItp extends colorimetry.metric.AbstractDistanceMetric
-  public double colorimetry.metric.DeltaEItp.compute(double[],double[])
+  public double colorimetry.metric.DeltaEItp.computeUnchecked(double[],double[])
   public static final colorimetry.metric.DeltaEItp colorimetry.metric.DeltaEItp.INSTANCE
 public final class colorimetry.metric.DeltaEok extends colorimetry.metric.AbstractDistanceMetric
-  public double colorimetry.metric.DeltaEok.compute(double[],double[])
+  public double colorimetry.metric.DeltaEok.computeUnchecked(double[],double[])
   public static final colorimetry.metric.DeltaEok colorimetry.metric.DeltaEok.INSTANCE
 public final class colorimetry.metric.DeltaEz extends colorimetry.metric.AbstractDistanceMetric
-  public double colorimetry.metric.DeltaEz.compute(double[],double[])
+  public double colorimetry.metric.DeltaEz.computeUnchecked(double[],double[])
   public static final colorimetry.metric.DeltaEz colorimetry.metric.DeltaEz.INSTANCE
 public final class colorimetry.metric.Euclidean extends colorimetry.metric.AbstractDistanceMetric
-  public double colorimetry.metric.Euclidean.compute(double[],double[])
+  public double colorimetry.metric.Euclidean.computeUnchecked(double[],double[])
   public static final colorimetry.metric.Euclidean colorimetry.metric.Euclidean.INSTANCE
 public final class colorimetry.metric.HyAb extends colorimetry.metric.AbstractDistanceMetric
-  public double colorimetry.metric.HyAb.compute(double[],double[])
+  public double colorimetry.metric.HyAb.computeUnchecked(double[],double[])
   public static final colorimetry.metric.HyAb colorimetry.metric.HyAb.INSTANCE
 public final class colorimetry.metric.Manhattan extends colorimetry.metric.AbstractDistanceMetric
-  public double colorimetry.metric.Manhattan.compute(double[],double[])
+  public double colorimetry.metric.Manhattan.computeUnchecked(double[],double[])
   public static final colorimetry.metric.Manhattan colorimetry.metric.Manhattan.INSTANCE
 public final class colorimetry.metric.SquaredEuclidean extends colorimetry.metric.AbstractDistanceMetric
-  public double colorimetry.metric.SquaredEuclidean.compute(double[],double[])
+  public double colorimetry.metric.SquaredEuclidean.computeUnchecked(double[],double[])
   public static final colorimetry.metric.SquaredEuclidean colorimetry.metric.SquaredEuclidean.INSTANCE
 public final class colorimetry.registry.ColorSpaceRegistry
   public static final colorimetry.registry.Registry<colorimetry.ColorSpace> colorimetry.registry.ColorSpaceRegistry.INSTANCE
@@ -534,6 +539,7 @@ public abstract class colorimetry.types.AbstractColorSpace implements colorimetr
   public final boolean colorimetry.types.AbstractColorSpace.isRangeNominal(int)
   public final boolean colorimetry.types.AbstractColorSpace.isWithinBounds(double[],double,double)
   public final boolean colorimetry.types.AbstractColorSpace.isWithinGamut(double[],double,double)
+  public final boolean colorimetry.types.AbstractColorSpace.isWithinGamutUnchecked(double[],double,double)
   public final boolean colorimetry.types.AbstractColorSpace.isWithinParentGamut(double[],double,double)
   public final boolean colorimetry.types.AbstractColorSpace.isZeroOnAchromaticAxis(int)
   public final colorimetry.ChannelRole colorimetry.types.AbstractColorSpace.channelRole(int)

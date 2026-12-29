@@ -24,7 +24,7 @@ public final class DeltaEz extends AbstractDistanceMetric {
     }
 
     @Override
-    public double compute(double[] a, double[] b) {
+    public double computeUnchecked(double[] a, double[] b) {
         double c1 = Math.hypot(a[1], a[2]);
         double c2 = Math.hypot(b[1], b[2]);
         double deltaJ = a[0] - b[0];

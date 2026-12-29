@@ -1,7 +1,5 @@
 package colorimetry.metric;
 
-import colorimetry.Preconditions;
-
 /**
  * Squared Euclidean distance.
  *
@@ -19,9 +17,7 @@ public final class SquaredEuclidean extends AbstractDistanceMetric {
     }
 
     @Override
-    public double compute(double[] a, double[] b) {
-        Preconditions.requireSameLength(a, "a", b, "b");
-
+    public double computeUnchecked(double[] a, double[] b) {
         double sum = 0.0;
 
         for (int i = 0; i < a.length; i++) {

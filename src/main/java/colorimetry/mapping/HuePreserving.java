@@ -70,7 +70,7 @@ public final class HuePreserving implements MappingMode {
             return direct;
         }
 
-        double[] lch = ColorConverter.convertRaw(source, Oklch.INSTANCE, raw);
+        double[] lch = ColorConverter.convertRawUnchecked(source, Oklch.INSTANCE, raw);
 
         if (!isFinite(lch)) {
             return ColorConverter.convert(source, target, raw);
@@ -120,9 +120,9 @@ public final class HuePreserving implements MappingMode {
      *         null
      */
     private static double[] unsnapped(ColorSpace target, double lightness, double chroma, double hue) {
-        double[] values = ColorConverter.convertRaw(Oklch.INSTANCE, target, new double[] {lightness, chroma, hue});
+        double[] values = ColorConverter.convertRawUnchecked(Oklch.INSTANCE, target, new double[] {lightness, chroma, hue});
 
-        return isFinite(values) && target.isWithinGamut(values, 0.0, ColorConverter.GAMUT_TOLERANCE) ? values : null;
+        return isFinite(values) && target.isWithinGamutUnchecked(values, 0.0, ColorConverter.GAMUT_TOLERANCE) ? values : null;
     }
 
     /**
@@ -146,7 +146,7 @@ public final class HuePreserving implements MappingMode {
             return null;
         }
 
-        return !descends(target, source) || target.isWithinGamut(values, 0.0, ColorConverter.GAMUT_TOLERANCE) ? values : null;
+        return !descends(target, source) || target.isWithinGamutUnchecked(values, 0.0, ColorConverter.GAMUT_TOLERANCE) ? values : null;
     }
 
     /**
