@@ -17,7 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The factor t of ColorValue.lerp follows the first color's validation
  * mode: NONE uses it as given, so a t outside [0, 1] extrapolates values
  * and alpha, and a non-finite t gives NaN in every value and the alpha;
- * RESOLVE clamps t to [0, 1] and rejects a non-finite t; ERROR throws for a
+ * RESOLVE clamps t to [0, 1], reading positive infinity as 1, negative
+ * infinity as 0 and NaN as 0.5; ERROR throws for a
  * t outside [0, 1] or not finite, naming t. A t inside [0, 1] gives the
  * same result in every mode.
  */
@@ -84,8 +85,14 @@ class LerpFactorTests {
         assertArrayEquals(from(ValidationMode.RESOLVE).get(), before.get(), 1e-15);
         assertEquals(0.2, before.alpha(), 1e-15);
 
-        for (double t : new double[] {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
-            assertThrows(IllegalArgumentException.class, () -> from(ValidationMode.RESOLVE).lerp(to(ValidationMode.RESOLVE), t), () -> "t = " + t);
+        double[][] cases = {{Double.POSITIVE_INFINITY, 1.0}, {Double.NEGATIVE_INFINITY, 0.0}, {Double.NaN, 0.5}};
+
+        for (double[] c : cases) {
+            ColorValue read = from(ValidationMode.RESOLVE).lerp(to(ValidationMode.RESOLVE), c[0]);
+            ColorValue expected = from(ValidationMode.RESOLVE).lerp(to(ValidationMode.RESOLVE), c[1]);
+
+            assertArrayEquals(expected.get(), read.get(), 0.0, () -> "t = " + c[0]);
+            assertEquals(expected.alpha(), read.alpha(), 0.0, () -> "t = " + c[0]);
         }
     }
 

@@ -7,10 +7,16 @@ package colorimetry;
  *
  * NONE: no validation, values pass through unchanged (default), even a
  *   number of values other than the space's channel count.
- * RESOLVE: silently resolves issues: clamps out-of-range bounded channels
- *   to [min, max], wraps the hue, brings values within the ranges but
- *   outside the space's gamut into it at the same hue, converts mismatched
- *   color spaces, etc.
+ * RESOLVE: silently resolves what it can: clamps out-of-range bounded
+ *   channels to [min, max], wraps the hue, brings values within the ranges
+ *   but outside the space's gamut into it at the same hue, converts
+ *   mismatched color spaces, etc. It corrects with the space's own data:
+ *   extra values are dropped and a missing channel takes the space's
+ *   midpoint ({@link ColorSpace#getMidPoint()}); infinity in a bounded
+ *   channel becomes the bound it points to; NaN, and infinity in an
+ *   unbounded channel, become the midpoint's channel; an alpha that is
+ *   NaN becomes 1, and an infinite one 0 or 1. It throws only when the
+ *   input carries nothing to read, as unreadable hex text does.
  * ERROR: throws IllegalArgumentException on invalid input: a value that
  *   is not finite, a number of values other than the channel count, a
  *   bounded channel out of range, or values within the ranges that are not

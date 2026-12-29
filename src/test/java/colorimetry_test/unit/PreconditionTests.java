@@ -34,7 +34,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <ul>
  * <li>A number of values other than the space's channel count: NONE keeps
  * them in ColorValue.of and ERROR throws; ofNormalized throws in NONE too,
- * since denormalizing needs one value per channel.</li>
+ * since denormalizing needs one value per channel. ResolveCorrectionTests
+ * covers how RESOLVE corrects the count.</li>
  * <li>A null argument throws IllegalArgumentException naming the
  * parameter, in every mode.</li>
  * <li>A channel index out of range throws IndexOutOfBoundsException naming

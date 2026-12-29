@@ -96,7 +96,7 @@ public final class ColorValue {
         this.raw = copy ? raw.clone() : raw;
         this.space = space;
         this.mode = mode;
-        this.alpha = validateBounded(mode, alpha, ALPHA_MIN, ALPHA_MAX, ALPHA_LABEL);
+        this.alpha = validateBounded(mode, alpha, ALPHA_MIN, ALPHA_MAX, ALPHA_MAX, ALPHA_LABEL);
     }
 
     // ===== VALIDATION =====
@@ -109,11 +109,12 @@ public final class ColorValue {
      * @param min range minimum
      * @param max range maximum
      * @param label display label for error messages
+     * @param fallback value RESOLVE gives for NaN
      * @return validated value
      * @throws IllegalArgumentException in ERROR mode if not finite or
      *         outside [min, max]
      */
-    private static double validateBounded(ValidationMode mode, double value, double min, double max, String label) {
+    private static double validateBounded(ValidationMode mode, double value, double min, double max, double fallback, String label) {
         if (mode == ValidationMode.NONE) {
             return value;
         }
@@ -128,18 +129,101 @@ public final class ColorValue {
             }
         }
 
-        // Non-finite values propagate, as in validate()
-        return Double.isFinite(value) ? ColorMath.clamp(value, min, max) : value;
+        return ColorMath.clamp(resolveValue(value, min, max, true, fallback), min, max);
+    }
+
+    /**
+     * The correction RESOLVE makes to one value that is not finite, shared
+     * by the channels, the alpha and the factor t of lerp. A finite value
+     * is returned as it is, for the range check that follows. Positive
+     * infinity in a bounded value becomes its maximum and negative infinity
+     * its minimum, as any value out of range is clamped. NaN, and infinity
+     * in an unbounded value, which has no bound to move to, become the
+     * fallback: the matching channel of the space's midpoint, 1 for the
+     * alpha, 0.5 for t.
+     *
+     * @param value value as given
+     * @param min minimum of the value's range
+     * @param max maximum of the value's range
+     * @param bounded whether the range bounds the value
+     * @param fallback value for NaN, and for infinity when not bounded
+     * @return a finite value
+     */
+    private static double resolveValue(double value, double min, double max, boolean bounded, double fallback) {
+        if (Double.isFinite(value)) {
+            return value;
+        }
+
+        if (Double.isNaN(value) || !bounded) {
+            return fallback;
+        }
+
+        return value > 0.0 ? max : min;
+    }
+
+    /**
+     * Whether RESOLVE can read values as they are: one per channel of the
+     * space, every one finite.
+     *
+     * @param space color space descriptor
+     * @param values channel values as given
+     * @return true if no correction is needed before the range checks
+     */
+    private static boolean isReadable(ColorSpace space, double[] values) {
+        if (values.length != space.componentCount()) {
+            return false;
+        }
+
+        for (double value : values) {
+            if (!Double.isFinite(value)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Values as RESOLVE reads them: one per channel of the space, every one
+     * finite. Extra values are dropped, a missing channel takes the
+     * matching channel of the space's midpoint ({@link ColorSpace#getMidPoint()},
+     * the anchor of gamut mapping), and each value that is not finite is
+     * corrected by {@link #resolveValue(double, double, double, boolean, double)}
+     * against the channel's range. Called only for values that
+     * {@link #isReadable(ColorSpace, double[])} rejects, so valid input
+     * never reaches it.
+     *
+     * @param space color space descriptor
+     * @param values channel values as given
+     * @param normalized true for values in [0, 1] per channel, false for
+     *        raw values
+     * @return values with one finite value per channel
+     */
+    private static double[] resolveValues(ColorSpace space, double[] values, boolean normalized) {
+        int count = space.componentCount();
+        double[] mid = normalized ? space.normalize(space.getMidPoint()) : space.getMidPoint();
+        double[] result = new double[count];
+
+        for (int i = 0; i < count; i++) {
+            double min = normalized ? 0.0 : space.componentMin(i);
+            double max = normalized ? 1.0 : space.componentMax(i);
+            result[i] = i < values.length ? resolveValue(values[i], min, max, space.isChannelBounded(i), mid[i]) : mid[i];
+        }
+
+        return result;
     }
 
     /**
      * Validates raw channel values against the space's gamut.
-     * ERROR throws for a non-finite value in any channel, for a bounded
+     * RESOLVE corrects from the space's own data: it reads one finite value
+     * per channel with {@link #resolveValues(ColorSpace, double[], boolean)}
+     * and resolves them through {@link #resolveToGamut(ColorSpace, double[])}.
+     * ERROR throws for a number of values other than the space's channel
+     * count, for a non-finite value in any channel, for a bounded
      * channel ({@link ColorSpace#isChannelBounded(int)}) out of range, and
      * for values within the ranges that are not in the space's gamut
      * ({@link ColorSpace#isWithinParentGamut(double[], double, double)},
      * after the ranges are checked).
-     * RESOLVE resolves through {@link #resolveToGamut(ColorSpace, double[])}.
      * The channel label of the error message is built only when a check
      * fails.
      *
@@ -147,39 +231,41 @@ public final class ColorValue {
      * @param space color space descriptor
      * @param values raw channel values
      * @return validated values (a new array unless the mode is NONE)
-     * @throws IllegalArgumentException in ERROR mode if a value is not
-     *         finite, a bounded channel is outside its range, or the values
-     *         are not in the space's gamut
+     * @throws IllegalArgumentException in ERROR mode if the number of values
+     *         is not the space's channel count, a value is not finite, a
+     *         bounded channel is outside its range or the values are not in
+     *         the space's gamut
      */
     private static double[] validate(ValidationMode mode, ColorSpace space, double[] values) {
         if (mode == ValidationMode.NONE) {
             return values;
         }
 
-        // ERROR rejects what is not a color; RESOLVE brings it into the gamut
-        if (mode == ValidationMode.ERROR) {
-            Preconditions.requireLength(values, space.componentCount(), "values");
-
-            for (int i = 0; i < values.length; i++) {
-                double value = values[i];
-
-                if (!Double.isFinite(value)) {
-                    throw notFinite(channelLabel(space, i), value);
-                }
-
-                if (space.isChannelBounded(i) && (value < space.componentMin(i) || value > space.componentMax(i))) {
-                    throw outOfRange(channelLabel(space, i), value, space.componentMin(i), space.componentMax(i));
-                }
-            }
-
-            if (!space.isWithinParentGamut(values, 0.0, ColorConverter.GAMUT_TOLERANCE)) {
-                throw notAColor(space, values);
-            }
-
-            return space.clipToBounds(values);
+        // RESOLVE corrects with the space's bounds and midpoint, then brings the values into the gamut
+        if (mode == ValidationMode.RESOLVE) {
+            return resolveToGamut(space, isReadable(space, values) ? values : resolveValues(space, values, false));
         }
 
-        return resolveToGamut(space, values);
+        // ERROR rejects what is not a color
+        Preconditions.requireLength(values, space.componentCount(), "values");
+
+        for (int i = 0; i < values.length; i++) {
+            double value = values[i];
+
+            if (!Double.isFinite(value)) {
+                throw notFinite(channelLabel(space, i), value);
+            }
+
+            if (space.isChannelBounded(i) && (value < space.componentMin(i) || value > space.componentMax(i))) {
+                throw outOfRange(channelLabel(space, i), value, space.componentMin(i), space.componentMax(i));
+            }
+        }
+
+        if (!space.isWithinParentGamut(values, 0.0, ColorConverter.GAMUT_TOLERANCE)) {
+            throw notAColor(space, values);
+        }
+
+        return space.clipToBounds(values);
     }
 
     /**
@@ -311,9 +397,11 @@ public final class ColorValue {
      * @param space color space descriptor
      * @param values channel values in native units
      * @return new ColorValue
-     * @throws IllegalArgumentException if mode, space or values is null,
-     *         or in ERROR mode if the number of values is not the space's
-     *         channel count or a value is not finite or out of range
+     * @throws IllegalArgumentException if mode, space or values is null, or
+     *         in ERROR mode if the number of values is not the space's
+     *         channel count or a value or the alpha is not finite or out of
+     *         range; RESOLVE corrects these from the space's bounds and
+     *         midpoint
      */
     public static ColorValue of(ValidationMode mode, ColorSpace space, double... values) {
         return of(mode, space, values, ALPHA_MAX);
@@ -328,9 +416,11 @@ public final class ColorValue {
      * @param values channel values in native units
      * @param alpha opacity in [0.0, 1.0]
      * @return new ColorValue
-     * @throws IllegalArgumentException if mode, space or values is null,
-     *         or in ERROR mode if the number of values is not the space's
-     *         channel count or a value is not finite or out of range
+     * @throws IllegalArgumentException if mode, space or values is null, or
+     *         in ERROR mode if the number of values is not the space's
+     *         channel count or a value or the alpha is not finite or out of
+     *         range; RESOLVE corrects these from the space's bounds and
+     *         midpoint
      */
     public static ColorValue of(ValidationMode mode, ColorSpace space, double[] values, double alpha) {
         requireArguments(mode, space, values);
@@ -346,9 +436,9 @@ public final class ColorValue {
      * @param space color space descriptor
      * @param values normalized channel values in [0, 1]
      * @return new ColorValue
-     * @throws IllegalArgumentException if space or values is null, or
-     *         the number of values is not the space's channel count, which
-     *         denormalizing needs
+     * @throws IllegalArgumentException if space or values is null, or the
+     *         number of values is not the space's channel count, which
+     *         denormalizing needs in NONE mode
      */
     public static ColorValue ofNormalized(ColorSpace space, double... values) {
         return ofNormalized(ValidationMode.NONE, space, values, ALPHA_MAX);
@@ -363,9 +453,9 @@ public final class ColorValue {
      * @param values normalized channel values in [0, 1]
      * @param alpha opacity in [0.0, 1.0]
      * @return new ColorValue
-     * @throws IllegalArgumentException if space or values is null, or
-     *         the number of values is not the space's channel count, which
-     *         denormalizing needs
+     * @throws IllegalArgumentException if space or values is null, or the
+     *         number of values is not the space's channel count, which
+     *         denormalizing needs in NONE mode
      */
     public static ColorValue ofNormalized(ColorSpace space, double[] values, double alpha) {
         return ofNormalized(ValidationMode.NONE, space, values, alpha);
@@ -379,10 +469,11 @@ public final class ColorValue {
      * @param space color space descriptor
      * @param values normalized channel values in [0, 1]
      * @return new ColorValue
-     * @throws IllegalArgumentException if mode, space or values is null,
-     *         or the number of values is not the space's channel count, which
-     *         denormalizing needs in every mode; or in ERROR mode if a value is
-     *         not finite or out of range
+     * @throws IllegalArgumentException if mode, space or values is null; in
+     *         NONE or ERROR mode if the number of values is not the space's
+     *         channel count, which denormalizing needs; or in ERROR mode if
+     *         a value or the alpha is not finite or out of range. RESOLVE
+     *         corrects these from the space's bounds and midpoint
      */
     public static ColorValue ofNormalized(ValidationMode mode, ColorSpace space, double... values) {
         return ofNormalized(mode, space, values, ALPHA_MAX);
@@ -397,25 +488,25 @@ public final class ColorValue {
      * @param values normalized channel values in [0, 1]
      * @param alpha opacity in [0.0, 1.0]
      * @return new ColorValue
-     * @throws IllegalArgumentException if mode, space or values is null,
-     *         or the number of values is not the space's channel count, which
-     *         denormalizing needs in every mode; or in ERROR mode if a value is
-     *         not finite or out of range
+     * @throws IllegalArgumentException if mode, space or values is null; in
+     *         NONE or ERROR mode if the number of values is not the space's
+     *         channel count, which denormalizing needs; or in ERROR mode if
+     *         a value or the alpha is not finite or out of range. RESOLVE
+     *         corrects these from the space's bounds and midpoint
      */
     public static ColorValue ofNormalized(ValidationMode mode, ColorSpace space, double[] values, double alpha) {
         requireArguments(mode, space, values);
+        // RESOLVE corrects the count and the non-finite values in [0, 1] units, so infinity in a bounded channel becomes 0 or 1
+        double[] normalized = mode != ValidationMode.RESOLVE || isReadable(space, values) ? values : resolveValues(space, values, true);
 
-        return new ColorValue(validate(mode, space, space.denormalize(values)), space, alpha, mode);
+        return new ColorValue(validate(mode, space, space.denormalize(normalized)), space, alpha, mode);
     }
 
     /**
-     * The checks shared by {@link #of(ValidationMode, ColorSpace, double[], double)}
-     * and {@link #ofNormalized(ValidationMode, ColorSpace, double[], double)}.
-     *
-     * @param mode validation mode
-     * @param space color space descriptor
-     * @param values channel values
-     * @throws IllegalArgumentException if mode, space or values is null
+     * @param mode validation mode given to a factory
+     * @param space color space given to it
+     * @param values values given to it
+     * @throws IllegalArgumentException if any is null
      */
     private static void requireArguments(ValidationMode mode, ColorSpace space, double[] values) {
         Preconditions.requireNonNull(mode, "mode");
@@ -430,8 +521,9 @@ public final class ColorValue {
      *
      * @param mode validation mode of the result
      * @return new ColorValue with the given mode
-     * @throws IllegalArgumentException if mode is null, or in ERROR mode
-     *         if a value is not finite or out of range
+     * @throws IllegalArgumentException if mode is null, or in ERROR mode if
+     *         a value or the alpha is not finite or out of range; RESOLVE
+     *         corrects these from the space's bounds and midpoint
      */
     public ColorValue withMode(ValidationMode mode) {
         return of(mode, space, raw, alpha);
@@ -444,7 +536,9 @@ public final class ColorValue {
      * Delegates to {@link ColorConverter} which uses the parent hierarchy
      * when possible, falling back to the XYZ hub otherwise. A color outside
      * the target's gamut is mapped stepwise
-     * ({@link colorimetry.mapping.Stepwise}).
+     * ({@link colorimetry.mapping.Stepwise}). The result is mapped into the target's gamut in every validation
+     * mode: the mode governs the input, and a conversion has no result
+     * without gamut mapping.
      *
      * @param target destination color space
      * @return new ColorValue in the target space, alpha and mode preserved
@@ -464,7 +558,9 @@ public final class ColorValue {
      * Converts this color to a different color space, mapping a color
      * outside the target's gamut with the given mode, such as
      * {@link colorimetry.mapping.HuePreserving}. A color already in the
-     * target space is returned as it is, as by {@link #to(ColorSpace)}.
+     * target space is returned as it is, as by {@link #to(ColorSpace)}. The result is mapped into the target's gamut in every validation
+     * mode: the mode governs the input, and a conversion has no result
+     * without gamut mapping.
      *
      * @param target destination color space
      * @param mapping how a color outside the target's gamut is brought into it
@@ -486,6 +582,8 @@ public final class ColorValue {
      * Converts this color to its achromatic equivalent using the given grayscale
      * method. The result stays in the same color space as the original.
      * Delegates entirely to {@link Grayscale#toGray(ColorSpace, double[])}.
+     * The gray is mapped into this space's gamut, as a conversion is, in
+     * every validation mode.
      *
      * @param method grayscale conversion strategy
      * @return new ColorValue with the gray equivalent, alpha and mode preserved
@@ -514,8 +612,8 @@ public final class ColorValue {
 
     /**
      * Builds a color harmony from this color, mapping a member outside this
-     * space's gamut with the given mode. Delegates to
-     * {@link Harmony#harmony(ColorSpace, double[], MappingMode)}.
+     * space's gamut with the given mode, in every validation mode. Delegates
+     * to {@link Harmony#harmony(ColorSpace, double[], MappingMode)}.
      *
      * @param harmony the harmony to build
      * @param mapping how a member outside this space's gamut is brought into it
@@ -551,10 +649,10 @@ public final class ColorValue {
      * @param metric distance metric to use
      * @return non-negative distance
      * @throws IllegalArgumentException if other or metric is null; for a
-     *         metric with a native space, if a color's number of values is not
-     *         its space's channel count; for a generic metric, if the two
-     *         colors' numbers of values differ once other is resolved, or in
-     *         ERROR mode if the spaces differ
+     *         metric with a native space, if a color's number of values is
+     *         not its space's channel count; for a generic metric, if the
+     *         two colors' numbers of values differ once other is resolved,
+     *         or in ERROR mode if the spaces differ
      */
     public double distance(ColorValue other, DistanceMetric metric) {
         Preconditions.requireNonNull(other, "other");
@@ -600,10 +698,9 @@ public final class ColorValue {
      * @param other target color
      * @param t interpolation factor, [0.0, 1.0] between the two colors
      * @return new ColorValue in this space, alpha interpolated
-     * @throws IllegalArgumentException if other is null; if the two
-     *         colors' numbers of values differ once other is resolved; in
-     *         RESOLVE or ERROR mode if t is not finite; or in ERROR mode if t is
-     *         outside [0, 1] or the spaces differ
+     * @throws IllegalArgumentException if other is null; if the two colors'
+     *         numbers of values differ once other is resolved; or in ERROR
+     *         mode if t is not finite or outside [0, 1] or the spaces differ
      */
     public ColorValue lerp(ColorValue other, double t) {
         return lerp(other, t, Shorter.INSTANCE);
@@ -623,18 +720,18 @@ public final class ColorValue {
      * The factor t is handled with this color's mode, as other out-of-range
      * input is: NONE uses it as given, so a t outside [0, 1] extrapolates
      * past either color (values and alpha alike), and a non-finite t gives
-     * NaN in every value and in the alpha; RESOLVE clamps t to [0, 1]; ERROR
-     * throws for a t outside [0, 1]. RESOLVE and ERROR throw for a
-     * non-finite t.
+     * NaN in every value and in the alpha; RESOLVE clamps t to [0, 1], with
+     * positive infinity as 1, negative infinity as 0 and NaN as 0.5; ERROR
+     * throws for a t outside [0, 1] or not finite.
      *
      * @param other target color
      * @param t interpolation factor, [0.0, 1.0] between the two colors
      * @param hueMode which way around the hue circle the hue travels
      * @return new ColorValue in this space, alpha interpolated
-     * @throws IllegalArgumentException if other or hueMode is null; if
-     *         the two colors' numbers of values differ once other is resolved;
-     *         in RESOLVE or ERROR mode if t is not finite; or in ERROR mode if t
-     *         is outside [0, 1] or the spaces differ
+     * @throws IllegalArgumentException if other or hueMode is null; if the
+     *         two colors' numbers of values differ once other is resolved;
+     *         or in ERROR mode if t is not finite or outside [0, 1] or the
+     *         spaces differ
      */
     public ColorValue lerp(ColorValue other, double t, HueInterpolation hueMode) {
         Preconditions.requireNonNull(other, "other");
@@ -694,9 +791,10 @@ public final class ColorValue {
      *
      * @param t interpolation factor as given
      * @return t (NaN for a non-finite t in NONE mode), or t clamped to
-     *         [0, 1] in RESOLVE mode
-     * @throws IllegalArgumentException in RESOLVE or ERROR mode if t is not
-     *         finite, or in ERROR mode if t is outside [0, 1]
+     *         [0, 1] in RESOLVE mode, where positive infinity is 1,
+     *         negative infinity 0 and NaN 0.5
+     * @throws IllegalArgumentException in ERROR mode if t is not finite or
+     *         is outside [0, 1]
      */
     private double lerpFactor(double t) {
         if (mode == ValidationMode.NONE) {
@@ -704,15 +802,7 @@ public final class ColorValue {
             return Double.isFinite(t) ? t : Double.NaN;
         }
 
-        if (!Double.isFinite(t)) {
-            throw notFinite("t", t);
-        }
-
-        if (mode == ValidationMode.ERROR && (t < 0.0 || t > 1.0)) {
-            throw outOfRange("t", t, 0.0, 1.0);
-        }
-
-        return ColorMath.clamp(t, 0.0, 1.0);
+        return validateBounded(mode, t, 0.0, 1.0, 0.5, "t");
     }
 
     /**
@@ -752,6 +842,8 @@ public final class ColorValue {
      *
      * @param i channel index
      * @return raw value in native units
+     * @throws IndexOutOfBoundsException if i is not the index of one of
+     *         this color's values
      */
     public double get(int i) {
         return format(raw[i]);
@@ -789,6 +881,10 @@ public final class ColorValue {
      *
      * @param i channel index
      * @return normalized value in [0, 1]
+     * @throws IndexOutOfBoundsException if i is not a channel index of the
+     *         space
+     * @throws IllegalArgumentException if this color's number of values is
+     *         not the space's channel count
      */
     public double getNormalized(int i) {
         return space.normalize(raw)[i];
@@ -798,6 +894,8 @@ public final class ColorValue {
      * Returns all channel values normalized to [0,1].
      *
      * @return normalized values array
+     * @throws IllegalArgumentException if this color's number of values is
+     *         not the space's channel count
      */
     public double[] getNormalized() {
         return space.normalize(raw);

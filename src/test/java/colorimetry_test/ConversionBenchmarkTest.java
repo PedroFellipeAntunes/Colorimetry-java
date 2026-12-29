@@ -172,6 +172,17 @@ public final class ConversionBenchmarkTest {
             putNew(cases, space.displayName() + " -> sRGB", i -> own[i & MASK].to(srgb).get(0));
         }
 
+        // ColorValue.of with valid input in the default mode, and in RESOLVE with a channel to clamp
+        double[][] overRed = new double[srgbRaw.length][];
+
+        for (int k = 0; k < overRed.length; k++) {
+            overRed[k] = srgbRaw[k].clone();
+            overRed[k][0] += 300.0;
+        }
+
+        putNew(cases, "ColorValue.of sRGB, valid", i -> ColorValue.of(srgb, srgbRaw[i & MASK]).get(0));
+        putNew(cases, "ColorValue.of sRGB, RESOLVE, red to clamp", i -> ColorValue.of(ValidationMode.RESOLVE, srgb, overRed[i & MASK]).get(0));
+
         // RESOLVE validation of a hue below 0, which is wrapped
         for (ColorSpace space : new ColorSpace[] {Hsb.INSTANCE, Hsluv.INSTANCE, Oklch.INSTANCE}) {
             int hue = space.hueChannel();

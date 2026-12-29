@@ -28,14 +28,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * conversion chain.
  *
  * NaN or infinity in each channel of every registered space, converted to
- * every registered space by to() and convertRaw in NONE and RESOLVE mode,
+ * every registered space by to() and convertRaw in NONE mode,
  * never gives a finite result, and alpha is kept. Where a space drops the
  * value, every channel of the result is NaN. Every space's toParent and
  * fromParent, called directly, never give an all-finite result for NaN or
  * infinity in a channel that affects the output, and a NaN reaches every
  * output channel that depends on that input channel. In every space,
- * RESOLVE keeps NaN and infinity in any channel and the alpha, and ERROR
- * rejects them.
+ * ERROR rejects NaN and infinity in any channel and the alpha;
+ * ResolveCorrectionTests covers how RESOLVE corrects them.
  */
 class NaNDetectionTests {
     private static final double[] BAD = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY};
@@ -89,12 +89,6 @@ class NaNDetectionTests {
     @MethodSource("colorimetry_test.utils.TestSpaces#registered")
     void nonFiniteInputPropagatesFromEverySpaceInNone(ColorSpace source) {
         assertPropagatesFrom(ValidationMode.NONE, source);
-    }
-
-    @ParameterizedTest(name = "{0}")
-    @MethodSource("colorimetry_test.utils.TestSpaces#registered")
-    void nonFiniteInputPropagatesFromEverySpaceInResolve(ColorSpace source) {
-        assertPropagatesFrom(ValidationMode.RESOLVE, source);
     }
 
     @Test
@@ -301,37 +295,18 @@ class NaNDetectionTests {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("colorimetry_test.utils.TestSpaces#registered")
-    void resolveKeepsNonFiniteValues(ColorSpace space) {
-        for (int channel = 0; channel < space.componentCount(); channel++) {
-            for (double bad : BAD) {
-                double[] input = space.getMidPoint();
-                input[channel] = bad;
-                double kept = ColorValue.of(ValidationMode.RESOLVE, space, input).get(channel);
-                String label = space.displayName() + " " + Arrays.toString(input);
-
-                assertEquals(Double.doubleToLongBits(bad), Double.doubleToLongBits(kept), () -> label + " resolved to " + kept);
-            }
-        }
-
-        for (double bad : BAD) {
-            double alpha = ColorValue.of(ValidationMode.RESOLVE, space, space.getMidPoint(), bad).alpha();
-
-            assertEquals(Double.doubleToLongBits(bad), Double.doubleToLongBits(alpha), () -> space.displayName() + " alpha " + bad + " resolved to " + alpha);
-        }
-    }
-
-    @ParameterizedTest(name = "{0}")
-    @MethodSource("colorimetry_test.utils.TestSpaces#registered")
     void errorRejectsNonFiniteValues(ColorSpace space) {
-        for (double bad : BAD) {
-            for (int channel = 0; channel < space.componentCount(); channel++) {
-                double[] input = space.getMidPoint();
-                input[channel] = bad;
+        for (ValidationMode mode : new ValidationMode[] {ValidationMode.ERROR}) {
+            for (double bad : BAD) {
+                for (int channel = 0; channel < space.componentCount(); channel++) {
+                    double[] input = space.getMidPoint();
+                    input[channel] = bad;
 
-                assertThrows(IllegalArgumentException.class, () -> ColorValue.of(ValidationMode.ERROR, space, input), () -> space.displayName() + " " + Arrays.toString(input));
+                    assertThrows(IllegalArgumentException.class, () -> ColorValue.of(mode, space, input), () -> mode + " " + space.displayName() + " " + Arrays.toString(input));
+                }
+
+                assertThrows(IllegalArgumentException.class, () -> ColorValue.of(mode, space, space.getMidPoint(), bad), () -> mode + " " + space.displayName() + " alpha " + bad);
             }
-
-            assertThrows(IllegalArgumentException.class, () -> ColorValue.of(ValidationMode.ERROR, space, space.getMidPoint(), bad), () -> space.displayName() + " alpha " + bad);
         }
     }
 
