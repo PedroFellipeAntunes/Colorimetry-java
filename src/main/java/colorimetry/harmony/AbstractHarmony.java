@@ -94,7 +94,7 @@ public abstract class AbstractHarmony implements Harmony {
      * @throws IndexOutOfBoundsException if i is not a member index
      */
     public double hueOffset(int i) {
-        return hueOffsets[i];
+        return hueOffsets[Preconditions.checkIndex(i, hueOffsets.length)];
     }
 
     /**
@@ -103,7 +103,7 @@ public abstract class AbstractHarmony implements Harmony {
      * @throws IndexOutOfBoundsException if i is not a member index
      */
     public double lightnessMix(int i) {
-        return lightnessMixes[i];
+        return lightnessMixes[Preconditions.checkIndex(i, lightnessMixes.length)];
     }
 
     @Override

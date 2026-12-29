@@ -173,17 +173,17 @@ public abstract class AbstractColorSpace implements ColorSpace {
 
     @Override
     public final double componentMin(int i) {
-        return mins[i];
+        return mins[Preconditions.checkIndex(i, mins.length)];
     }
 
     @Override
     public final double componentMax(int i) {
-        return maxs[i];
+        return maxs[Preconditions.checkIndex(i, maxs.length)];
     }
 
     @Override
     public final boolean isChannelBounded(int i) {
-        return channelBounded[i];
+        return channelBounded[Preconditions.checkIndex(i, channelBounded.length)];
     }
 
     @Override

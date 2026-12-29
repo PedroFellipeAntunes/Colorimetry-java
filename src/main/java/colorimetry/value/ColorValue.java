@@ -846,7 +846,7 @@ public final class ColorValue {
      *         this color's values
      */
     public double get(int i) {
-        return format(raw[i]);
+        return format(raw[Preconditions.checkIndex(i, raw.length)]);
     }
 
     /**
@@ -887,6 +887,8 @@ public final class ColorValue {
      *         not the space's channel count
      */
     public double getNormalized(int i) {
+        Preconditions.checkIndex(i, space.componentCount());
+
         return space.normalize(raw)[i];
     }
 

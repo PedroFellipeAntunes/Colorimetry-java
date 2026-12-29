@@ -198,7 +198,7 @@ public final class ChannelLayout {
      * @throws IndexOutOfBoundsException if i is not a channel index
      */
     public Channel channel(int i) {
-        return channels[i];
+        return channels[Preconditions.checkIndex(i, channels.length)];
     }
 
     /**
@@ -209,7 +209,7 @@ public final class ChannelLayout {
      * @throws IndexOutOfBoundsException if i is not a channel index
      */
     public String name(int i) {
-        return channels[i].name();
+        return channels[Preconditions.checkIndex(i, channels.length)].name();
     }
 
     /**
@@ -220,7 +220,7 @@ public final class ChannelLayout {
      * @throws IndexOutOfBoundsException if i is not a channel index
      */
     public String shortName(int i) {
-        return channels[i].shortName();
+        return channels[Preconditions.checkIndex(i, channels.length)].shortName();
     }
 
     /**
@@ -231,7 +231,7 @@ public final class ChannelLayout {
      * @throws IndexOutOfBoundsException if i is not a channel index
      */
     public double min(int i) {
-        return channels[i].min();
+        return channels[Preconditions.checkIndex(i, channels.length)].min();
     }
 
     /**
@@ -242,7 +242,7 @@ public final class ChannelLayout {
      * @throws IndexOutOfBoundsException if i is not a channel index
      */
     public double max(int i) {
-        return channels[i].max();
+        return channels[Preconditions.checkIndex(i, channels.length)].max();
     }
 
     /**
@@ -253,7 +253,7 @@ public final class ChannelLayout {
      * @throws IndexOutOfBoundsException if i is not a channel index
      */
     public ChannelRole role(int i) {
-        return channels[i].role();
+        return channels[Preconditions.checkIndex(i, channels.length)].role();
     }
 
     /**
@@ -326,7 +326,7 @@ public final class ChannelLayout {
      * @throws IndexOutOfBoundsException if i is not a channel index
      */
     public boolean isChannelBounded(int i) {
-        return channels[i].isBounded();
+        return channels[Preconditions.checkIndex(i, channels.length)].isBounded();
     }
 
     /**
@@ -348,7 +348,7 @@ public final class ChannelLayout {
      * @throws IndexOutOfBoundsException if i is not a channel index
      */
     public boolean isRangeNominal(int i) {
-        return channels[i].isRangeNominal();
+        return channels[Preconditions.checkIndex(i, channels.length)].isRangeNominal();
     }
 
     /**
@@ -361,7 +361,7 @@ public final class ChannelLayout {
      * @throws IndexOutOfBoundsException if i is not a channel index
      */
     public boolean isZeroOnAchromaticAxis(int i) {
-        return channels[i].isZeroOnAchromaticAxis();
+        return channels[Preconditions.checkIndex(i, channels.length)].isZeroOnAchromaticAxis();
     }
 
     /**

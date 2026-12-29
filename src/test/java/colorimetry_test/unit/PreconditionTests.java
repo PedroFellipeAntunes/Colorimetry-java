@@ -18,6 +18,8 @@ import colorimetry.registry.ContrastRegistry;
 import colorimetry.registry.MetricRegistry;
 import colorimetry.spaces.perceptual.Oklab;
 import colorimetry.spaces.rgb.Bt709;
+import colorimetry.types.Channel;
+import colorimetry.types.ChannelLayout;
 import colorimetry.value.ColorValue;
 
 import org.junit.jupiter.api.Test;
@@ -39,13 +41,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <li>A null argument throws IllegalArgumentException naming the
  * parameter, in every mode.</li>
  * <li>A channel index out of range throws IndexOutOfBoundsException naming
- * the index and the count, in every registered space.</li>
+ * the index and the count, in every registered space, and still names
+ * them after 20,000 calls have compiled the throwing path.</li>
  * <li>An array whose length does not match its space or the other array
  * throws IllegalArgumentException, in the methods on raw arrays of every
  * registered space, metric and contrast method.</li>
  * </ul>
  */
 class PreconditionTests {
+    // Calls of one accessor with a bad index, enough for the JIT to compile its throwing path
+    private static final int COMPILED_CALLS = 20_000;
+
     private static final ColorSpace SRGB = Bt709.INSTANCE.gamma();
 
     @Test
@@ -124,6 +130,44 @@ class PreconditionTests {
         assertIndex(3, triad.memberCount(), () -> triad.lightnessMix(3));
     }
 
+    /**
+     * The JIT may replace an exception the JVM throws by itself, such as an
+     * array index out of bounds, with a preallocated one without a message
+     * once compiled code throws it often. Each accessor is called with a
+     * bad index enough times to compile its throwing path, and every
+     * exception must still name the index and the count.
+     */
+    @Test
+    void badIndexMessageSurvivesCompilation() {
+        ColorSpace space = Oklab.INSTANCE;
+        int n = space.componentCount();
+        ColorValue color = ColorValue.of(space, space.getMidPoint());
+        ChannelLayout layout = ChannelLayout.of(Channel.of("A", 0.0, 1.0), Channel.of("B", 0.0, 1.0));
+        AbstractHarmony triad = Triadic.INSTANCE;
+        int members = triad.memberCount();
+
+        assertIndexRepeatedly(n, n, () -> space.componentMin(n));
+        assertIndexRepeatedly(n, n, () -> space.componentMax(n));
+        assertIndexRepeatedly(n, n, () -> space.componentName(n, false));
+        assertIndexRepeatedly(n, n, () -> space.channelRole(n));
+        assertIndexRepeatedly(n, n, () -> space.isChannelBounded(n));
+        assertIndexRepeatedly(n, n, () -> space.isRangeNominal(n));
+        assertIndexRepeatedly(n, n, () -> space.isZeroOnAchromaticAxis(n));
+        assertIndexRepeatedly(n, n, () -> color.get(n));
+        assertIndexRepeatedly(n, n, () -> color.getNormalized(n));
+        assertIndexRepeatedly(2, 2, () -> layout.channel(2));
+        assertIndexRepeatedly(2, 2, () -> layout.name(2));
+        assertIndexRepeatedly(2, 2, () -> layout.shortName(2));
+        assertIndexRepeatedly(2, 2, () -> layout.min(2));
+        assertIndexRepeatedly(2, 2, () -> layout.max(2));
+        assertIndexRepeatedly(2, 2, () -> layout.role(2));
+        assertIndexRepeatedly(2, 2, () -> layout.isChannelBounded(2));
+        assertIndexRepeatedly(2, 2, () -> layout.isRangeNominal(2));
+        assertIndexRepeatedly(2, 2, () -> layout.isZeroOnAchromaticAxis(2));
+        assertIndexRepeatedly(members, members, () -> triad.hueOffset(members));
+        assertIndexRepeatedly(members, members, () -> triad.lightnessMix(members));
+    }
+
     @Test
     void arrayOfTheWrongLengthThrows() {
         for (ColorSpace space : ColorSpaceRegistry.INSTANCE.getEntries()) {
@@ -183,6 +227,17 @@ class PreconditionTests {
     private static void assertIndex(int index, int count, Executable call) {
         String message = assertThrows(IndexOutOfBoundsException.class, call).getMessage();
 
-        assertTrue(message.contains(String.valueOf(index)) && message.contains(String.valueOf(count)), message);
+        assertTrue(message != null && message.contains(String.valueOf(index)) && message.contains(String.valueOf(count)), () -> "message: " + message);
+    }
+
+    /**
+     * @param index index the message must name
+     * @param count count the message must name
+     * @param call call that must throw IndexOutOfBoundsException every time
+     */
+    private static void assertIndexRepeatedly(int index, int count, Executable call) {
+        for (int k = 0; k < COMPILED_CALLS; k++) {
+            assertIndex(index, count, call);
+        }
     }
 }
