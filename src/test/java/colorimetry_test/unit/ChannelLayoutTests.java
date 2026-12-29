@@ -19,7 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * arguments, and a nominal channel is never bounded. ChannelLayout.of()
  * checks the roles: cylindrical layouts, roles across channels, and reading
  * by index and by role. The space is bounded when every channel is. Inputs
- * are copied, values never change, and equality is by content.
+ * are copied, values never change, and equality is by content. A layout
+ * cannot be built with a channel whose maximum is not above its minimum.
  */
 class ChannelLayoutTests {
     private static ChannelLayout lab() {
@@ -277,5 +278,11 @@ class ChannelLayoutTests {
         assertNotEquals(chroma(), chroma().withShortName("c"));
         assertTrue(lch().toString().contains("bounded=false"));
         assertTrue(chroma().toString().contains("role=RADIAL"));
+    }
+
+    @Test
+    void channelMaximumMustBeAboveItsMinimum() {
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(Channel.of("Flat", 1.0, 1.0)));
+        assertThrows(IllegalArgumentException.class, () -> ChannelLayout.of(Channel.of("Reversed", 1.0, 0.0)));
     }
 }

@@ -28,6 +28,10 @@ public final class ColorMath {
      * infinity) are returned unchanged: they have no nearest value in the
      * range, so they propagate instead of becoming a bound.
      *
+     * Precondition, not checked: min is not above max. The library's ranges
+     * come from channel layouts, which reject a maximum that is not above
+     * its minimum when they are built.
+     *
      * @param value input value
      * @param min range minimum
      * @param max range maximum
@@ -54,6 +58,9 @@ public final class ColorMath {
      * Handles negative inputs correctly. A value already in (0, max) is
      * returned unchanged: the modular form adds max, which would round it
      * at the magnitude of value + max. Zero of either sign gives +0.0.
+     *
+     * Precondition, not checked: max is above 0. The library's hue periods
+     * are channel maximums, which a channel layout checks when it is built.
      *
      * @param value input value
      * @param max exclusive upper bound
@@ -119,7 +126,8 @@ public final class ColorMath {
     }
 
     /**
-     * Inverts a 3x3 matrix (adjugate over determinant).
+     * Inverts a 3x3 matrix (adjugate over determinant). The library inverts
+     * only when a space is built, so the check costs nothing per conversion.
      *
      * @param m invertible 3x3 matrix
      * @return inverse of m

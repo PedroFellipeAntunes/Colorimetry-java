@@ -16,6 +16,8 @@ final class PrimariesConversion implements RgbConversion {
      * @param primaries xy chromaticities of red, green and blue
      * @param white adapted XYZ space whose white the primaries are balanced to
      * @param max raw value of a full channel
+     * @throws IllegalArgumentException if the primaries and the white give
+     *         a singular matrix, in every validation mode
      */
     PrimariesConversion(double[][] primaries, XyzLike white, double max) {
         double[][] toXyz = RgbPrimaryMatrix.rgbToXyz(primaries, white.referenceWhite());

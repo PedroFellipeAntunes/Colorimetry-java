@@ -28,8 +28,8 @@ package colorimetry;
  * are mapped into the target's gamut by their mapping mode in every
  * validation mode, since a conversion has no result without gamut mapping.
  * Programming errors throw in every mode ({@link Preconditions}): a null
- * argument, a channel index out of range and an array of the wrong
- * length.
+ * argument, a channel index out of range, an array of the wrong length,
+ * and an invalid space definition.
  */
 public enum ValidationMode {
     NONE,

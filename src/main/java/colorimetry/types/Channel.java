@@ -58,7 +58,8 @@ public final class Channel {
      * @param max raw maximum
      * @return a new channel
      * @throws IllegalArgumentException if the name is null, a limit is not
-     *         finite, or the minimum is above the maximum
+     *         finite, or the maximum is not above the minimum, in every
+     *         validation mode
      */
     public static Channel of(String name, double min, double max) {
         Preconditions.requireNonNull(name, "name");
@@ -67,8 +68,8 @@ public final class Channel {
             throw new IllegalArgumentException("Channel " + name + " range must be finite");
         }
 
-        if (min > max) {
-            throw new IllegalArgumentException("Channel " + name + " minimum is above its maximum");
+        if (max <= min) {
+            throw new IllegalArgumentException("Channel " + name + ": maximum " + max + " is not above minimum " + min);
         }
 
         return new Channel(name, shortOf(name), min, max, ChannelRole.NONE, false, false, false, false);

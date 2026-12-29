@@ -29,6 +29,8 @@ abstract class SceneLinearRgbSpace extends RgbConversionSpace implements RgbLike
      * @param displayName name of the space
      * @param white adapted XYZ space whose white the primaries are balanced to; the parent
      * @param primaries xy chromaticities of red, green and blue
+     * @throws IllegalArgumentException if the primaries and the white give
+     *         a singular matrix, in every validation mode
      */
     SceneLinearRgbSpace(String displayName, XyzLike white, double[][] primaries) {
         super(displayName, white, new PrimariesConversion(primaries, white, MAX), LAYOUT);

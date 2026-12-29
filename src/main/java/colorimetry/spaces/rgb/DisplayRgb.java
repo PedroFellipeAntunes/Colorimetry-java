@@ -27,6 +27,8 @@ final class DisplayRgb {
      * @param primaries xy chromaticities of red, green and blue
      * @param white adapted XYZ space whose white the primaries are balanced to
      * @return the conversion of a linear-light display space to its white's XYZ
+     * @throws IllegalArgumentException if the primaries and the white give
+     *         a singular matrix, in every validation mode
      */
     static RgbConversion linear(double[][] primaries, XyzLike white) {
         return new PrimariesConversion(primaries, white, MAX);

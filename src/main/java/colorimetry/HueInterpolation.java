@@ -25,6 +25,10 @@ public interface HueInterpolation {
      * [0, period): h2 - h1, with period added or taken away as the mode's
      * rule says.
      *
+     * Precondition, not checked: period is above 0. The library passes the
+     * hue channel's maximum, which its channel layout checks when it is
+     * built.
+     *
      * @param h1 start hue, in [0, period)
      * @param h2 end hue, in [0, period)
      * @param period length of the hue circle (360 for degrees)
