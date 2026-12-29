@@ -4,6 +4,7 @@ import colorimetry.ChannelRole;
 import colorimetry.ColorSpace;
 import colorimetry.Harmony;
 import colorimetry.MappingMode;
+import colorimetry.Preconditions;
 import colorimetry.engine.ColorConverter;
 import colorimetry.math.ColorMath;
 
@@ -90,6 +91,7 @@ public abstract class AbstractHarmony implements Harmony {
     /**
      * @param i member index
      * @return hue offset of member i, in degrees
+     * @throws IndexOutOfBoundsException if i is not a member index
      */
     public double hueOffset(int i) {
         return hueOffsets[i];
@@ -98,6 +100,7 @@ public abstract class AbstractHarmony implements Harmony {
     /**
      * @param i member index
      * @return lightness mix of member i, in [-1, 1]
+     * @throws IndexOutOfBoundsException if i is not a member index
      */
     public double lightnessMix(int i) {
         return lightnessMixes[i];
@@ -143,9 +146,15 @@ public abstract class AbstractHarmony implements Harmony {
      * @param mapping how a member outside the input space's gamut is brought
      *        into it
      * @return the members in the input space's raw units
+     * @throws IllegalArgumentException if space, raw or mapping is null, or
+     *         raw does not hold one value per channel of space
      */
     @Override
     public double[][] harmony(ColorSpace space, double[] raw, MappingMode mapping) {
+        Preconditions.requireNonNull(space, "space");
+        Preconditions.requireLength(raw, space.componentCount(), "raw");
+        Preconditions.requireNonNull(mapping, "mapping");
+
         double[] converted = ColorConverter.convertRaw(space, nativeSpace, raw);
         double[][] members = harmonyNative(converted);
         members[0] = raw.clone();

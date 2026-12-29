@@ -1,5 +1,7 @@
 package colorimetry.metric;
 
+import colorimetry.Preconditions;
+
 /**
  * Bray-Curtis dissimilarity.
  *
@@ -26,6 +28,8 @@ public final class BrayCurtis extends AbstractDistanceMetric {
 
     @Override
     public double compute(double[] a, double[] b) {
+        Preconditions.requireSameLength(a, "a", b, "b");
+
         double num = 0.0;
         double den = 0.0;
 

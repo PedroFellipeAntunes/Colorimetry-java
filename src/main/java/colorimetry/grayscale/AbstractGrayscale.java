@@ -2,6 +2,7 @@ package colorimetry.grayscale;
 
 import colorimetry.ColorSpace;
 import colorimetry.Grayscale;
+import colorimetry.Preconditions;
 import colorimetry.engine.ColorConverter;
 
 /**
@@ -40,9 +41,14 @@ public abstract class AbstractGrayscale implements Grayscale {
      * @param space color space of the input values
      * @param raw values in the input space's raw units
      * @return achromatic values in the input space's raw units
+     * @throws IllegalArgumentException if space or raw is null, or raw does
+     *         not hold one value per channel of space
      */
     @Override
     public double[] toGray(ColorSpace space, double[] raw) {
+        Preconditions.requireNonNull(space, "space");
+        Preconditions.requireLength(raw, space.componentCount(), "raw");
+
         if (space == nativeSpace) {
             return toGrayNative(raw);
         }

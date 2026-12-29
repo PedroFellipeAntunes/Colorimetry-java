@@ -2,6 +2,7 @@ package colorimetry.types;
 
 import colorimetry.ChannelRole;
 import colorimetry.ColorSpace;
+import colorimetry.Preconditions;
 import colorimetry.math.ColorMath;
 
 import java.util.Arrays;
@@ -101,9 +102,7 @@ public abstract class AbstractColorSpace implements ColorSpace {
 
     private AbstractColorSpace(String displayName, ColorSpace parent, Class<? extends ColorSpace> acceptedParentType,
             ChannelLayout layout) {
-        if (layout == null) {
-            throw new IllegalArgumentException("Layout must not be null");
-        }
+        Preconditions.requireNonNull(layout, "layout");
 
         int count = layout.count();
 
@@ -288,6 +287,9 @@ public abstract class AbstractColorSpace implements ColorSpace {
 
     @Override
     public final boolean isWithinGamut(double[] raw, double absoluteTolerance, double rangeTolerance) {
+        Preconditions.requireLength(raw, maxs.length, "raw");
+
+
         return isWithinBounds(raw, absoluteTolerance, rangeTolerance) && isWithinParentGamut(raw, absoluteTolerance, rangeTolerance);
     }
 
@@ -498,9 +500,12 @@ public abstract class AbstractColorSpace implements ColorSpace {
      *
      * @param raw raw values, one per channel
      * @return new array of normalized values
+     * @throws IllegalArgumentException if raw is null or does not hold
+     *         one value per channel
      */
     @Override
     public final double[] normalize(double[] raw) {
+        Preconditions.requireLength(raw, maxs.length, "raw");
         double[] result = new double[maxs.length];
 
         for (int i = 0; i < result.length; i++) {
@@ -518,9 +523,12 @@ public abstract class AbstractColorSpace implements ColorSpace {
      *
      * @param normalized normalized values, one per channel
      * @return new array of raw values
+     * @throws IllegalArgumentException if normalized is null or does not hold
+     *         one value per channel
      */
     @Override
     public final double[] denormalize(double[] normalized) {
+        Preconditions.requireLength(normalized, maxs.length, "normalized");
         double[] result = new double[maxs.length];
 
         for (int i = 0; i < result.length; i++) {
@@ -691,17 +699,13 @@ public abstract class AbstractColorSpace implements ColorSpace {
     }
 
     private static String requireName(String displayName) {
-        if (displayName == null) {
-            throw new IllegalArgumentException("Display name must not be null");
-        }
+        Preconditions.requireNonNull(displayName, "displayName");
 
         return displayName;
     }
 
     private static Class<? extends ColorSpace> requireAccepted(Class<? extends ColorSpace> acceptedParentType, ColorSpace parent) {
-        if (acceptedParentType == null) {
-            throw new IllegalArgumentException("Accepted parent type must not be null");
-        }
+        Preconditions.requireNonNull(acceptedParentType, "acceptedParentType");
 
         if (parent != null && !acceptedParentType.isInstance(parent)) {
             throw new IllegalArgumentException("Parent must be a " + acceptedParentType.getSimpleName());

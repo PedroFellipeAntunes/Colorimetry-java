@@ -69,6 +69,11 @@ public abstract interface colorimetry.HueInterpolation
 public abstract interface colorimetry.MappingMode
   public abstract double[] colorimetry.MappingMode.map(colorimetry.ColorSpace,colorimetry.ColorSpace,double[])
   public abstract java.lang.String colorimetry.MappingMode.displayName()
+public final class colorimetry.Preconditions
+  public static <T> T colorimetry.Preconditions.requireNonNull(T,java.lang.String)
+  public static double[] colorimetry.Preconditions.requireLength(double[],int,java.lang.String)
+  public static int colorimetry.Preconditions.checkIndex(int,int)
+  public static void colorimetry.Preconditions.requireSameLength(double[],java.lang.String,double[],java.lang.String)
 public final enum colorimetry.ValidationMode extends java.lang.Enum<colorimetry.ValidationMode>
   public static colorimetry.ValidationMode colorimetry.ValidationMode.valueOf(java.lang.String)
   public static colorimetry.ValidationMode[] colorimetry.ValidationMode.values()

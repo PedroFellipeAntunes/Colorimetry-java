@@ -51,6 +51,8 @@ public interface Grayscale {
      * @param space color space of the input values
      * @param raw values in the input space's raw units (must not be modified)
      * @return achromatic values in the input space's raw units
+     * @throws IllegalArgumentException if space or raw is null, or raw does
+     *         not hold one value per channel of space
      */
     double[] toGray(ColorSpace space, double[] raw);
 }

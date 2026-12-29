@@ -1,6 +1,7 @@
 package colorimetry.engine;
 
 import colorimetry.ColorSpace;
+import colorimetry.Preconditions;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -262,9 +263,29 @@ public final class ColorConverter {
      * @return values in target's native units
      * @throws ArithmeticException if a step turns finite input into a
      *         non-finite result other than NaN in every channel
+     * @throws IllegalArgumentException if source, target or raw is null, or
+     *         raw does not hold one value per channel of source
      */
     public static double[] convert(ColorSpace source, ColorSpace target, double[] raw) {
+        requireArguments(source, target, raw);
+
         return walk(source, target, raw, true);
+    }
+
+    /**
+     * The checks of the public entry points, which hold in every
+     * validation mode.
+     *
+     * @param source origin color space
+     * @param target destination color space
+     * @param raw values in source's native units
+     * @throws IllegalArgumentException if source, target or raw is null, or
+     *         raw does not hold one value per channel of source
+     */
+    private static void requireArguments(ColorSpace source, ColorSpace target, double[] raw) {
+        Preconditions.requireNonNull(source, "source");
+        Preconditions.requireNonNull(target, "target");
+        Preconditions.requireLength(raw, source.componentCount(), "raw");
     }
 
     /**
@@ -293,8 +314,12 @@ public final class ColorConverter {
      *         or clip at a step
      * @throws ArithmeticException if a step turns finite input into a
      *         non-finite result other than NaN in every channel
+     * @throws IllegalArgumentException if source, target or raw is null, or
+     *         raw does not hold one value per channel of source
      */
     public static double[] convertIfInGamut(ColorSpace source, ColorSpace target, double[] raw) {
+        requireArguments(source, target, raw);
+
         return walk(source, target, raw, false);
     }
 
@@ -431,10 +456,13 @@ public final class ColorConverter {
      * @param raw values in the space's native units
      * @return values in the parent's native units, within its bounds for
      *         finite input
-     * @throws IllegalArgumentException if the space has no parent or its
-     *         parent is not bounded
+     * @throws IllegalArgumentException if space or raw is null, raw does not
+     *         hold one value per channel of the space, or the space has no
+     *         parent or its parent is not bounded
      */
     public static double[] mapToParent(ColorSpace space, double[] raw) {
+        Preconditions.requireNonNull(space, "space");
+        Preconditions.requireLength(raw, space.componentCount(), "raw");
         ColorSpace parent = space.parentSpace();
 
         if (parent == null || !parent.isBounded()) {
@@ -613,8 +641,12 @@ public final class ColorConverter {
      * @param target destination color space
      * @param raw values in source's native units
      * @return values in target's native units (may be out of gamut)
+     * @throws IllegalArgumentException if source, target or raw is null, or
+     *         raw does not hold one value per channel of source
      */
     public static double[] convertRaw(ColorSpace source, ColorSpace target, double[] raw) {
+        requireArguments(source, target, raw);
+
         if (source == target) {
             return isFinite(raw) ? raw.clone() : allNaN(raw.length);
         }

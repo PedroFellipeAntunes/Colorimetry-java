@@ -1,6 +1,7 @@
 package colorimetry.measure;
 
 import colorimetry.ColorSpace;
+import colorimetry.Preconditions;
 import colorimetry.engine.ColorConverter;
 
 /**
@@ -79,8 +80,15 @@ public abstract class AbstractColorPairMeasure {
      * @param spaceB space of the second color
      * @param b second color's raw values (not modified)
      * @return the measure
+     * @throws IllegalArgumentException if a space or an array is null, or
+     *         an array does not hold one value per channel of its space
      */
     protected final double computeInNativeSpace(ColorSpace spaceA, double[] a, ColorSpace spaceB, double[] b) {
+        Preconditions.requireNonNull(spaceA, "spaceA");
+        Preconditions.requireLength(a, spaceA.componentCount(), "a");
+        Preconditions.requireNonNull(spaceB, "spaceB");
+        Preconditions.requireLength(b, spaceB.componentCount(), "b");
+
         double[] nativeA = spaceA == nativeSpace ? a : ColorConverter.convertRaw(spaceA, nativeSpace, a);
         double[] nativeB = spaceB == nativeSpace ? b : ColorConverter.convertRaw(spaceB, nativeSpace, b);
 

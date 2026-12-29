@@ -2,6 +2,7 @@ package colorimetry.types;
 
 import colorimetry.ChannelRole;
 import colorimetry.ColorSpace;
+import colorimetry.Preconditions;
 import colorimetry.math.ColorMath;
 
 /**
@@ -51,9 +52,7 @@ public abstract class PolarLabSpace extends AbstractColorSpace {
      * both of them are.
      */
     private static ChannelLayout layoutOf(LabLike parent, String[] names) {
-        if (parent == null) {
-            throw new IllegalArgumentException("Parent must not be null");
-        }
+        Preconditions.requireNonNull(parent, "parent");
 
         if (names == null || names.length != 3) {
             throw new IllegalArgumentException("A polar form has 3 channel names: lightness, chroma, hue");

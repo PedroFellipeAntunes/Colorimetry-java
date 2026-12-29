@@ -5,14 +5,16 @@ package colorimetry;
  *
  * Chosen per value at creation: ColorValue.of(mode, space, values).
  *
- * NONE: no validation, values pass through unchanged (default).
+ * NONE: no validation, values pass through unchanged (default), even a
+ *   number of values other than the space's channel count.
  * RESOLVE: silently resolves issues: clamps out-of-range bounded channels
  *   to [min, max], wraps the hue, brings values within the ranges but
  *   outside the space's gamut into it at the same hue, converts mismatched
  *   color spaces, etc.
  * ERROR: throws IllegalArgumentException on invalid input: a value that
- *   is not finite, a bounded channel out of range, or values within the
- *   ranges that are not in the space's gamut.
+ *   is not finite, a number of values other than the channel count, a
+ *   bounded channel out of range, or values within the ranges that are not
+ *   in the space's gamut.
  *
  * The gamut is {@link ColorSpace#isWithinGamut(double[], double, double)}:
  * the box of channel bounds, and the parent's gamut where the box is
@@ -21,6 +23,13 @@ package colorimetry;
  * (127.25, 6.08, 6.08).
  *
  * Unbounded channels are never affected regardless of mode.
+ *
+ * The mode governs input, not results: a conversion, a harmony and a gray
+ * are mapped into the target's gamut by their mapping mode in every
+ * validation mode, since a conversion has no result without gamut mapping.
+ * Programming errors throw in every mode ({@link Preconditions}): a null
+ * argument, a channel index out of range and an array of the wrong
+ * length.
  */
 public enum ValidationMode {
     NONE,

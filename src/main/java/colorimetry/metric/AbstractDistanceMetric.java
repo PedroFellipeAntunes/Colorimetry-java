@@ -30,8 +30,10 @@ public abstract class AbstractDistanceMetric extends AbstractColorPairMeasure im
      * @param spaceB space of the second color
      * @param b second color's raw values (not modified)
      * @return non-negative distance
-     * @throws IllegalArgumentException if the metric has no native space
-     *         and the colors are in different spaces
+     * @throws IllegalArgumentException if a space or an array is null, an
+     *         array does not hold one value per channel of its space, or
+     *         the metric has no native space and the colors are in
+     *         different spaces
      */
     @Override
     public double distance(ColorSpace spaceA, double[] a, ColorSpace spaceB, double[] b) {

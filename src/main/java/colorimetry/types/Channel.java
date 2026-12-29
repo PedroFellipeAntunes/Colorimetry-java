@@ -1,6 +1,7 @@
 package colorimetry.types;
 
 import colorimetry.ChannelRole;
+import colorimetry.Preconditions;
 
 import java.util.Objects;
 
@@ -60,9 +61,7 @@ public final class Channel {
      *         finite, or the minimum is above the maximum
      */
     public static Channel of(String name, double min, double max) {
-        if (name == null) {
-            throw new IllegalArgumentException("Channel name must not be null");
-        }
+        Preconditions.requireNonNull(name, "name");
 
         if (!Double.isFinite(min) || !Double.isFinite(max)) {
             throw new IllegalArgumentException("Channel " + name + " range must be finite");
@@ -84,9 +83,7 @@ public final class Channel {
      * @throws IllegalArgumentException if the short name is null
      */
     public Channel withShortName(String shortName) {
-        if (shortName == null) {
-            throw new IllegalArgumentException("Short name must not be null");
-        }
+        Preconditions.requireNonNull(shortName, "shortName");
 
         return new Channel(name, shortName, min, max, role, bounded, nominal, rounded, zeroOnAchromaticAxis);
     }
@@ -100,9 +97,7 @@ public final class Channel {
      * @throws IllegalArgumentException if the role is null
      */
     public Channel withRole(ChannelRole role) {
-        if (role == null) {
-            throw new IllegalArgumentException("Role must not be null");
-        }
+        Preconditions.requireNonNull(role, "role");
 
         return new Channel(name, shortName, min, max, role, bounded, nominal, rounded, zeroOnAchromaticAxis);
     }

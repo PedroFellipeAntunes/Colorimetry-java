@@ -53,6 +53,8 @@ public interface ColorSpace {
      *
      * @param raw values in native units
      * @return normalized values, [0, 1] for values in the channels' ranges
+     * @throws IllegalArgumentException if raw is null or does not hold
+     *         one value per channel
      */
     double[] normalize(double[] raw);
 
@@ -63,6 +65,8 @@ public interface ColorSpace {
      *
      * @param normalized normalized values
      * @return raw values in native units
+     * @throws IllegalArgumentException if normalized is null or does not hold
+     *         one value per channel
      */
     double[] denormalize(double[] normalized);
 
@@ -80,8 +84,11 @@ public interface ColorSpace {
      *
      * @param i channel index
      * @return true if channel i has hard min/max limits
+     * @throws IndexOutOfBoundsException if i is not a channel index
      */
     default boolean isChannelBounded(int i) {
+        Preconditions.checkIndex(i, componentCount());
+
         return isBounded();
     }
 
@@ -93,8 +100,11 @@ public interface ColorSpace {
      *
      * @param i channel index
      * @return true if channel i has a nominal range; false by default
+     * @throws IndexOutOfBoundsException if i is not a channel index
      */
     default boolean isRangeNominal(int i) {
+        Preconditions.checkIndex(i, componentCount());
+
         return false;
     }
 
@@ -243,8 +253,12 @@ public interface ColorSpace {
      *        the channel's range
      * @return true if the values are within the bounds of this space and of
      *         every bounded ancestor the check reaches
+     * @throws IllegalArgumentException if raw is null or does not hold
+     *         one value per channel
      */
     default boolean isWithinGamut(double[] raw, double absoluteTolerance, double rangeTolerance) {
+        Preconditions.requireLength(raw, componentCount(), "raw");
+
         return isWithinBounds(raw, absoluteTolerance, rangeTolerance) && isWithinParentGamut(raw, absoluteTolerance, rangeTolerance);
     }
 
@@ -321,6 +335,7 @@ public interface ColorSpace {
      * @param i channel index
      * @param full true for full name ("Saturation"), false for short ("S")
      * @return channel name
+     * @throws IndexOutOfBoundsException if i is not a channel index
      */
     String componentName(int i, boolean full);
 
@@ -353,9 +368,9 @@ public interface ColorSpace {
      * @throws IllegalArgumentException if an argument is null
      */
     static String nameWithParent(String name, ColorSpace parent, ColorSpace defaultParent) {
-        if (name == null || parent == null || defaultParent == null) {
-            throw new IllegalArgumentException("Name, parent and default parent must not be null");
-        }
+        Preconditions.requireNonNull(name, "name");
+        Preconditions.requireNonNull(parent, "parent");
+        Preconditions.requireNonNull(defaultParent, "defaultParent");
 
         if (parent == defaultParent) {
             return name;
@@ -369,6 +384,7 @@ public interface ColorSpace {
      *
      * @param i channel index
      * @return minimum in native units
+     * @throws IndexOutOfBoundsException if i is not a channel index
      */
     double componentMin(int i);
 
@@ -377,6 +393,7 @@ public interface ColorSpace {
      *
      * @param i channel index
      * @return maximum in native units
+     * @throws IndexOutOfBoundsException if i is not a channel index
      */
     double componentMax(int i);
 
@@ -397,8 +414,11 @@ public interface ColorSpace {
      *
      * @param i channel index
      * @return role of channel i
+     * @throws IndexOutOfBoundsException if i is not a channel index
      */
     default ChannelRole channelRole(int i) {
+        Preconditions.checkIndex(i, componentCount());
+
         if (isCylindrical() && hueChannel() == i) {
             return ChannelRole.HUE;
         }
@@ -491,8 +511,11 @@ public interface ColorSpace {
      * @param i channel index
      * @return true if channel i is declared 0 on the achromatic axis; false
      *         by default
+     * @throws IndexOutOfBoundsException if i is not a channel index
      */
     default boolean isZeroOnAchromaticAxis(int i) {
+        Preconditions.checkIndex(i, componentCount());
+
         return false;
     }
 
@@ -522,8 +545,12 @@ public interface ColorSpace {
      * @param values raw values in this space's native units
      * @return true if this space is cylindrical and the color is
      *         achromatic; false for a space that is not cylindrical
+     * @throws IllegalArgumentException if values is null or does not hold
+     *         one value per channel
      */
     default boolean isAchromatic(double[] values) {
+        Preconditions.requireLength(values, componentCount(), "values");
+
         if (!isCylindrical()) {
             return false;
         }

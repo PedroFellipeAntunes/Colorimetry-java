@@ -1,5 +1,7 @@
 package colorimetry.metric;
 
+import colorimetry.Preconditions;
+
 /**
  * Cosine distance.
  *
@@ -18,6 +20,8 @@ public final class Cosine extends AbstractDistanceMetric {
 
     @Override
     public double compute(double[] a, double[] b) {
+        Preconditions.requireSameLength(a, "a", b, "b");
+
         double dot = 0.0;
         double normA = 0.0;
         double normB = 0.0;

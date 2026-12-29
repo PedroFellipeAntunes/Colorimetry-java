@@ -2,6 +2,7 @@ package colorimetry.mapping;
 
 import colorimetry.ColorSpace;
 import colorimetry.MappingMode;
+import colorimetry.Preconditions;
 import colorimetry.engine.ColorConverter;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.perceptual.Oklch;
@@ -55,6 +56,10 @@ public final class HuePreserving implements MappingMode {
 
     @Override
     public double[] map(ColorSpace source, ColorSpace target, double[] raw) {
+        Preconditions.requireNonNull(source, "source");
+        Preconditions.requireNonNull(target, "target");
+        Preconditions.requireLength(raw, source.componentCount(), "raw");
+
         if (!isFinite(raw)) {
             return ColorConverter.convert(source, target, raw);
         }

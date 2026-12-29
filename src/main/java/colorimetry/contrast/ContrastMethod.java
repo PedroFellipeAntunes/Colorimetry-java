@@ -41,6 +41,8 @@ public interface ContrastMethod {
      * @param spaceB space of the second color
      * @param b second color's raw values (not modified)
      * @return the contrast; NaN if a color has a NaN channel
+     * @throws IllegalArgumentException if a space or an array is null, or
+     *         an array does not hold one value per channel of its space
      */
     double contrast(ColorSpace spaceA, double[] a, ColorSpace spaceB, double[] b);
 }

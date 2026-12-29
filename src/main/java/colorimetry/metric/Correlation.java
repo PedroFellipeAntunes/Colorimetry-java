@@ -1,5 +1,7 @@
 package colorimetry.metric;
 
+import colorimetry.Preconditions;
+
 /**
  * Correlation distance.
  *
@@ -18,6 +20,8 @@ public final class Correlation extends AbstractDistanceMetric {
 
     @Override
     public double compute(double[] a, double[] b) {
+        Preconditions.requireSameLength(a, "a", b, "b");
+
         double meanA = 0.0;
         double meanB = 0.0;
 

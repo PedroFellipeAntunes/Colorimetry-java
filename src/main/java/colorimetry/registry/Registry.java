@@ -1,5 +1,6 @@
 package colorimetry.registry;
 
+import colorimetry.Preconditions;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -39,9 +40,7 @@ public final class Registry<T> {
      * @throws IllegalArgumentException if entry is null or already registered
      */
     public void register(T entry) {
-        if (entry == null) {
-            throw new IllegalArgumentException(typeName + " cannot be null");
-        }
+        Preconditions.requireNonNull(entry, typeName);
 
         // Checks and adds in one step: no other thread can add the same entry in between
         if (!entries.addIfAbsent(entry)) {
@@ -56,9 +55,7 @@ public final class Registry<T> {
      * @throws IllegalArgumentException if entry is null or not registered
      */
     public void unregister(T entry) {
-        if (entry == null) {
-            throw new IllegalArgumentException(typeName + " cannot be null");
-        }
+        Preconditions.requireNonNull(entry, typeName);
 
         if (!entries.remove(entry)) {
             throw new IllegalArgumentException(typeName + " not registered: " + nameOf.apply(entry));
@@ -73,9 +70,7 @@ public final class Registry<T> {
      * @throws IllegalArgumentException if entry is null
      */
     public boolean contains(T entry) {
-        if (entry == null) {
-            throw new IllegalArgumentException(typeName + " cannot be null");
-        }
+        Preconditions.requireNonNull(entry, typeName);
 
         return entries.contains(entry);
     }

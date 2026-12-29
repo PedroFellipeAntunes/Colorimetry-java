@@ -29,6 +29,8 @@ public interface MappingMode {
      * @param target destination color space
      * @param raw values in the source's native units (must not be modified)
      * @return values in the target's native units, in a new array
+     * @throws IllegalArgumentException if source, target or raw is null, or
+     *         raw does not hold one value per channel of source
      */
     double[] map(ColorSpace source, ColorSpace target, double[] raw);
 }

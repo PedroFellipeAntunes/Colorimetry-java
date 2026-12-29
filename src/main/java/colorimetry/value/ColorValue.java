@@ -6,6 +6,7 @@ import colorimetry.Grayscale;
 import colorimetry.Harmony;
 import colorimetry.HueInterpolation;
 import colorimetry.MappingMode;
+import colorimetry.Preconditions;
 import colorimetry.ValidationMode;
 import colorimetry.contrast.ContrastMethod;
 import colorimetry.engine.ColorConverter;
@@ -157,6 +158,8 @@ public final class ColorValue {
 
         // ERROR rejects what is not a color; RESOLVE brings it into the gamut
         if (mode == ValidationMode.ERROR) {
+            Preconditions.requireLength(values, space.componentCount(), "values");
+
             for (int i = 0; i < values.length; i++) {
                 double value = values[i];
 
@@ -281,6 +284,7 @@ public final class ColorValue {
      * @param space color space descriptor
      * @param values channel values in native units
      * @return new ColorValue
+     * @throws IllegalArgumentException if space or values is null
      */
     public static ColorValue of(ColorSpace space, double... values) {
         return of(ValidationMode.NONE, space, values, ALPHA_MAX);
@@ -293,6 +297,7 @@ public final class ColorValue {
      * @param values channel values in native units
      * @param alpha opacity in [0.0, 1.0]
      * @return new ColorValue
+     * @throws IllegalArgumentException if space or values is null
      */
     public static ColorValue of(ColorSpace space, double[] values, double alpha) {
         return of(ValidationMode.NONE, space, values, alpha);
@@ -306,8 +311,9 @@ public final class ColorValue {
      * @param space color space descriptor
      * @param values channel values in native units
      * @return new ColorValue
-     * @throws IllegalArgumentException if mode is null, or in ERROR mode
-     *         if a value is not finite or out of range
+     * @throws IllegalArgumentException if mode, space or values is null,
+     *         or in ERROR mode if the number of values is not the space's
+     *         channel count or a value is not finite or out of range
      */
     public static ColorValue of(ValidationMode mode, ColorSpace space, double... values) {
         return of(mode, space, values, ALPHA_MAX);
@@ -322,11 +328,12 @@ public final class ColorValue {
      * @param values channel values in native units
      * @param alpha opacity in [0.0, 1.0]
      * @return new ColorValue
-     * @throws IllegalArgumentException if mode is null, or in ERROR mode
-     *         if a value is not finite or out of range
+     * @throws IllegalArgumentException if mode, space or values is null,
+     *         or in ERROR mode if the number of values is not the space's
+     *         channel count or a value is not finite or out of range
      */
     public static ColorValue of(ValidationMode mode, ColorSpace space, double[] values, double alpha) {
-        requireMode(mode);
+        requireArguments(mode, space, values);
 
         return new ColorValue(validate(mode, space, values), space, alpha, mode);
     }
@@ -339,6 +346,9 @@ public final class ColorValue {
      * @param space color space descriptor
      * @param values normalized channel values in [0, 1]
      * @return new ColorValue
+     * @throws IllegalArgumentException if space or values is null, or
+     *         the number of values is not the space's channel count, which
+     *         denormalizing needs
      */
     public static ColorValue ofNormalized(ColorSpace space, double... values) {
         return ofNormalized(ValidationMode.NONE, space, values, ALPHA_MAX);
@@ -353,6 +363,9 @@ public final class ColorValue {
      * @param values normalized channel values in [0, 1]
      * @param alpha opacity in [0.0, 1.0]
      * @return new ColorValue
+     * @throws IllegalArgumentException if space or values is null, or
+     *         the number of values is not the space's channel count, which
+     *         denormalizing needs
      */
     public static ColorValue ofNormalized(ColorSpace space, double[] values, double alpha) {
         return ofNormalized(ValidationMode.NONE, space, values, alpha);
@@ -366,8 +379,10 @@ public final class ColorValue {
      * @param space color space descriptor
      * @param values normalized channel values in [0, 1]
      * @return new ColorValue
-     * @throws IllegalArgumentException if mode is null, or in ERROR mode
-     *         if a value is not finite or out of range
+     * @throws IllegalArgumentException if mode, space or values is null,
+     *         or the number of values is not the space's channel count, which
+     *         denormalizing needs in every mode; or in ERROR mode if a value is
+     *         not finite or out of range
      */
     public static ColorValue ofNormalized(ValidationMode mode, ColorSpace space, double... values) {
         return ofNormalized(mode, space, values, ALPHA_MAX);
@@ -382,23 +397,30 @@ public final class ColorValue {
      * @param values normalized channel values in [0, 1]
      * @param alpha opacity in [0.0, 1.0]
      * @return new ColorValue
-     * @throws IllegalArgumentException if mode is null, or in ERROR mode
-     *         if a value is not finite or out of range
+     * @throws IllegalArgumentException if mode, space or values is null,
+     *         or the number of values is not the space's channel count, which
+     *         denormalizing needs in every mode; or in ERROR mode if a value is
+     *         not finite or out of range
      */
     public static ColorValue ofNormalized(ValidationMode mode, ColorSpace space, double[] values, double alpha) {
-        requireMode(mode);
+        requireArguments(mode, space, values);
 
         return new ColorValue(validate(mode, space, space.denormalize(values)), space, alpha, mode);
     }
 
     /**
-     * @param mode validation mode given to a factory
-     * @throws IllegalArgumentException if mode is null
+     * The checks shared by {@link #of(ValidationMode, ColorSpace, double[], double)}
+     * and {@link #ofNormalized(ValidationMode, ColorSpace, double[], double)}.
+     *
+     * @param mode validation mode
+     * @param space color space descriptor
+     * @param values channel values
+     * @throws IllegalArgumentException if mode, space or values is null
      */
-    private static void requireMode(ValidationMode mode) {
-        if (mode == null) {
-            throw new IllegalArgumentException("A validation mode is required");
-        }
+    private static void requireArguments(ValidationMode mode, ColorSpace space, double[] values) {
+        Preconditions.requireNonNull(mode, "mode");
+        Preconditions.requireNonNull(space, "space");
+        Preconditions.requireNonNull(values, "values");
     }
 
     /**
@@ -426,8 +448,11 @@ public final class ColorValue {
      *
      * @param target destination color space
      * @return new ColorValue in the target space, alpha and mode preserved
+     * @throws IllegalArgumentException if target is null
      */
     public ColorValue to(ColorSpace target) {
+        Preconditions.requireNonNull(target, "target");
+
         if (space == target) {
             return new ColorValue(raw, space, alpha, mode);
         }
@@ -444,8 +469,12 @@ public final class ColorValue {
      * @param target destination color space
      * @param mapping how a color outside the target's gamut is brought into it
      * @return new ColorValue in the target space, alpha and mode preserved
+     * @throws IllegalArgumentException if target or mapping is null
      */
     public ColorValue to(ColorSpace target, MappingMode mapping) {
+        Preconditions.requireNonNull(target, "target");
+        Preconditions.requireNonNull(mapping, "mapping");
+
         if (space == target) {
             return new ColorValue(raw, space, alpha, mode);
         }
@@ -460,8 +489,11 @@ public final class ColorValue {
      *
      * @param method grayscale conversion strategy
      * @return new ColorValue with the gray equivalent, alpha and mode preserved
+     * @throws IllegalArgumentException if method is null
      */
     public ColorValue toGrayscale(Grayscale method) {
+        Preconditions.requireNonNull(method, "method");
+
         return new ColorValue(method.toGray(space, raw), space, alpha, mode);
     }
 
@@ -474,6 +506,7 @@ public final class ColorValue {
      * @param harmony the harmony to build
      * @return the members in this color's space, this color first, alpha and
      *         mode preserved, in an unmodifiable list
+     * @throws IllegalArgumentException if harmony is null
      */
     public List<ColorValue> harmony(Harmony harmony) {
         return harmony(harmony, HuePreserving.INSTANCE);
@@ -488,8 +521,11 @@ public final class ColorValue {
      * @param mapping how a member outside this space's gamut is brought into it
      * @return the members in this color's space, this color first, alpha and
      *         mode preserved, in an unmodifiable list
+     * @throws IllegalArgumentException if harmony or mapping is null
      */
     public List<ColorValue> harmony(Harmony harmony, MappingMode mapping) {
+        Preconditions.requireNonNull(harmony, "harmony");
+        Preconditions.requireNonNull(mapping, "mapping");
         double[][] members = harmony.harmony(space, raw, mapping);
         List<ColorValue> colors = new ArrayList<>(members.length);
 
@@ -514,13 +550,23 @@ public final class ColorValue {
      * @param other color to compare against
      * @param metric distance metric to use
      * @return non-negative distance
+     * @throws IllegalArgumentException if other or metric is null; for a
+     *         metric with a native space, if a color's number of values is not
+     *         its space's channel count; for a generic metric, if the two
+     *         colors' numbers of values differ once other is resolved, or in
+     *         ERROR mode if the spaces differ
      */
     public double distance(ColorValue other, DistanceMetric metric) {
+        Preconditions.requireNonNull(other, "other");
+        Preconditions.requireNonNull(metric, "metric");
+
         if (metric.nativeSpace() != null) {
             return metric.distance(space, raw, other.space, other.raw);
         }
 
+        // RESOLVE and ERROR fixed the count when the colors were created: the arrays only need the same length
         double[] otherRaw = resolveOther(other);
+        Preconditions.requireSameLength(raw, "values", otherRaw, "other values");
 
         return metric.compute(raw, otherRaw);
     }
@@ -536,8 +582,13 @@ public final class ColorValue {
      * @param other color to compare against
      * @param method contrast method to use
      * @return the contrast; NaN if either color has a NaN channel
+     * @throws IllegalArgumentException if other or method is null, or a
+     *         color's number of values is not its space's channel count
      */
     public double contrast(ColorValue other, ContrastMethod method) {
+        Preconditions.requireNonNull(other, "other");
+        Preconditions.requireNonNull(method, "method");
+
         return method.contrast(space, raw, other.space, other.raw);
     }
 
@@ -549,8 +600,10 @@ public final class ColorValue {
      * @param other target color
      * @param t interpolation factor, [0.0, 1.0] between the two colors
      * @return new ColorValue in this space, alpha interpolated
-     * @throws IllegalArgumentException in RESOLVE or ERROR mode if t is not
-     *         finite, or in ERROR mode if t is outside [0, 1]
+     * @throws IllegalArgumentException if other is null; if the two
+     *         colors' numbers of values differ once other is resolved; in
+     *         RESOLVE or ERROR mode if t is not finite; or in ERROR mode if t is
+     *         outside [0, 1] or the spaces differ
      */
     public ColorValue lerp(ColorValue other, double t) {
         return lerp(other, t, Shorter.INSTANCE);
@@ -578,18 +631,19 @@ public final class ColorValue {
      * @param t interpolation factor, [0.0, 1.0] between the two colors
      * @param hueMode which way around the hue circle the hue travels
      * @return new ColorValue in this space, alpha interpolated
-     * @throws IllegalArgumentException if hueMode is null, in RESOLVE or
-     *         ERROR mode if t is not finite, or in ERROR mode if t is
-     *         outside [0, 1]
+     * @throws IllegalArgumentException if other or hueMode is null; if
+     *         the two colors' numbers of values differ once other is resolved;
+     *         in RESOLVE or ERROR mode if t is not finite; or in ERROR mode if t
+     *         is outside [0, 1] or the spaces differ
      */
     public ColorValue lerp(ColorValue other, double t, HueInterpolation hueMode) {
-        if (hueMode == null) {
-            throw new IllegalArgumentException("A hue interpolation mode is required");
-        }
+        Preconditions.requireNonNull(other, "other");
+        Preconditions.requireNonNull(hueMode, "hueMode");
 
         t = lerpFactor(t);
 
         double[] otherRaw = resolveOther(other);
+        Preconditions.requireSameLength(raw, "values", otherRaw, "other values");
         double[] result = new double[raw.length];
 
         for (int i = 0; i < raw.length; i++) {

@@ -53,8 +53,8 @@ class BridgeTests {
 
     /**
      * Builds colors of a space with one non-finite value: in each channel of
-     * the midpoint, and in the alpha. Only NONE and RESOLVE can hold them:
-     * ERROR rejects them at construction.
+     * the midpoint, and in the alpha. Only NONE can hold them: RESOLVE and
+     * ERROR reject them at construction.
      *
      * @param mode validation mode of the colors
      * @param space color space
@@ -78,7 +78,7 @@ class BridgeTests {
     @ParameterizedTest(name = "{0}")
     @MethodSource("colorimetry_test.utils.TestSpaces#registered")
     void nonFiniteValuesThrow(ColorSpace space) {
-        for (ValidationMode mode : new ValidationMode[] {ValidationMode.NONE, ValidationMode.RESOLVE}) {
+        for (ValidationMode mode : new ValidationMode[] {ValidationMode.NONE}) {
             for (double bad : BAD) {
                 List<ColorValue> colors = nonFiniteColors(mode, space, bad);
 

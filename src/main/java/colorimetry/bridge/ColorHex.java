@@ -24,7 +24,8 @@ public final class ColorHex {
      *
      * @param color source color in any space
      * @return uppercase hex string with leading '#'
-     * @throws IllegalArgumentException if a channel or alpha is NaN or infinite
+     * @throws IllegalArgumentException if color is null, or a channel or
+     *         alpha is NaN or infinite
      */
     public static String toHex(ColorValue color) {
         int[] rgba = ColorBytes.toRgba(color);
@@ -78,9 +79,7 @@ public final class ColorHex {
      *         ERROR mode if hex is null or cannot be read
      */
     public static ColorValue parse(ValidationMode mode, String hex) {
-        if (mode == null) {
-            throw new IllegalArgumentException("A validation mode is required");
-        }
+        Preconditions.requireNonNull(mode, "mode");
 
         ColorValue color = read(mode, hex);
 

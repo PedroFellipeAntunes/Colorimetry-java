@@ -1,5 +1,6 @@
 package colorimetry.bridge;
 
+import colorimetry.Preconditions;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.rgb.Bt709;
 import colorimetry.value.ColorValue;
@@ -25,6 +26,7 @@ final class ColorBytes {
      *         NaN or infinite
      */
     static int[] toRgba(ColorValue color) {
+        Preconditions.requireNonNull(color, "color");
         ColorValue rgb = color.to(Bt709.INSTANCE.gamma());
 
         return new int[] {

@@ -2,6 +2,7 @@ package colorimetry.engine;
 
 import colorimetry.ChannelRole;
 import colorimetry.ColorSpace;
+import colorimetry.Preconditions;
 
 /**
  * Binary-search gamut mapper. Bisects in the source space, checks gamut
@@ -72,8 +73,14 @@ public final class GamutMapper {
      * @throws IllegalStateException if neither the source's midpoint nor
      *         the destination's midpoint taken to the source and back is
      *         inside the destination's gamut, so no bracket exists
+     * @throws IllegalArgumentException if raw, source or destination is
+     *         null, or raw does not hold one value per channel of source
      */
     public static double[] map(double[] raw, ColorSpace source, ColorSpace destination) {
+        Preconditions.requireNonNull(source, "source");
+        Preconditions.requireNonNull(destination, "destination");
+        Preconditions.requireLength(raw, source.componentCount(), "raw");
+
         return map(raw, source, destination, anchor(source, destination));
     }
 

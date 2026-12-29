@@ -1,6 +1,7 @@
 package colorimetry.spaces.perceptual;
 
 import colorimetry.ChannelRole;
+import colorimetry.Preconditions;
 import colorimetry.math.ColorMath;
 import colorimetry.spaces.cie.CieLab;
 import colorimetry.types.AbstractColorSpace;
@@ -62,9 +63,7 @@ public final class Msh extends AbstractColorSpace {
      * @throws IllegalArgumentException if parent is null
      */
     private static ChannelLayout channels(LabLike parent) {
-        if (parent == null) {
-            throw new IllegalArgumentException("Parent must not be null");
-        }
+        Preconditions.requireNonNull(parent, "parent");
 
         boolean nominal = parent.isRangeNominal(1) && parent.isRangeNominal(2);
         Channel magnitude = Channel.of("Magnitude", 0.0, parent.magnitudeExtent()).withRole(ChannelRole.MAGNITUDE);

@@ -19,7 +19,8 @@ public final class ColorAwt {
      *
      * @param color source color in any space
      * @return AWT Color with alpha
-     * @throws IllegalArgumentException if a channel or alpha is NaN or infinite
+     * @throws IllegalArgumentException if color is null, or a channel or
+     *         alpha is NaN or infinite
      */
     public static java.awt.Color toAWT(ColorValue color) {
         int[] rgba = ColorBytes.toRgba(color);
@@ -32,8 +33,11 @@ public final class ColorAwt {
      *
      * @param color AWT Color source
      * @return new ColorValue in sRGB with normalized alpha
+     * @throws IllegalArgumentException if color is null
      */
     public static ColorValue fromAWT(java.awt.Color color) {
+        Preconditions.requireNonNull(color, "color");
+
         double alpha = color.getAlpha() / 255.0 * ColorValue.ALPHA_MAX;
 
         return ColorValue.of(

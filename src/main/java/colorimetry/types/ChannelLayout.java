@@ -1,6 +1,7 @@
 package colorimetry.types;
 
 import colorimetry.ChannelRole;
+import colorimetry.Preconditions;
 
 import java.util.Arrays;
 
@@ -67,9 +68,7 @@ public final class ChannelLayout {
      *         or the channels round differently
      */
     public static ChannelLayout of(Channel... channels) {
-        if (channels == null) {
-            throw new IllegalArgumentException("Channels must not be null");
-        }
+        Preconditions.requireNonNull(channels, "channels");
 
         if (channels.length == 0) {
             throw new IllegalArgumentException("A layout has at least one channel");
@@ -84,9 +83,7 @@ public final class ChannelLayout {
         for (int i = 0; i < channels.length; i++) {
             Channel channel = channels[i];
 
-            if (channel == null) {
-                throw new IllegalArgumentException("Channel " + i + " must not be null");
-            }
+            Preconditions.requireNonNull(channel, "channel " + i);
 
             ChannelRole role = channel.role();
 
@@ -198,6 +195,7 @@ public final class ChannelLayout {
      *
      * @param i channel index
      * @return channel i
+     * @throws IndexOutOfBoundsException if i is not a channel index
      */
     public Channel channel(int i) {
         return channels[i];
@@ -208,6 +206,7 @@ public final class ChannelLayout {
      *
      * @param i channel index
      * @return full name of channel i
+     * @throws IndexOutOfBoundsException if i is not a channel index
      */
     public String name(int i) {
         return channels[i].name();
@@ -218,6 +217,7 @@ public final class ChannelLayout {
      *
      * @param i channel index
      * @return short name of channel i
+     * @throws IndexOutOfBoundsException if i is not a channel index
      */
     public String shortName(int i) {
         return channels[i].shortName();
@@ -228,6 +228,7 @@ public final class ChannelLayout {
      *
      * @param i channel index
      * @return raw minimum of channel i
+     * @throws IndexOutOfBoundsException if i is not a channel index
      */
     public double min(int i) {
         return channels[i].min();
@@ -238,6 +239,7 @@ public final class ChannelLayout {
      *
      * @param i channel index
      * @return raw maximum of channel i
+     * @throws IndexOutOfBoundsException if i is not a channel index
      */
     public double max(int i) {
         return channels[i].max();
@@ -248,6 +250,7 @@ public final class ChannelLayout {
      *
      * @param i channel index
      * @return role of channel i
+     * @throws IndexOutOfBoundsException if i is not a channel index
      */
     public ChannelRole role(int i) {
         return channels[i].role();
@@ -320,6 +323,7 @@ public final class ChannelLayout {
      *
      * @param i channel index
      * @return true if channel i is bounded
+     * @throws IndexOutOfBoundsException if i is not a channel index
      */
     public boolean isChannelBounded(int i) {
         return channels[i].isBounded();
@@ -341,6 +345,7 @@ public final class ChannelLayout {
      *
      * @param i channel index
      * @return true if the range of channel i is nominal
+     * @throws IndexOutOfBoundsException if i is not a channel index
      */
     public boolean isRangeNominal(int i) {
         return channels[i].isRangeNominal();
@@ -353,6 +358,7 @@ public final class ChannelLayout {
      *
      * @param i channel index
      * @return true if channel i is declared 0 on the achromatic axis
+     * @throws IndexOutOfBoundsException if i is not a channel index
      */
     public boolean isZeroOnAchromaticAxis(int i) {
         return channels[i].isZeroOnAchromaticAxis();

@@ -47,6 +47,8 @@ public interface Harmony {
      * @param mapping how a member outside the input space's gamut is brought
      *        into it
      * @return the members in the input space's raw units, each in a new array
+     * @throws IllegalArgumentException if space, raw or mapping is null, or
+     *         raw does not hold one value per channel of space
      */
     double[][] harmony(ColorSpace space, double[] raw, MappingMode mapping);
 

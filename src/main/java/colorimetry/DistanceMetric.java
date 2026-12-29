@@ -36,6 +36,8 @@ public interface DistanceMetric {
      * @param a first color's raw values
      * @param b second color's raw values
      * @return non-negative distance
+     * @throws IllegalArgumentException for a generic metric, if a or b is
+     *         null or their lengths differ
      */
     double compute(double[] a, double[] b);
 
@@ -73,11 +75,17 @@ public interface DistanceMetric {
      * @param spaceB space of the second color
      * @param b second color's raw values (must not be modified)
      * @return non-negative distance
-     * @throws IllegalArgumentException if the colors are in different
-     *         spaces, or the metric has a native space and does not
-     *         override this method
+     * @throws IllegalArgumentException if a space or an array is null, an
+     *         array does not hold one value per channel of its space, the
+     *         colors are in different spaces, or the metric has a native
+     *         space and does not override this method
      */
     default double distance(ColorSpace spaceA, double[] a, ColorSpace spaceB, double[] b) {
+        Preconditions.requireNonNull(spaceA, "spaceA");
+        Preconditions.requireLength(a, spaceA.componentCount(), "a");
+        Preconditions.requireNonNull(spaceB, "spaceB");
+        Preconditions.requireLength(b, spaceB.componentCount(), "b");
+
         if (nativeSpace() != null) {
             throw new IllegalArgumentException(displayName() + " has a native space and must convert to it: extend AbstractDistanceMetric");
         }

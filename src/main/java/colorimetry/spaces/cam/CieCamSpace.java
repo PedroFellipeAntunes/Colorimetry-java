@@ -1,6 +1,7 @@
 package colorimetry.spaces.cam;
 
 import colorimetry.ChannelRole;
+import colorimetry.Preconditions;
 import colorimetry.math.ColorMath;
 import colorimetry.types.AbstractColorSpace;
 import colorimetry.types.Channel;
@@ -80,9 +81,10 @@ abstract class CieCamSpace extends AbstractColorSpace {
     CieCamSpace(String displayName, XyzLike parent, double[] white, ViewingConditions conditions, double[][] adaptation, UnaryOperator<double[]> compressionDomainOf, double chromaMax, boolean nominal) {
         super(displayName, parent, layout(chromaMax, nominal));
 
-        if (white == null || conditions == null || adaptation == null || compressionDomainOf == null) {
-            throw new IllegalArgumentException("White, viewing conditions, adaptation and compression domain must not be null");
-        }
+        Preconditions.requireNonNull(white, "white");
+        Preconditions.requireNonNull(conditions, "conditions");
+        Preconditions.requireNonNull(adaptation, "adaptation");
+        Preconditions.requireNonNull(compressionDomainOf, "compressionDomainOf");
 
         this.cSur = conditions.c();
         this.nc = conditions.nc();
